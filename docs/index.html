@@ -344,7 +344,7 @@ nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.6.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.6.1";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/sync.js"></script>
@@ -1694,6 +1694,7 @@ function renderSettings() {
     }
   };
   const paintUpdates = st => {
+    if (!document.getElementById("updInfo")) return; // the user already left Settings
     const me = Updates.info;
     if (!Updates.enabled()) { $("#updInfo").textContent = "The web versions (GitHub Pages and Streamlit) update themselves whenever the repo changes. Update checks are for the Android app."; return; }
     if (!me) { $("#updInfo").textContent = "This copy has no build number (a local build), so it can't check for updates."; return; }
@@ -3105,7 +3106,7 @@ const Account = {
     this.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: googleMode() === "web", flowType: "pkce", storageKey: "benchside.auth" } });
     const { data } = await this.client.auth.getSession();
     const s = data && data.session;
-    if (s && s.provider_token && pref("pendingGoogle", false)) { setPref("pendingGoogle", false); Drive.setToken(s.provider_token, 3300); Drive.connect(s.user.email); }
+    if (s && s.provider_token && pref("pendingGoogle", false)) { setPref("pendingGoogle", false); setPref("lastSignInError", null); Drive.setToken(s.provider_token, 3300); Drive.connect(s.user.email); }
     if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
     this.setUser(s ? s.user : null);
     this.client.auth.onAuthStateChange((_ev, session) => this.setUser(session ? session.user : null));
@@ -3331,6 +3332,7 @@ function paintDriveBox() {
     box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
       <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden Benchside folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. AI keys and chat stay on each device.</p>
       <button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Sign in with Google</button>
+      ${(() => { const e = pref("lastSignInError", null); return e && Date.now() - e.at < 86400000 ? `<div class="banner small">Last attempt (${esc(fmtStamp(e.at))}) failed: ${esc(e.msg)}</div>` : ""; })()}
       <div id="sMsg" class="small" aria-live="polite"></div>`;
     return;
   }
@@ -3431,6 +3433,17 @@ render();
 Store.connect();
 autoCheckUpdates();
 if (googleMode() && Drive.connected()) { Drive.makeEngine(); Drive.label(); if (pref("syncAuto", true)) Drive.schedule(800); }
+// Google/Supabase send sign-in failures back as ?error=…&error_description=…: show them instead of failing silently.
+(() => {
+  const q = new URLSearchParams(location.search), err = q.get("error_description") || q.get("error");
+  if (!err) return;
+  setPref("pendingGoogle", false);
+  history.replaceState(null, "", location.pathname + location.hash);
+  setPref("lastSignInError", { at: Date.now(), msg: err });
+  const hint = /exchange external code/i.test(err) ? " Supabase couldn't finish the Google sign-in: check the Google provider's client ID and secret in Supabase." : "";
+  setTimeout(() => toast("Google sign-in failed: " + err + "." + hint), 400);
+  if (route() !== "sync") location.hash = "sync";
+})();
 if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
 window.addEventListener("online", () => { if (pref("syncAuto", true)) Drive.schedule(300); });
