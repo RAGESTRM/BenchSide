@@ -1,4 +1,4 @@
-"""AI protocol scanner: PDF, photo or pasted text -> Benchside protocol."""
+"""AI protocol scanner: PDF, photo or pasted text -> BenchSide protocol."""
 
 from __future__ import annotations
 

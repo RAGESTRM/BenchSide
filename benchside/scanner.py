@@ -1,4 +1,4 @@
-"""Turn a protocol PDF, photo or pasted text into Benchside's protocol JSON with Claude."""
+"""Turn a protocol PDF, photo or pasted text into BenchSide's protocol JSON with Claude."""
 
 from __future__ import annotations
 

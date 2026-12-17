@@ -1,4 +1,4 @@
--- Benchside account schema (2.6.0+). Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
+-- BenchSide account schema (2.6.0+). Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- Safe to re-run.
 --
 -- Supabase keeps only the account (auth.users, managed by Supabase) and harmless app preferences.

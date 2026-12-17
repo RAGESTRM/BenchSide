@@ -1,4 +1,4 @@
-/* Benchside AI: a small tool-using agent loop that talks to either the Anthropic Messages API
+/* BenchSide AI: a small tool-using agent loop that talks to either the Anthropic Messages API
  * or any OpenAI-compatible Chat Completions API, straight from the browser with the user's own key.
  * No DOM access here; the app supplies the tools. Exposes window.BenchAI. */
 (function (root) {

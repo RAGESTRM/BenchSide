@@ -1,13 +1,13 @@
-"""About Benchside."""
+"""About BenchSide."""
 
 import streamlit as st
 
 from benchside import __version__
 
-st.title("About Benchside")
+st.title("About BenchSide")
 st.markdown(
     """
-Benchside is a phone-first lab companion for the bench.
+BenchSide is a phone-first lab companion for the bench.
 
 | Section | What it does |
 |---|---|
@@ -34,4 +34,4 @@ Use **Settings → Export backup** to save or restore your data.
 - Calculators are aids, not validated software. Double-check anything that goes into a GLP, GMP or clinical record.
 """
 )
-st.caption(f"Benchside v{__version__} · MIT licence")
+st.caption(f"BenchSide v{__version__} · MIT licence")

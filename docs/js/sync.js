@@ -1,4 +1,4 @@
-/* Benchside sync: keeps this device's items (protocols, tables, plate maps, runs) in step with the
+/* BenchSide sync: keeps this device's items (protocols, tables, plate maps, runs) in step with the
  * user's account. Newest edit wins (by the item's updatedAt); deletions travel as tombstones.
  * The engine is backend-agnostic so it can be tested with a fake server; supabaseBackend() adapts it
  * to the `items` table in supabase/schema.sql. Exposes window.BenchSync. No DOM access. */

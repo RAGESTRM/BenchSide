@@ -1,4 +1,4 @@
-/* Benchside core: pure functions with no DOM access, shared by the app UI, the assistant's tools and the tests.
+/* BenchSide core: pure functions with no DOM access, shared by the app UI, the assistant's tools and the tests.
  * Exposes window.BenchCore (or globalThis.BenchCore under Node). */
 (function (root) {
   "use strict";

@@ -3,15 +3,15 @@
 Usage: python scripts/make_icons.py
 
 The source is a flat navy tile with a cream flask, a check mark and the word
-"BenchSide". The artwork is lifted off the navy (alpha from its distance to the
-navy, colours un-premultiplied) and re-laid out for each target:
+"BenchSide". The artwork is lifted off the navy, redrawn in cream and placed on
+the app's amber accent for each target:
 
-* assets/icon-only.png         legacy launcher icon (full-bleed navy, artwork inset)
+* assets/icon-only.png         legacy launcher icon (full-bleed amber, artwork inset)
 * assets/icon-foreground.png   adaptive icon foreground, artwork inside the 66 dp safe zone
-* assets/icon-background.png   adaptive icon background (navy)
+* assets/icon-background.png   adaptive icon background (amber)
 * assets/splash.png, splash-dark.png
 * docs/icons/icon-192.png, icon-512.png, icon.svg (PWA + favicon)
-* docs/icons/mark.png          the flask mark alone on a rounded navy tile (favicon)
+* docs/icons/mark.png          the flask mark alone on a rounded amber tile (favicon)
 * docs/js/brand.js             the same mark as a 64 px data URI for the in-app header
 
 `npx capacitor-assets generate --android` (run in CI) turns the assets/ files into
@@ -29,18 +29,28 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "assets" / "logo-source.png"
-NAVY = (1, 19, 58)
+NAVY = (1, 19, 58)  # background of the source artwork
+AMBER = (169, 102, 15)  # app accent (--accent): the icons' background
+CREAM = (255, 248, 236)  # artwork colour on amber
 
 
 def lift(img: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
-    """Crop `box` and turn the navy background transparent, keeping anti-aliased edges clean."""
+    """Crop `box`, drop the navy background and redraw the artwork in one cream colour.
+
+    Edges keep their anti-aliasing (alpha from the distance to navy). The source's
+    tones survive as opacity: the white outline and check stay solid, the pale flask
+    contents become slightly see-through, and the slate "text lines" go to about half
+    strength, so they read as amber-tinted cream on the amber tile.
+    """
     a = np.asarray(img.convert("RGB").crop(box)).astype(float)
     navy = np.array(NAVY, float)
-    diff = np.abs(a - navy).max(axis=2)
-    alpha = np.clip((diff - 12) / 110, 0, 1)
-    safe = np.where(alpha > 0, alpha, 1)[..., None]
-    rgb = np.clip(navy + (a - navy) / safe, 0, 255)
-    out = np.dstack([rgb, alpha * 255]).astype(np.uint8)
+    edge = np.clip((np.abs(a - navy).max(axis=2) - 12) / 110, 0, 1)
+    safe = np.where(edge > 0, edge, 1)[..., None]
+    rgb = np.clip(navy + (a - navy) / safe, 0, 255)  # un-premultiplied source colour
+    lum = rgb @ np.array([0.299, 0.587, 0.114])
+    tone = np.clip((lum - 60) / 190, 0.45, 1.0)
+    alpha = edge * tone
+    out = np.dstack([np.broadcast_to(np.array(CREAM, float), rgb.shape), alpha * 255]).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 
@@ -51,7 +61,7 @@ def bbox(img: Image.Image, top: int = 0, bottom: int | None = None) -> tuple[int
     return (xs.min() - pad, ys.min() + top - pad, xs.max() + pad + 1, ys.max() + top + pad + 1)
 
 
-def place(art: Image.Image, size: int, frac: float, bg=NAVY, radius: int = 0) -> Image.Image:
+def place(art: Image.Image, size: int, frac: float, bg=AMBER, radius: int = 0) -> Image.Image:
     """Centre `art` so its larger side spans `frac` of a `size` square."""
     s = frac * size / max(art.size)
     a = art.resize((max(1, round(art.width * s)), max(1, round(art.height * s))), Image.LANCZOS)
@@ -75,7 +85,7 @@ def main() -> None:
 
     place(full, 1024, 0.68).convert("RGB").save(assets / "icon-only.png")
     place(full, 1024, 0.50, bg=None).save(assets / "icon-foreground.png")
-    Image.new("RGB", (1024, 1024), NAVY).save(assets / "icon-background.png")
+    Image.new("RGB", (1024, 1024), AMBER).save(assets / "icon-background.png")
     splash = place(full, 2732, 0.30).convert("RGB")
     splash.save(assets / "splash.png")
     splash.save(assets / "splash-dark.png")

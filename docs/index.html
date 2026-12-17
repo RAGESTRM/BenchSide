@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Benchside</title>
-<meta name="description" content="Benchside: a phone-first lab companion with protocol timers, bench calculators, colony and cell counters, and plate maps.">
+<title>BenchSide</title>
+<meta name="description" content="BenchSide: a phone-first lab companion with protocol timers, bench calculators, colony and cell counters, and plate maps.">
 <meta name="theme-color" content="#F2F4F3">
 <!--BENCHSIDE:PWA-->
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Benchside">
+<meta name="apple-mobile-web-app-title" content="BenchSide">
 <!--/BENCHSIDE:PWA-->
 <style>
 /* base reset (standalone) */
@@ -710,7 +710,7 @@ async function scheduleTimerNotif(p, t) {
     let perm = await LN.checkPermissions();
     if (perm.display !== "granted") perm = await LN.requestPermissions();
     if (perm.display !== "granted") { toast("Notifications are off, so timers can't alert you while the phone is locked."); return; }
-    await LN.schedule({ notifications: [{ id: notifId(t.id), title: "Timer done: " + (t.label || "Timer"), body: p.title || "Benchside", schedule: { at: new Date(t.endAt), allowWhileIdle: true } }] });
+    await LN.schedule({ notifications: [{ id: notifId(t.id), title: "Timer done: " + (t.label || "Timer"), body: p.title || "BenchSide", schedule: { at: new Date(t.endAt), allowWhileIdle: true } }] });
   } catch (e) { console.warn("notification", e); }
 }
 function cancelTimerNotif(t) {
@@ -966,7 +966,7 @@ async function restoreBackup(file) {
     });
     Store.saveLocal(); Store.emit();
     toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
-  } catch { toast("That file isn't a Benchside backup."); }
+  } catch { toast("That file isn't a BenchSide backup."); }
 }
 /* ---------- protocol run log ---------- */
 function activeRun(p) { const r = p.activeRun && Store.get(p.activeRun); return r && r.kind === "run" && r.status === "running" ? r : null; }
@@ -1224,7 +1224,7 @@ async function pdfWriter(title) {
     space(h = 8) { y += h; },
     async save(name) {
       const pages = doc.getNumberOfPages();
-      for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140); doc.text(pdfSafe(`${title} · Benchside ${window.BENCHSIDE_VERSION || ""} · page ${i} of ${pages}`), M, H - 24); }
+      for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140); doc.text(pdfSafe(`${title} · BenchSide ${window.BENCHSIDE_VERSION || ""} · page ${i} of ${pages}`), M, H - 24); }
       const b64 = doc.output("datauristring").split(",")[1];
       return saveFile(name, b64, "application/pdf", true);
     }
@@ -2002,7 +2002,7 @@ function aiModelName() { const s = aiSettings(); return s.model || BenchAI.PROVI
 function aiSyncOn() { return HOST !== "streamlit" && pref("aiSync", true) && Drive.connected(); }
 function aiNoteText() {
   return aiSyncOn()
-    ? "Your key is kept on this device and in your own Google Drive's hidden Benchside folder, which only Benchside signed in as you can open. It is sent only to the provider you pick. Use a key with a monthly spending limit."
+    ? "Your key is kept on this device and in your own Google Drive's hidden BenchSide folder, which only BenchSide signed in as you can open. It is sent only to the provider you pick. Use a key with a monthly spending limit."
     : "Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.";
 }
 function renderSettings() {
@@ -2034,7 +2034,7 @@ function renderSettings() {
       <label class="f" id="ai-base-wrap">API base URL<input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
       <div class="row"><button class="btn primary" data-act="save">Save</button><button class="btn" data-act="test">Test connection</button><span class="grow"></span><button class="btn sm danger" data-act="forget">Remove key</button></div>
       <div id="aiStatus" class="small muted" aria-live="polite"></div>
-      ${HOST === "streamlit" ? "" : sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to the hidden Benchside folder in your Google Drive (${esc(Drive.email)}), so you type them once.` : `Needs Google Drive sync. <a href="#sync">Connect it</a> and they'll follow you to your other devices.`)}
+      ${HOST === "streamlit" ? "" : sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to the hidden BenchSide folder in your Google Drive (${esc(Drive.email)}), so you type them once.` : `Needs Google Drive sync. <a href="#sync">Connect it</a> and they'll follow you to your other devices.`)}
       <p class="note" id="aiNote">${aiNoteText()}</p>
     </section>
     <a class="tip" href="#sync" style="--c:var(--g1)"><span class="ticon">${ICON_SWAP}</span><div class="grow" style="min-width:0"><b>Sync, backup & restore</b><div class="small muted" id="syncLinkSub"></div></div><span aria-hidden="true">›</span></a>
@@ -2053,10 +2053,10 @@ function renderSettings() {
     <section class="card stack"><h2>Help & feedback</h2>
       <div class="menu">
         <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener"><span class="mi">✦</span><span class="grow">Request a feature</span><span aria-hidden="true">›</span></a>
-        <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=bug&title=Bug%3A%20&body=${encodeURIComponent(`Benchside ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})\n\nWhat happened:\n`)}" target="_blank" rel="noopener"><span class="mi">⚑</span><span class="grow">Report a problem</span><span aria-hidden="true">›</span></a>
+        <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=bug&title=Bug%3A%20&body=${encodeURIComponent(`BenchSide ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})\n\nWhat happened:\n`)}" target="_blank" rel="noopener"><span class="mi">⚑</span><span class="grow">Report a problem</span><span aria-hidden="true">›</span></a>
       </div>
     </section>
-    <section class="card stack"><h2>About</h2><p class="small muted" style="margin:0">Benchside ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</p></section>
+    <section class="card stack"><h2>About</h2><p class="small muted" style="margin:0">BenchSide ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</p></section>
   </div>`;
   const syncHints = () => {
     const p = BenchAI.PROVIDERS[$("#ai-prov").value];
@@ -2197,7 +2197,7 @@ async function describeAndPlot(ds) {
   if (nlCtl) return;
   ds.describe = text; Store.put(ds, true);
   const preview = [ds.columns.join("\t"), ...ds.rows.slice(0, 15).map(r => r.join("\t"))].join("\n");
-  const sys = `You turn a researcher's description of a data table into a chart in the Benchside app. Today is ${new Date().toDateString()}.
+  const sys = `You turn a researcher's description of a data table into a chart in the BenchSide app. Today is ${new Date().toDateString()}.
 Work only through the tools. Steps:
 1. Read the description and the table preview. Map every term the user uses to exact column names.
 2. If the table is "raw" and can't be plotted as is (e.g. plate-reader layout, values spread over rows, mixed units, notes in cells), call create_table with a tidy version (one header row, one observation per row, replicate columns side by side), then plot that new table.
@@ -2234,7 +2234,7 @@ function pinnedContext(limit = 12000) {
   return out;
 }
 function assistantSystemPrompt() {
-  return `You are the assistant inside Benchside, a phone app used at the lab bench by biology and biotechnology researchers. Today is ${new Date().toDateString()}.
+  return `You are the assistant inside BenchSide, a phone app used at the lab bench by biology and biotechnology researchers. Today is ${new Date().toDateString()}.
 How to work:
 - Use the calculate tool for every arithmetic step, and the dilution and molarity tools for those problems. Never do arithmetic in your head.
 - Use formula_mass for molar masses from a formula and sequence_stats for primer Tm, GC, reverse complements, protein MW, pI and extinction coefficients. Never recall these from memory.
@@ -2897,7 +2897,7 @@ function paintHeader(r, tool) {
     left.innerHTML = `<a class="iconbtn" href="#${PAGE_BACK[r]}" aria-label="Back" title="Back">${ICON_BACK}</a><span class="hdrtitle">${esc(PAGE_TITLES[r])}</span>`;
     return;
   }
-  left.innerHTML = `<a class="brand" href="#home" style="color:inherit;text-decoration:none">${BRAND_SVG}Benchside</a>`;
+  left.innerHTML = `<a class="brand" href="#home" style="color:inherit;text-decoration:none">${BRAND_SVG}BenchSide</a>`;
 }
 
 /* bottom sheets */
@@ -3005,7 +3005,7 @@ document.addEventListener("click", e => {
   const a = b.dataset.mact, m = state.menuFor || {};
   closeSheet();
   if (a === "guide") openToolGuide(m.tool);
-  else if (a === "share-tool") shareLink("Benchside · " + m.tool.title, m.tool.href);
+  else if (a === "share-tool") shareLink("BenchSide · " + m.tool.title, m.tool.href);
   else if (a === "all-tools") location.hash = "tools";
   else if (a === "bin-proj") { const proj = currentProject(); if (proj) { if (proj.kind === "plate") state.plateId = null; if (proj.kind === "dataset") state.dataId = null; binWithUndo(proj); if (proj.kind === "note") location.hash = "notes"; } }
   else if (a === "p-run") { if (activeRun(m.p)) location.hash = "run-" + m.p.id; else startRun(m.p); }
@@ -3022,7 +3022,7 @@ const slugify = s => String(s || "untitled").toLowerCase().replace(/[^a-z0-9]+/g
 function shareProtocolFile(p) {
   const c = clone(p); delete c.binnedAt;
   saveFile(`${slugify(p.title)}.benchside.json`, JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: [c] }, null, 2), "application/json")
-    .then(ok => { if (ok && !Native.cap()) toast("Saved. Open it in Benchside with Settings > Restore backup to import."); });
+    .then(ok => { if (ok && !Native.cap()) toast("Saved. Open it in BenchSide with Settings > Restore backup to import."); });
 }
 
 /* ---------- Bin: deletes are reversible for 30 days ---------- */
@@ -4097,12 +4097,12 @@ function paintDriveBox() {
   const box = document.getElementById("syncDrive"); if (!box) return;
   const mode = googleMode();
   if (!mode) {
-    box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside ${HOST === "streamlit" ? "Streamlit's frame" : "this preview"}. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the Benchside website</a>`;
+    box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside ${HOST === "streamlit" ? "Streamlit's frame" : "this preview"}. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the BenchSide website</a>`;
     return;
   }
   if (!Drive.connected()) {
     box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
-      <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden Benchside folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. Your AI provider, key and model come along too unless you turn that off in Settings; assistant chats stay on each device.</p>
+      <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden BenchSide folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. Your AI provider, key and model come along too unless you turn that off in Settings; assistant chats stay on each device.</p>
       <button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Sign in with Google</button>
       ${(() => { const e = pref("lastSignInError", null); return e && Date.now() - e.at < 86400000 ? `<div class="banner small">Last attempt (${esc(fmtStamp(e.at))}) failed: ${esc(e.msg)}</div>` : ""; })()}
       <div id="sMsg" class="small" aria-live="polite"></div>`;
@@ -4137,7 +4137,7 @@ function paintAcctBox() {
 async function paintBackups(reload) {
   const box = document.getElementById("syncBk"); if (!box) return;
   const head = `<h2 style="color:var(--accent)">Backup & Restore</h2>
-    <p class="small muted" style="margin:0">Backups hold protocols, runs, tables, plate maps, notes, counters and equations. ${Drive.connected() ? "They're kept in your Google Drive's hidden Benchside folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
+    <p class="small muted" style="margin:0">Backups hold protocols, runs, tables, plate maps, notes, counters and equations. ${Drive.connected() ? "They're kept in your Google Drive's hidden BenchSide folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
     ${Drive.connected() ? `<label class="row between" style="flex-wrap:nowrap"><b>Auto Backup</b><input type="checkbox" class="switch" id="sAutoBk" ${pref("autoBackup", true) ? "checked" : ""}></label><p class="small muted" style="margin:-6px 0 0">Once a day after a sync; the last 14 are kept.</p>` : ""}
     <div class="stack" style="gap:0">
       ${Drive.connected() ? `<button class="bkrow" data-sact="bk-create"><span>Create a backup</span><span aria-hidden="true">⊕</span></button>` : ""}

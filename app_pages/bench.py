@@ -1,4 +1,4 @@
-"""The Benchside web app, embedded full-height."""
+"""The BenchSide web app, embedded full-height."""
 
 import streamlit as st
 

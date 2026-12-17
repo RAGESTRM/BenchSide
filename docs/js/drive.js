@@ -1,4 +1,4 @@
-/* Benchside Google Drive storage. Everything lives in the user's hidden app-data folder
+/* BenchSide Google Drive storage. Everything lives in the user's hidden app-data folder
  * (scope drive.appdata): one small JSON file per item, plus backup snapshots.
  *   item-<id>.json     appProperties {bs:"item", id, kind, updatedAt, deleted}
  *   backup-<time>.json appProperties {bs:"backup", auto, count, createdAt}

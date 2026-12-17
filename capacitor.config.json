@@ -1,6 +1,6 @@
 {
   "appId": "com.benchside.app",
-  "appName": "Benchside",
+  "appName": "BenchSide",
   "webDir": "docs",
   "android": {
     "allowMixedContent": false
