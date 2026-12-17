@@ -14,9 +14,9 @@
 
 ## Design and tools (2.7.0 → 2.11.0)
 - [x] **2.7.0**: new bottom bar with last-used tool; ✦ Ask in every header; ⇄ tool switcher and ⋮ menus with tool guides; Light/Dark (black and grey)/Auto; haptics, sound preview, vibration; glove-sized controls and steppers; Home and Tools redesign; Bin with Undo; new-protocol sheet with icon and colour; materials with catalogue no., location and per-sample scaling; quick timer chips; swipe in run mode; Protocol complete screen and run records with PDF export; run banner
-- [ ] **Next build** (saved on the local `next` branch; details in [NEXT_BUILD.md](NEXT_BUILD.md)):
-  - [x] Haptics: click-based taps (no buzz when a scroll starts on a button), gentle click for taps, sharp click for long press, ticks while a stepper is held (native BenchHaptics plugin)
-  - [x] New app logo in amber and icons from the user's artwork (scripts/make_icons.py); app renamed BenchSide in all visible text
+- [ ] **2.7.1 and next** (details in [NEXT_BUILD.md](NEXT_BUILD.md)):
+  - [x] 2.7.1 Haptics: click-based taps (no buzz when a scroll starts on a button), gentle click for taps, sharp click for long press, ticks while a stepper is held (native BenchHaptics plugin)
+  - [x] 2.7.1 New app logo in amber and icons from the user's artwork (scripts/make_icons.py); app renamed BenchSide in all visible text
   - [ ] Calculator UI rebuilt: per-tool mode segments, tappable formula row, label-left rows with one `‹ value › unit` capsule, result card with ⚙ and a missing-input hint, slide-up number / scientific keypad
   - [ ] Floating pill bottom bar; tinted tool header with rounded bottom; ⇄ popover; "What can we improve here?" on every tool
   - [ ] Motion: page push/pop slides, sliding segment pill, animated card height, keypad slide-up, press-scale on buttons; all off under reduced motion
