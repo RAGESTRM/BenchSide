@@ -16,20 +16,22 @@
 
 | Area | What you get |
 |---|---|
-| **Home** | Greeting, search across everything, runs in progress, recent protocols and quick tools. |
-| **Protocols** | Colour-coded protocols with an icon. Each step can have a title, icon, colour, group (e.g. “Day 1”), to-do checklist, embedded table, links to a plate map, table, protocol or web page, and several named timers. Step-by-step **run mode**, a running-timer strip that follows you across tabs, duplicate/reset, an example miniprep. |
+| **Layout** | Bottom bar: Home, Protocols, Tools, your **last-used tool** (reopens where you left it) and Settings. ✦ Ask button in every header; on a tool, ⇄ switches tools and ⋮ holds the tool guide, sharing and delete. Large, glove-friendly controls with ‹ › steppers. Light (default), black-and-grey Dark, or Auto theme. |
+| **Home** | Search, what's running now (runs and timers with Resume), recent projects with thumbnails, tools, protocols, and a what's-new card when an update is ready. |
+| **Protocols** | Colour-coded protocols with an icon. Each step can have a title, icon, colour, group (e.g. “Day 1”), to-do checklist, embedded table, links to a plate map, table, protocol or web page, and several named timers. Step-by-step **run mode** (swipe between steps), a running-timer strip and a run banner that follow you across tabs, duplicate/reset, an example miniprep. Materials carry catalogue number and location, and per-sample amounts scale with the sample count. Quick timer chips (1 min to 1 h). Export a protocol as a PDF or share it as a file. Deletes go to a **Bin** with Undo for 30 days. |
 | **Import** | Scan a PDF or photo with AI into steps, materials and timers. Or paste text and split it into steps offline: numbered lines become steps, and “5 min” becomes a timer. |
 | **Calculate** | Scientific calculator (DEG/RAD, ln/log, powers, factorial, `Ans`, history, lab constants Nₐ, R, F, k_B, h, c). Also C₁V₁, serial dilutions, molarity, buffer builder (PBS, TAE, LB presets), PCR/qPCR master mix, rpm ↔ × g, A260 → ng/µL, unit conversion. |
 | **Data** | Upload CSV/TSV/Excel or paste cells from Excel or Sheets. The app picks a first chart (line, scatter, bar, or mean ± SD for repeated groups), and you can change the type, axis labels, log scale, error bars (SD or SEM) and linear fit. Replicate columns can be averaged into one series. You also get an editable table, summary stats and CSV/Excel/PNG export. |
 | **Describe & plot** | Describe the table in plain words ("A is time in h, B–D are OD600 triplicates of WT…") and the assistant groups replicates, labels axes, reshapes raw tables if needed, and draws the chart. |
 | **Statistics** | Welch or paired t-test, and one-way ANOVA with Holm-corrected pairwise post-hoc tests, with exact p-values (checked against SciPy). |
 | **Standard curves** | Linear or quadratic fit of standards (Bradford, BCA, DNA…). Reads unknowns back to concentration with a dilution factor, and flags values outside the standards' range. |
-| **Run log** | Start a run of a protocol; step and timer events are timestamped, and deviations are recorded. Run history per protocol, exportable as CSV. |
+| **Run log** | Start a run of a protocol; step and timer events are timestamped. Finishing opens a **Protocol complete** screen, then saves a run record: start and end, steps and to-dos done or skipped, timer durations, filled-in tables and deviations. Export it as a PDF (with a signature line) or CSV. |
 | **Ask** | Chat with an AI model using your own API key. It uses tools for exact arithmetic, dilution and molarity, statistics, standard curves, reading your protocols and tables, creating protocols and tables, and redrawing charts. **Pin** a protocol or table so the assistant always has it in context. |
 | **Timer** | Named standalone timers with a scroll-wheel picker, presets and +1:00; stopwatch with laps; clock-time alarms. Choose the alert sound, repeat and vibration in Settings. |
 | **Tools** | Colony counter (photo auto-count, tap to correct, CFU/mL), hemocytometer cell counter (viability, seeding), 6–384-well plate maps, tally counters, saved custom equations, notes. |
 | **Library** | Amino acids (MW, pI, pKa, hydropathy, codons), codon table, DNA/protein ladders with gel band sizing, periodic table with molar mass from a formula, and sequence tools: primer Tm (nearest-neighbour, matches Biopython), GC, reverse complement, translation, protein MW, pI, ε280 and A280 → concentration (matches ProtParam). |
-| **Backup** | Export/restore everything as one JSON file. |
+| **Sync & backup** | Optional Google Drive sync of research data to a hidden folder in your own Drive, plus your AI provider, key and model so you type them once (can be turned off). Daily Drive backups, or export/restore everything as one JSON file. |
+| **Settings** | Theme, haptic feedback, timer sound with ▶ preview, repeat, vibration, AI provider and key, updates, privacy, and links to request a feature or report a problem. |
 
 ---
 
@@ -204,7 +206,7 @@ benchside/
 │   ├── js/ai.js             # tool-using agent loop for Anthropic + OpenAI-compatible APIs
 │   ├── js/sync.js           # sync engine (newest edit wins + tombstones); not wired up yet, see ROADMAP.md
 │   ├── fonts/               # bundled IBM Plex and Bricolage Grotesque (OFL), so the APK works offline
-│   ├── vendor/              # Chart.js 4.6.3, pdf.js 3.11.174 (offline copies)
+│   ├── vendor/              # Chart.js 4.6.3, pdf.js 3.11.174, jsPDF 4.2.1 (offline copies)
 │   ├── icons/, manifest.webmanifest
 ├── streamlit_app.py         # Streamlit entry point
 ├── app_pages/               # Bench (embedded app), Scan protocol, About
@@ -231,4 +233,4 @@ ruff check . && ruff format --check .
 
 ## License
 
-[MIT](LICENSE) © 2026 Kristen Cyril. Bundled third-party code: Chart.js (MIT), pdf.js (Apache-2.0), IBM Plex and Bricolage Grotesque fonts (SIL OFL 1.1); see [`docs/vendor/`](docs/vendor/) and [`docs/fonts/`](docs/fonts/).
+[MIT](LICENSE) © 2026 Kristen Cyril. Bundled third-party code: Chart.js (MIT), pdf.js (Apache-2.0), jsPDF (MIT), IBM Plex and Bricolage Grotesque fonts (SIL OFL 1.1); see [`docs/vendor/`](docs/vendor/) and [`docs/fonts/`](docs/fonts/).

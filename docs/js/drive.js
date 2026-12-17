@@ -140,5 +140,38 @@
     };
   }
 
-  root.BenchDrive = { driveBackend, backups, createClient, DriveError };
+  /** One small settings document (AI provider, key, model, base URL) in the same hidden folder.
+   *  settings.json appProperties {bs:"settings", updatedAt}. Newest updatedAt wins; extra copies
+   *  written by two devices at once are cleaned up on read. */
+  function settings(opts) {
+    const c = createClient(opts);
+    const NAME = "settings.json";
+    async function newest(signal) {
+      const files = await c.list("appProperties has { key='bs' and value='settings' }", signal);
+      const at = f => Number((f.appProperties || {}).updatedAt) || 0;
+      files.sort((a, b) => at(b) - at(a) || (b.modifiedTime > a.modifiedTime ? 1 : -1));
+      for (const extra of files.slice(1)) c.remove(extra.id).catch(() => {});
+      return files[0] ? { fileId: files[0].id, updatedAt: at(files[0]) } : null;
+    }
+    return {
+      /** -> {fileId, updatedAt, data} or null when nothing has been saved yet. */
+      async read(signal) {
+        const f = await newest(signal); if (!f) return null;
+        let data = {};
+        try { data = JSON.parse(await c.read(f.fileId, signal)) || {}; } catch (e) { if (e instanceof DriveError) throw e; }
+        return Object.assign(f, { data });
+      },
+      async write(data, updatedAt, fileId, signal) {
+        const props = { bs: "settings", updatedAt: String(updatedAt) }, body = JSON.stringify(data);
+        if (fileId) {
+          try { const r = await c.update(fileId, props, body, signal); return { fileId: r.id, updatedAt }; }
+          catch (e) { if (e.status !== 404) throw e; }
+        }
+        const r = await c.create(NAME, props, body, signal);
+        return { fileId: r.id, updatedAt };
+      }
+    };
+  }
+
+  root.BenchDrive = { driveBackend, backups, settings, createClient, DriveError };
 })(typeof window !== "undefined" ? window : globalThis);

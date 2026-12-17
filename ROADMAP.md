@@ -7,9 +7,18 @@
 - [x] Sign in with Google: native Credential Manager plugin in the APK; Supabase OAuth redirect + Google Identity Services on the website
 - [x] Sync and backup screen: Autostart, status line, Synchronize now with progress and Cancel, Auto Backup (daily, keep 14), Create / Import / Save / Restore / Delete backups
 - [x] Preferences sync through Supabase `user_settings`; email-code sign-in kept for the account
-- [ ] **2.7.0 attachments**: original scanned PDF/photo kept with imported protocols; gel and plate photos on steps; File synchronization Full / Partial (pinned protocols) / Manual; Wi-Fi only (APK)
+- [x] **2.7.0**: AI provider, key, model and base URL sync through the same Drive folder (Settings switch)
+- [ ] **Attachments (2.11.0)**: original scanned PDF/photo kept with imported protocols; gel and plate photos on steps; File synchronization Full / Partial (pinned protocols) / Manual; Wi-Fi only (APK)
 - [ ] Publish the Google consent screen (removes the 7-day re-sign-in of Testing mode)
 - [ ] Custom SMTP for email-code sign-in outside the Supabase organisation
+
+## Design and tools (2.7.0 → 2.11.0)
+- [x] **2.7.0**: new bottom bar with last-used tool; ✦ Ask in every header; ⇄ tool switcher and ⋮ menus with tool guides; Light/Dark (black and grey)/Auto; haptics, sound preview, vibration; glove-sized controls and steppers; Home and Tools redesign; Bin with Undo; new-protocol sheet with icon and colour; materials with catalogue no., location and per-sample scaling; quick timer chips; swipe in run mode; Protocol complete screen and run records with PDF export; run banner
+- [ ] 2.7.x: account sheet (display name, sign out everywhere, delete account), named samples and staggered timers in runs
+- [ ] **2.8.0** calculators: dilution, molarity, master mix, medium builder, equations with solve-for, unit converter (hints as "e.g.", honest significant figures)
+- [ ] **2.9.0** counting: calibration curves (linear, 4PL), cell / blood / colony counters, multi-counter, camera
+- [ ] **2.10.0** calendar, cell culture, plate labelling with auto-label, library fixes
+- [ ] **2.11.0** gel annotator, image measurer, attachments synced to Drive
 
 ## Ideas for biotech and life-science students
 - [ ] 4-parameter logistic (4PL) curves for ELISA, plus IC50/EC50 dose–response fits
@@ -23,6 +32,6 @@
 - [ ] Reagent and stock inventory with opened/expiry dates and low-stock reminders
 - [ ] Freezer box map (−20 / −80 °C) linked to samples
 - [ ] Biosafety and chemical hazard notes (GHS) on materials
-- [ ] Lab notebook export: protocol + run log + data + charts as one dated PDF
+- [ ] Lab notebook export: protocol + run log + data + charts as one dated PDF (protocol and run-record PDFs done in 2.7.0)
 - [ ] Figure export at journal settings (300 dpi, font sizes, colour-blind-safe palette)
 - [ ] Exam mode: flashcards generated from your protocols and notes
