@@ -1,0 +1,13 @@
+{
+  "appId": "com.benchside.app",
+  "appName": "Benchside",
+  "webDir": "docs",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#A9660F"
+    }
+  }
+}
