@@ -86,12 +86,12 @@ jobs:
             "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD \
               --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
               --v4-signing-enabled false \
-              --out "dist/Benchside-$VERSION-build$BUILD_NUMBER.apk" aligned.apk
-            "$BT/apksigner" verify "dist/Benchside-$VERSION-build$BUILD_NUMBER.apk"
+              --out "dist/BenchSide-$VERSION-build$BUILD_NUMBER.apk" aligned.apk
+            "$BT/apksigner" verify "dist/BenchSide-$VERSION-build$BUILD_NUMBER.apk"
             rm -f release.jks aligned.apk
             echo "SIGNED=true" >> "$GITHUB_ENV"
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Benchside-$VERSION-build$BUILD_NUMBER-debug.apk"
+            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/BenchSide-$VERSION-build$BUILD_NUMBER-debug.apk"
             echo "::warning::No release key configured, so this is a debug build and no Release is published. See README > Android app > Signing."
           fi
           ls -la dist
@@ -106,7 +106,7 @@ jobs:
         if: env.SIGNED == 'true'
         run: |
           {
-            echo "Benchside $VERSION, build $BUILD_NUMBER."
+            echo "BenchSide $VERSION, build $BUILD_NUMBER."
             echo
             echo "**Install or update:** download the .apk below on your phone and open it. Your data is kept."
             echo
@@ -120,7 +120,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
-          name: Benchside ${{ env.VERSION }} (build ${{ github.run_number }})
+          name: BenchSide ${{ env.VERSION }} (build ${{ github.run_number }})
           body_path: release-notes.md
           files: dist/*.apk
           make_latest: true

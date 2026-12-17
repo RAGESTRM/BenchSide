@@ -1,4 +1,4 @@
-# Benchside
+# BenchSide
 
 **A phone-first lab companion for the bench.** Run protocols with step timers, scan a printed protocol into the app with AI, do bench math, turn raw data into a table and a first graph in seconds, and ask an AI assistant that can actually calculate, read your data and write protocols into the app.
 
@@ -6,7 +6,7 @@
 [![Android APK](https://github.com/YOUR-USERNAME/benchside/actions/workflows/android.yml/badge.svg)](https://github.com/YOUR-USERNAME/benchside/actions/workflows/android.yml)
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://YOUR-APP.streamlit.app)
 
-![Benchside on a phone: protocol timers, data and chart, scientific calculator](screenshots/overview.png)
+![BenchSide on a phone: protocol timers, data and chart, scientific calculator](screenshots/overview.png)
 
 > Replace `YOUR-USERNAME` and `YOUR-APP` above after you publish.
 
@@ -183,7 +183,7 @@ More student-focused tools and attachment sync are tracked in [ROADMAP.md](ROADM
 
 ## Privacy and data
 
-- Protocols, tables, plate maps, chat history and settings live in **local storage on your device**. There is no Benchside server or account.
+- Protocols, tables, plate maps, chat history and settings live in **local storage on your device**. There is no BenchSide server or account.
 - AI requests go **directly** from your device to the provider you choose. On Streamlit, the Scan page sends files from the Streamlit server to Anthropic.
 - Clearing site data or uninstalling the app erases everything, so **export backups**.
 

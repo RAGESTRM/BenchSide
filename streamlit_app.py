@@ -1,4 +1,4 @@
-"""Benchside on Streamlit.
+"""BenchSide on Streamlit.
 
 Run locally:   streamlit run streamlit_app.py
 Deploy:        Streamlit Community Cloud, main file = streamlit_app.py
@@ -11,7 +11,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 
 st.set_page_config(
-    page_title="Benchside",
+    page_title="BenchSide",
     page_icon=str(ROOT / "docs" / "icons" / "icon-192.png"),
     layout="wide",
     initial_sidebar_state="collapsed",

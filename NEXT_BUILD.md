@@ -5,7 +5,7 @@ the rest is the to-do for the next build, taken from the Lab Laps screen recordi
 (17 Dec 2026, 38 s: Molarity, Dilution, Tools, Protocol edit, Calculator, Custom equation)
 and the side-by-side Molarity screenshots.
 
-Keep Benchside's own look while borrowing these patterns: no purple, no Lab Laps artwork.
+Keep BenchSide's own look while borrowing these patterns: no purple, no Lab Laps artwork.
 
 ## Done in this branch
 
@@ -17,14 +17,16 @@ Keep Benchside's own look while borrowing these patterns: no purple, no Lab Laps
   - These effects come from a small native plugin, `scripts/android/java/BenchHapticsPlugin.java`, which `patch_android.py` registers in MainActivity. Phones older than Android 10 get a 10 ms or 30 ms one-shot vibration instead.
   - Cause of the old bug: `@capacitor/haptics` "LIGHT" is a 50 ms buzz at about 43% strength (amplitude 110 of 255), which feels mushy and is easy to miss.
   - **Check on the phone:** taps, scrolling over buttons, long press, holding a stepper, and the Settings switch.
-- **New logo.**
-  - `assets/logo-source.png` is the user's artwork. `scripts/make_icons.py` builds every icon from it: the launcher icon, the adaptive icon foreground and background, the splash screens, the PWA icons, the favicon, and the header mark (`docs/js/brand.js`).
-  - The manifest colours are now the logo navy, #01133A.
+- **New logo, in amber.**
+  - `assets/logo-source.png` is the user's artwork. `scripts/make_icons.py` redraws it in cream on the app's amber (#A9660F) and builds every icon from it: the launcher icon, the adaptive icon foreground and background, the splash screens, the PWA icons, the favicon, and the header mark (`docs/js/brand.js`).
+  - The manifest colours are amber.
   - **Check on the phone:** the launcher icon in round and squircle masks, and the splash screen.
-  - **Decision needed:** the logo spells it "BenchSide"; the app name and UI still say "Benchside".
-  - **Decision needed:** should navy become the app's main brand colour? The amber accent is unchanged for now.
+- **Renamed to BenchSide** in every visible place: the app and launcher name, the page title, the header, Settings, Sync, PDFs, the assistant's prompt, Streamlit, the README, and the APK and Release names.
+  - Internal names are unchanged (app id `com.benchside.app`, `benchside.*` storage keys, the Drive folder, the repo), so saved data, sync and updates carry on.
+  - The in-app update check accepts any `.apk` name, so the renamed download is still found.
+  - **Manual step:** the name on Google's sign-in consent screen is set in Google Cloud Console (OAuth consent screen > App name); change it there to match.
 
-## UI elements to rebuild (Lab Laps pattern → Benchside version)
+## UI elements to rebuild (Lab Laps pattern → BenchSide version)
 
 1. **One page per calculator, with a mode switch inside it.**
    - The sideways chip row (Scientific · C₁V₁ · Serial · Molarity …) goes away; the ⇄ switcher moves between calculators.

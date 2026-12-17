@@ -1,3 +1,3 @@
-"""Benchside: Streamlit host and AI protocol scanner for the Benchside web app."""
+"""BenchSide: Streamlit host and AI protocol scanner for the BenchSide web app."""
 
 __version__ = "2.7.0"
