@@ -11,21 +11,19 @@ BenchSide is a phone-first lab companion for the bench.
 
 | Section | What it does |
 |---|---|
-| **Home** | Search, runs in progress, recent protocols and quick tools. |
-| **Protocols** | Colour-coded steps with titles, groups, to-dos, tables, links and timers, plus a step-by-step run mode. |
-| **Timer** | Named timers, stopwatch and alarms. |
+| **Layout** | Bottom bar: Home, Protocols, Tools, your last-used tool and Settings. ✦ Ask in every header; ⇄ switches tools; ⋮ holds the tool guide, sharing and delete. Light, dark or auto theme; large, glove-friendly controls. |
+| **Home** | Search, what's running now, recent projects, tools and protocols. |
+| **Protocols** | Colour-coded steps with groups, to-dos, tables, links and timers; materials that scale with the sample count; step-by-step run mode; run records exported as PDF or CSV; a Bin with Undo. |
 | **Scan protocol** | Claude reads a PDF, photo or pasted text and turns it into steps, materials and timers. |
-| **Calculate** | Scientific calculator plus C₁V₁, serial dilutions, molarity, buffers, master mix, rpm ↔ × g, A260, units. |
-| **Data** | Paste or upload CSV/Excel: editable table, summary stats, automatic first chart, replicate error bars, and Describe & plot with AI. |
-| **Statistics** | Welch/paired t-tests and one-way ANOVA with post-hoc tests; standard curves that read unknowns back to concentration. |
-| **Run log** | Timestamped protocol runs with deviations, exportable as CSV. |
+| **Calculators** | Scientific calculator, C₁V₁, serial dilutions, molarity, buffers, master mix, rpm ↔ × g, A260 and units. |
+| **Data** | Paste or upload CSV/Excel: editable table, summary stats, automatic first chart, error bars, t-tests, ANOVA and standard curves. |
+| **Tools** | Timers and alarms, colony and cell counters, 6- to 384-well plate maps, tally counters, custom equations and notes. |
+| **Library** | Amino acids, codon table, ladders and gel sizing, periodic table and molar mass, primer and protein tools. |
 | **Ask** | An AI assistant (your own API key) that calculates exactly, reads your protocols and tables, and can create new ones. |
-| **Tools** | Colony counter with CFU/mL, hemocytometer cell counter, 6- to 384-well plate maps, counters, custom equations, notes. |
-| **Library** | Amino acids, codon table, ladders and gel sizing, periodic table and molar mass, primer and protein sequence tools. |
 
 #### Where your data lives
-Protocols, tables, plate maps, chat history and settings are stored in **your browser** (localStorage) on the device you use.
-Files you scan on the Scan page go to the Anthropic API; the Ask tab sends messages straight from your browser to the AI provider you choose.
+On Streamlit, protocols, tables, plate maps, chat history and settings stay in **your browser** (localStorage). Google Drive sync runs on the website and the Android app.
+Files you scan on the Scan page go to the Anthropic API; Ask sends messages straight from your browser to the AI provider you choose.
 Use **Settings → Export backup** to save or restore your data.
 
 #### Limits worth knowing

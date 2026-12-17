@@ -76,7 +76,7 @@ The static app alone runs without Python: `python -m http.server 8000 --director
    ```
 5. Deploy. The app has three pages: **Bench** (the full app), **Scan protocol** (server-side AI scan) and **About**.
 
-Without secrets, the Scan page asks each visitor for their own key. The **Ask** tab always uses a key saved on the visitor's own device (Settings).
+Without secrets, the Scan page asks each visitor for their own key. **Ask** (the ✦ button in every header) always uses the key the visitor saved in Settings.
 
 ## Publish on GitHub Pages
 
@@ -129,7 +129,7 @@ The app is HTML/JS, so Capacitor wraps it **as it is** into a native Android she
 
 ## AI setup
 
-Open **Settings** (gear icon) and choose a provider:
+Open **Settings** (last tab of the bottom bar) and choose a provider:
 
 | Provider | Model field | Notes |
 |---|---|---|
@@ -158,8 +158,9 @@ Optional, under **Settings → Sync, backup & restore**.
 | Where | What |
 |---|---|
 | **Your own Google Drive**, hidden app folder (`drive.appdata` scope) | Protocols, runs, tables, plate maps, notes, counters, equations (one small JSON file each) and backups |
-| **Supabase** (project `ubtyixmazuaojujnoort`) | Account (email, sign-in times) and harmless preferences: alert sound, sort order, calculator tab, sync switches |
-| **Each device only** | AI keys, chat history, running timers |
+| **Your own Google Drive**, same hidden folder | AI provider, API key, model and base URL (one `settings.json`), so you type them once. Turn off **Settings → Sync AI settings across my devices** to keep them on one device. |
+| **Supabase** (project `ubtyixmazuaojujnoort`) | Account (email, sign-in times) and harmless preferences: theme, haptics, alert sound, sort order, calculator tab, sync switches |
+| **Each device only** | Assistant chat history, running timers, the last-used tool |
 
 - **Sign in with Google** connects Drive and the Supabase account in one step. On the website the first sign-in is a redirect; Google's Drive permission there lasts about an hour, after which one tap on "Reconnect Google Drive" renews it. The Android app renews it silently.
 - An email code still signs in to the account (preferences only).
@@ -183,7 +184,8 @@ More student-focused tools and attachment sync are tracked in [ROADMAP.md](ROADM
 
 ## Privacy and data
 
-- Protocols, tables, plate maps, chat history and settings live in **local storage on your device**. There is no BenchSide server or account.
+- Everything lives in **local storage on your device** first. Nothing leaves it unless you sign in: then research data and AI settings go to a hidden folder in **your own Google Drive**, and only your email and app preferences go to the optional Supabase account. No ads, analytics or tracking.
+- Deleted items wait in the **Bin** for 30 days, then are removed on every synced device.
 - AI requests go **directly** from your device to the provider you choose. On Streamlit, the Scan page sends files from the Streamlit server to Anthropic.
 - Clearing site data or uninstalling the app erases everything, so **export backups**.
 

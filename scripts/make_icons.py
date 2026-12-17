@@ -14,7 +14,7 @@ the app's amber accent for each target:
 * docs/icons/mark.png          the flask mark alone on a rounded amber tile (favicon)
 * docs/js/brand.js             the same mark as a 64 px data URI for the in-app header
 
-`npx capacitor-assets generate --android` (run in CI) turns the assets/ files into
+Needs numpy and Pillow (pip install numpy pillow). `npx capacitor-assets generate --android` (run in CI) turns the assets/ files into
 Android mipmaps.
 """
 
