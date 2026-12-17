@@ -20,6 +20,7 @@
   - [ ] Calculator UI rebuilt on the Lab Laps pattern: per-tool mode segments, tappable formula row, label-left rows with one `‹ value › unit` capsule, result card with ⚙ and a missing-input hint, slide-up number / scientific keypad
   - [ ] Floating pill bottom bar; tinted tool header with rounded bottom; ⇄ popover; "What can we improve here?" on every tool
   - [ ] Motion: page push/pop slides, sliding segment pill, animated card height, keypad slide-up, press-scale on buttons; all off under reduced motion
+- [x] **2.7.2** audit fixes: numbers never hidden by ‹ › steppers, calculator chips update the header and quick tab, Bin empties after 30 days, compact sync icon, readable header titles, e.g. hints, larger tap targets, styled file pickers, codon table fits a phone, stronger amber contrast, docs corrected, wheel files removed
 - [ ] 2.7.x: account sheet (display name, sign out everywhere, delete account), named samples and staggered timers in runs
 - [ ] **2.8.0** calculators: dilution, molarity, master mix, medium builder, equations with solve-for, unit converter (hints as "e.g.", honest significant figures)
 - [ ] **2.9.0** counting: calibration curves (linear, 4PL), cell / blood / colony counters, multi-counter, camera
