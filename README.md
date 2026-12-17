@@ -149,9 +149,24 @@ Use **Test connection** to check the key, model and URL. The assistant's tools a
 
 ---
 
+## Cloud sync (Supabase)
+
+Optional. Signed-in users get the same protocols, runs, tables, plate maps, notes, counters and equations in the Android app, on GitHub Pages and on Streamlit. AI keys, chat history, timers and settings never leave the device, and nothing contacts Supabase until someone signs in. Sign-in is a 6-digit email code, which works the same inside the APK, a browser and Streamlit's iframe.
+
+One-time setup in the [Supabase dashboard](https://supabase.com/dashboard) for project `ubtyixmazuaojujnoort`:
+
+1. **SQL Editor → New query**: paste [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It is safe to run again after updates.
+2. **Authentication → Emails → Templates**: in both **Magic link** and **Confirm signup**, add the code, for example `<p>Your Benchside code: <b>{{ .Token }}</b></p>`. Without `{{ .Token }}` users get a link instead of a code.
+3. **Authentication → Emails → SMTP settings**: Supabase's built-in mailer only sends to members of your Supabase organisation, a few emails an hour. To sign in anyone else, turn on custom SMTP (Brevo and Resend both have free tiers).
+4. Optional: **Authentication → Sign In / Providers**, turn off "Allow new users to sign up" once your own account exists, and invite labmates from **Authentication → Users** instead.
+
+The keep-alive workflow (`.github/workflows/keepalive.yml`) pings the database every three days, because free projects pause after about a week of inactivity.
+
+Never put the `secret` / `service_role` key or the database password in this repo or the app: the publishable key plus row-level security is all the app needs.
+
 ## Roadmap
 
-Sync between the Android app and the web (Google Drive preferred, Supabase parked) and more student-focused tools are tracked in [ROADMAP.md](ROADMAP.md).
+More student-focused tools, and a possible Google Drive backend, are tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Privacy and data
 
@@ -184,7 +199,7 @@ benchside/
 ├── app_pages/               # Bench (embedded app), Scan protocol, About
 ├── benchside/               # Python: embed.py (prepares the HTML for Streamlit), scanner.py (Claude API scan)
 ├── assets/                  # Android icon and splash sources
-├── supabase/schema.sql      # parked sync backend (see ROADMAP.md)
+├── supabase/schema.sql      # sync table, row-level security, newest-edit-wins trigger
 ├── capacitor.config.json, package.json
 ├── scripts/                 # check_js.py, android/patch_android.py
 ├── tests/                   # pytest + node:test suites
