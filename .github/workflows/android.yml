@@ -1,7 +1,8 @@
 name: Android APK
 
 # Builds an installable APK from docs/ with Capacitor.
-# Download it from the run's "Artifacts" section (or from a Release when you push a v* tag).
+# Every signed build on main is also published as a GitHub Release, which the
+# app's update checker (and Obtainium, if you use it) watches for new versions.
 on:
   workflow_dispatch:
   push:
@@ -17,7 +18,11 @@ on:
       - ".github/workflows/android.yml"
 
 permissions:
-  contents: write # only used to attach the APK to a Release on v* tags
+  contents: write # to publish the APK as a GitHub Release
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   apk:
@@ -27,15 +32,16 @@ jobs:
       KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -48,11 +54,19 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
+      - name: Stamp the build number into the app
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # The in-app update checker compares this build number with the latest Release.
+          printf '{"version":"%s","build":%s,"repo":"%s","commit":"%s","builtAt":"%s"}\n' \
+            "$VERSION" "$BUILD_NUMBER" "${{ github.repository }}" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%MZ)" > docs/build.json
+          cat docs/build.json
+
       - name: Generate the Android project
         run: |
           npx cap add android
-          VERSION=$(node -p "require('./package.json').version")
-          python3 scripts/android/patch_android.py android --version-code "${{ github.run_number }}" --version-name "$VERSION"
+          python3 scripts/android/patch_android.py android --version-code "$BUILD_NUMBER" --version-name "$VERSION"
           npx capacitor-assets generate --android
           npx cap sync android
 
@@ -64,7 +78,6 @@ jobs:
 
       - name: Sign (when a release key is configured) or keep the debug build
         run: |
-          VERSION=$(node -p "require('./package.json').version")
           mkdir -p dist
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release.jks
@@ -72,23 +85,42 @@ jobs:
             "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
             "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD \
               --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
-              --out "dist/benchside-$VERSION.apk" aligned.apk
-            "$BT/apksigner" verify "dist/benchside-$VERSION.apk"
+              --v4-signing-enabled false \
+              --out "dist/Benchside-$VERSION-build$BUILD_NUMBER.apk" aligned.apk
+            "$BT/apksigner" verify "dist/Benchside-$VERSION-build$BUILD_NUMBER.apk"
             rm -f release.jks aligned.apk
+            echo "SIGNED=true" >> "$GITHUB_ENV"
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/benchside-$VERSION-debug.apk"
-            echo "::warning::No release key configured, so this is a debug build. See README > Android app > Signing."
+            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Benchside-$VERSION-build$BUILD_NUMBER-debug.apk"
+            echo "::warning::No release key configured, so this is a debug build and no Release is published. See README > Android app > Signing."
           fi
           ls -la dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: benchside-apk
           path: dist/*.apk
           if-no-files-found: error
 
-      - name: Attach to Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Release notes
+        if: env.SIGNED == 'true'
+        run: |
+          {
+            echo "Benchside $VERSION, build $BUILD_NUMBER."
+            echo
+            echo "**Install or update:** download the .apk below on your phone and open it. Your data is kept."
+            echo
+            echo "### Changes"
+            git log -1 --pretty=format:'- %s' "$GITHUB_SHA"
+            echo
+          } > release-notes.md
+
+      - name: Publish the Release (signed builds only)
+        if: env.SIGNED == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Benchside ${{ env.VERSION }} (build ${{ github.run_number }})
+          body_path: release-notes.md
           files: dist/*.apk
+          make_latest: true
