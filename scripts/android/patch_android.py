@@ -6,6 +6,8 @@ Usage: python scripts/android/patch_android.py android [--version-code N] [--ver
   (Play Store policy restricts this permission to alarm/clock apps; this app is
   sideloaded, so it applies. Remove it before any Play Store release.)
 * Sets versionCode / versionName so each build installs as an update.
+* Adds the BenchHaptics plugin (scripts/android/java/BenchHapticsPlugin.java) and
+  registers it in MainActivity, for crisp tap / long-press haptics.
 """
 
 from __future__ import annotations
@@ -18,7 +20,35 @@ from pathlib import Path
 EXTRA_PERMISSIONS = [
     "android.permission.USE_EXACT_ALARM",
     "android.permission.POST_NOTIFICATIONS",
+    "android.permission.VIBRATE",
 ]
+PLUGIN_SRC = Path(__file__).resolve().parent / "java" / "BenchHapticsPlugin.java"
+MAIN_ACTIVITY = """package {pkg};
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {{
+    @Override
+    public void onCreate(Bundle savedInstanceState) {{
+        registerPlugin(BenchHapticsPlugin.class);
+        super.onCreate(savedInstanceState);
+    }}
+}}
+"""
+
+
+def install_plugins(app_dir: Path) -> Path:
+    """Copy the local plugin next to MainActivity and register it there."""
+    mains = list((app_dir / "src" / "main" / "java").rglob("MainActivity.java"))
+    if len(mains) != 1:
+        raise ValueError(f"expected one MainActivity.java, found {len(mains)}")
+    main = mains[0]
+    pkg = re.search(r"^package\s+([\w.]+);", main.read_text(encoding="utf-8"), re.M).group(1)
+    plugin = PLUGIN_SRC.read_text(encoding="utf-8").replace("package com.benchside.app;", f"package {pkg};", 1)
+    (main.parent / "BenchHapticsPlugin.java").write_text(plugin, encoding="utf-8")
+    main.write_text(MAIN_ACTIVITY.format(pkg=pkg), encoding="utf-8")
+    return main
 
 
 def patch_manifest(text: str) -> str:
@@ -57,7 +87,8 @@ def main(argv: list[str] | None = None) -> int:
     gradle.write_text(
         patch_gradle(gradle.read_text(encoding="utf-8"), args.version_code, args.version_name), encoding="utf-8"
     )
-    print(f"Patched {manifest} and {gradle}")
+    main = install_plugins(args.android_dir / "app")
+    print(f"Patched {manifest}, {gradle} and {main}")
     return 0
 
 
