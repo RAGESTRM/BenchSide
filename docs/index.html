@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Benchside</title>
 <meta name="description" content="Benchside: a phone-first lab companion with protocol timers, bench calculators, colony and cell counters, and plate maps.">
-<meta name="theme-color" content="#F2F4F3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F4F3">
 <!--BENCHSIDE:PWA-->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -34,16 +33,14 @@ img{max-width:100%}
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --r:16px; --nav-h:68px;
+  --r:16px; --nav-h:76px; --tap:56px;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0E1412; --surface:#161F1D; --surface-2:#1E2926; --ink:#E5ECE9; --muted:#93A29C; --line:#2B3936;
-  --accent:#E2A048; --accent-ink:#1A1206; --accent-soft:#3A2B15; --live:#5CBF89; --dead:#E57272; --info:#73A9D8; --warn-soft:#33281A;
-  color-scheme:dark } }
+/* Light is the default. Dark is neutral black and grey (no green tint); "Auto" follows the phone (set by the boot script). */
 :root[data-theme="dark"]{
-  --bg:#0E1412; --surface:#161F1D; --surface-2:#1E2926; --ink:#E5ECE9; --muted:#93A29C; --line:#2B3936;
-  --accent:#E2A048; --accent-ink:#1A1206; --accent-soft:#3A2B15; --live:#5CBF89; --dead:#E57272; --info:#73A9D8; --warn-soft:#33281A;
+  --bg:#0A0A0A; --surface:#161616; --surface-2:#222222; --ink:#EDEDED; --muted:#A3A3A3; --line:#303030;
+  --accent:#E2A048; --accent-ink:#1A1206; --accent-soft:#2E2416; --live:#5CBF89; --dead:#EF7B7B; --info:#7EB3E0; --warn-soft:#2A2218;
   color-scheme:dark }
+:root[data-theme="light"]{ color-scheme:light }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
@@ -341,21 +338,153 @@ nav.tabs a{position:relative}
 nav.tabs a svg{padding:4px 14px;box-sizing:content-box;border-radius:12px}
 nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 @media (max-width:380px){ .grid3{grid-template-columns:1fr 1fr} }
+/* ===== 2.7: glove-sized controls. Every tappable thing is at least ~48 px, main actions 56 px. ===== */
+body{font-size:16px}
+.btn{min-height:52px;padding:12px 18px;font-size:15px;border-radius:14px}
+.btn.sm{min-height:46px;padding:9px 14px;font-size:14px}
+.iconbtn{width:48px;height:48px;border-radius:14px;font-size:19px}
+.chip{min-height:44px;padding:9px 16px;font-size:14px}
+input[type=text],input[type=number],input[type=email],input[type=search],input[type=password],input[type=time],input:not([type]),select{min-height:52px;font-size:16px;border-radius:12px;padding:11px 12px}
+textarea{font-size:16px;border-radius:12px}
+input[type=number]{font-size:16px}
+input[type=checkbox]:not(.switch){width:26px;height:26px;accent-color:var(--live);flex:0 0 auto}
+.mat,.todo{min-height:48px;align-items:center}
+.mat input[type=checkbox],.todo input{width:28px;height:28px;margin-top:0}
+input.switch{width:60px;height:36px}
+input.switch::after{width:28px;height:28px;top:4px;left:4px}
+input.switch:checked::after{left:28px}
+.seg button{min-height:46px;font-size:15px}
+.key{min-height:56px;font-size:19px}
+.stepnum{width:40px;height:40px;font-size:15px}
+.swatch{width:40px;height:40px}
+.emojis button{width:48px;height:48px;font-size:22px}
+.wheel div{height:48px;line-height:48px}
+.linkchip{min-height:44px;padding:9px 14px;font-size:14px}
+.runchip{min-height:40px;padding:7px 14px}
+.timer{padding:8px 8px 8px 14px}
+.timer .tv{font-size:20px}
+label.row.small{min-height:48px}
+::placeholder{color:var(--muted);opacity:.75;font-style:italic}
+.tile b,.pcard2 h2{overflow-wrap:anywhere}
+/* header: brand or tool switcher on the left, sync label, Ask button */
+header.top .wrap:first-child{padding-block:8px}
+.hdrtitle{font-family:var(--f-display);font-weight:700;font-size:19px;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.hdrtitle .hic{width:26px;height:26px;color:var(--c,var(--accent));flex:0 0 auto}
+.hdrtitle .hic svg{width:26px;height:26px}
+header.top.tinted{background:color-mix(in srgb,var(--c) 12%,var(--bg));border-bottom-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.iconbtn svg{width:22px;height:22px}
+.askbtn{color:var(--accent)}
+/* bottom bar: Home | Protocols | Tools | last tool | Settings */
+nav.tabs a{font-size:12px;min-width:0}
+nav.tabs a span.lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+nav.tabs a .qdot{position:absolute;top:8px;right:calc(50% - 22px);width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 2px var(--surface)}
+nav.tabs a[data-tab="quick"] svg{color:var(--c,currentColor)}
+/* bottom sheets: tool switcher, ⋮ menus, guides, create forms */
+.sheetbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadein .15s}
+.sheet{width:100%;max-width:720px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:slideup .18s ease-out}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
+.sheet h2{font-size:21px}
+@keyframes slideup{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.menu{display:flex;flex-direction:column}
+.menu button,.menu a{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-decoration:none;font:inherit;font-size:16px;text-align:left;width:100%}
+.menu button:last-child,.menu a:last-child{border-bottom:0}
+.menu .mi{width:26px;text-align:center;font-size:20px;flex:0 0 auto;color:var(--muted)}
+.menu .mi svg{width:22px;height:22px}
+.menu .danger{color:var(--dead)}
+.menu .danger .mi{color:var(--dead)}
+.switchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.switchgrid a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border-radius:16px;text-align:center;font-size:13px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;
+  background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.switchgrid a svg{width:26px;height:26px;color:var(--c)}
+.switchgrid a[aria-current="page"]{border-color:var(--ink)}
+details.faq{border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--surface)}
+details.faq>summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;cursor:pointer;list-style:none}
+details.faq>summary::-webkit-details-marker{display:none}
+details.faq>summary::after{content:"⌄";font-size:20px;color:var(--muted)}
+details.faq[open]>summary::after{content:"⌃"}
+details.faq p{margin:0 0 14px;color:var(--muted);font-size:15px}
+/* number steppers ‹ value › (added to number inputs automatically) */
+.stepper{display:flex;align-items:stretch;gap:0;min-width:0;width:100%}
+.stepper input{border-radius:0;text-align:center;min-width:0;flex:1 1 auto;border-left:0;border-right:0}
+.stepper button{flex:0 0 46px;min-height:52px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:22px;font-weight:600;padding:0;line-height:1}
+.stepper button:first-child{border-radius:12px 0 0 12px}
+.stepper button:last-child{border-radius:0 12px 12px 0}
+.stepper button:active{background:var(--accent-soft)}
+.stepper:focus-within button{border-color:var(--accent)}
+/* Home 2.7 */
+.nowcard{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;text-decoration:none;color:inherit;min-height:64px;
+  background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,var(--accent)) 45%,transparent)}
+.nowcard .grow{min-width:0}
+.nowcard b{display:block;overflow-wrap:anywhere}
+.nowcard .tbig2{font-family:var(--f-mono);font-size:22px;font-variant-numeric:tabular-nums}
+.recent{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.recent a{flex:0 0 132px;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:inherit;text-decoration:none;min-width:0}
+.recent .thumb{height:64px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--surface-2));color:var(--c);font-size:28px;overflow:hidden}
+.recent .thumb svg{width:30px;height:30px}
+.recent b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.recent .small{color:var(--muted);font-size:12px}
+.minimap{display:grid;gap:2px;padding:6px;width:100%}
+.minimap i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+/* Tools page tabs */
+.toolsec{display:flex;flex-direction:column;gap:10px}
+.toolsec h3{margin:6px 2px 0;font-family:var(--f-display);font-size:16px;color:var(--muted);font-weight:600}
+.badge{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 6px;background:var(--accent);color:var(--accent-ink);align-self:flex-start}
+.tile{position:relative}
+.tile .badge{position:absolute;top:10px;right:10px}
+.setrow{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 0;border-bottom:1px solid var(--line)}
+.setrow:last-of-type{border-bottom:0}
+.setrow b{display:block;font-weight:600}
+.setrow .small{display:block;margin-top:2px}
+.seg[role=radiogroup] button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.hdrleft{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.hdrleft .brand{min-width:0}
+header.top .sync{margin-left:0;white-space:nowrap}
+header.top.sub .sync{display:none}
+@media (min-width:600px){ header.top.sub .sync{display:inline} }
+#runBanner{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 8px);z-index:24;pointer-events:none}
+#runBanner a{pointer-events:auto;max-width:696px;margin:0 auto;width:calc(100% - 24px);display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px 8px 16px;border-radius:16px;text-decoration:none;color:var(--ink);
+  background:color-mix(in srgb,var(--c,var(--accent)) 22%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,var(--accent)) 55%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#runBanner b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.hasrun main{padding-bottom:calc(var(--nav-h) + 96px)}
+/* bin */
+.binrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.binrow:last-child{border-bottom:0}
+.binbtn{position:relative}
+.binbtn .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--dead);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+/* run mode 2.7 */
+.samplerow{display:flex;align-items:center;gap:8px}
+.runfinish .stat b{font-size:20px}
+.toast .undo{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.toast button{min-height:44px;padding:8px 14px}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.6.1";</script>
+<script>window.BENCHSIDE_VERSION = "2.7.0";
+/* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
+(function () {
+  var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function apply() {
+    var t = "light"; try { t = JSON.parse(localStorage.getItem("benchside.theme")) || "light"; } catch (e) {}
+    var dark = t === "dark" || (t === "auto" && mq && mq.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0A0A0A" : "#F2F4F3");
+  }
+  window.applyTheme = apply; apply();
+  if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+})();</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/drive.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="var(--accent)"/><circle cx="9" cy="10" r="1.6" fill="var(--accent)" stroke="none"/><circle cx="14.5" cy="8.5" r="1.1" fill="var(--accent)" stroke="none"/><circle cx="13" cy="14.5" r="1.8" fill="var(--accent)" stroke="none"/><circle cx="8" cy="15" r="1" fill="var(--accent)" stroke="none"/></svg>Benchside</div>
+<header class="top" id="top">
+  <div class="wrap" id="hdr">
+    <div id="hdrLeft" class="hdrleft"></div>
     <span class="sync" id="sync">on this device</span>
-    <a class="iconbtn" href="#settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    <a class="iconbtn askbtn" id="hdrAsk" href="#ask" aria-label="Ask the assistant" title="Ask the assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></a>
+    <button class="iconbtn" id="hdrMenu" type="button" aria-label="More options" title="More options" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
   <div class="wrap"><div class="runbar" id="runbar"></div></div>
   <div class="wrap"><div id="updateBar"></div></div>
@@ -364,13 +493,14 @@ nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 <main class="wrap" id="main"></main>
 
 <nav class="tabs" aria-label="Sections"><div class="in">
-  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
-  <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Protocols</a>
-  <a href="#timer" data-tab="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18.5 6.5l1.5-1.5"/></svg>Timer</a>
-  <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>Tools</a>
-  <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke-linecap="round"/></svg>Ask</a>
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span class="lbl">Home</span></a>
+  <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="lbl">Protocols</span></a>
+  <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span class="lbl">Tools</span></a>
+  <a href="#timer" data-tab="quick" id="quickTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18.5 6.5l1.5-1.5"/></svg><span class="lbl">Timer</span></a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></a>
 </div></nav>
 
+<div id="runBanner"></div>
 <div id="toastHost"></div>
 
 <script>
@@ -433,7 +563,7 @@ const Store = {
   items: {}, col: null, pending: {}, writing: {}, subs: new Set(),
   loadLocal() { try { this.items = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { this.items = {}; } },
   saveLocal() { try { localStorage.setItem(LS, JSON.stringify(this.items)); } catch {} },
-  list(kind) { return Object.values(this.items).filter(i => i && i.kind === kind).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
+  list(kind) { return Object.values(this.items).filter(i => i && i.kind === kind && !i.binnedAt).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
   get(id) { return this.items[id]; },
   put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); Drive.touch(item.id); if (!quiet) this.emit(); },
   remove(id) { const kind = this.items[id] && this.items[id].kind; delete this.items[id]; Drive.removed(id, kind); this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
@@ -504,11 +634,14 @@ function beep(times = 3) {
   } catch {}
 }
 let alarmLoop = null;
-function toast(msg, action) {
+let toastTimer = null;
+// toast(msg) auto-hides; toast(msg, "Dismiss") stays until tapped; toast(msg, "Undo", fn) runs fn on tap and hides after 7 s.
+function toast(msg, action, fn) {
   const host = $("#toastHost");
-  host.innerHTML = `<div class="toast" role="status"><div class="grow">${esc(msg)}</div><button type="button" id="toastBtn">${esc(action || "OK")}</button></div>`;
-  $("#toastBtn").onclick = () => { host.innerHTML = ""; clearInterval(alarmLoop); alarmLoop = null; };
-  if (!action) setTimeout(() => { if ($("#toastBtn") && !alarmLoop) host.innerHTML = ""; }, 4500);
+  host.innerHTML = `<div class="toast" role="status"><div class="grow">${esc(msg)}</div><button type="button" id="toastBtn" class="${fn ? "undo" : ""}">${esc(action || "OK")}</button></div>`;
+  $("#toastBtn").onclick = () => { host.innerHTML = ""; clearInterval(alarmLoop); alarmLoop = null; if (fn) fn(); };
+  clearTimeout(toastTimer);
+  if (!action || fn) toastTimer = setTimeout(() => { if ($("#toastBtn") && !alarmLoop) host.innerHTML = ""; }, fn ? 7000 : 4500);
 }
 function alarm(msg) {
   const a = alertPrefs();
@@ -532,6 +665,7 @@ const LIBS = Object.assign({
   pdf: "vendor/pdf.min.js",
   pdfWorker: "vendor/pdf.worker.min.js",
   supabase: "vendor/supabase.js",
+  jspdf: "vendor/jspdf.umd.min.js",
   xlsx: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
 }, window.BENCHSIDE_LIBS || {});
 const libCache = {};
@@ -646,11 +780,15 @@ function render() {
   if (r.startsWith("pl-")) { state.plateId = r.slice(3); location.replace("#plates"); return; }
   if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; location.replace("#lib-ptable"); return; }
   if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
-  const TAB_OF = { sync: "", scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", calc: "tools", data: "tools", seq: "tools", counter: "tools", eq: "tools", notes: "tools", settings: "", search: "home" };
-  const tab = r.startsWith("p-") || r.startsWith("run-") ? "protocols" : /^(calc-|lib-|note-)/.test(r) ? "tools" : (r in TAB_OF ? TAB_OF[r] : r);
+  const tool = toolForRoute(r);
+  if (tool) rememberQuick(tool, r);
+  const TAB_OF = { sync: "settings", scan: "protocols", bin: "protocols", ask: "tools", search: "home" };
+  const tab = tool ? "quick" : r.startsWith("p-") || r.startsWith("run-") || r.startsWith("rec-") ? "protocols" : (r in TAB_OF ? TAB_OF[r] : r);
+  paintQuickTab();
   $$("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
+  closeSheet();
   const main = $("#main");
-  main.onclick = main.oninput = main.onchange = null;
+  main.onclick = main.oninput = main.onchange = main.ontouchstart = main.ontouchend = null;
   if (r.startsWith("p-")) renderProtocol(r.slice(2));
   else if (r.startsWith("run-")) renderRunMode(r.slice(4));
   else if (r === "scan") renderScan();
@@ -675,7 +813,10 @@ function render() {
   else if (r === "tools") renderTools();
   else if (r === "settings") { renderSettings(); paintSettingsSyncLink(); }
   else if (r === "sync") renderSyncPage();
+  else if (r === "bin") renderBin();
+  else if (r.startsWith("rec-")) renderRunRecord(r.slice(4));
   else renderHome();
+  paintHeader(r, tool);
   renderRunbar();
 }
 window.addEventListener("hashchange", () => { if (state.editing && route() !== "p-" + state.editing) state.editing = null; render(); window.scrollTo(0, 0); });
@@ -703,9 +844,10 @@ function exampleProtocol() {
     id: newId(), kind: "protocol", title: "Plasmid miniprep (spin column)", emoji: "🧬", color: "g1", createdAt: Date.now(), source: "example",
     notes: "Example protocol. Adjust buffer volumes and speeds to match your kit's handbook.",
     materials: [
-      ["Overnight E. coli culture", "1–5 mL"], ["Resuspension buffer + RNase A", "250 µL"], ["Lysis buffer (NaOH/SDS)", "250 µL"],
-      ["Neutralization buffer", "350 µL"], ["Wash buffer (ethanol added)", "750 µL"], ["Elution buffer or water", "50 µL"], ["Spin column + collection tube", "1 per prep"]
-    ].map(([name, amount]) => ({ id: newId(), name, amount, done: false })),
+      ["Overnight E. coli culture", "1–5 mL", false, "37 °C shaker"], ["Resuspension buffer + RNase A", "250 µL", true, "4 °C fridge"], ["Lysis buffer (NaOH/SDS)", "250 µL", true, "Bench"],
+      ["Neutralization buffer", "350 µL", true, "Bench"], ["Wash buffer (ethanol added)", "750 µL", true, "Bench"], ["Elution buffer or water", "50 µL", true, "Bench"], ["Spin columns + collection tubes", "1", true, "Kit box"]
+    ].map(([name, amount, perSample, loc]) => ({ id: newId(), name, amount, perSample, loc, done: false })),
+    samples: 4,
     steps: [
       S("Harvest", "Get ready", "📝", "Check the wash buffer has ethanol added and RNase A is in the resuspension buffer.", [], todo("Label 1.5 mL tubes and spin columns", "Ethanol added to wash buffer", "Pre-warm elution buffer to 50 °C (optional)")),
       S("Harvest", "Pellet cells", "🌀", "Pellet 1–5 mL culture at ≥8,000 × g for 3 min at room temperature. Discard supernatant.", [T("Pellet spin", 180)]),
@@ -758,13 +900,13 @@ function renderProtocols() {
   const running = new Set(allTimers().filter(x => x.t.state === "running").map(x => x.p.id));
   $("#main").innerHTML = `
   <div class="stack">
-    <div class="row between"><h1>Protocols</h1>
-      <div class="row"><a class="btn" href="#scan">Import</a><button class="btn primary" data-act="new">＋ New</button></div></div>
+    <div class="row between" style="flex-wrap:nowrap"><h1>Protocols</h1>
+      <div class="row" style="flex-wrap:nowrap"><a class="iconbtn binbtn" href="#bin" aria-label="Bin${binned().length ? ", " + binned().length + " items" : ""}" title="Bin">🗑${binned().length ? `<span class="cnt">${binned().length}</span>` : ""}</a><button class="btn primary" data-act="new">＋ New</button></div></div>
     ${list.length ? `<div class="row" style="flex-wrap:nowrap"><input id="pFilter" class="grow" type="search" placeholder="Filter ${list.length} protocol${list.length === 1 ? "" : "s"}" value="${esc(state.pFilter || "")}" autocomplete="off">
         <div class="seg" style="flex:0 0 140px"><button data-sort="recent" aria-pressed="${sort !== "az"}">Recent</button><button data-sort="az" aria-pressed="${sort === "az"}">A–Z</button></div></div>
       <div class="plist" id="plist">${list.map(p => protoCardHTML(p, running.has(p.id))).join("")}</div>
       <div id="pNone" class="card empty" hidden>No protocol matches that filter.</div>`
-    : `<div class="tip" style="--c:var(--g3)"><span class="ticon" style="font-size:24px">🧫</span><div class="grow"><b>No protocols yet</b><div class="small muted">Start from the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Add</button></div>
+    : `<div class="empty"><div style="font-size:44px" aria-hidden="true">📋</div><b>No protocols yet</b><div class="small muted">Create one, import one with AI, or start from the example.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="example">Use example protocol</button></div></div>
        <a class="tip" href="#scan" style="--c:var(--g2)"><span class="ticon">${ICON_SCAN}</span><div><b>Import a protocol</b><div class="small muted">From a PDF, a photo of a printed sheet, or pasted text.</div></div></a>
        <button class="tip" data-act="new" style="--c:var(--g1);font:inherit;text-align:left;width:100%"><span class="ticon" style="font-size:22px">✍️</span><div><b>Write your own</b><div class="small muted">Steps with titles, to-dos, tables, links and timers.</div></div></button>`}
     <p class="note">Timers keep counting while you switch tabs. Keep the app open and the screen awake for the alarm to sound; on Android the app also posts a notification.</p>
@@ -783,7 +925,30 @@ function renderProtocols() {
     if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
   };
 }
-function newProtocolAndEdit() { const p = blankProtocol(); Store.put(p, true); state.editing = p.id; location.hash = "p-" + p.id; }
+// "＋ New" opens a sheet: name, icon and colour first, then the editor. Import with AI and the example live here too.
+function newProtocolAndEdit() {
+  const pick = { emoji: "🧪", color: HUES[Store.list("protocol").length % HUES.length] };
+  const sheet = openSheet(sheetHead("New protocol") + `<div class="stack">
+    <label class="f">Name<input id="np-title" placeholder="e.g. Western blot transfer" autocomplete="off"></label>
+    <div class="f"><span class="small muted">Icon</span><div class="emojis" id="np-emo">${P_EMOJI.map(e => `<button type="button" data-v="${e}" aria-pressed="${e === pick.emoji}">${e}</button>`).join("")}</div></div>
+    <div class="f"><span class="small muted">Colour</span><div class="swatches" id="np-col">${HUES.map(h => `<button type="button" class="swatch" style="${cv(h)}" data-v="${h}" aria-pressed="${h === pick.color}" aria-label="${HUE_NAMES[h]}"></button>`).join("")}</div></div>
+    <button class="btn primary" id="np-go" style="justify-content:center">Create and add steps</button>
+    <div class="menu" style="margin-top:4px">
+      <a href="#scan"><span class="mi">${ICON_SCAN}</span><span class="grow"><b>Import with AI</b><span class="small muted" style="display:block">From a PDF, a photo of a printed sheet, or pasted text</span></span><span aria-hidden="true">›</span></a>
+      <button type="button" id="np-ex"><span class="mi">🧬</span><span class="grow"><b>Use the example</b><span class="small muted" style="display:block">A plasmid miniprep with to-dos, timers and a table</span></span><span aria-hidden="true">›</span></button>
+    </div></div>`, { label: "New protocol", focus: "#np-title" });
+  sheet.onclick = e => {
+    const em = e.target.closest("#np-emo [data-v]"), co = e.target.closest("#np-col [data-v]");
+    if (em) { pick.emoji = em.dataset.v; $$("#np-emo [data-v]").forEach(x => x.setAttribute("aria-pressed", x === em)); }
+    if (co) { pick.color = co.dataset.v; $$("#np-col [data-v]").forEach(x => x.setAttribute("aria-pressed", x === co)); }
+    if (e.target.closest("#np-ex")) { closeSheet(); const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
+    if (e.target.closest("#np-go")) {
+      const p = Object.assign(blankProtocol(), { title: ($("#np-title").value || "").trim() || "Untitled protocol", emoji: pick.emoji, color: pick.color });
+      closeSheet(); Store.put(p, true); state.editing = p.id; location.hash = "p-" + p.id;
+    }
+  };
+  $("#np-title").onkeydown = e => { if (e.key === "Enter") $("#np-go").click(); };
+}
 function exportBackup() {
   const data = JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: Object.values(Store.items) }, null, 2);
   saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, data, "application/json");
@@ -819,7 +984,7 @@ function runSectionHTML(p) {
       <label class="f">Deviations and observations<textarea id="runNotes" rows="2" placeholder="e.g. Spun 12 min instead of 10; lysate was viscous">${esc(r.notes || "")}</textarea></label>
       <div class="row"><button class="btn sm primary" data-act="run-finish">Finish run</button><button class="btn sm ghost" data-act="run-discard">Discard run</button></div></div>` : "";
   const hist = runs.length ? `<section class="card stack"><div class="row between"><h2>Run history</h2><button class="btn sm" data-act="run-csv">Save CSV</button></div>
-      ${runs.slice(0, 20).map(x => `<div class="mat" style="flex-direction:column;gap:2px"><div class="row between" style="width:100%"><b class="small">${esc(fmtWhen(x.startedAt))}</b><span class="mono small muted">${x.endedAt ? fmtMins(x.endedAt - x.startedAt) : ""}</span></div>${x.notes ? `<span class="small">${esc(x.notes)}</span>` : `<span class="small muted">No deviations noted</span>`}</div>`).join("")}</section>` : "";
+      ${runs.slice(0, 20).map(x => `<a class="mat" href="#rec-${esc(x.id)}" style="flex-direction:column;gap:2px;color:inherit;text-decoration:none"><div class="row between" style="width:100%"><b class="small">${esc(fmtWhen(x.startedAt))}</b><span class="mono small muted">${x.endedAt ? fmtMins(x.endedAt - x.startedAt) : ""} ›</span></div>${x.notes ? `<span class="small">${esc(x.notes)}</span>` : `<span class="small muted">No deviations noted</span>`}</a>`).join("")}</section>` : "";
   return { active, hist };
 }
 /* ---------- protocol view: rich step cards ---------- */
@@ -902,21 +1067,21 @@ function renderProtocol(id) {
   const steps = p.steps || [], mats = p.materials || [], st = protoStats(p), run = activeRun(p);
   $("#main").innerHTML = `
   <div class="stack">
-    <a href="#protocols" class="small muted" style="text-decoration:none">← Protocols</a>
     <div class="phead" style="${cv(pHue(p))}">
       <div class="ptitle"><span class="emo" aria-hidden="true">${esc(pEmoji(p))}</span><h1 class="grow">${esc(p.title || "Untitled")}</h1></div>
       ${p.notes ? `<p class="stext" style="margin:0">${esc(p.notes)}</p>` : ""}
       <div class="small muted mono">${st.total} step${st.total === 1 ? "" : "s"} · ${st.timers} timer${st.timers === 1 ? "" : "s"}${st.secs ? ` · ${fmtMins(st.secs * 1000)} of timed waits` : ""}</div>
       ${steps.length ? `<button class="runline" data-act="run-mode" style="font:inherit;font-weight:600;text-align:left;width:100%"><span>${run ? "▶ Continue run" : "▶ Start a run, step by step"}</span><span class="prog"><i style="width:${st.total ? st.done / st.total * 100 : 0}%"></i></span><span class="mono small">${st.done}/${st.total}</span></button>` : ""}
-      <div class="row"><button class="btn sm" data-act="edit">✎ Edit</button><button class="btn sm" data-act="reset">Reset</button><button class="btn sm ghost" data-act="dup">Duplicate</button><button class="btn sm ghost" data-act="pin">${p.pinned ? "Unpin" : "Pin for assistant"}</button><span class="grow"></span><button class="btn danger sm" data-act="del">Delete</button></div>
+      <div class="row"><button class="btn sm" data-act="edit">✎ Edit</button><button class="btn sm" data-act="reset">↺ Reset</button><button class="btn sm ghost" data-act="pin">${p.pinned ? "Unpin" : "Pin for assistant"}</button></div>
     </div>
     ${p.source === "scan" ? `<div class="banner">Imported by AI${p.sourceName ? " from " + esc(p.sourceName) : ""}. Check every volume, speed and time against the original before you run it.</div>` : ""}
     ${p.source === "split" ? `<div class="banner">Split from pasted text without AI. Check the step breaks and timers before you run it.</div>` : ""}
     ${p.source === "ai" ? `<div class="banner">Written by the assistant from general knowledge. Treat every value as a starting point and check it against your kit manual or a validated protocol.</div>` : ""}
     ${runSectionHTML(p).active}
     <div id="delConfirm"></div>
-    ${mats.length ? `<section class="card"><div class="row between"><h2>Materials</h2><span class="eyebrow">${mats.filter(m => m.done).length}/${mats.length} ready</span></div>
-      <div style="margin-top:6px">${mats.map((m, i) => `<label class="mat ${m.done ? "done" : ""}"><input type="checkbox" data-mat="${i}" ${m.done ? "checked" : ""}><span class="grow mn">${esc(m.name)}</span><span class="mono small muted">${esc(m.amount || "")}</span></label>`).join("")}</div></section>` : ""}
+    ${mats.length ? `<section class="card stack" style="gap:8px"><div class="row between"><h2>Materials</h2><span class="eyebrow">${mats.filter(m => m.done).length}/${mats.length} ready</span></div>
+      ${mats.some(m => m.perSample) ? `<label class="f" style="max-width:260px">Samples<input type="number" id="pSamples" min="1" max="999" step="1" inputmode="numeric" value="${protoSamples(p)}"></label>` : ""}
+      <div id="matBox">${materialsHTML(p)}</div></section>` : ""}
     <div class="sechead"><h2>Steps</h2><span class="eyebrow">${st.done}/${st.total} done</span></div>
     <div class="stack" style="gap:10px">${stepsHTML(p) || `<div class="card empty">No steps yet. Tap Edit to add some.</div>`}</div>
     ${runSectionHTML(p).hist}
@@ -929,7 +1094,7 @@ function renderProtocol(id) {
     else if (a === "run-mode") { if (!activeRun(p)) startRun(p); go("run-" + p.id); }
     else if (a === "run-finish" || a === "run-discard") {
       const r = activeRun(p);
-      if (r && a === "run-finish") { r.status = "done"; r.endedAt = Date.now(); r.notes = ($("#runNotes") || {}).value || r.notes || ""; Store.put(r, true); toast("Run saved to this protocol's history."); }
+      if (r && a === "run-finish") { finishRun(p, r, ($("#runNotes") || {}).value || r.notes || ""); return; }
       if (r && a === "run-discard") Store.remove(r.id);
       p.activeRun = null; Store.put(p);
     }
@@ -945,7 +1110,173 @@ function renderProtocol(id) {
     if (stepChange(p, e.target)) return;
     const c = e.target.closest("[data-mat]"); if (c) { mats[+c.dataset.mat].done = c.checked; Store.put(p); }
   };
-  $("#main").oninput = e => { if (e.target.id === "runNotes") { const r = activeRun(p); if (r) { r.notes = e.target.value; Store.put(r, true); } } };
+  $("#main").oninput = e => {
+    if (e.target.id === "pSamples") { const n = Math.round(+e.target.value); if (n >= 1 && n <= 999) { p.samples = n; Store.put(p, true); $("#matBox").innerHTML = materialsHTML(p); } return; }
+    if (e.target.id === "runNotes") { const r = activeRun(p); if (r) { r.notes = e.target.value; Store.put(r, true); } } };
+}
+/* ---------- materials: per-sample amounts scale with the sample count ---------- */
+const protoSamples = p => Math.max(1, Math.round(+p.samples || 1));
+function scaledAmount(m, n) {
+  const raw = String(m.amount || "").trim();
+  if (!m.perSample || n <= 1 || !raw) return { text: raw, note: "" };
+  const mm = raw.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!mm || /^[–\-−\d]/.test(mm[2])) return { text: raw, note: `per sample × ${n}` };
+  const v = parseFloat(mm[1].replace(",", ".")) * n, unit = mm[2].trim().replace(/^u(?=[lLg]$)/, "µ").replace(/^µl$/, "µL").replace(/^ml$/, "mL").replace(/^l$/, "L");
+  const text = unit in VOL ? fmtVol(v * VOL[unit]) : unit in MASS ? fmtMass(v * MASS[unit]) : `${+v.toPrecision(4)}${unit ? " " + unit : ""}`;
+  return { text, note: `${raw} × ${n}` };
+}
+function materialsHTML(p) {
+  const n = protoSamples(p);
+  return (p.materials || []).map((m, i) => { const a = scaledAmount(m, n), sub = [m.cat && "Cat. " + m.cat, m.loc && "📍 " + m.loc, a.note].filter(Boolean).join(" · ");
+    return `<label class="mat ${m.done ? "done" : ""}"><input type="checkbox" data-mat="${i}" ${m.done ? "checked" : ""}><span class="grow" style="min-width:0"><span class="mn" style="overflow-wrap:anywhere">${esc(m.name)}</span>${sub ? `<span class="small muted" style="display:block">${esc(sub)}</span>` : ""}</span><span class="mono small" style="text-align:right">${esc(a.text)}</span></label>`; }).join("");
+}
+/* ---------- finishing a run: a record of what actually happened ---------- */
+function runSummary(p, r) {
+  const ev = r.events || [], open = {}, timers = [];
+  ev.filter(e => e.type === "timer").forEach(e => {
+    if (e.what === "started") open[e.label] = e.at;
+    else if (e.what === "finished") { timers.push({ label: e.label, startedAt: open[e.label] || null, endedAt: e.at, ms: open[e.label] ? e.at - open[e.label] : null }); delete open[e.label]; }
+  });
+  return {
+    samples: protoSamples(p),
+    materials: (p.materials || []).map(m => ({ name: m.name, amount: scaledAmount(m, protoSamples(p)).text, ready: !!m.done })),
+    steps: (p.steps || []).map((s, i) => ({ n: i + 1, title: stepName(s, i), group: s.group || "", done: !!s.done, todos: (s.todos || []).map(d => ({ text: d.text, done: !!d.done })), table: s.table ? clone(s.table) : null, planned: (s.timers || []).map(t => ({ label: t.label || "Timer", seconds: t.seconds || 0 })) })),
+    timers
+  };
+}
+function finishRun(p, r, notes) {
+  r.status = "done"; r.endedAt = Date.now(); r.notes = notes || ""; r.summary = runSummary(p, r);
+  Store.put(r, true); p.activeRun = null; delete state.runStep[p.id]; delete state.runFinish;
+  Store.put(p, true); location.hash = "rec-" + r.id; toast("Run saved to this protocol's history.");
+}
+function runRecordStats(r) {
+  const sm = r.summary || { steps: [], timers: [] }, todos = sm.steps.flatMap(s => s.todos || []);
+  return { stepsDone: sm.steps.filter(s => s.done).length, steps: sm.steps.length, todosDone: todos.filter(d => d.done).length, todos: todos.length, skipped: sm.steps.flatMap(s => (s.todos || []).filter(d => !d.done).map(d => ({ step: s.n, text: d.text }))), timers: sm.timers || [] };
+}
+function renderRunRecord(id) {
+  const r = Store.get(id);
+  if (!r || r.kind !== "run") { $("#main").innerHTML = `<div class="card empty">This run record isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
+  const p = Store.get(r.protocolId), st = runRecordStats(r), sm = r.summary;
+  const tl = (r.events || []).map(e => `<div class="binrow" style="padding:8px 0"><span class="mono small muted" style="flex:0 0 64px">${esc(new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span><span class="small grow">${e.type === "step" ? `Step ${e.step} ${e.done ? "done" : "un-ticked"}` : `Timer “${esc(e.label)}” ${esc(e.what)}`}</span></div>`).join("");
+  $("#main").innerHTML = `<div class="stack">
+    <div class="phead" style="${p ? cv(pHue(p)) : ""}">
+      <span class="eyebrow">Run record${r.status === "running" ? " · in progress" : ""}</span>
+      <h1 style="overflow-wrap:anywhere">${esc(r.protocolTitle || (p && p.title) || "Protocol")}</h1>
+      <div class="small mono muted">${esc(fmtStamp(r.startedAt))}${r.endedAt ? " → " + esc(new Date(r.endedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) + " · " + fmtMins(r.endedAt - r.startedAt) : ""}${sm && sm.samples > 1 ? ` · ${sm.samples} samples` : ""}</div>
+      <div class="row">${p ? `<a class="btn sm" href="#p-${esc(p.id)}">Open protocol</a>` : `<span class="small muted">The protocol has since been deleted.</span>`}<button class="btn sm" data-act="rec-pdf">⎙ Export PDF</button></div>
+    </div>
+    ${sm ? `<div class="grid3">
+      <div class="card stat"><span class="eyebrow">Steps</span><b class="mono">${st.stepsDone}/${st.steps}</b></div>
+      <div class="card stat"><span class="eyebrow">To-dos</span><b class="mono">${st.todosDone}/${st.todos}</b></div>
+      <div class="card stat"><span class="eyebrow">Timers run</span><b class="mono">${st.timers.length}</b></div></div>` : ""}
+    <section class="card stack"><h2>Deviations and observations</h2>
+      <textarea id="recNotes" rows="3" placeholder="e.g. Spun 12 min instead of 10; lysate was viscous">${esc(r.notes || "")}</textarea></section>
+    ${st.skipped.length ? `<section class="card stack" style="gap:6px"><h2>Skipped to-dos</h2>${st.skipped.map(d => `<div class="small">Step ${d.step}: ${esc(d.text)}</div>`).join("")}</section>` : ""}
+    ${st.timers.length ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Timers</h2>${st.timers.map(t => `<div class="binrow"><span class="grow">${esc(t.label)}</span><span class="mono small">${t.ms ? fmtDur(t.ms) : "—"}</span></div>`).join("")}<p class="small muted" style="margin:8px 0 0">Time from start to alarm, including any pauses.</p></section>` : ""}
+    ${sm ? sm.steps.filter(s => s.table && s.table.rows && s.table.rows.some(row => row.some(c => String(c).trim()))).map(s => `<section class="card stack"><h2>Step ${s.n}: ${esc(s.title)}</h2>${stepTableHTML(s.table)}</section>`).join("") : ""}
+    ${sm ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Steps</h2>${sm.steps.map(s => `<div class="binrow"><span class="stepnum" style="width:32px;height:32px;font-size:13px;${s.done ? "" : "opacity:.5"}">${s.done ? "✓" : s.n}</span><span class="grow small">${esc(s.title)}</span></div>`).join("")}</section>` : ""}
+    ${tl ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Timeline</h2>${tl}</section>` : ""}
+  </div>`;
+  $("#main").oninput = e => { if (e.target.id === "recNotes") { r.notes = e.target.value; Store.put(r, true); } };
+  $("#main").onclick = e => { if (e.target.closest("[data-act=rec-pdf]")) exportRunPDF(r).catch(err => toast("Couldn't make the PDF: " + (err.message || err))); };
+}
+/* ---------- PDF export (jsPDF, bundled) ---------- */
+// The built-in PDF fonts only cover Latin-1, so swap the few lab symbols that fall outside it.
+function pdfSafe(t) {
+  const map = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "⁰": "^0", "⁴": "^4", "⁵": "^5", "⁶": "^6", "⁷": "^7", "⁸": "^8", "⁹": "^9", "⁻": "-", "⁺": "+",
+    "≥": ">=", "≤": "<=", "≈": "~", "→": "->", "←": "<-", "↔": "<->", "✓": "[x]", "✔": "[x]", "☐": "[ ]", "−": "-", "–": "-", "—": " - ", "‘": "'", "’": "'", "“": '"', "”": '"', "…": "...", "•": "-", "Δ": "delta ", "α": "alpha", "β": "beta", "γ": "gamma", "λ": "lambda", "Ω": "ohm" };
+  return String(t == null ? "" : t).replace(/[^\x00-\xff]/g, ch => (ch in map ? map[ch] : "")).replace(/\s+\n/g, "\n");
+}
+async function pdfWriter(title) {
+  const { jsPDF } = await loadLib("jspdf", "jspdf");
+  const doc = new jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48;
+  let y = M;
+  const need = h => { if (y + h > H - M) { doc.addPage(); y = M; } };
+  const w = {
+    doc, get y() { return y; },
+    text(t, { size = 10.5, bold = false, color = 20, gap = 4, indent = 0 } = {}) {
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor(color);
+      const lines = doc.splitTextToSize(pdfSafe(t), W - 2 * M - indent);
+      lines.forEach(l => { need(size * 1.3); doc.text(l, M + indent, y + size); y += size * 1.3; });
+      y += gap;
+    },
+    h1(t) { this.text(t, { size: 18, bold: true, gap: 6 }); },
+    h2(t) { y += 6; need(40); this.text(t, { size: 13, bold: true, gap: 4 }); doc.setDrawColor(200); doc.line(M, y - 2, W - M, y - 2); y += 4; },
+    muted(t) { this.text(t, { size: 9, color: 110 }); },
+    check(done, t, indent = 0) { this.text(`${done ? "[x]" : "[ ]"}  ${t}`, { indent, gap: 1 }); },
+    table(cols, rows, fr) {
+      const n = cols.length, tw = W - 2 * M, pad = 4, size = 9;
+      const ws = (fr && fr.length === n ? fr : cols.map(() => 1 / n)).map(f => f * tw), xs = ws.map((_, i) => M + ws.slice(0, i).reduce((a, b) => a + b, 0));
+      const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(pdfSafe(c), ws[i] - 2 * pad).length)) * size * 1.3 + 2 * pad;
+      const draw = (cells, bold) => {
+        doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor(20); doc.setDrawColor(190);
+        const h = rowH(cells);
+        cells.forEach((c, i) => { doc.rect(xs[i], y, ws[i], h); doc.text(doc.splitTextToSize(pdfSafe(c), ws[i] - 2 * pad), xs[i] + pad, y + pad + size); });
+        y += h;
+      };
+      const body = rows.map(r => cols.map((_, i) => String(r[i] ?? "")));
+      doc.setFontSize(size); need(rowH(cols) + (body[0] ? rowH(body[0]) : 0));
+      draw(cols, true);
+      body.forEach(cells => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); const h = rowH(cells); if (y + h > H - M) { doc.addPage(); y = M; draw(cols, true); } draw(cells, false); });
+      y += 8;
+    },
+    space(h = 8) { y += h; },
+    async save(name) {
+      const pages = doc.getNumberOfPages();
+      for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140); doc.text(pdfSafe(`${title} · Benchside ${window.BENCHSIDE_VERSION || ""} · page ${i} of ${pages}`), M, H - 24); }
+      const b64 = doc.output("datauristring").split(",")[1];
+      return saveFile(name, b64, "application/pdf", true);
+    }
+  };
+  return w;
+}
+async function exportProtocolPDF(p) {
+  toast("Making the PDF…");
+  const w = await pdfWriter(p.title || "Protocol"), n = protoSamples(p), st = protoStats(p);
+  w.h1(p.title || "Untitled protocol");
+  w.muted(`${st.total} steps · ${st.timers} timers${st.secs ? " · " + fmtMins(st.secs * 1000) + " of timed waits" : ""}${(p.materials || []).some(m => m.perSample) ? ` · amounts for ${n} sample${n === 1 ? "" : "s"}` : ""} · exported ${fmtStamp(Date.now())}`);
+  if (p.notes) w.text(p.notes);
+  if ((p.materials || []).length) {
+    w.h2("Materials");
+    w.table(["", "Material", "Amount", "Cat. no.", "Location"], p.materials.map(m => ["[ ]", m.name, scaledAmount(m, n).text, m.cat || "", m.loc || ""]), [0.07, 0.37, 0.16, 0.18, 0.22]);
+  }
+  w.h2("Steps");
+  let lastGroup = "";
+  (p.steps || []).forEach((s, i) => {
+    if ((s.group || "") !== lastGroup && s.group) w.text(s.group, { size: 11, bold: true, color: 80, gap: 2 });
+    lastGroup = s.group || "";
+    w.text(`${i + 1}. ${stepName(s, i)}`, { bold: true, gap: 2 });
+    if ((s.title || "").trim() && s.text) w.text(s.text, { indent: 16, gap: 2 });
+    (s.todos || []).forEach(d => w.check(false, d.text, 16));
+    (s.timers || []).forEach(t => w.text(`Timer: ${t.label || "Timer"} - ${durText(t.seconds || 0)}`, { indent: 16, size: 9.5, color: 70, gap: 1 }));
+    if (s.table && s.table.columns) { w.space(2); w.table(s.table.columns, s.table.rows || []); }
+    w.space(4);
+  });
+  await w.save(`${slugify(p.title)}.pdf`);
+}
+async function exportRunPDF(r) {
+  toast("Making the PDF…");
+  const p = Store.get(r.protocolId), st = runRecordStats(r), sm = r.summary;
+  const w = await pdfWriter("Run record");
+  w.h1(`Run record: ${r.protocolTitle || (p && p.title) || "Protocol"}`);
+  w.muted(`Started ${fmtStamp(r.startedAt)}${r.endedAt ? ` · finished ${fmtStamp(r.endedAt)} · ${fmtMins(r.endedAt - r.startedAt)}` : " · not finished"}${sm && sm.samples > 1 ? ` · ${sm.samples} samples` : ""}`);
+  if (sm) w.text(`Steps done: ${st.stepsDone} of ${st.steps}    To-dos done: ${st.todosDone} of ${st.todos}    Timers run: ${st.timers.length}`, { bold: true });
+  w.h2("Deviations and observations");
+  w.text(r.notes || "None recorded.");
+  if (st.skipped.length) { w.h2("Skipped to-dos"); st.skipped.forEach(d => w.text(`Step ${d.step}: ${d.text}`, { gap: 1 })); }
+  if (sm && sm.materials && sm.materials.length) { w.h2("Materials"); w.table(["Ready", "Material", "Amount"], sm.materials.map(m => [m.ready ? "yes" : "no", m.name, m.amount]), [0.12, 0.6, 0.28]); }
+  if (st.timers.length) { w.h2("Timers"); w.table(["Timer", "Started", "Alarm", "Elapsed"], st.timers.map(t => [t.label, t.startedAt ? new Date(t.startedAt).toLocaleTimeString() : "", new Date(t.endedAt).toLocaleTimeString(), t.ms ? fmtDur(t.ms) : ""])); }
+  if (sm) {
+    w.h2("Steps");
+    sm.steps.forEach(s => {
+      w.check(s.done, `${s.n}. ${s.title}`);
+      (s.todos || []).forEach(d => w.check(d.done, d.text, 22));
+      if (s.table && s.table.rows && s.table.rows.some(row => row.some(c => String(c).trim()))) { w.space(2); w.table(s.table.columns, s.table.rows); }
+    });
+  }
+  if ((r.events || []).length) { w.h2("Timeline"); w.table(["Time", "Event"], r.events.map(e => [new Date(e.at).toLocaleTimeString(), e.type === "step" ? `Step ${e.step} ${e.done ? "done" : "un-ticked"}` : `Timer "${e.label}" ${e.what}`]), [0.2, 0.8]); }
+  w.space(10); w.muted("Signed: ____________________________    Date: ______________");
+  await w.save(`${slugify(r.protocolTitle || "run")}-run-${new Date(r.startedAt).toISOString().slice(0, 10)}.pdf`);
 }
 /* ---------- run mode: one big step at a time ---------- */
 function renderRunMode(id) {
@@ -956,12 +1287,12 @@ function renderRunMode(id) {
   let i = state.runStep[id];
   if (i === undefined) { i = steps.findIndex(s => !s.done); if (i < 0) i = steps.length - 1; }
   i = Math.max(0, Math.min(steps.length - 1, i)); state.runStep[id] = i;
+  if (state.runFinish === id) return renderRunFinish(p);
   const s = steps[i], st = protoStats(p), last = i === steps.length - 1, next = steps[i + 1];
   $("#main").innerHTML = `
   <div class="stack">
     <div class="runtop" style="${cv(pHue(p))}">
-      <div class="row between"><a href="#p-${esc(id)}" class="small muted" style="text-decoration:none">✕ Exit run mode</a><span class="eyebrow">${st.done}/${st.total} done</span></div>
-      <b style="font-family:var(--f-display);font-size:18px">${esc(pEmoji(p))} ${esc(p.title || "Untitled")}</b>
+      <div class="row between"><b style="font-family:var(--f-display);font-size:18px;overflow-wrap:anywhere">${esc(pEmoji(p))} ${esc(p.title || "Untitled")}</b><span class="eyebrow">${st.done}/${st.total} done</span></div>
       <div class="prog"><i style="width:${(i + 1) / steps.length * 100}%"></i></div>
       <span class="eyebrow">Step ${i + 1} of ${steps.length}${s.group ? " · " + esc(s.group) : ""}</span>
     </div>
@@ -977,12 +1308,45 @@ function renderRunMode(id) {
     else if (a === "jump") { state.runStep[id] = +b.dataset.k; renderRunMode(id); }
     else if (a === "next") {
       if (!s.done) { s.done = true; logRunEvent(p, { type: "step", step: i + 1, done: true }); }
-      if (last) { delete state.runStep[id]; Store.put(p, true); location.hash = "p-" + id; toast(activeRun(p) ? "All steps done. Note any deviations, then tap Finish run." : "All steps done."); return; }
+      if (last) { Store.put(p, true); if (activeRun(p)) { state.runFinish = id; renderRunMode(id); window.scrollTo(0, 0); } else { delete state.runStep[id]; location.hash = "p-" + id; toast("All steps done."); } return; }
       state.runStep[id] = i + 1; Store.put(p); window.scrollTo(0, 0);
     }
     else stepClick(p, b);
   };
   $("#main").onchange = e => stepChange(p, e.target);
+  // Swipe left/right to move between steps (doesn't tick anything).
+  const mainEl = $("#main"); let sx = null, sy = 0;
+  mainEl.ontouchstart = e => { if (e.touches.length === 1 && !e.target.closest(".chips, .minitable, input, textarea")) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; };
+  mainEl.ontouchend = e => {
+    if (sx === null || route() !== "run-" + id) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    const k = i + (dx < 0 ? 1 : -1); if (k < 0 || k >= steps.length) return;
+    state.runStep[id] = k; haptic("light"); renderRunMode(id);
+  };
+}
+function renderRunFinish(p) {
+  const r = activeRun(p); if (!r) { delete state.runFinish; location.hash = "p-" + p.id; return; }
+  const draft = runSummary(p, r), st = runRecordStats(Object.assign({}, r, { summary: draft }));
+  $("#main").innerHTML = `<div class="stack">
+    <div class="phead" style="${cv(pHue(p))};text-align:center;align-items:center">
+      <div style="font-size:44px" aria-hidden="true">🎉</div><h1>Protocol complete</h1>
+      <div class="small muted">${esc(p.title || "Untitled")} · started ${esc(fmtWhen(r.startedAt))} · ${fmtMins(Date.now() - r.startedAt)}</div></div>
+    <div class="grid3">
+      <div class="card stat"><span class="eyebrow">Steps</span><b class="mono">${st.stepsDone}/${st.steps}</b></div>
+      <div class="card stat"><span class="eyebrow">To-dos</span><b class="mono">${st.todosDone}/${st.todos}</b></div>
+      <div class="card stat"><span class="eyebrow">Timers</span><b class="mono">${st.timers.length}</b></div></div>
+    ${st.skipped.length ? `<div class="banner small">${st.skipped.length} to-do${st.skipped.length === 1 ? " was" : "s were"} left unticked; ${st.skipped.length === 1 ? "it's" : "they're"} listed in the run record.</div>` : ""}
+    <label class="f">Deviations and observations<textarea id="finNotes" rows="4" placeholder="e.g. Spun 12 min instead of 10; lysate was viscous">${esc(r.notes || "")}</textarea></label>
+    <div class="runnav"><button class="btn" data-act="fin-back">← Steps</button><button class="btn primary" data-act="fin-save">Save run record</button></div>
+  </div>`;
+  $("#main").oninput = e => { if (e.target.id === "finNotes") { r.notes = e.target.value; Store.put(r, true); } };
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "fin-back") { delete state.runFinish; renderRunMode(p.id); }
+    if (b.dataset.act === "fin-save") finishRun(p, r, $("#finNotes").value);
+  };
+  $("#main").ontouchstart = $("#main").ontouchend = null;
 }
 function timerHTML(t, i, j) {
   const left = timerLeft(t);
@@ -1007,6 +1371,7 @@ function linkOptions(p, l) {
     + grp("Protocols", Store.list("protocol").filter(x => x.id !== p.id).map(x => opt("protocol:" + x.id, x.title || "Untitled")))
     + opt("url", "Web link (URL)");
 }
+const TIMER_QUICK = [[60, "1 min"], [120, "2 min"], [300, "5 min"], [600, "10 min"], [900, "15 min"], [1800, "30 min"], [3600, "1 h"]];
 const newStep = (group = "") => ({ id: newId(), title: "", text: "", done: false, timers: [], ...(group ? { group } : {}) });
 function cleanProtocol(p) {
   (p.steps || []).forEach(s => {
@@ -1035,7 +1400,7 @@ function renderEditor(p) {
             <tbody>${t.rows.map((r, ri) => `<tr>${t.columns.map((_, k) => `<td style="padding:2px"><input id="tc-${s.id}-${ri}-${k}" data-s="${i}" data-tr="${ri}" data-tc="${k}" value="${esc(r[k] ?? "")}" aria-label="Row ${ri + 1}, ${esc(t.columns[k])}" style="padding:6px"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
           <div class="row" style="gap:6px"><button class="btn sm ghost" data-act="tbl-row" data-i="${i}">+ Row</button><button class="btn sm ghost" data-act="tbl-col" data-i="${i}" ${t.columns.length >= 8 ? "disabled" : ""}>+ Column</button><button class="btn sm ghost" data-act="tbl-delrow" data-i="${i}" ${t.rows.length > 1 ? "" : "disabled"}>− Row</button><button class="btn sm ghost" data-act="tbl-delcol" data-i="${i}" ${t.columns.length > 1 ? "" : "disabled"}>− Column</button><span class="grow"></span><button class="btn sm danger" data-act="tbl-del" data-i="${i}">Remove table</button></div>` : ""}
         ${(s.links || []).map((l, j) => `<div class="row" style="flex-wrap:nowrap"><select class="grow" data-s="${i}" data-lk="${j}" aria-label="Link target">${linkOptions(p, l)}</select>${l.kind === "url" ? `<input id="lu-${s.id}-${j}" class="grow" data-s="${i}" data-lu="${j}" placeholder="https://…" inputmode="url" value="${esc(l.url || "")}">` : ""}<button class="iconbtn" data-act="del-link" data-i="${i}" data-j="${j}" aria-label="Remove link">×</button></div>`).join("")}
-        ${(s.timers || []).map((tm, j) => `<div class="etimer"><input id="tl-${tm.id}" data-s="${i}" data-t="${j}" data-tf="label" placeholder="Timer name" value="${esc(tm.label)}"><input id="td-${tm.id}" data-s="${i}" data-t="${j}" data-tf="dur" placeholder="5 min" value="${esc(durText(tm.seconds))}"><button class="iconbtn" data-act="del-timer" data-i="${i}" data-j="${j}" aria-label="Remove timer">×</button></div>`).join("")}
+        ${(s.timers || []).map((tm, j) => `<div class="etimer"><input id="tl-${tm.id}" data-s="${i}" data-t="${j}" data-tf="label" placeholder="Timer name" value="${esc(tm.label)}"><input id="td-${tm.id}" data-s="${i}" data-t="${j}" data-tf="dur" placeholder="5 min" value="${esc(durText(tm.seconds))}"><button class="iconbtn" data-act="del-timer" data-i="${i}" data-j="${j}" aria-label="Remove timer">×</button></div><div class="chips" style="margin-top:-2px">${TIMER_QUICK.map(([sec, l]) => `<button class="chip" data-act="t-quick" data-i="${i}" data-j="${j}" data-v="${sec}" aria-pressed="${tm.seconds === sec}">${l}</button>`).join("")}</div>`).join("")}
         <div class="row" style="gap:6px"><button class="btn sm ghost" data-act="add-timer" data-i="${i}">+ Timer</button><button class="btn sm ghost" data-act="add-todo" data-i="${i}">+ To-do</button>${t ? "" : `<button class="btn sm ghost" data-act="add-table" data-i="${i}">+ Table</button>`}<button class="btn sm ghost" data-act="add-link" data-i="${i}">+ Link</button></div>
         <details class="more" data-more="${s.id}" ${more.has(s.id) ? "open" : ""}><summary>Icon, colour and group</summary>
           <div class="stack" style="margin-top:8px;gap:8px">
@@ -1055,7 +1420,10 @@ function renderEditor(p) {
       <label class="f">Notes<textarea id="e-notes" data-f="notes" placeholder="Purpose, safety, critical warnings">${esc(p.notes)}</textarea></label>
     </div>
     <section class="stack"><div class="row between"><h2>Materials</h2><button class="btn sm" data-act="add-mat">+ Material</button></div>
-      ${p.materials.map((m, i) => `<div class="row" style="flex-wrap:nowrap"><input id="m-n-${m.id}" class="grow" data-m="${i}" data-mf="name" placeholder="Reagent" value="${esc(m.name)}"><input id="m-a-${m.id}" style="width:110px" data-m="${i}" data-mf="amount" placeholder="Amount" value="${esc(m.amount)}"><button class="iconbtn" data-act="del-mat" data-i="${i}" aria-label="Remove material">×</button></div>`).join("") || `<p class="small muted" style="margin:0">No materials listed.</p>`}
+      ${p.materials.map((m, i) => `<div class="card stack" style="gap:8px;padding:12px">
+        <div class="row" style="flex-wrap:nowrap"><input id="m-n-${m.id}" class="grow" data-m="${i}" data-mf="name" placeholder="e.g. Lysis buffer" aria-label="Material name" value="${esc(m.name)}"><input id="m-a-${m.id}" style="width:120px" data-m="${i}" data-mf="amount" placeholder="e.g. 250 µL" aria-label="Amount" value="${esc(m.amount)}"><button class="iconbtn" data-act="del-mat" data-i="${i}" aria-label="Remove material">×</button></div>
+        <div class="row" style="flex-wrap:nowrap"><input id="m-c-${m.id}" class="grow" data-m="${i}" data-mf="cat" placeholder="Cat. no. (optional)" aria-label="Catalogue number" value="${esc(m.cat || "")}"><input id="m-l-${m.id}" class="grow" data-m="${i}" data-mf="loc" placeholder="Where it's kept (optional)" aria-label="Location" value="${esc(m.loc || "")}"></div>
+        <label class="row small" style="gap:10px"><input type="checkbox" data-mps="${i}" ${m.perSample ? "checked" : ""}> Amount is per sample (scales with the sample count)</label></div>`).join("") || `<p class="small muted" style="margin:0">No materials listed.</p>`}
     </section>
     <section class="stack"><div class="row between"><h2>Steps</h2><span class="eyebrow">${p.steps.length}</span></div>
       ${p.steps.map(stepEd).join("")}
@@ -1081,7 +1449,9 @@ function renderEditor(p) {
     save();
   };
   $("#main").onchange = e => {
-    const el = e.target; if (el.dataset.lk === undefined) return;
+    const el = e.target;
+    if (el.dataset.mps !== undefined) { p.materials[+el.dataset.mps].perSample = el.checked; save(); return; }
+    if (el.dataset.lk === undefined) return;
     const l = p.steps[+el.dataset.s].links[+el.dataset.lk], v = el.value;
     if (v === "url") { l.kind = "url"; l.id = ""; l.url = l.url || ""; }
     else if (v) { const k = v.indexOf(":"); l.kind = v.slice(0, k); l.id = v.slice(k + 1); delete l.url; }
@@ -1107,6 +1477,7 @@ function renderEditor(p) {
     if (a === "down" && i < p.steps.length - 1) [p.steps[i + 1], p.steps[i]] = [p.steps[i], p.steps[i + 1]];
     if (a === "add-timer") (s.timers = s.timers || []).push({ id: newId(), label: "", seconds: 0, state: "idle", endAt: null, remaining: null });
     if (a === "del-timer") { cancelTimerNotif(s.timers[j]); s.timers.splice(j, 1); }
+    if (a === "t-quick") { const t = s.timers[j]; t.seconds = +v; if (t.state !== "running") { t.state = "idle"; t.remaining = null; } }
     if (a === "add-todo") (s.todos = s.todos || []).push({ id: newId(), text: "", done: false });
     if (a === "del-todo") s.todos.splice(j, 1);
     if (a === "add-table") s.table = { columns: ["Reagent", "Per reaction", "Total"], rows: [["", "", ""], ["", "", ""]] };
@@ -1124,6 +1495,7 @@ function renderEditor(p) {
 /* running-timer strip + ticking */
 function renderRunbar() {
   const live = allTimers().filter(x => (x.t.state === "running" || x.t.state === "paused") && !(x.t.alarmAt && timerLeft(x.t) > 3600000)).sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
+  paintRunBanner();
   $("#runbar").innerHTML = live.map(x => `<a class="runchip ${x.t.state}" href="${x.p.kind === "timer" ? "#timer" : "#p-" + esc(x.p.id)}" style="color:inherit;text-decoration:none"><span>${esc(x.t.label || "Step " + (x.si + 1))}</span><b data-tid="${x.t.id}">${fmtDur(timerLeft(x.t))}</b></a>`).join("");
   syncWakeLock(live.some(x => x.t.state === "running") || route().startsWith("run-"));
 }
@@ -1140,7 +1512,7 @@ setInterval(() => {
     if (!isTyping()) render(); return;
   }
   const liveKey = all.filter(x => x.t.state === "running" || x.t.state === "paused").map(x => x.t.id + x.t.state).join();
-  if (liveKey !== lastLiveKey) { lastLiveKey = liveKey; renderRunbar(); }
+  if (liveKey !== lastLiveKey) { lastLiveKey = liveKey; renderRunbar(); paintQuickTab(); }
   all.forEach(x => { if (x.t.state === "running") $$(`[data-tid="${x.t.id}"]`).forEach(el => (el.textContent = fmtDur(x.t.endAt - now))); });
 }, 250);
 
@@ -1626,36 +1998,62 @@ function aiSettings() {
 function aiReady() { const s = aiSettings(), p = BenchAI.PROVIDERS[s.provider]; return !!(s.apiKey && (s.model || p.model) && (s.baseUrl || p.baseUrl)); }
 function aiModelName() { const s = aiSettings(); return s.model || BenchAI.PROVIDERS[s.provider].model || "your model"; }
 
+function aiSyncOn() { return HOST !== "streamlit" && pref("aiSync", true) && Drive.connected(); }
+function aiNoteText() {
+  return aiSyncOn()
+    ? "Your key is kept on this device and in your own Google Drive's hidden Benchside folder, which only Benchside signed in as you can open. It is sent only to the provider you pick. Use a key with a monthly spending limit."
+    : "Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.";
+}
 function renderSettings() {
-  const s = aiSettings();
+  const s = aiSettings(), al = alertPrefs(), theme = pref("theme", "light");
+  const sw = (id, on, title, sub) => `<label class="setrow"><span class="grow"><b>${title}</b>${sub ? `<span class="small muted">${sub}</span>` : ""}</span><input type="checkbox" class="switch" id="${id}" ${on ? "checked" : ""}></label>`;
+  const driveOn = Drive.connected();
   $("#main").innerHTML = `<div class="stack">
     <h1>Settings</h1>
+    <section class="card stack"><h2>Appearance</h2>
+      <div class="seg" role="radiogroup" aria-label="Theme">${[["light", "☀ Light"], ["dark", "● Dark"], ["auto", "◐ Auto"]].map(([k, l]) => `<button role="radio" aria-checked="${theme === k}" data-theme-pick="${k}">${l}</button>`).join("")}</div>
+      <p class="small muted" style="margin:0">Auto follows your phone's light or dark setting.</p>
+    </section>
+    <section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Sound & feel</h2>
+      ${sw("st-haptics", pref("haptics", true), "Haptic feedback", "A small tap when you press buttons.")}
+      <div class="setrow"><span class="grow"><b>Timer sound</b><span class="small muted">Played when a timer finishes.</span></span>
+        <select id="al-sound" style="width:auto;min-width:110px">${[["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]].map(([k, l]) => `<option value="${k}" ${al.sound === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <button class="iconbtn" data-act="al-play" aria-label="Play the timer sound" title="Play">▶</button></div>
+      <div class="setrow"><span class="grow"><b>Repeat</b><span class="small muted">How long the alert keeps sounding.</span></span>
+        <select id="al-repeat" style="width:auto;min-width:130px">${[[1, "Once"], [3, "3 times"], [6, "6 times"], [27, "1 minute"]].map(([k, l]) => `<option value="${k}" ${al.repeat === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      ${sw("al-vib", al.vibrate, "Vibration", "Buzz when a timer finishes (phones that support it).")}
+      <div class="row" style="padding-top:12px"><button class="btn sm" data-act="al-test">Test full alert</button></div>
+      <p class="small muted" style="margin:8px 0 0">On the Android app a notification also fires when the phone is locked; its sound follows the phone's notification settings.</p>
+    </section>
     <section class="card stack"><h2>AI assistant</h2>
-      <p class="small muted" style="margin:0">Powers the Ask tab and AI protocol scanning. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</p>
+      <p class="small muted" style="margin:0">Powers Ask and AI protocol import. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</p>
       <label class="f">Provider<select id="ai-prov">${Object.entries(BenchAI.PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
       <label class="f">API key<input type="password" id="ai-key" autocomplete="off" spellcheck="false" value="${esc(s.apiKey)}" placeholder="Paste your key"></label>
       <label class="f">Model<input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(s.model)}" placeholder=""></label>
       <label class="f" id="ai-base-wrap">API base URL<input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
       <div class="row"><button class="btn primary" data-act="save">Save</button><button class="btn" data-act="test">Test connection</button><span class="grow"></span><button class="btn sm danger" data-act="forget">Remove key</button></div>
       <div id="aiStatus" class="small muted" aria-live="polite"></div>
-      <p class="note">Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.</p>
+      ${HOST === "streamlit" ? "" : sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to the hidden Benchside folder in your Google Drive (${esc(Drive.email)}), so you type them once.` : `Needs Google Drive sync. <a href="#sync">Connect it</a> and they'll follow you to your other devices.`)}
+      <p class="note" id="aiNote">${aiNoteText()}</p>
     </section>
     <a class="tip" href="#sync" style="--c:var(--g1)"><span class="ticon">${ICON_SWAP}</span><div class="grow" style="min-width:0"><b>Sync, backup & restore</b><div class="small muted" id="syncLinkSub"></div></div><span aria-hidden="true">›</span></a>
-    <section class="card stack"><h2>Timer alerts</h2>
-      <div class="grid2"><label class="f">Sound<select id="al-sound">${[["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().sound === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-      <label class="f">Repeat<select id="al-repeat">${[[1, "Once"], [3, "3 times"], [6, "6 times (~12 s)"], [27, "Up to 1 minute"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().repeat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
-      <label class="row small" style="gap:8px"><input type="checkbox" id="al-vib" ${alertPrefs().vibrate ? "checked" : ""}> Vibrate (phones that support it)</label>
-      <div class="row"><button class="btn sm" data-act="al-test">Test alert</button></div>
-      <p class="small muted" style="margin:0">On the Android app, a notification also fires when the phone is locked; its sound follows the phone's notification settings.</p>
-    </section>
     <section class="card stack" id="updCard"><h2>App updates</h2>
       <div id="updInfo" class="small muted">Checking this build…</div>
       <div class="row" id="updActions" hidden><button class="btn sm" data-act="upd-check">Check for updates</button><span id="updLink"></span></div>
       <div id="updStatus" class="small" aria-live="polite"></div>
     </section>
-    <section class="card stack"><h2>Backup</h2>
-      <p class="small muted" style="margin:0">Protocols, tables and plate maps live on this device. Export a backup before switching phones or reinstalling the app.</p>
+    <section class="card stack"><h2>Backup file</h2>
+      <p class="small muted" style="margin:0">Save everything to a file, or restore one, without Google Drive.</p>
       <div class="row"><button class="btn sm" data-act="export">Export backup</button><label class="btn sm" style="cursor:pointer">Restore backup<input type="file" id="restoreFile2" accept="application/json,.json" hidden></label></div>
+    </section>
+    <section class="card stack"><h2>Privacy</h2>
+      <p class="small muted" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in your own Google Drive. The optional account keeps only your email and app preferences. AI requests go straight from this device to the provider you picked.</p>
+    </section>
+    <section class="card stack"><h2>Help & feedback</h2>
+      <div class="menu">
+        <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener"><span class="mi">✦</span><span class="grow">Request a feature</span><span aria-hidden="true">›</span></a>
+        <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=bug&title=Bug%3A%20&body=${encodeURIComponent(`Benchside ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})\n\nWhat happened:\n`)}" target="_blank" rel="noopener"><span class="mi">⚑</span><span class="grow">Report a problem</span><span aria-hidden="true">›</span></a>
+      </div>
     </section>
     <section class="card stack"><h2>About</h2><p class="small muted" style="margin:0">Benchside ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</p></section>
   </div>`;
@@ -1670,14 +2068,18 @@ function renderSettings() {
   $("#ai-prov").onchange = () => { syncHints(); };
   const saveAlert = () => setPref("alert", { sound: $("#al-sound").value, repeat: +$("#al-repeat").value, vibrate: $("#al-vib").checked });
   ["#al-sound", "#al-repeat", "#al-vib"].forEach(sel => ($(sel).onchange = saveAlert));
+  $("#st-haptics").onchange = e => { setPref("haptics", e.target.checked); if (e.target.checked) haptic("medium"); };
+  if ($("#ai-sync")) $("#ai-sync").onchange = e => { setPref("aiSync", e.target.checked); $("#aiNote").textContent = aiNoteText(); if (e.target.checked && Drive.engine) Drive.schedule(300); };
+  $$("[data-theme-pick]").forEach(btn => (btn.onclick = () => { setPref("theme", btn.dataset.themePick); applyTheme(); $$("[data-theme-pick]").forEach(x => x.setAttribute("aria-checked", x === btn)); }));
   syncHints();
   $("#main").onclick = async e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const a = b.dataset.act;
-    if (a === "save") { setPref("ai", read()); status("Saved on this device."); }
-    else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); $("#ai-key").value = ""; status("Key removed from this device."); }
+    if (a === "save") { setPref("ai", read()); Drive.aiChanged(); status(aiSyncOn() ? "Saved. It will sync to your other devices." : "Saved on this device."); }
+    else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); Drive.aiChanged(); $("#ai-key").value = ""; status(aiSyncOn() ? "Key removed here and, at the next sync, from your other devices." : "Key removed from this device."); }
     else if (a === "export") exportBackup();
     else if (a === "al-test") { ensureAudio(); setTimeout(() => alarm("Test alert"), 50); }
+    else if (a === "al-play") { const k = $("#al-sound").value; ensureAudio(); setTimeout(() => playAlert(k === "off" ? "beeps" : k), 30); }
     else if (a === "upd-check") {
       b.disabled = true; $("#updStatus").textContent = "Checking…";
       try { const st = await Updates.check(true); paintUpdates(st); showUpdateBar(st); }
@@ -1685,7 +2087,8 @@ function renderSettings() {
       finally { b.disabled = false; }
     }
     else if (a === "test") {
-      setPref("ai", read()); status("Testing…"); b.disabled = true;
+      const before = JSON.stringify(pref("ai", null)); setPref("ai", read()); if (JSON.stringify(pref("ai", null)) !== before) Drive.aiChanged();
+      status("Testing…"); b.disabled = true;
       try {
         const out = await BenchAI.runAgent({ cfg: aiSettings(), system: "Reply with exactly: OK", history: [{ role: "user", content: "Connection test. Reply OK." }] });
         status(`Connected. ${aiModelName()} replied: “${out.text.slice(0, 60)}”`);
@@ -2245,7 +2648,7 @@ function renderData() {
     }
     else if (a === "del") { $("#dsDel").innerHTML = `<div class="banner row between"><span>Delete “${esc(ds.name)}”?</span><span class="row"><button class="btn sm" data-act="del-no">Keep</button><button class="btn sm danger" data-act="del-yes">Delete</button></span></div>`; }
     else if (a === "del-no") renderData();
-    else if (a === "del-yes") { Store.remove(ds.id); state.dataId = null; }
+    else if (a === "del-yes") { state.dataId = null; binWithUndo(ds); }
   };
   main.oninput = e => {
     const el = e.target; if (!ds) return;
@@ -2351,29 +2754,64 @@ const TOOLS = [
 ];
 const TOOL_SECTIONS = [["lab", "Lab"], ["calc", "Calculators"], ["library", "Library"], ["general", "General"]];
 const tileHTML = t => `<a class="tile" href="#${t.href}" style="${cv(t.hue)}">${t.icon}<b>${esc(t.title)}</b>${t.text ? `<span class="small">${esc(t.text)}</span>` : ""}</a>`;
+const TOOL_TABS = [["lab", "Lab", ["lab", "calc"]], ["general", "General", ["general"]], ["library", "Library", ["library"]]];
 function renderTools() {
+  const tab = pref("toolsTab", "lab"), ready = aiReady();
+  const secName = { lab: "At the bench", calc: "Calculators", general: "Everyday", library: "Reference" };
+  const body = q => {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (terms.length) { const hits = TOOLS.filter(t => !["settings", "ask"].includes(t.id) && terms.every(w => `${t.title} ${t.text} ${t.kw}`.toLowerCase().includes(w))); return hits.length ? `<div class="tiles">${hits.map(tileHTML).join("")}</div>` : `<div class="card empty">No tool matches “${esc(q)}”.</div>`; }
+    const [, , secs] = TOOL_TABS.find(x => x[0] === tab) || TOOL_TABS[0];
+    return secs.map(k => { const ts = TOOLS.filter(t => t.sec === k && !["settings", "ask"].includes(t.id)); return ts.length ? `<div class="toolsec"><h3>${secName[k]}</h3><div class="tiles">${ts.map(tileHTML).join("")}</div></div>` : ""; }).join("");
+  };
   $("#main").innerHTML = `<div class="stack" style="gap:14px"><h1>Tools</h1>
-    <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search tools, protocols, tables…</span></a>
-    ${TOOL_SECTIONS.map(([k, l]) => { const ts = TOOLS.filter(t => t.sec === k); return ts.length ? `<div class="sechead"><h2>${l}</h2></div><div class="tiles">${ts.map(tileHTML).join("")}</div>` : ""; }).join("")}
+    <a class="tip" href="#${ready ? "ask" : "settings"}" style="--c:var(--g4)"><span class="ticon">${ICON_SPARK}</span><div class="grow"><b>${ready ? "Ask the assistant" : "Set up the assistant"}</b><div class="small muted">${ready ? "Calculations, protocol questions, plots from your tables." : "Add an API key in Settings (a free Gemini key works)."}</div></div><span aria-hidden="true">›</span></a>
+    <input type="search" id="toolQ" placeholder="Search tools" autocomplete="off" value="${esc(state.toolQ || "")}">
+    <div class="seg" role="tablist" id="toolTabs" ${state.toolQ ? "hidden" : ""}>${TOOL_TABS.map(([k, l]) => `<button role="tab" data-ttab="${k}" aria-pressed="${k === tab}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+    <div id="toolBody" class="stack" style="gap:16px">${body(state.toolQ || "")}</div>
+    <a class="tip" href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener" style="--c:var(--g8)"><span class="ticon">＋</span><div class="grow"><b>Missing a tool?</b><div class="small muted">Request a feature on GitHub.</div></div><span aria-hidden="true">›</span></a>
   </div>`;
+  $("#toolQ").oninput = e => { state.toolQ = e.target.value; $("#toolBody").innerHTML = body(state.toolQ); $("#toolTabs").hidden = !!state.toolQ.trim(); };
+  $("#main").onclick = e => { const t = e.target.closest("[data-ttab]"); if (t) { setPref("toolsTab", t.dataset.ttab); renderTools(); } };
+}
+function recentProjects() {
+  const kinds = { protocol: p => ({ href: "#p-" + p.id, title: p.title || "Untitled", sub: "Protocol", hue: pHue(p), thumb: `<span aria-hidden="true">${esc(pEmoji(p))}</span>` }),
+    dataset: d => ({ href: "#ds-" + d.id, title: d.name || "Table", sub: "Table", hue: "g4", thumb: ICON_DATA }),
+    plate: pl => ({ href: "#pl-" + pl.id, title: pl.name || "Plate", sub: `${pl.format || 96}-well plate`, hue: "g7", thumb: plateThumb(pl) }),
+    note: n => ({ href: "#note-" + n.id, title: n.title || String(n.body || "").split("\n")[0].slice(0, 60) || "Note", sub: "Note", hue: HUES.includes(n.color) ? n.color : "g3", thumb: ICON_NOTE }) };
+  return Object.keys(kinds).flatMap(k => Store.list(k).map(it => Object.assign({ at: it.updatedAt || 0 }, kinds[k](it)))).sort((a, b) => b.at - a.at).slice(0, 10);
+}
+function plateThumb(pl) {
+  const [R, C] = FORMATS[pl.format] || [8, 12], r = Math.min(R, 8), c = Math.min(C, 12), wells = pl.wells || {}, gi = {};
+  (pl.groups || []).forEach(g => (gi[g.id] = g.c));
+  let cells = "";
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) { const g = gi[wells[String.fromCharCode(65 + i) + (j + 1)]]; cells += `<i${g !== undefined ? ` style="background:${GCOL[g % 8]}"` : ""}></i>`; }
+  return `<span class="minimap" style="grid-template-columns:repeat(${c},1fr)">${cells}</span>`;
 }
 function renderHome() {
   const protos = Store.list("protocol").sort(byRecent);
   const runs = protos.filter(p => activeRun(p));
+  const live = allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
   const h = new Date().getHours(), greet = h < 5 ? "Working late?" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const quick = ["data", "timer", "sci", "dilution", "cells", "seqt"].map(id => TOOLS.find(t => t.id === id)).filter(Boolean);
-  const ready = aiReady();
-  $("#main").innerHTML = `<div class="stack" style="gap:16px">
+  const q = quickTool(), recentTools = [q.t, ...["timer", "dilution", "cells", "data", "mix", "molarity", "seqt", "sci"].map(id => TOOLS.find(t => t.id === id))].filter((t, i, arr) => t && arr.indexOf(t) === i).slice(0, 8);
+  const ready = aiReady(), upd = Updates.status && Updates.status(), recents = recentProjects();
+  $("#main").innerHTML = `<div class="stack" style="gap:18px">
     <div class="hello"><div><div class="eyebrow">${esc(new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div><h1>${greet}</h1></div></div>
     <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search protocols, tables, tools…</span></a>
-    ${runs.length ? `<div class="sechead"><h2>In progress</h2></div><div class="stack" style="gap:8px">${runs.map(p => { const s = protoStats(p); return `<a class="runline" href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title || "Untitled")}</span><span class="prog" style="max-width:90px"><i style="width:${s.total ? s.done / s.total * 100 : 0}%"></i></span><span class="mono small">${s.done}/${s.total}</span></a>`; }).join("")}</div>` : ""}
-    <div class="sechead"><h2>Recent protocols</h2>${protos.length ? `<a href="#protocols">All ${protos.length} →</a>` : ""}</div>
-    ${protos.length ? `<div class="tilerow">${protos.slice(0, 8).map(p => `<a class="tile" href="#p-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:30px;line-height:1" aria-hidden="true">${esc(pEmoji(p))}</span><b>${esc(p.title || "Untitled")}</b><span class="small">${protoStats(p).total} steps</span></a>`).join("")}<button class="tile" data-act="new" style="--c:var(--accent);text-align:left;font:inherit;cursor:pointer"><span style="font-size:30px;line-height:1;color:var(--accent)">＋</span><b>New protocol</b></button></div>`
-      : `<div class="tip" style="--c:var(--g3)"><span class="ticon" style="font-size:24px">🧫</span><div class="grow"><b>No protocols yet</b><div class="small muted">Add the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Add</button></div>`}
-    <div class="sechead"><h2>Quick tools</h2><a href="#tools">All tools →</a></div>
-    <div class="tiles">${quick.map(tileHTML).join("")}</div>
-    <a class="tip" href="#scan" style="--c:var(--g2)"><span class="ticon">${ICON_SCAN}</span><div><b>Import a protocol</b><div class="small muted">Turn a PDF or a photo of a printed sheet into steps and timers.</div></div></a>
-    <a class="tip" href="#${ready ? "ask" : "settings"}" style="--c:var(--g4)"><span class="ticon">${ICON_SPARK}</span><div><b>${ready ? "Ask the assistant" : "Set up the assistant"}</b><div class="small muted">${ready ? "Calculations, protocol questions, and plots from your tables." : "Paste an API key in Settings (a free Gemini key works)."}</div></div></a>
+    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready to download.</div></div><a class="btn sm primary" href="${esc(upd.url)}">Get it</a></div>` : ""}
+    ${runs.length || live.length ? `<div class="sechead"><h2>Now</h2></div><div class="stack" style="gap:8px">
+      ${runs.map(p => { const st = protoStats(p), cur = (p.steps || []).findIndex(x => !x.done); return `<a class="nowcard" href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:28px" aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow"><b>${esc(p.title || "Untitled")}</b><span class="small muted">Run in progress · ${cur < 0 ? "all steps done" : "step " + (cur + 1) + " of " + st.total}</span></span><span class="btn sm primary">Resume</span></a>`; }).join("")}
+      ${live.slice(0, 4).map(x => `<a class="nowcard" href="${x.p.kind === "timer" ? "#timer" : "#p-" + esc(x.p.id)}" style="${cv(x.p.kind === "timer" ? x.t.color || "g2" : pHue(x.p))}"><span class="hic" style="width:28px;color:var(--c)">${ICON_TIMER}</span><span class="grow"><b>${esc(x.t.label || "Timer")}</b><span class="small muted">${x.p.kind === "timer" ? "Timer" : esc(x.p.title || "")}${x.t.state === "paused" ? " · paused" : ""}</span></span><span class="tbig2" data-tid="${esc(x.t.id)}">${fmtDur(timerLeft(x.t))}</span></a>`).join("")}
+    </div>` : ""}
+    ${recents.length ? `<div class="sechead"><h2>Recent</h2></div><div class="recent">${recents.map(r => `<a href="${esc(r.href)}" style="${cv(r.hue)}"><span class="thumb">${r.thumb}</span><b>${esc(r.title)}</b><span class="small">${esc(r.sub)}</span></a>`).join("")}</div>` : ""}
+    <div class="sechead"><h2>Tools</h2><a href="#tools">View all →</a></div>
+    <div class="tiles">${recentTools.map(tileHTML).join("")}</div>
+    <div class="sechead"><h2>Protocols</h2>${protos.length ? `<a href="#protocols">All ${protos.length} →</a>` : ""}</div>
+    ${protos.length ? `<div class="stack" style="gap:8px">${protos.slice(0, 3).map(p => protoCardHTML(p, false)).join("")}</div>`
+      : `<div class="tip" style="--c:var(--g3)"><span class="ticon" style="font-size:24px">🧬</span><div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
+    <div class="tilerow"><button class="tile" data-act="new" style="--c:var(--accent);text-align:left;font:inherit;cursor:pointer"><span style="font-size:28px;line-height:1;color:var(--accent)">＋</span><b>New protocol</b></button>
+      <a class="tile" href="#scan" style="${cv("g2")}">${ICON_SCAN}<b>Import with AI</b></a>
+      <a class="tile" href="#${ready ? "ask" : "settings"}" style="${cv("g4")}">${ICON_SPARK}<b>${ready ? "Ask the assistant" : "Set up the assistant"}</b></a></div>
   </div>`;
   $("#main").onclick = e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
@@ -2381,6 +2819,286 @@ function renderHome() {
     if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
   };
 }
+/* ---------- 2.7 chrome: quick tab, header, sheets, tool switcher, ⋮ menus, tool guides ---------- */
+const QUICK_SHORT = { colonies: "Colonies", cells: "Cells", plates: "Plates", mix: "Master mix", buffer: "Buffer", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino acids", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
+const NOT_QUICK = new Set(["ask", "settings", "scan"]);
+// The Tools-page tool a route belongs to (null for Home, Protocols, Settings, Ask…).
+function toolForRoute(r) {
+  if (r.startsWith("note-")) r = "notes";
+  if (r === "calc") r = "calc-" + state.calcTab;
+  const t = TOOLS.find(x => x.href === r);
+  return t && !NOT_QUICK.has(t.id) ? t : null;
+}
+// The quick tab always reopens the last tool used, at the project or tab you left it on.
+function rememberQuick(t, r) {
+  let back = r;
+  if (r === "plates" && state.plateId) back = "pl-" + state.plateId;
+  if (r === "data" && state.dataId) back = "ds-" + state.dataId;
+  if (r === "calc") back = "calc-" + state.calcTab;
+  const cur = pref("quick", null);
+  if (!cur || cur.id !== t.id || cur.route !== back) setPref("quick", { id: t.id, route: back });
+}
+function quickTool() {
+  const q = pref("quick", null), t = q && TOOLS.find(x => x.id === q.id);
+  return t ? { t, route: q.route || t.href } : { t: TOOLS.find(x => x.id === "timer"), route: "timer" };
+}
+// A slim "run in progress" bar above the tabs, everywhere except that protocol's own pages.
+function paintRunBanner() {
+  const host = document.getElementById("runBanner"); if (!host) return;
+  const r = route(), runs = r === "home" ? [] : Store.list("protocol").filter(p => activeRun(p) && r !== "p-" + p.id && r !== "run-" + p.id);
+  const pt = document.querySelector('nav.tabs a[data-tab="protocols"]');
+  if (pt) { const any = Store.list("protocol").some(p => activeRun(p)); const d = pt.querySelector(".qdot"); if (any && !d) pt.insertAdjacentHTML("beforeend", `<i class="qdot" aria-label="A run is in progress"></i>`); if (!any && d) d.remove(); }
+  document.body.classList.toggle("hasrun", runs.length > 0);
+  if (!runs.length) { host.innerHTML = ""; return; }
+  const p = runs[0], st = protoStats(p), cur = (p.steps || []).findIndex(x => !x.done);
+  host.innerHTML = `<a href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:24px" aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow" style="min-width:0"><b>${esc(p.title || "Untitled")}</b><span class="small muted">${cur < 0 ? "All steps done · finish the run" : `Step ${cur + 1} of ${st.total}`}${runs.length > 1 ? ` · +${runs.length - 1} more` : ""}</span></span><span class="btn sm primary">Resume</span></a>`;
+}
+function anyTimerRunning() { return allTimers().some(x => x.t.state === "running"); }
+function paintQuickTab() {
+  const a = document.getElementById("quickTab"); if (!a) return;
+  const { t, route } = quickTool();
+  if (route === "plates" && state.plateId) setPref("quick", { id: t.id, route: "pl-" + state.plateId });
+  a.setAttribute("href", "#" + route);
+  a.setAttribute("style", cv(t.hue));
+  a.setAttribute("aria-label", "Last tool: " + t.title);
+  const dot = anyTimerRunning() ? `<i class="qdot" aria-label="A timer is running"></i>` : "";
+  a.innerHTML = `${t.icon}<span class="lbl">${esc(QUICK_SHORT[t.id] || t.title)}</span>${dot}`;
+}
+const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`;
+const ICON_SWITCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg>`;
+const BRAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="var(--accent)"/><circle cx="9" cy="10" r="1.6" fill="var(--accent)" stroke="none"/><circle cx="14.5" cy="8.5" r="1.1" fill="var(--accent)" stroke="none"/><circle cx="13" cy="14.5" r="1.8" fill="var(--accent)" stroke="none"/><circle cx="8" cy="15" r="1" fill="var(--accent)" stroke="none"/></svg>`;
+const PAGE_TITLES = { scan: "Import protocol", search: "Search", sync: "Sync & backup", ask: "Assistant", bin: "Bin" };
+const PAGE_BACK = { scan: "protocols", search: "home", sync: "settings", ask: "tools", bin: "protocols" };
+function paintHeader(r, tool) {
+  const top = $("#top"), left = $("#hdrLeft"), menu = $("#hdrMenu"); if (!top || !left) return;
+  top.classList.remove("tinted"); top.removeAttribute("style"); top.classList.remove("sub");
+  menu.hidden = true; state.menuFor = null;
+  $("#hdrAsk").hidden = r === "ask";
+  if (tool) {
+    top.classList.add("tinted", "sub"); top.setAttribute("style", cv(tool.hue));
+    left.innerHTML = `<button class="iconbtn" data-hdr="switch" aria-label="Switch tool" title="Switch tool">${ICON_SWITCH}</button><span class="hdrtitle"><span class="hic">${tool.icon}</span><span>${esc(tool.title)}</span></span>`;
+    menu.hidden = false; state.menuFor = { kind: "tool", tool };
+    return;
+  }
+  const p = r.startsWith("p-") ? Store.get(r.slice(2)) : r.startsWith("run-") ? Store.get(r.slice(4)) : r.startsWith("rec-") ? (Store.get(r.slice(4)) || {}) : null;
+  if (p) {
+    const proto = r.startsWith("rec-") ? Store.get(p.protocolId) : p;
+    const back = r.startsWith("p-") ? "protocols" : r.startsWith("run-") ? "p-" + p.id : proto ? "p-" + proto.id : "protocols";
+    top.classList.add("sub"); if (proto) { top.classList.add("tinted"); top.setAttribute("style", cv(pHue(proto))); }
+    const title = r.startsWith("rec-") ? "Run record" : r.startsWith("run-") ? "Running" : "Protocol";
+    left.innerHTML = `<a class="iconbtn" href="#${esc(back)}" aria-label="Back" title="Back">${ICON_BACK}</a><span class="hdrtitle">${esc(title)}</span>`;
+    if (r.startsWith("p-") && !state.editing) { menu.hidden = false; state.menuFor = { kind: "protocol", p }; }
+    if (r.startsWith("rec-")) { menu.hidden = false; state.menuFor = { kind: "record", rec: p }; }
+    return;
+  }
+  if (PAGE_TITLES[r]) {
+    top.classList.add("sub");
+    left.innerHTML = `<a class="iconbtn" href="#${PAGE_BACK[r]}" aria-label="Back" title="Back">${ICON_BACK}</a><span class="hdrtitle">${esc(PAGE_TITLES[r])}</span>`;
+    return;
+  }
+  left.innerHTML = `<a class="brand" href="#home" style="color:inherit;text-decoration:none">${BRAND_SVG}Benchside</a>`;
+}
+
+/* bottom sheets */
+function openSheet(html, opts = {}) {
+  closeSheet();
+  const bg = document.createElement("div");
+  bg.className = "sheetbg"; bg.id = "sheetBg";
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(opts.label || "Options")}"><div class="grab" aria-hidden="true"></div>${html}</div>`;
+  bg.addEventListener("click", e => { if (e.target === bg || e.target.closest("[data-sheet-close]")) closeSheet(); });
+  document.body.appendChild(bg);
+  document.body.style.overflow = "hidden";
+  const first = bg.querySelector(opts.focus || "input, select, textarea"); if (first && opts.focus) first.focus();
+  return bg.querySelector(".sheet");
+}
+function closeSheet() { const bg = document.getElementById("sheetBg"); if (bg) bg.remove(); document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("sheetBg")) closeSheet(); });
+const sheetHead = (title, sub) => `<div class="row between" style="flex-wrap:nowrap;margin-bottom:8px"><div style="min-width:0"><h2 style="margin:0">${esc(title)}</h2>${sub ? `<div class="small muted">${sub}</div>` : ""}</div><button class="iconbtn" data-sheet-close aria-label="Close">✕</button></div>`;
+
+function openSwitcher() {
+  const cur = toolForRoute(route());
+  const groups = [["lab", "Lab"], ["calc", "Calculators"], ["general", "General"], ["library", "Library"]];
+  openSheet(sheetHead("Switch tool") + groups.map(([k, l]) => {
+    const ts = TOOLS.filter(t => t.sec === k && !NOT_QUICK.has(t.id)); if (!ts.length) return "";
+    return `<div class="eyebrow" style="margin:12px 2px 8px">${l}</div><div class="switchgrid">${ts.map(t => `<a href="#${t.href}" style="${cv(t.hue)}" ${cur && cur.id === t.id ? 'aria-current="page"' : ""}>${t.icon}<span>${esc(QUICK_SHORT[t.id] || t.title)}</span></a>`).join("")}</div>`;
+  }).join(""), { label: "Switch tool" });
+}
+
+/* tool guides (⋮ > Tool guide) */
+const TOOL_GUIDES = {
+  colonies: [["How do I count?", "Take or pick a photo of the plate, then tap each colony. Tap a mark again to remove it. Pinch to zoom on crowded plates."], ["How is CFU/mL worked out?", "CFU/mL = colonies ÷ (volume plated in mL × dilution). A 10⁻⁵ dilution with 100 µL plated and 123 colonies gives 123 ÷ (0.1 × 10⁻⁵) = 1.23 × 10⁸ CFU/mL."], ["Which plates should I count?", "Plates with roughly 30–300 colonies. Below 30 the count is noisy; above 300 colonies merge and are undercounted."]],
+  cells: [["How do I use it?", "Count each large square of the haemocytometer, enter the counts (or tap to tally), and set the dilution, including trypan blue."], ["What's the maths?", "Cells/mL = mean count per large square × dilution factor × 10⁴, because one large square of a Neubauer chamber holds 0.1 µL."], ["Viability?", "Count live (clear) and dead (blue) cells separately. Viability = live ÷ (live + dead) × 100%."]],
+  plates: [["How do I label wells?", "Pick a label and colour, then tap wells, or drag across a row. Tap a row or column header to fill it."], ["Plate sizes?", "6, 12, 24, 48, 96 and 384 wells. The map is saved and syncs with your other devices."], ["Sharing a map", "Use ⋮ > Share for a link to the tool, or export the map from its page."]],
+  mix: [["What is overage?", "Extra volume so the last tube isn't short. 10% (or one extra reaction per ten) is common for pipetting losses."], ["How is it worked out?", "Each component's volume per reaction × (reactions × (1 + overage)). Water makes up the remainder to the final volume."]],
+  buffer: [["How do I use it?", "Add each component with its final concentration and molar mass, set the final volume, and read off what to weigh."], ["Stocks or powders?", "For a solid, mass = C × V × molar mass. For a liquid stock, volume = C_final × V ÷ C_stock."]],
+  dilution: [["C₁V₁ = C₂V₂", "Fill in any three of stock concentration, stock volume, final concentration and final volume; the fourth is solved. Units are converted for you."], ["Common mistake", "Final volume is the total, not the volume of diluent you add. Diluent = V₂ − V₁."]],
+  serial: [["How do I use it?", "Set the fold per step, the number of tubes and the volume in each tube. The tool gives the transfer volume and each tube's concentration."], ["Transfer volume", "With a final volume V in every tube and an n-fold step, move V ÷ n into V × (n − 1) ÷ n of diluent. A 10-fold series with 1 mL per tube: 100 µL into 900 µL."]],
+  molarity: [["What can I solve?", "Mass, concentration or volume from the other two, given the molar mass."], ["Formula", "mass (g) = concentration (mol/L) × volume (L) × molar mass (g/mol)."]],
+  convert: [["What converts?", "Volume, mass, molar and mass concentration units. Molar ↔ mass concentration needs the molar mass."], ["Percent solutions", "w/v % is g per 100 mL. Converting % to ppm assumes the solution's density; the tool says when it assumes water."]],
+  aa: [["What's here?", "One- and three-letter codes, residue masses, side-chain pKa, pI and hydropathy for the 20 standard amino acids."], ["pI caveat", "Free amino acid pI values are not the pI of a protein. Use Sequence tools for a whole protein."]],
+  codon: [["Which code?", "The standard genetic code (NCBI table 1). Switch between DNA and RNA letters."], ["Start and stop", "ATG/AUG is the usual start; TAA, TAG and TGA are stops."]],
+  ladder: [["Sizing a band", "Pick the ladder you ran, enter the migration distance of each ladder band and of your unknown; the size is interpolated on a log scale."], ["Accuracy", "Interpolation is reliable between ladder bands, not beyond the largest or smallest one."]],
+  ptable: [["Molar mass from a formula", "Type a formula such as CuSO4·5H2O or (NH4)2SO4; brackets and hydrates are understood."], ["Element details", "Tap an element for its atomic weight, group and common uses."]],
+  seqt: [["Primer Tm", "Uses nearest-neighbour thermodynamics with your salt and primer concentrations. Different tools give values a few °C apart; compare like with like."], ["Protein tools", "Molecular weight, pI and ε280 (with and without disulphides) from a protein sequence."]],
+  timer: [["Timers, stopwatch, alarms", "Set several named timers at once, a stopwatch with laps, or a clock-time alarm."], ["Locked phone", "In the Android app a notification fires when a timer ends even with the screen off. Sound and vibration are in Settings."]],
+  counter: [["Tally counters", "Big buttons that are easy to hit with gloves. Add as many counters as you need; each keeps its own count."]],
+  eq: [["Save a formula", "Write an equation with named variables, e.g. insert_ng = vector_ng × insert_bp ÷ vector_bp × ratio, then fill in values any time."], ["Solving", "Fill every variable on the right-hand side to get the result."]],
+  notes: [["Bench notes", "Quick notes that sync with your other devices. Use them for lot numbers, observations and reminders."]],
+  sci: [["Scientific calculator", "Type an expression or use the keys. Lab constants such as Avogadro's number are one tap away."]],
+  data: [["Tables and graphs", "Paste or import a table (CSV or Excel), then plot it, run statistics or fit a standard curve."], ["Standard curves", "Choose linear or 4-parameter fits and read unknowns off the curve. Check the fit's R² and residuals before trusting a value."]]
+};
+function openToolGuide(t) {
+  const qa = TOOL_GUIDES[t.id] || [["What does it do?", t.text]];
+  openSheet(sheetHead(t.title + " guide", esc(t.text)) + `<div class="stack" style="gap:8px">${qa.map(([q, a], i) => `<details class="faq" ${i === 0 ? "open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`, { label: t.title + " guide" });
+}
+async function shareLink(title, hash) {
+  const url = (HOST === "web" ? location.origin + location.pathname : GOOGLE.pagesUrl) + "#" + hash;
+  const S = Native.plugin("Share");
+  try {
+    if (S) { await S.share({ title, url }); return; }
+    if (navigator.share) { await navigator.share({ title, url }); return; }
+  } catch (e) { if (/cancel|abort/i.test(String(e && (e.name || e.message)))) return; }
+  copyText(url); toast("Link copied.");
+}
+const MI = (act, icon, label, cls = "") => `<button data-mact="${act}" class="${cls}"><span class="mi">${icon}</span><span class="grow">${label}</span></button>`;
+function currentProject() {
+  const r = route();
+  if (r === "plates" && state.plateId && Store.get(state.plateId)) return Store.get(state.plateId);
+  if (r === "data" && state.dataId && Store.get(state.dataId)) return Store.get(state.dataId);
+  if (r.startsWith("note-") && Store.get(r.slice(5))) return Store.get(r.slice(5));
+  return null;
+}
+function openMenu() {
+  const m = state.menuFor; if (!m) return;
+  if (m.kind === "tool") {
+    const proj = currentProject();
+    openSheet(sheetHead(m.tool.title) + `<div class="menu">
+      ${MI("guide", "?", "Tool guide")}
+      ${MI("share-tool", "↗", "Share a link to this tool")}
+      ${MI("all-tools", "▦", "All tools")}
+      ${proj ? MI("bin-proj", "🗑", `Move “${esc(proj.title || proj.name || "Untitled")}” to the Bin`, "danger") : ""}
+    </div>`, { label: "Tool options" });
+  } else if (m.kind === "protocol") {
+    const p = m.p, run = activeRun(p);
+    openSheet(sheetHead(p.title || "Untitled protocol") + `<div class="menu">
+      ${MI("p-run", "▶", run ? "Resume run" : "Start a run")}
+      ${MI("p-edit", "✎", "Edit")}
+      ${MI("p-pdf", "⎙", "Export as PDF")}
+      ${MI("p-share", "↗", "Share protocol file")}
+      ${MI("p-dup", "⧉", "Duplicate")}
+      ${MI("p-bin", "🗑", "Move to Bin", "danger")}
+    </div>`, { label: "Protocol options" });
+  } else if (m.kind === "record") {
+    openSheet(sheetHead("Run record") + `<div class="menu">
+      ${MI("rec-pdf", "⎙", "Export as PDF")}
+      ${MI("rec-csv", "⤓", "Export as CSV")}
+      ${MI("rec-bin", "🗑", "Delete this record", "danger")}
+    </div>`, { label: "Run record options" });
+  }
+}
+document.addEventListener("click", e => {
+  const h = e.target.closest("[data-hdr]");
+  if (h && h.dataset.hdr === "switch") { openSwitcher(); return; }
+  if (e.target.closest("#hdrMenu")) { openMenu(); return; }
+  const b = e.target.closest("[data-mact]"); if (!b) return;
+  const a = b.dataset.mact, m = state.menuFor || {};
+  closeSheet();
+  if (a === "guide") openToolGuide(m.tool);
+  else if (a === "share-tool") shareLink("Benchside · " + m.tool.title, m.tool.href);
+  else if (a === "all-tools") location.hash = "tools";
+  else if (a === "bin-proj") { const proj = currentProject(); if (proj) { if (proj.kind === "plate") state.plateId = null; if (proj.kind === "dataset") state.dataId = null; binWithUndo(proj); if (proj.kind === "note") location.hash = "notes"; } }
+  else if (a === "p-run") { if (activeRun(m.p)) location.hash = "run-" + m.p.id; else startRun(m.p); }
+  else if (a === "p-edit") { state.editing = m.p.id; render(); }
+  else if (a === "p-pdf") exportProtocolPDF(m.p).catch(err => toast("Couldn't make the PDF: " + (err.message || err)));
+  else if (a === "p-share") shareProtocolFile(m.p);
+  else if (a === "p-dup") { const c = clone(m.p); c.id = newId(); c.title = (m.p.title || "Untitled") + " (copy)"; delete c.binnedAt; (c.steps || []).forEach(s => { s.done = false; (s.timers || []).forEach(t => { t.id = newId(); t.state = "idle"; t.endAt = null; t.remaining = null; }); }); Store.put(c); location.hash = "p-" + c.id; toast("Duplicated."); }
+  else if (a === "p-bin") { binWithUndo(m.p); location.hash = "protocols"; }
+  else if (a === "rec-pdf") exportRunPDF(m.rec).catch(err => toast("Couldn't make the PDF: " + (err.message || err)));
+  else if (a === "rec-csv") { const p = Store.get(m.rec.protocolId); saveFile(`${slugify((p && p.title) || "run")}-run.csv`, runsCSV(p || { title: "Run" }, [m.rec]), "text/csv"); }
+  else if (a === "rec-bin") { const p = m.rec.protocolId; Store.remove(m.rec.id); location.hash = p && Store.get(p) ? "p-" + p : "protocols"; toast("Run record deleted."); }
+});
+const slugify = s => String(s || "untitled").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "untitled";
+function shareProtocolFile(p) {
+  const c = clone(p); delete c.binnedAt;
+  saveFile(`${slugify(p.title)}.benchside.json`, JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: [c] }, null, 2), "application/json")
+    .then(ok => { if (ok && !Native.cap()) toast("Saved. Open it in Benchside with Settings > Restore backup to import."); });
+}
+
+/* ---------- Bin: deletes are reversible for 30 days ---------- */
+const BIN_DAYS = 30;
+function binLabel(it) { return it.title || it.name || it.label || (it.kind === "note" ? (String(it.body || "").split("\n")[0].slice(0, 60) || "Note") : "Untitled"); }
+const KIND_NAME = { protocol: "Protocol", plate: "Plate map", dataset: "Table", note: "Note", counter: "Counter", equation: "Equation" };
+function binWithUndo(it) {
+  if (!it) return;
+  if (it.kind === "protocol") (it.steps || []).forEach(s => (s.timers || []).forEach(t => { cancelTimerNotif(t); if (t.state === "running") { t.remaining = Math.max(0, t.endAt - Date.now()); t.state = "paused"; t.endAt = null; } }));
+  it.binnedAt = Date.now(); Store.put(it);
+  toast(`${KIND_NAME[it.kind] || "Item"} moved to the Bin.`, "Undo", () => { const cur = Store.get(it.id); if (cur) { delete cur.binnedAt; Store.put(cur); toast("Restored."); } });
+}
+function binned() { return Object.values(Store.items).filter(i => i && i.binnedAt).sort((a, b) => b.binnedAt - a.binnedAt); }
+function purgeBin() { const cut = Date.now() - BIN_DAYS * 86400000; binned().forEach(i => { if (i.binnedAt < cut) Store.remove(i.id); }); }
+function renderBin() {
+  const list = binned();
+  $("#main").innerHTML = `<div class="stack">
+    <p class="small muted" style="margin:0">Deleted items stay here for ${BIN_DAYS} days, on every synced device, then go for good.</p>
+    ${list.length ? `<div class="card" style="padding:4px 16px">${list.map(i => `<div class="binrow"><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(binLabel(i))}</b><div class="small muted">${esc(KIND_NAME[i.kind] || i.kind)} · deleted ${esc(fmtWhen(i.binnedAt))} · ${Math.max(1, Math.ceil((i.binnedAt + BIN_DAYS * 86400000 - Date.now()) / 86400000))} days left</div></div><button class="btn sm" data-bin="restore" data-id="${esc(i.id)}">Restore</button><button class="iconbtn" data-bin="kill" data-id="${esc(i.id)}" aria-label="Delete for good" title="Delete for good" style="color:var(--dead)">✕</button></div>`).join("")}</div>
+      <div id="binConfirm"></div><button class="btn danger" data-bin="empty" style="align-self:flex-start">Empty the Bin</button>`
+      : `<div class="empty"><div style="font-size:40px">🗑</div><b>The Bin is empty</b><div class="small muted">Deleted protocols, tables, plate maps and notes appear here.</div></div>`}
+  </div>`;
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-bin]"); if (!b) return;
+    const it = b.dataset.id && Store.get(b.dataset.id);
+    if (b.dataset.bin === "restore" && it) { delete it.binnedAt; Store.put(it); toast(`Restored “${binLabel(it)}”.`); }
+    else if (b.dataset.bin === "kill" && it) { Store.remove(it.id); toast("Deleted for good."); }
+    else if (b.dataset.bin === "empty") $("#binConfirm").innerHTML = `<div class="banner stack" style="gap:8px"><span>Delete all ${list.length} item${list.length === 1 ? "" : "s"} for good, on every synced device?</span><div class="row"><button class="btn sm" data-bin="keep">Keep them</button><button class="btn sm danger" data-bin="empty-yes">Delete for good</button></div></div>`;
+    else if (b.dataset.bin === "keep") $("#binConfirm").innerHTML = "";
+    else if (b.dataset.bin === "empty-yes") { list.forEach(i => delete Store.items[i.id]); list.forEach(i => Drive.removed(i.id, i.kind)); Store.saveLocal(); Store.emit(); toast("Bin emptied."); }
+  };
+}
+
+/* ---------- number steppers: ‹ value › around number fields, with hold-to-repeat ---------- */
+function stepSize(input, v) {
+  const st = parseFloat(input.getAttribute("step"));
+  if (isFinite(st) && st > 0) return st;
+  const a = Math.abs(v); if (!a) return 1;
+  const m = Math.floor(Math.log10(a));
+  return Math.pow(10, m >= 1 ? m - 1 : m);
+}
+function bumpNumber(input, dir) {
+  const v = parseFloat(input.value), base = isFinite(v) ? v : 0, step = stepSize(input, base);
+  let nv = base + dir * step;
+  const min = parseFloat(input.getAttribute("min")); if (isFinite(min) && nv < min) nv = min;
+  const max = parseFloat(input.getAttribute("max")); if (isFinite(max) && nv > max) nv = max;
+  const dec = Math.max(0, -Math.floor(Math.log10(step)) + 0);
+  input.value = String(+nv.toFixed(Math.min(12, dec + 2)));
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function enhanceSteppers(root) {
+  (root || document).querySelectorAll('label.f input[type=number]:not([data-stepper]):not(.nostep)').forEach(inp => {
+    inp.setAttribute("data-stepper", "1");
+    const lab = inp.closest("label.f");
+    if (lab.querySelectorAll("input, select, textarea").length > 1) return; // shares a row with a unit picker: no room
+    const wrap = document.createElement("span"); wrap.className = "stepper";
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.innerHTML = `<button type="button" tabindex="-1" data-step="-1" aria-label="Decrease">‹</button>`;
+    wrap.appendChild(inp);
+    wrap.insertAdjacentHTML("beforeend", `<button type="button" tabindex="-1" data-step="1" aria-label="Increase">›</button>`);
+  });
+}
+let stepHold = null;
+function stopStepHold() { clearTimeout(stepHold); clearInterval(stepHold); stepHold = null; }
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest(".stepper button"); if (!b) return;
+  e.preventDefault();
+  const inp = b.parentNode.querySelector("input"), dir = +b.dataset.step;
+  bumpNumber(inp, dir);
+  stopStepHold();
+  stepHold = setTimeout(() => { stepHold = setInterval(() => { if (!inp.isConnected) return stopStepHold(); bumpNumber(inp, dir); }, 90); }, 450);
+});
+["pointerup", "pointercancel", "pointerleave", "blur"].forEach(ev => document.addEventListener(ev, stopStepHold, true));
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".stepper button")) e.preventDefault(); }, true);
+new MutationObserver(() => enhanceSteppers(document.getElementById("main"))).observe(document.getElementById("main"), { childList: true, subtree: true });
+
 /* ---------- search everything ---------- */
 const SEARCH_EXTRA = []; // other modules push (terms, has) => [{ title, href, hue, icon, sub }]
 function snippet(text, terms) {
@@ -2444,6 +3162,20 @@ function playAlert(kind) {
   } catch {}
 }
 function buzz(pattern) { try { if (alertPrefs().vibrate && navigator.vibrate) navigator.vibrate(pattern); } catch {} }
+// Button feedback (Settings > Haptic feedback). Native haptics in the APK, a 10 ms vibration elsewhere.
+function haptic(style = "light") {
+  if (!pref("haptics", true)) return;
+  const H = Native.plugin("Haptics");
+  try {
+    if (H) H.impact({ style: style === "medium" ? "MEDIUM" : style === "heavy" ? "HEAVY" : "LIGHT" }).catch(() => {});
+    else if (navigator.vibrate) navigator.vibrate(style === "light" ? 8 : 18);
+  } catch {}
+}
+document.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse") return;
+  const t = e.target.closest && e.target.closest("button, .btn, .chip, .tile, nav.tabs a, .key, input.switch, input[type=checkbox], .seg button, .menu a, .switchgrid a");
+  if (t && !t.disabled) haptic("light");
+}, { passive: true });
 
 /* ---------- Timer tab: standalone timers, stopwatch, alarms ---------- */
 const TIMER_PRESETS = [["30 s", 30], ["1 min", 60], ["2 min", 120], ["5 min", 300], ["10 min", 600], ["15 min", 900], ["30 min", 1800], ["1 h", 3600]];
@@ -2725,7 +3457,7 @@ function renderCounters() {
     if (a === "c-plus") { c.n++; buzz(8); Store.put(c); }
     if (a === "c-minus" && c.n > 0) { c.n--; buzz(8); Store.put(c); }
     if (a === "c-reset") { c.n = 0; Store.put(c); }
-    if (a === "c-del") Store.remove(c.id);
+    if (a === "c-del") binWithUndo(c);
   };
   $("#main").oninput = e => { const id = e.target.dataset.cname; if (id) { const c = Store.get(id); c.name = e.target.value; Store.put(c, true); } };
 }
@@ -2762,7 +3494,7 @@ function renderEquations() {
     const pr = e.target.closest("[data-preset]"); if (pr) { const p = EQ_PRESETS[+pr.dataset.preset]; Store.put(Object.assign({ id: newId(), kind: "equation", values: {}, createdAt: Date.now() }, p)); return; }
     const b = e.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "eq-new") Store.put({ id: newId(), kind: "equation", name: "New equation", expr: "a * b / c", unit: "", values: {}, createdAt: Date.now() });
-    if (b.dataset.act === "eq-del") { const q = qOf(b); if (q) Store.remove(q.id); }
+    if (b.dataset.act === "eq-del") { const q = qOf(b); if (q) binWithUndo(q); }
   };
   $("#main").oninput = e => {
     const q = qOf(e.target); if (!q) return;
@@ -2804,7 +3536,7 @@ function renderNote(id) {
     if (b.dataset.act === "n-copy") copyText(`${n.title}\n\n${n.body}`.trim(), b);
     if (b.dataset.act === "n-del") $("#nDel").innerHTML = `<button class="btn sm" data-act="n-keep">Keep</button> <button class="btn sm danger" data-act="n-del-yes">Delete for good</button>`;
     if (b.dataset.act === "n-keep") renderNote(id);
-    if (b.dataset.act === "n-del-yes") { Store.remove(n.id); location.hash = "notes"; }
+    if (b.dataset.act === "n-del-yes") { binWithUndo(n); location.hash = "notes"; }
   };
 }
 /* search hooks for 2.4 content */
@@ -3052,7 +3784,7 @@ function renderPlates() {
     const lines = [`${p.name} (${p.format}-well)`]; p.groups.forEach(g => { const ws = Object.keys(p.wells).filter(k => p.wells[k] === g.id).sort((a, b) => a[0] === b[0] ? +a.slice(1) - +b.slice(1) : a < b ? -1 : 1); if (ws.length) lines.push(`${g.name}: ${ws.join(", ")}`); });
     if (p.notes) lines.push("Notes: " + p.notes); copyText(lines.join("\n"), e.target);
   };
-  $("#pl-del-btn").onclick = () => { $("#pl-del").innerHTML = `<span class="row"><span class="small">Delete this map?</span><button class="btn sm" id="pl-keep">Keep</button><button class="btn sm danger" id="pl-yes">Delete</button></span>`; $("#pl-keep").onclick = renderPlates; $("#pl-yes").onclick = () => { Store.remove(p.id); state.plateId = null; }; };
+  $("#pl-del-btn").onclick = () => { $("#pl-del").innerHTML = `<span class="row"><span class="small">Delete this map?</span><button class="btn sm" id="pl-keep">Keep</button><button class="btn sm danger" id="pl-yes">Delete</button></span>`; $("#pl-keep").onclick = renderPlates; $("#pl-yes").onclick = () => { state.plateId = null; binWithUndo(p); }; };
   // drag painting
   const plate = $("#plate"); let painting = null;
   const paint = el => {
@@ -3088,7 +3820,7 @@ function applyHostImports() {
 const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
 const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://ragestrm.github.io/BenchSide/" }, window.BENCHSIDE_GOOGLE || {});
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
-const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup"];
+const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "haptics"];
 // Where Google sign-in can work: the Android app, the website over https, or a test stub.
 function googleMode() {
   if (window.BENCHSIDE_TEST_GOOGLE) return "test";
@@ -3231,6 +3963,20 @@ const Drive = {
     Store.saveLocal();
     if (isTyping()) this.needsRender = true; else Store.emit();
   },
+  /* AI provider, key, model and base URL travel in one settings.json in the same hidden folder, so they only
+     need typing once. Newest edit wins; "Sync AI settings" off keeps them on this device only. */
+  async syncAi(signal) {
+    if (!pref("aiSync", true)) return;
+    const st = BenchDrive.settings({ token: () => this.token() });
+    const remote = await st.read(signal), localAt = pref("aiAt", 0);
+    if (remote && remote.updatedAt > localAt && remote.data && "ai" in remote.data) {
+      try { localStorage.setItem("benchside.ai", JSON.stringify(remote.data.ai)); localStorage.setItem("benchside.aiAt", JSON.stringify(remote.updatedAt)); } catch {}
+      if (route() === "settings" && !isTyping()) render();
+    } else if (localAt && (!remote || localAt > remote.updatedAt)) {
+      await st.write({ ai: pref("ai", null), app: "benchside" }, localAt, remote && remote.fileId, signal);
+    }
+  },
+  aiChanged() { setPref("aiAt", Date.now()); if (this.engine && pref("aiSync", true)) this.schedule(400); },
   touch(id) { if (this.engine && Store.items[id] && BenchSync.SYNCED_KINDS.includes(Store.items[id].kind)) { this.engine.markDirty(id); if (pref("syncAuto", true)) this.schedule(); else this.label(); } },
   removed(id, kind) { if (this.engine && BenchSync.SYNCED_KINDS.includes(kind)) { this.engine.markDeleted(id, kind); if (pref("syncAuto", true)) this.schedule(); else this.label(); } },
   schedule(ms = 3000) { if (!this.engine || this.needsReconnect) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
@@ -3242,6 +3988,7 @@ const Drive = {
     try {
       if (manual) await this.token(true);
       const r = await this.engine.sync({ signal: this.ctl.signal, progress: (dir, n, of) => { this.progress = `${dir === "up" ? "Uploading" : "Downloading"} ${n} of ${of}`; paintSyncStatus(); } });
+      await this.syncAi(this.ctl.signal).catch(e => { if (e && e.auth) throw e; console.warn("AI settings sync", e); });
       this.state = "ok"; this.error = ""; this.needsReconnect = false;
       setPref(this.key("last"), { at: Date.now(), ok: true, msg: r.pulled || r.pushed ? `Successful synchronization · ${r.pushed} up, ${r.pulled} down` : "Successful synchronization" });
       if (this.needsRender && !isTyping()) { this.needsRender = false; Store.emit(); }
@@ -3330,7 +4077,7 @@ function paintDriveBox() {
   }
   if (!Drive.connected()) {
     box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
-      <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden Benchside folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. AI keys and chat stay on each device.</p>
+      <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden Benchside folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. Your AI provider, key and model come along too unless you turn that off in Settings; assistant chats stay on each device.</p>
       <button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Sign in with Google</button>
       ${(() => { const e = pref("lastSignInError", null); return e && Date.now() - e.at < 86400000 ? `<div class="banner small">Last attempt (${esc(fmtStamp(e.at))}) failed: ${esc(e.msg)}</div>` : ""; })()}
       <div id="sMsg" class="small" aria-live="polite"></div>`;
@@ -3427,6 +4174,7 @@ document.addEventListener("change", e => {
 
 /* ---------- boot ---------- */
 Store.loadLocal();
+if (pref("ai", null) && !pref("aiAt", 0)) { try { localStorage.setItem("benchside.aiAt", "1"); } catch {} }
 applyHostImports();
 if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
 render();

@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 require("../../docs/js/sync.js");
 require("../../docs/js/drive.js");
 const { createEngine } = globalThis.BenchSync;
-const { driveBackend, backups } = globalThis.BenchDrive;
+const { driveBackend, backups, settings } = globalThis.BenchDrive;
 
 function fakeDrive() {
   const files = new Map(); let n = 0, clock = Date.parse("2026-12-17T10:00:00Z");
@@ -103,4 +103,29 @@ test("backups: create, list newest first with counts, prune old automatic ones",
   assert.equal(await bk.prune(14), 2);
   list = await bk.list(); assert.equal(list.filter(b => b.auto).length, 14); assert.ok(list.some(b => !b.auto));
   assert.deepEqual((await bk.read(m.fileId)).items.length, 2);
+});
+
+test("AI settings live in one settings file; newest write wins and duplicates are cleaned", async () => {
+  const d = fakeDrive(), tok = async () => "tok";
+  const A = settings({ token: tok, fetch: d.fetch }), B = settings({ token: tok, fetch: d.fetch });
+  assert.equal(await A.read(), null);
+  const w = await A.write({ ai: { provider: "gemini", apiKey: "k1", model: "m1", baseUrl: "" } }, 500);
+  assert.equal(d.files.size, 1);
+  assert.equal([...d.files.values()][0].appProperties.bs, "settings");
+  const r = await B.read();
+  assert.equal(r.updatedAt, 500); assert.equal(r.data.ai.apiKey, "k1"); assert.equal(r.fileId, w.fileId);
+  await B.write({ ai: { provider: "gemini", apiKey: "k2", model: "m2", baseUrl: "" } }, 900, r.fileId);
+  assert.equal(d.files.size, 1);
+  assert.equal((await A.read()).data.ai.model, "m2");
+  // two devices that both created a file before seeing each other's
+  await A.write({ ai: { apiKey: "old" } }, 100);
+  assert.equal(d.files.size, 2);
+  const n = await A.read();
+  assert.equal(n.data.ai.apiKey, "k2");
+  await new Promise(res => setTimeout(res, 0));
+  assert.equal(d.files.size, 1);
+  // a file deleted elsewhere is recreated
+  d.files.clear();
+  const again = await A.write({ ai: { apiKey: "k3" } }, 1000, n.fileId);
+  assert.ok(again.fileId); assert.equal((await B.read()).data.ai.apiKey, "k3");
 });
