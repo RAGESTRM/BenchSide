@@ -1,60 +1,25 @@
--- Benchside sync schema. Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
+-- Benchside account schema (2.6.0+). Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- Safe to re-run.
 --
--- One row per synced item (protocol, run, table, plate map, note, counter or equation) per user.
--- Row-level security means a signed-in user can only ever read or write their own rows,
--- which is why the app can safely ship the public "publishable" (anon) key.
+-- Supabase keeps only the account (auth.users, managed by Supabase) and harmless app preferences.
+-- Research data (protocols, runs, tables, plate maps, notes, counters, equations, backups) is stored in
+-- each user's own Google Drive app folder, never here.
 
-create table if not exists public.items (
-  user_id           uuid        not null default auth.uid() references auth.users (id) on delete cascade,
-  id                text        not null,
-  kind              text        not null,
-  data              jsonb,
-  updated_at        bigint      not null,                -- client edit time (ms since epoch); newest edit wins
-  deleted           boolean     not null default false,  -- tombstone, so deletions reach other devices
-  server_updated_at timestamptz not null default clock_timestamp(),
-  primary key (user_id, id),
-  constraint item_size check (octet_length(coalesce(data::text, '')) < 5000000)
+create table if not exists public.user_settings (
+  user_id    uuid   primary key default auth.uid() references auth.users (id) on delete cascade,
+  settings   jsonb  not null default '{}'::jsonb,  -- alert sound, sort order, calculator tab, sync switches
+  updated_at bigint not null default 0,            -- client time (ms); newest wins
+  constraint settings_size check (octet_length(settings::text) < 100000)
 );
 
--- Kinds the app syncs. Dropped and re-added so re-running this file upgrades older installs.
-alter table public.items drop constraint if exists items_kind_check;
-alter table public.items add constraint items_kind_check
-  check (kind in ('protocol', 'plate', 'dataset', 'run', 'note', 'counter', 'equation'));
+alter table public.user_settings enable row level security;
 
-create index if not exists items_user_server_updated on public.items (user_id, server_updated_at);
-
-alter table public.items enable row level security;
-
-drop policy if exists "read own items"   on public.items;
-drop policy if exists "insert own items" on public.items;
-drop policy if exists "update own items" on public.items;
-drop policy if exists "delete own items" on public.items;
-create policy "read own items"   on public.items for select to authenticated using ((select auth.uid()) = user_id);
-create policy "insert own items" on public.items for insert to authenticated with check ((select auth.uid()) = user_id);
-create policy "update own items" on public.items for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-create policy "delete own items" on public.items for delete to authenticated using ((select auth.uid()) = user_id);
-
--- Newest edit wins, enforced on the server too: an update carrying an older edit time is ignored,
--- so a phone that was offline can't overwrite newer work from the web app.
-create or replace function public.items_newest_wins()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  if new.updated_at < old.updated_at then
-    return old;
-  end if;
-  new.server_updated_at := clock_timestamp();
-  return new;
-end;
-$$;
-
-drop trigger if exists items_newest_wins on public.items;
-create trigger items_newest_wins
-  before update on public.items
-  for each row execute function public.items_newest_wins();
+drop policy if exists "read own settings"   on public.user_settings;
+drop policy if exists "insert own settings" on public.user_settings;
+drop policy if exists "update own settings" on public.user_settings;
+create policy "read own settings"   on public.user_settings for select to authenticated using ((select auth.uid()) = user_id);
+create policy "insert own settings" on public.user_settings for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "update own settings" on public.user_settings for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Lets the keep-alive job (.github/workflows/keepalive.yml) touch the database without reading anyone's data.
 create or replace function public.ping()
@@ -64,3 +29,8 @@ security invoker
 set search_path = ''
 as $$ select 'ok'::text $$;
 grant execute on function public.ping() to anon, authenticated;
+
+-- Version 2.5.0 synced research data into a table called public.items. 2.6.0 no longer uses it.
+-- If you ran the 2.5.0 schema and want it gone (each device still has its own copy, and 2.6.0 uploads
+-- that copy to Google Drive on first sign-in), uncomment the next line and run it:
+-- drop table if exists public.items cascade;

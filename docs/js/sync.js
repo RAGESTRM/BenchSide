@@ -32,9 +32,12 @@
     function markAllDirty() { const d = S.dirty; Object.values(host.items()).forEach(i => { if (i && SYNCED_KINDS.includes(i.kind)) d.add(i.id); }); S.dirty = d; }
     function reset() { S.dirty = new Set(); S.tombs = {}; S.cursor = null; }
 
-    async function syncOnce() {
+    async function syncOnce(o) {
       // 1. Pull everything newer than our cursor and keep the remote version wherever it is newer.
-      const { rows, cursor } = await backend.pull(S.cursor);
+      const before = host.items(), t0 = S.tombs;
+      // Backends that fetch item bodies separately (Drive) only download what this device lacks.
+      const wants = (id, at) => { const m = before[id], t = t0[id]; return !m && !t ? true : at > Math.max(m ? m.updatedAt || 0 : 0, t ? t.at : 0); };
+      const { rows, cursor } = await backend.pull(S.cursor, wants, o);
       const local = host.items(), tombs = S.tombs, dirty = S.dirty, changes = [];
       for (const r of rows) {
         const mine = local[r.id], tomb = tombs[r.id];
@@ -57,7 +60,7 @@
         else if (tomb) out.push({ id, kind: tomb.kind || "protocol", data: null, updated_at: tomb.at, deleted: true });
       }
       if (out.length) {
-        for (let i = 0; i < out.length; i += 200) await backend.push(out.slice(i, i + 200));
+        for (let i = 0; i < out.length; i += 200) await backend.push(out.slice(i, i + 200), o);
         const d = S.dirty, t = S.tombs;
         out.forEach(r => { d.delete(r.id); delete t[r.id]; });
         S.dirty = d; S.tombs = t;
@@ -66,11 +69,11 @@
     }
 
     /** Run a sync; overlapping calls are coalesced into one follow-up run. */
-    async function sync() {
+    async function sync(o = {}) {
       if (running) { again = true; return running; }
       running = (async () => {
         let total = { pulled: 0, pushed: 0 };
-        do { again = false; const r = await syncOnce(); total.pulled += r.pulled; total.pushed += r.pushed; } while (again);
+        do { again = false; const r = await syncOnce(o); total.pulled += r.pulled; total.pushed += r.pushed; } while (again && !(o.signal && o.signal.aborted));
         return total;
       })();
       try { return await running; } finally { running = null; }
