@@ -16,3 +16,4 @@ ignore = ["E501"]  # long prompt strings and prose are intentional
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
