@@ -79,6 +79,158 @@ Durations are read from the recording at 20 fps, so treat them as approximate. A
 - **Popover menus.** Fade in and scale up from their anchor.
 - **Switches.** The thumb slides; the colour fades.
 
+## From recordings 2 and 3 (17 Dec, 23:11 full tour, 4.4 min; 23:14 Molarity, 55 s)
+
+Each item is tagged with the release it belongs in. Skipped on purpose: Pro paywalls, AI token counts, levels and XP, the mascot, ad carousels.
+
+### Functionality to match or beat
+
+**Molarity (2.8)**
+- Three modes:
+  - Mass: `M = m / (M × V)`
+  - Molarity: `M = n / V`
+  - Conc.: `c = M × MW` (mass concentration from molarity)
+- Tapping any token in the formula makes it the unknown, and the formula is rewritten for it: `m = M × M × V`, `V = m / (M × M)`, `n = M × V`.
+- The row for the unknown disappears, and the card title becomes its name ("Volume (V)").
+
+**Molar mass library (2.8)**
+- A tall bottom sheet in the tool's tint, with search by name or formula.
+- Category chips: My presets (with "Create new preset"), Buffers & pH, Salts, Acids & bases, Sugars & polyols, Amino acids, Antibiotics, Molecular biology, Solvents & denaturants, Elements.
+- Each compound card shows name, formula and g/mol, with a coloured outline by category. Tapping a card fills the MW field.
+- **Ours:** build the list from PubChem and check every MW in tests. Their values spot-check correctly (NaCl 58.44, Tris 121.14, EDTA 292.24, ampicillin Na 371.39, kanamycin base 484.5). Also state free acid vs salt vs hydrate, since that is the classic weighing error.
+
+**Result ⚙ popover (2.8)**
+- Their popover has a decimal places stepper (− 3 +) and a "Show calculation" switch, which prints the formula with your numbers filled in.
+- **Ours:** offer both decimal places and significant figures, labelled honestly.
+
+**Dilution: four modes (2.8)**
+- Dilution: C₁V₁ = C₂V₂.
+- Serial:
+  - "Dilution by: Steps / Target conc."
+  - Start conc.
+  - Fold per step, with a 1:n vs 1+n picker. **Ours:** spell the picker out ("1 in 10" vs "1 + 9"); the notation was ambiguous in the earlier screenshots.
+  - A "Different dilution for every step" switch.
+  - Number of steps and transfer volume.
+- Reverse: start conc., stock vol. and solvent vol. give the final conc.
+- Make solution: MW, target conc. and final volume.
+- Placeholders name the symbol ("C1", "V2"), and an amber hint says what's missing.
+
+**Unit converter (2.8)**
+- Category segments: Volume, Mass, Conc., % / ppm, Temp, RPM / RCF.
+- One value with ‹ ›, From and To unit pickers, and a "Converted" result card with ⚙.
+- Unit pickers are small popovers with a ✓ on the current unit.
+
+**Medium / Buffer builder (2.10)**
+- A bottle drawing whose liquid is drawn in layers sized by each component's volume (for example an FBS band over DMEM), with the cap in the project colour. It redraws as the volume changes (500 → 510 → 540 mL).
+- Medium summary: a tick box per component with its stock volume, a SOLVENT tag on the make-up liquid ("Fill up to 470 mL"), and the total volume.
+- Each component card has a name, a note and a colour, plus a type switch:
+  - Stock solution: desired conc. and stock conc. give a volume.
+  - Solid: desired conc. and MW (with the library button) give a mass.
+  - Fixed: an amount in the total volume.
+
+**Plate labelling (2.10)**
+- Projects with plate thumbnails, an "Add plate" button and a plate-size chip.
+- Multi-select and auto-label. **Ours:** auto-label is free.
+- The selected-well panel has the well name, a per-well timer, a colour picker, title and description fields, and Copy and Paste.
+- Below it: a "Components" list, a Well / Title / Description table, and a red "Clear map" button.
+
+**Calendar (2.10)**
+- Three views (day with an hour grid, list, month) and a week strip with today ringed.
+- The create sheet has four kinds: Event, Experiment, Booking and Prep. Each takes:
+  - a title and colour, and notes
+  - start and end dates, and a Time switch with start and end times
+  - a Repeat setting
+- "Plan experiment" has phases: link a protocol, then phases such as Setup 1 h, Incubation 10 h and Analysis 1 h. Each phase has a drag handle, a hands-on or incubation icon and a ⋯ menu, with "+ Hands-on" and "+ Incubation" to add more.
+- A day card with "+ Add", a To-dos card with tick boxes and 🗑, and an empty state ("No experiments, bookings or prep this week").
+- **Ours:** feed today's items into Home's "Today" row.
+
+**Timer (2.9)**
+- Their timer has Timer, Stopwatch and Alarm tabs.
+  - Stopwatch: hundredths of a second, Start / Reset, then Stop / Lap.
+  - Alarm: hour / minute / AM-PM wheels.
+  - Timer: name, colour, H / M / S wheels and an "Add 1:00" button.
+- We already have most of this. Missing: per-timer colour and "+1:00" while a timer runs.
+
+**Counter (2.9)**
+- Normal and multi counters, with project cards showing the big number.
+- The count screen is one big "Tap anywhere to count +1" area, with a small − in the corner, a red reset button and "Focus mode".
+- Multi counters are a grid of coloured tiles (e.g. a 100-cell differential with a total). The create sheet sets a colour per counter.
+- ⋮ menu: Sort by last edited, List view.
+- **Ours:** auto-stop and a beep at a chosen total for differentials.
+
+**Calibration curve (2.9)**
+- Linear, Exponential and Hill (4PL) fits, with "Log axes" and "Force through origin" switches.
+- The chart marks the unknown sample, and has an export button.
+- A results card shows the equation, R² and a "Fit strength" label, above a data-points table.
+- **Ours, avoiding their bugs:**
+  - R² 0.334 is shown as "Moderate fit"; we would call that poor.
+  - The Hill equation prints a double minus.
+  - Forcing through the origin gives R² = 1.
+  - **Fix:** proper 4PL fitting, honest labels, residuals, and a warning when an unknown falls outside the standards.
+
+**Ladders library (2.10)**
+- Search, "New ladder", and chips for DNA, protein and RNA ladders.
+- Each card has a band-pattern thumbnail, the vendor, the size range and the band count. All free in ours.
+
+**Gel / Blot annotate (2.11)**
+- Projects open an image with an example gel. Their loading spinner sat for 4 seconds, so ours should show a placeholder at once.
+
+**Notes (2.10)**
+- A formatting bar above the keyboard: Aa text styles, checklist, bullets, numbered list, image, and "Done".
+- Checklist items have drag handles.
+
+**Folders everywhere (2.10)**
+- Every tool's project list has a 🗀 button. New folder is a sheet with a name, an icon and a colour.
+
+**Quick tab**
+- When their quick tab has no tool set, it shows "Set a tool for quick access" with a tool picker, and the ⋮ menu has "Remove from quick-access".
+- **Ours** stays "last tool used". Optionally add "Pin this tool" to ⋮.
+
+**Settings (2.7.x)**
+- An account sheet:
+  - display name with a save arrow
+  - "Also sign in with email": change email, set password, and a warning that the Google email will be replaced
+  - sign-in method and join date
+  - Sign out all devices / Sign out
+  - a Danger zone with Delete account
+- Also: Language (follow device), timer completion sound, "Open device settings ↗", Manage privacy ›, Send us a message ›, and footer links (Privacy policy · Terms · Contact).
+
+**Protocols (2.10)**
+- Folder-shaped cards in the protocol colour (a tab on the top-left), with steps, "3/4 done" and a progress bar.
+- In edit mode the header turns the protocol colour with a small "Edit mode" label, and has a collapsible description and a Materials chip.
+- Step cards have a collapse chevron and a step-number badge. "Add ▾", "+ Add Step" and "Add Group" are dashed buttons.
+
+### UI elements
+
+- **Dashed "add" buttons** for every add action (+ Add, Add Step, Add Group, Add plate, Add Component, Create new preset).
+- **Section headings with small icons** (⚗ Components, 📊 Data points).
+- **Small popovers.**
+  - Unit pickers and the tool menu anchored under ⇄: a white card with a shadow and a dimmed backdrop, the tool menu scrolling with icons.
+  - The colour picker is 5 preset swatches plus a rainbow "custom" swatch.
+- **Pill tags** (SOLVENT, PRO, New ✦) and a red count badge on the Bin.
+- **Panels.**
+  - Tinted green for results, tinted amber for hints, and a 2 px ink outline on the main card.
+  - Bottom sheets tinted to the tool's colour, with a grab handle, an icon and title, and ✕.
+- **"Done" pill above the keyboard** to close it.
+- **Bugs of theirs to avoid:**
+  - bottom-bar labels cut off ("Unit Con…", "Medium…")
+  - "Vehicle" breaking as "Vehicl / e" inside wells
+  - the MW placeholder cut off ("e.g. 1E")
+
+### Motion (measured at 30–40 fps)
+
+- **Formula re-solve:**
+  - The highlight pill jumps to the tapped token first (about 50–75 ms).
+  - The tokens then slide to their new places while cross-fading (about 150 ms).
+  - The input rows cross-fade, with the outgoing row fading and the incoming row sliding in.
+  - Total is about 250 ms.
+- **Bottom sheet:** the backdrop dims while the sheet slides up in about 170 ms. It overshoots slightly, then settles in about 30 ms: a soft spring, not a linear slide.
+- **Mode switch:** the selected pill slides; the formula and card change as above.
+- **Number keypad:** slides up with the field kept in view. Text fields use the phone keyboard plus a "Done" pill.
+- **Popover menus:** too fast to catch at 40 fps (they look effectively instant). We'll use a 120 ms fade plus scale from the anchor.
+- **Medium bottle:** the liquid and layer heights move to their new values when volumes change.
+- **Reduced motion:** all of the above switches off under `prefers-reduced-motion`.
+
 ## Still open from 2.7.0
 
 - **Account sheet:** display name, sign out everywhere, delete account. Deleting an account needs a Supabase Edge Function.
