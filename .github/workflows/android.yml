@@ -1,0 +1,91 @@
+name: Android APK
+
+# Builds an installable APK from docs/ with Capacitor.
+# Download it from the run's "Artifacts" section (or from a Release when you push a v* tag).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "docs/**"
+      - "assets/**"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "scripts/android/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write # only used to attach the APK to a Release on v* tags
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Generate the Android project
+        run: |
+          npx cap add android
+          VERSION=$(node -p "require('./package.json').version")
+          python3 scripts/android/patch_android.py android --version-code "${{ github.run_number }}" --version-name "$VERSION"
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Build
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
+
+      - name: Sign (when a release key is configured) or keep the debug build
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD \
+              --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+              --out "dist/benchside-$VERSION.apk" aligned.apk
+            "$BT/apksigner" verify "dist/benchside-$VERSION.apk"
+            rm -f release.jks aligned.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/benchside-$VERSION-debug.apk"
+            echo "::warning::No release key configured, so this is a debug build. See README > Android app > Signing."
+          fi
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchside-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Attach to Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk

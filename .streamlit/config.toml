@@ -1,0 +1,13 @@
+[theme]
+primaryColor = "#A9660F"
+font = "sans serif"
+
+[server]
+# Largest single upload on the Scan page, in MB.
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

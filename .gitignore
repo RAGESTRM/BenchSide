@@ -1,0 +1,25 @@
+# Secrets — never commit
+.streamlit/secrets.toml
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / Capacitor (android/ is generated in CI; see README)
+node_modules/
+android/
+*.apk
+*.jks
+*.keystore
