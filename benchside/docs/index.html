@@ -1,0 +1,1886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Benchside</title>
+<meta name="description" content="Benchside: a phone-first lab companion with protocol timers, bench calculators, colony and cell counters, and plate maps.">
+<meta name="theme-color" content="#F2F4F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1412" media="(prefers-color-scheme: dark)">
+<!--BENCHSIDE:PWA-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Benchside">
+<!--/BENCHSIDE:PWA-->
+<style>
+/* base reset (standalone) */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one-column phone app — sticky header + running-timer strip, scrolling view, fixed bottom tab bar. Agar amber accent on cool bench-grey. */
+:root{
+  --bg:#F2F4F3; --surface:#FFFFFF; --surface-2:#E7EBE9; --ink:#16201C; --muted:#5A6862; --line:#D2D9D6;
+  --accent:#A9660F; --accent-ink:#FFFFFF; --accent-soft:#F5E6CC; --live:#25764A; --dead:#AE3434; --info:#2B5F8C; --warn-soft:#FBEFD9;
+  --g1:#2F7FB0; --g2:#C1532C; --g3:#3E9B5C; --g4:#8C5BB5; --g5:#C99A1E; --g6:#C24A84; --g7:#3A9C9A; --g8:#6B7280;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:12px; --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1412; --surface:#161F1D; --surface-2:#1E2926; --ink:#E5ECE9; --muted:#93A29C; --line:#2B3936;
+  --accent:#E2A048; --accent-ink:#1A1206; --accent-soft:#3A2B15; --live:#5CBF89; --dead:#E57272; --info:#73A9D8; --warn-soft:#33281A;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#161F1D; --surface-2:#1E2926; --ink:#E5ECE9; --muted:#93A29C; --line:#2B3936;
+  --accent:#E2A048; --accent-ink:#1A1206; --accent-soft:#3A2B15; --live:#5CBF89; --dead:#E57272; --info:#73A9D8; --warn-soft:#33281A;
+  color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:22px}
+.sync{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.runbar{display:flex;gap:8px;overflow-x:auto;padding-block:0 10px;scrollbar-width:none}
+.runbar:empty{display:none}
+.runchip{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 12px;font-size:13px}
+.runchip b{font-family:var(--f-mono);font-weight:500}
+.runchip.paused{border-style:dashed}
+main{padding-block:16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px)}
+h1{font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:18px;margin:0;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1 1 auto;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--dead);border-color:var(--dead);background:transparent}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:default}
+a.btn,a.iconbtn,a.chip{color:inherit;text-decoration:none}
+a.btn.primary{color:var(--accent-ink)}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:34px;height:34px;display:inline-grid;place-items:center;font-size:16px;line-height:1;flex:0 0 auto}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+input[type=text],input[type=number],input:not([type]),select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);width:100%;min-width:0;font-size:15px}
+input[type=number]{font-family:var(--f-mono);font-size:14px}
+textarea{resize:vertical;min-height:64px;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inunit{display:grid;grid-template-columns:1fr 84px;gap:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{background:var(--surface-2);border-radius:10px;padding:12px 14px}
+.big{font-family:var(--f-mono);font-size:24px;font-weight:500;letter-spacing:-.01em}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
+.banner{background:var(--warn-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13px}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)}
+.tag{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
+/* protocols */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.pcard .meta{display:flex;gap:10px;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.step{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.stepnum{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;background:var(--surface)}
+.step.done .stepnum{background:var(--live);border-color:var(--live);color:var(--surface)}
+.step.done .stext{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.stext{white-space:pre-wrap;overflow-wrap:anywhere}
+.timers{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.timer{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:10px;padding:6px 6px 6px 12px;border:1px solid transparent}
+.timer .tl{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer .tv{font-family:var(--f-mono);font-size:17px;font-variant-numeric:tabular-nums}
+.timer.running{border-color:var(--accent);background:var(--accent-soft)}
+.timer.done{border-color:var(--live)}
+.timer.done .tv{color:var(--live)}
+.mat{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.mat:last-child{border-bottom:0}
+.mat input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--live);flex:0 0 auto}
+.mat.done .mn{color:var(--muted);text-decoration:line-through}
+.editstep{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.etimer{display:grid;grid-template-columns:1fr 110px 34px;gap:6px}
+input.bad{border-color:var(--dead)}
+/* calculators */
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.comp .full{grid-column:1/-1}
+.comp .res{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.comp .res b{font-family:var(--f-mono);font-weight:500;color:var(--accent)}
+/* colonies */
+.canvaswrap{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:#000;max-height:70vh;touch-action:pan-x pan-y}
+.canvaswrap canvas{display:block;width:100%;height:auto}
+.canvaswrap.zoom canvas{width:200%}
+.count{font-family:var(--f-display);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.03em}
+input[type=range]{width:100%;accent-color:var(--accent)}
+/* cells */
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tallybtn{border-radius:14px;border:2px solid;background:var(--surface);padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
+.tallybtn .mono{font-size:30px}
+.tallybtn.live{border-color:var(--live);color:var(--live)}
+.tallybtn.dead{border-color:var(--dead);color:var(--dead)}
+.hemo{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+/* plates */
+.platewrap{overflow-x:auto;touch-action:none;padding-bottom:4px}
+.plate{display:grid;gap:3px;min-width:0;background:var(--surface-2);border-radius:14px;padding:10px;border:1px solid var(--line);user-select:none;-webkit-user-select:none}
+.plate .lab{font-family:var(--f-mono);font-size:10px;color:var(--muted);display:grid;place-items:center}
+.well{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);padding:0;max-width:100%}
+.well.sel{outline:2px solid var(--ink);outline-offset:1px}
+.grp{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.grp[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+.grp input{border:0;padding:4px;background:transparent}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:500}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{color:var(--accent)}
+.toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 12px);z-index:40;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast .grow{font-size:14px}
+.toast button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:7px 12px;font-weight:600}
+/* calculator */
+.calcdisp{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.calcdisp input{background:transparent;border:0;font-family:var(--f-mono);font-size:21px;padding:0;text-align:right}
+.calcres{font-family:var(--f-mono);font-size:30px;text-align:right;min-height:42px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.calcres.err{font-size:14px;color:var(--dead);min-height:0;padding-top:6px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.key{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-size:17px;padding:0}
+.key.fn{background:var(--surface-2);font-size:14px}
+.key.op{background:var(--accent-soft);border-color:transparent;font-size:19px}
+.key.eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:20px}
+.key[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hist{display:flex;flex-direction:column}
+.hist button{display:flex;justify-content:space-between;gap:10px;border:0;background:transparent;padding:7px 2px;border-bottom:1px dashed var(--line);font-family:var(--f-mono);font-size:13px;text-align:left;min-width:0}
+.hist button span:first-child{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* data */
+.grid-wrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.grid{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+table.grid th,table.grid td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;font-family:var(--f-body);text-transform:none;letter-spacing:0}
+table.grid thead th{position:sticky;top:0;background:var(--surface-2);z-index:1}
+table.grid input{border:0;border-radius:0;padding:7px 8px;min-width:92px;width:100%;background:transparent;font-size:13px;font-family:var(--f-mono)}
+table.grid thead input{font-weight:600;font-family:var(--f-body)}
+table.grid .rn{font-family:var(--f-mono);color:var(--muted);text-align:center;padding:0 4px;font-size:11px;background:var(--surface-2);min-width:34px}
+table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:var(--muted);font-size:14px;padding:4px 6px}
+.chartbox{position:relative;height:310px;max-width:100%}
+.fit{font-family:var(--f-mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ychip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.ychip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ychip .dot{width:10px;height:10px}
+/* tools grid */
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.toolcard{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:inherit;text-decoration:none;min-width:0}
+.toolcard svg{width:28px;height:28px;color:var(--accent)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;overflow-wrap:anywhere;line-height:1.45;min-width:0}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.bot p{margin:0 0 6px}.msg.bot p:last-child{margin:0}
+.msg.bot ul,.msg.bot ol{margin:4px 0 6px;padding-left:20px}
+.msg.bot code{font-family:var(--f-mono);font-size:13px;background:var(--surface-2);padding:0 4px;border-radius:4px}
+.msg.bot pre{background:var(--surface-2);padding:8px;border-radius:8px;overflow-x:auto;font-size:12px}
+.toolchip{align-self:flex-start;font-family:var(--f-mono);font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:3px 8px;max-width:88%;overflow-wrap:anywhere}
+.toolchip.err{color:var(--dead)}
+.toolchip a{color:var(--accent)}
+.composer{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:8px;display:flex;gap:8px;align-items:flex-end;z-index:5}
+.composer textarea{min-height:44px;max-height:140px;resize:none}
+.suggest{display:flex;flex-direction:column;gap:8px}
+.suggest button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px}
+@media (max-width:380px){ .grid3{grid-template-columns:1fr 1fr} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+<!--BENCHSIDE:BOOT-->
+<script>window.BENCHSIDE_VERSION = "2.0.0";</script>
+<script src="js/core.js"></script>
+<script src="js/ai.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="var(--accent)"/><circle cx="9" cy="10" r="1.6" fill="var(--accent)" stroke="none"/><circle cx="14.5" cy="8.5" r="1.1" fill="var(--accent)" stroke="none"/><circle cx="13" cy="14.5" r="1.8" fill="var(--accent)" stroke="none"/><circle cx="8" cy="15" r="1" fill="var(--accent)" stroke="none"/></svg>Benchside</div>
+    <span class="sync" id="sync">on this device</span>
+    <a class="iconbtn" href="#settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+  </div>
+  <div class="wrap"><div class="runbar" id="runbar"></div></div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Protocols</a>
+  <a href="#calc" data-tab="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>Calculate</a>
+  <a href="#data" data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/><circle cx="11" cy="10" r="1" fill="currentColor"/><circle cx="14" cy="13" r="1" fill="currentColor"/></svg>Data</a>
+  <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke-linecap="round"/></svg>Ask</a>
+  <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>Tools</a>
+</div></nav>
+
+<div id="toastHost"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const newId = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+const num = v => { if (v === null || v === undefined) return NaN; const s = String(v).trim().replace(/,/g, ""); if (!s) return NaN; const n = Number(s); return isFinite(n) ? n : NaN; };
+const clone = o => JSON.parse(JSON.stringify(o));
+function fmt(n, sig = 4) {
+  if (!isFinite(n)) return "—";
+  if (n === 0) return "0";
+  const a = Math.abs(n);
+  if (a >= 1e6 || a < 1e-3) return sci(n, sig);
+  return Number(n.toPrecision(sig)).toLocaleString("en-US", { maximumFractionDigits: 6 });
+}
+function sci(n, sig = 3) {
+  if (!isFinite(n)) return "—";
+  if (n === 0) return "0";
+  const e = Math.floor(Math.log10(Math.abs(n)));
+  const m = n / Math.pow(10, e);
+  const sup = String(e).replace(/[-0-9]/g, c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
+  return `${Number(m.toPrecision(sig))} × 10${sup}`;
+}
+function fmtVol(L) { if (!isFinite(L)) return "—"; const a = Math.abs(L); if (a === 0) return "0 µL"; if (a < 1e-3) return fmt(L * 1e6) + " µL"; if (a < 1) return fmt(L * 1e3) + " mL"; return fmt(L) + " L"; }
+function fmtMass(g) { if (!isFinite(g)) return "—"; const a = Math.abs(g); if (a < 1e-3) return fmt(g * 1e6) + " µg"; if (a < 1) return fmt(g * 1e3) + " mg"; if (a < 1000) return fmt(g) + " g"; return fmt(g / 1000) + " kg"; }
+function fmtDur(ms) {
+  if (ms < 0) ms = 0;
+  const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const p = x => String(x).padStart(2, "0");
+  return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+}
+function durText(sec) {
+  if (!sec) return "";
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return [h ? h + " h" : "", m ? m + " min" : "", s ? s + " s" : ""].filter(Boolean).join(" ");
+}
+function parseDuration(str) {
+  const s = String(str || "").trim().toLowerCase();
+  if (!s) return null;
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.round(parseFloat(s) * 60); // bare number = minutes
+  const colon = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if (colon) return colon[3] !== undefined ? (+colon[1]) * 3600 + (+colon[2]) * 60 + (+colon[3]) : (+colon[1]) * 60 + (+colon[2]);
+  let total = 0, matched = false;
+  const re = /(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|m|min|mins|minute|minutes|s|sec|secs|second|seconds)\b/g;
+  let mm; while ((mm = re.exec(s))) { matched = true; const v = parseFloat(mm[1]), u = mm[2]; total += u[0] === "h" ? v * 3600 : u[0] === "m" ? v * 60 : v; }
+  return matched && total > 0 ? Math.round(total) : null;
+}
+function copyText(text, btn) {
+  const done = () => { if (btn) { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => (btn.textContent = o), 1400); } };
+  try { navigator.clipboard.writeText(text).then(done, () => toast("Copy blocked here. Select the text and copy it manually.")); }
+  catch { toast("Copy blocked here. Select the text and copy it manually."); }
+}
+
+/* ---------- storage: private per-user db, mirrored to this device ---------- */
+const LS = "benchside.items.v1";
+const Store = {
+  items: {}, col: null, pending: {}, writing: {}, subs: new Set(),
+  loadLocal() { try { this.items = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { this.items = {}; } },
+  saveLocal() { try { localStorage.setItem(LS, JSON.stringify(this.items)); } catch {} },
+  list(kind) { return Object.values(this.items).filter(i => i && i.kind === kind).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
+  get(id) { return this.items[id]; },
+  put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); if (!quiet) this.emit(); },
+  remove(id) { delete this.items[id]; this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
+  queue(id) { if (!this.col) return; clearTimeout(this.pending[id]); this.pending[id] = setTimeout(() => this.flush(id), 900); },
+  async flush(id) {
+    if (!this.col) return;
+    if (this.writing[id]) { this.queue(id); return; }
+    const it = this.items[id]; if (!it) return;
+    this.writing[id] = true;
+    try { await this.col.doc(id).set(clone(it)); }
+    catch (e) {
+      if (e && e.code === "invalid_argument") { this.col = null; setSync("on this device"); }
+      else if (e && e.code === "quota_exceeded") toast("Cloud storage is full. Delete old protocols or plate maps.");
+    } finally { this.writing[id] = false; }
+  },
+  emit() { this.subs.forEach(f => f()); },
+  async connect() {
+    if (!window.claude || !claude.use) return;
+    try {
+      const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+      if (!db || !user) return;
+      const uid = await user.id();
+      if (!uid) return;
+      this.col = db.collection("data/users/" + uid);
+      let first = true;
+      const t = setTimeout(() => setSync("on this device · sync waiting"), 10000);
+      this.col.onSnapshot(snap => {
+        let changed = false;
+        snap.docs.forEach(d => {
+          const r = d.data(); if (!r || !r.kind) return;
+          const l = this.items[d.id];
+          if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) { this.items[d.id] = clone(r); changed = true; }
+        });
+        if (!snap.metadata.fromCache) {
+          clearTimeout(t); setSync("synced");
+          if (first) {
+            const remote = new Set(snap.docs.map(d => d.id));
+            Object.keys(this.items).forEach(id => { if (!remote.has(id)) this.queue(id); });
+            first = false;
+          } else {
+            snap.docChanges().forEach(c => {
+              if (c.type === "removed") { const l = this.items[c.doc.id]; const r = c.doc.data() || {}; if (l && (l.updatedAt || 0) <= (r.updatedAt || 0)) { delete this.items[c.doc.id]; changed = true; } }
+            });
+          }
+        }
+        if (changed) { this.saveLocal(); if (!isTyping()) this.emit(); }
+      }, () => { clearTimeout(t); this.col = null; setSync("on this device"); });
+    } catch { /* stays local */ }
+  }
+};
+function setSync(t) { $("#sync").textContent = t; }
+function isTyping() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $("#main").contains(a); }
+function pref(k, d) { try { const v = localStorage.getItem("benchside." + k); return v === null ? d : JSON.parse(v); } catch { return d; } }
+function setPref(k, v) { try { localStorage.setItem("benchside." + k, JSON.stringify(v)); } catch {} }
+
+/* ---------- toast + alarm ---------- */
+let audioCtx = null;
+function ensureAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch {} }
+function beep(times = 3) {
+  if (!audioCtx) return;
+  try {
+    for (let i = 0; i < times; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + i * 0.32;
+      o.type = "square"; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      o.start(t0); o.stop(t0 + 0.25);
+    }
+  } catch {}
+}
+let alarmLoop = null;
+function toast(msg, action) {
+  const host = $("#toastHost");
+  host.innerHTML = `<div class="toast" role="status"><div class="grow">${esc(msg)}</div><button type="button" id="toastBtn">${esc(action || "OK")}</button></div>`;
+  $("#toastBtn").onclick = () => { host.innerHTML = ""; clearInterval(alarmLoop); alarmLoop = null; };
+  if (!action) setTimeout(() => { if ($("#toastBtn") && !alarmLoop) host.innerHTML = ""; }, 4500);
+}
+function alarm(msg) {
+  beep(3); clearInterval(alarmLoop);
+  let n = 0; alarmLoop = setInterval(() => { beep(3); if (++n >= 5) { clearInterval(alarmLoop); alarmLoop = null; } }, 2200);
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch {}
+  toast(msg, "Dismiss");
+}
+let wakeLock = null;
+async function syncWakeLock(anyRunning) {
+  try {
+    if (anyRunning && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => (wakeLock = null)); }
+    else if (!anyRunning && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { wakeLock = null; }
+}
+
+/* ---------- libraries ---------- */
+// Local copies (GitHub Pages, APK). The Streamlit host swaps in CDN URLs via window.BENCHSIDE_LIBS.
+const LIBS = Object.assign({
+  chart: "vendor/chart.umd.min.js",
+  pdf: "vendor/pdf.min.js",
+  pdfWorker: "vendor/pdf.worker.min.js",
+  xlsx: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+}, window.BENCHSIDE_LIBS || {});
+const libCache = {};
+function loadLib(name, globalName) {
+  if (window[globalName]) return Promise.resolve(window[globalName]);
+  if (!libCache[name]) libCache[name] = loadScript(LIBS[name]).then(() => {
+    if (!window[globalName]) throw new Error(name + " did not load");
+    return window[globalName];
+  }).catch(e => { delete libCache[name]; throw e; });
+  return libCache[name];
+}
+
+/* ---------- native (Capacitor APK) helpers ---------- */
+const Native = {
+  cap() { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() ? c : null; },
+  plugin(name) { const c = this.cap(); if (!c) return null; return (c.Plugins && c.Plugins[name]) || (c.registerPlugin ? c.registerPlugin(name) : null); }
+};
+// Save a file: share sheet inside the APK (WebView can't download), normal download elsewhere.
+async function saveFile(name, content, mime, isBase64 = false) {
+  const FS = Native.plugin("Filesystem"), Share = Native.plugin("Share");
+  if (FS && Share) {
+    try {
+      const r = await FS.writeFile({ path: name, data: content, directory: "CACHE", ...(isBase64 ? {} : { encoding: "utf8" }) });
+      await Share.share({ title: name, files: [r.uri] });
+      return true;
+    } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Couldn't share the file: " + (e && e.message || e)); return false; }
+  }
+  try {
+    const blob = isBase64 ? new Blob([Uint8Array.from(atob(content), c => c.charCodeAt(0))], { type: mime }) : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return true;
+  } catch { toast("This view can't save files."); return false; }
+}
+// Timer alarms that fire with the phone locked (APK only).
+function notifId(tid) { let h = 0; for (const ch of String(tid)) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 2147483646) + 1; }
+async function scheduleTimerNotif(p, t) {
+  const LN = Native.plugin("LocalNotifications"); if (!LN || !t.endAt) return;
+  try {
+    let perm = await LN.checkPermissions();
+    if (perm.display !== "granted") perm = await LN.requestPermissions();
+    if (perm.display !== "granted") { toast("Notifications are off, so timers can't alert you while the phone is locked."); return; }
+    await LN.schedule({ notifications: [{ id: notifId(t.id), title: "Timer done: " + (t.label || "Timer"), body: p.title || "Benchside", schedule: { at: new Date(t.endAt), allowWhileIdle: true } }] });
+  } catch (e) { console.warn("notification", e); }
+}
+function cancelTimerNotif(t) {
+  const LN = Native.plugin("LocalNotifications"); if (!LN) return;
+  try { LN.cancel({ notifications: [{ id: notifId(t.id) }] }).catch(() => {}); } catch {}
+}
+
+/* ---------- host ---------- */
+// "streamlit" when embedded by streamlit_app.py, "claude" inside a Claude artifact, otherwise "web" (GitHub Pages, local file).
+const HOST = window.BENCHSIDE_HOST || (window.claude ? "claude" : "web");
+// In-page links use "#view" hrefs. Inside Streamlit the page is a srcdoc iframe, where a bare "#x" link
+// resolves against the parent URL and would load the whole Streamlit app into the frame, so route them here.
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  const h = a.getAttribute("href").slice(1);
+  if (route() === (h || "protocols")) { render(); window.scrollTo(0, 0); } else location.hash = h;
+});
+
+/* ---------- routing ---------- */
+const state = { editing: null, calcTab: pref("calcTab", "sci"), plateId: null, dataId: null, dataImport: false };
+function route() { return (location.hash || "#protocols").slice(1); }
+function render() {
+  const r = route();
+  const TAB_OF = { scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", settings: "ask" };
+  const tab = r.startsWith("p-") ? "protocols" : (TAB_OF[r] || r);
+  $$("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
+  const main = $("#main");
+  main.onclick = main.oninput = main.onchange = null;
+  if (r.startsWith("p-")) renderProtocol(r.slice(2));
+  else if (r === "scan") renderScan();
+  else if (r === "calc") renderCalc();
+  else if (r === "colonies") renderColonies();
+  else if (r === "cells") renderCells();
+  else if (r === "plates") renderPlates();
+  else if (r === "data") renderData();
+  else if (r === "ask") renderAsk();
+  else if (r === "tools") renderTools();
+  else if (r === "settings") renderSettings();
+  else renderProtocols();
+  renderRunbar();
+}
+window.addEventListener("hashchange", () => { if (state.editing && route() !== "p-" + state.editing) state.editing = null; render(); window.scrollTo(0, 0); });
+Store.subs.add(() => render());
+
+/* ---------- protocols ---------- */
+function exampleProtocol() {
+  const T = (label, seconds) => ({ id: newId(), label, seconds, state: "idle", endAt: null, remaining: null });
+  const S = (text, timers = []) => ({ id: newId(), text, done: false, timers });
+  return {
+    id: newId(), kind: "protocol", title: "Plasmid miniprep (spin column)", createdAt: Date.now(), source: "example",
+    notes: "Example protocol. Adjust buffer volumes and speeds to match your kit's handbook.",
+    materials: [
+      ["Overnight E. coli culture", "1–5 mL"], ["Resuspension buffer + RNase A", "250 µL"], ["Lysis buffer (NaOH/SDS)", "250 µL"],
+      ["Neutralization buffer", "350 µL"], ["Wash buffer (ethanol added)", "750 µL"], ["Elution buffer or water", "50 µL"], ["Spin column + collection tube", "1 per prep"]
+    ].map(([name, amount]) => ({ id: newId(), name, amount, done: false })),
+    steps: [
+      S("Pellet 1–5 mL culture at ≥8,000 × g for 3 min at room temperature. Discard supernatant.", [T("Pellet spin", 180)]),
+      S("Resuspend pellet in 250 µL resuspension buffer. Vortex until no clumps remain."),
+      S("Add 250 µL lysis buffer. Invert 4–6 times. Do not vortex. Do not exceed 5 min.", [T("Lysis, max", 300)]),
+      S("Add 350 µL neutralization buffer. Invert immediately 4–6 times until uniformly cloudy."),
+      S("Centrifuge 10 min at ~17,900 × g (top speed in most microcentrifuges).", [T("Clarifying spin", 600)]),
+      S("Load supernatant onto the spin column. Centrifuge 1 min. Discard flow-through.", [T("Bind spin", 60)]),
+      S("Wash with 750 µL wash buffer. Centrifuge 1 min. Discard flow-through.", [T("Wash spin", 60)]),
+      S("Centrifuge the empty column 1 min to remove residual ethanol.", [T("Dry spin", 60)]),
+      S("Move column to a clean 1.5 mL tube. Add 50 µL elution buffer to the membrane centre, stand 1 min, then centrifuge 1 min.", [T("Stand", 60), T("Elution spin", 60)])
+    ]
+  };
+}
+function blankProtocol() { return { id: newId(), kind: "protocol", title: "Untitled protocol", notes: "", materials: [], steps: [{ id: newId(), text: "", done: false, timers: [] }], createdAt: Date.now() }; }
+function allTimers() {
+  const out = [];
+  Store.list("protocol").forEach(p => (p.steps || []).forEach((s, si) => (s.timers || []).forEach(t => out.push({ p, s, si, t }))));
+  return out;
+}
+function timerLeft(t, now = Date.now()) {
+  if (t.state === "running") return t.endAt - now;
+  if (t.state === "paused") return t.remaining;
+  if (t.state === "done") return 0;
+  return (t.seconds || 0) * 1000;
+}
+function renderProtocols() {
+  const list = Store.list("protocol");
+  const running = new Set(allTimers().filter(x => x.t.state === "running").map(x => x.p.id));
+  $("#main").innerHTML = `
+  <div class="stack">
+    <div class="row between"><h1>Protocols</h1>
+      <div class="row"><a class="btn" href="#scan">Import</a><button class="btn primary" data-act="new">New</button></div></div>
+    ${list.length ? `<div class="plist">${list.map(p => {
+      const nt = (p.steps || []).reduce((a, s) => a + (s.timers || []).length, 0);
+      const done = (p.steps || []).filter(s => s.done).length;
+      return `<a class="pcard" href="#p-${esc(p.id)}" style="color:inherit;text-decoration:none">
+        <div class="row between"><h2 class="grow">${esc(p.title || "Untitled")}</h2>${running.has(p.id) ? `<span class="tag" style="border-color:var(--accent);color:var(--accent)">running</span>` : ""}${p.source === "scan" ? `<span class="tag">AI import</span>` : ""}${p.source === "split" ? `<span class="tag">text import</span>` : ""}${p.source === "ai" ? `<span class="tag">assistant</span>` : ""}${p.source === "example" ? `<span class="tag">example</span>` : ""}</div>
+        <div class="meta"><span>${done}/${(p.steps || []).length} steps</span><span>${nt} timer${nt === 1 ? "" : "s"}</span><span>${new Date(p.updatedAt || p.createdAt || Date.now()).toLocaleDateString()}</span></div></a>`;
+    }).join("")}</div>`
+    : `<div class="card empty stack"><h2 style="color:var(--ink)">No protocols yet</h2>
+        <p style="margin:0">Write one step by step, scan a PDF or photo with AI, or start from the example miniprep to see how timers work.</p>
+        <div class="row" style="justify-content:center"><button class="btn primary" data-act="example">Add example miniprep</button></div></div>`}
+    <p class="note">Timers keep counting while you switch tabs. Keep this page open and the screen awake for the alarm to sound; a locked phone may silence it.</p>
+    <section class="card stack">
+      <div class="row between"><h2>Backup</h2><span class="eyebrow">${Object.keys(Store.items).length} items</span></div>
+      <p class="small muted" style="margin:0">${HOST === "claude" ? "Protocols and plate maps sync to your Claude account." : "Protocols and plate maps live in this browser only. Export a backup before clearing site data or switching phones."}</p>
+      <div class="row"><button class="btn sm" data-act="export">Export backup</button><label class="btn sm" style="cursor:pointer">Restore backup<input type="file" id="restoreFile" accept="application/json,.json" hidden></label></div>
+    </section>
+  </div>`;
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "new") { const p = blankProtocol(); Store.put(p, true); state.editing = p.id; location.hash = "p-" + p.id; }
+    if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
+    if (b.dataset.act === "export") exportBackup();
+  };
+  $("#restoreFile").onchange = e => { const f = e.target.files && e.target.files[0]; if (f) restoreBackup(f); };
+}
+function exportBackup() {
+  const data = JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: Object.values(Store.items) }, null, 2);
+  saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, data, "application/json");
+}
+async function restoreBackup(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    const items = Array.isArray(d && d.items) ? d.items : [];
+    let n = 0;
+    items.forEach(it => {
+      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset"].includes(it.kind)) return;
+      const cur = Store.items[it.id];
+      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); n++; }
+    });
+    Store.saveLocal(); Store.emit();
+    toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
+  } catch { toast("That file isn't a Benchside backup."); }
+}
+function renderProtocol(id) {
+  const p = Store.get(id);
+  if (!p) { $("#main").innerHTML = `<div class="card empty">This protocol isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
+  if (state.editing === id) return renderEditor(p);
+  const steps = p.steps || [], mats = p.materials || [];
+  $("#main").innerHTML = `
+  <div class="stack">
+    <a href="#protocols" class="small muted" style="text-decoration:none">← Protocols</a>
+    <h1>${esc(p.title || "Untitled")}</h1>
+    ${p.source === "scan" ? `<div class="banner">Imported by AI${p.sourceName ? " from " + esc(p.sourceName) : ""}. Check every volume, speed and time against the original before you run it.</div>` : ""}
+    ${p.source === "split" ? `<div class="banner">Split from pasted text without AI. Check the step breaks and timers before you run it.</div>` : ""}
+    ${p.source === "ai" ? `<div class="banner">Written by the assistant from general knowledge. Treat every value as a starting point and check it against your kit manual or a validated protocol.</div>` : ""}
+    ${p.notes ? `<p class="stext muted" style="margin:0">${esc(p.notes)}</p>` : ""}
+    <div class="row"><button class="btn" data-act="edit">Edit</button><button class="btn" data-act="reset">Reset run</button><button class="btn ghost" data-act="dup">Duplicate</button><span class="grow"></span><button class="btn danger sm" data-act="del">Delete</button></div>
+    <div id="delConfirm"></div>
+    ${mats.length ? `<section class="card"><div class="row between"><h2>Materials</h2><span class="eyebrow">${mats.filter(m => m.done).length}/${mats.length} ready</span></div>
+      <div style="margin-top:6px">${mats.map((m, i) => `<label class="mat ${m.done ? "done" : ""}"><input type="checkbox" data-mat="${i}" ${m.done ? "checked" : ""}><span class="grow mn">${esc(m.name)}</span><span class="mono small muted">${esc(m.amount || "")}</span></label>`).join("")}</div></section>` : ""}
+    <section class="card"><div class="row between"><h2>Steps</h2><span class="eyebrow">${steps.filter(s => s.done).length}/${steps.length} done</span></div>
+      <div>${steps.map((s, i) => `
+        <div class="step ${s.done ? "done" : ""}">
+          <button class="stepnum" data-act="toggle" data-s="${i}" aria-label="Mark step ${i + 1} ${s.done ? "not done" : "done"}">${s.done ? "✓" : i + 1}</button>
+          <div style="min-width:0"><div class="stext">${esc(s.text) || '<span class="muted">Empty step</span>'}</div>
+          ${(s.timers || []).length ? `<div class="timers">${s.timers.map((t, j) => timerHTML(t, i, j)).join("")}</div>` : ""}</div>
+        </div>`).join("")}</div></section>
+  </div>`;
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act, si = +b.dataset.s, tj = +b.dataset.t;
+    if (a === "edit") { state.editing = id; render(); }
+    else if (a === "toggle") { steps[si].done = !steps[si].done; Store.put(p); }
+    else if (a === "t-start") { startTimer(p, steps[si].timers[tj]); }
+    else if (a === "t-pause") { const t = steps[si].timers[tj]; t.remaining = Math.max(0, t.endAt - Date.now()); t.endAt = null; t.state = "paused"; cancelTimerNotif(t); Store.put(p); }
+    else if (a === "t-reset") { const t = steps[si].timers[tj]; t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); Store.put(p); }
+    else if (a === "reset") { steps.forEach(s => { s.done = false; (s.timers || []).forEach(t => { t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); }); }); mats.forEach(m => (m.done = false)); Store.put(p); }
+    else if (a === "dup") { const c = clone(p); c.id = newId(); c.title = (p.title || "Untitled") + " (copy)"; c.source = undefined; c.createdAt = Date.now(); Store.put(c, true); location.hash = "p-" + c.id; }
+    else if (a === "del") { $("#delConfirm").innerHTML = `<div class="banner row between"><span>Delete “${esc(p.title)}” for good?</span><span class="row"><button class="btn sm" data-act="del-no">Keep</button><button class="btn sm danger" data-act="del-yes">Delete</button></span></div>`; }
+    else if (a === "del-no") { $("#delConfirm").innerHTML = ""; }
+    else if (a === "del-yes") { steps.forEach(s => (s.timers || []).forEach(cancelTimerNotif)); Store.remove(p.id); location.hash = "protocols"; }
+  };
+  $("#main").onchange = e => { const c = e.target.closest("[data-mat]"); if (c) { mats[+c.dataset.mat].done = c.checked; Store.put(p); } };
+}
+function timerHTML(t, i, j) {
+  const left = timerLeft(t);
+  const btn = t.state === "running" ? `<button class="btn sm" data-act="t-pause" data-s="${i}" data-t="${j}">Pause</button>`
+    : `<button class="btn sm primary" data-act="t-start" data-s="${i}" data-t="${j}">${t.state === "paused" ? "Resume" : t.state === "done" ? "Again" : "Start"}</button>`;
+  return `<div class="timer ${t.state}"><span class="tl">${esc(t.label || "Timer")}</span><span class="tv" data-tid="${t.id}">${t.state === "done" ? "Done" : fmtDur(left)}</span>${btn}${t.state !== "idle" ? `<button class="iconbtn" data-act="t-reset" data-s="${i}" data-t="${j}" aria-label="Reset timer">↺</button>` : ""}</div>`;
+}
+function startTimer(p, t) {
+  ensureAudio();
+  const ms = t.state === "paused" && t.remaining > 0 ? t.remaining : (t.seconds || 0) * 1000;
+  if (!ms) { toast("This timer has no duration. Edit the protocol to set one."); return; }
+  t.endAt = Date.now() + ms; t.remaining = null; t.state = "running"; Store.put(p);
+  scheduleTimerNotif(p, t);
+}
+function renderEditor(p) {
+  p.materials = p.materials || []; p.steps = p.steps || [];
+  $("#main").innerHTML = `
+  <div class="stack">
+    <div class="row between"><span class="eyebrow">Editing</span><button class="btn primary" data-act="done">Done</button></div>
+    <label class="f">Title<input id="e-title" data-f="title" value="${esc(p.title)}"></label>
+    <label class="f">Notes<textarea id="e-notes" data-f="notes" placeholder="Purpose, safety, critical warnings">${esc(p.notes)}</textarea></label>
+    <section class="stack"><div class="row between"><h2>Materials</h2><button class="btn sm" data-act="add-mat">+ Material</button></div>
+      ${p.materials.map((m, i) => `<div class="row" style="flex-wrap:nowrap"><input id="m-n-${m.id}" class="grow" data-m="${i}" data-mf="name" placeholder="Reagent" value="${esc(m.name)}"><input id="m-a-${m.id}" style="width:110px" data-m="${i}" data-mf="amount" placeholder="Amount" value="${esc(m.amount)}"><button class="iconbtn" data-act="del-mat" data-i="${i}" aria-label="Remove material">×</button></div>`).join("") || `<p class="small muted" style="margin:0">No materials listed.</p>`}
+    </section>
+    <section class="stack"><div class="row between"><h2>Steps</h2></div>
+      ${p.steps.map((s, i) => `
+      <div class="editstep">
+        <div class="row between"><span class="eyebrow">Step ${i + 1}</span><span class="row">
+          <button class="iconbtn" data-act="up" data-i="${i}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button>
+          <button class="iconbtn" data-act="down" data-i="${i}" aria-label="Move down" ${i < p.steps.length - 1 ? "" : "disabled"}>↓</button>
+          <button class="iconbtn" data-act="del-step" data-i="${i}" aria-label="Delete step">×</button></span></div>
+        <textarea id="s-${s.id}" data-s="${i}" placeholder="What to do">${esc(s.text)}</textarea>
+        ${(s.timers || []).map((t, j) => `<div class="etimer"><input id="tl-${t.id}" data-s="${i}" data-t="${j}" data-tf="label" placeholder="Timer name" value="${esc(t.label)}"><input id="td-${t.id}" data-s="${i}" data-t="${j}" data-tf="dur" placeholder="5 min" value="${esc(durText(t.seconds))}"><button class="iconbtn" data-act="del-timer" data-i="${i}" data-j="${j}" aria-label="Remove timer">×</button></div>`).join("")}
+        <div><button class="btn sm ghost" data-act="add-timer" data-i="${i}">+ Timer</button></div>
+      </div>`).join("")}
+      <button class="btn" data-act="add-step">+ Step</button>
+      <p class="note">Durations accept “90 s”, “5 min”, “1 h 30 min” or “1:30” (min:s). A bare number means minutes.</p>
+    </section>
+  </div>`;
+  const save = () => Store.put(p, true);
+  $("#main").oninput = e => {
+    const el = e.target;
+    if (el.dataset.f) { p[el.dataset.f] = el.value; save(); }
+    else if (el.dataset.mf) { p.materials[+el.dataset.m][el.dataset.mf] = el.value; save(); }
+    else if (el.dataset.tf === "label") { p.steps[+el.dataset.s].timers[+el.dataset.t].label = el.value; save(); }
+    else if (el.dataset.tf === "dur") { const sec = parseDuration(el.value); el.classList.toggle("bad", !!el.value && sec === null); if (sec !== null) { const t = p.steps[+el.dataset.s].timers[+el.dataset.t]; t.seconds = sec; if (t.state !== "running") { t.state = "idle"; t.remaining = null; } save(); } }
+    else if (el.dataset.s !== undefined && el.tagName === "TEXTAREA") { p.steps[+el.dataset.s].text = el.value; save(); }
+  };
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act, i = +b.dataset.i, j = +b.dataset.j;
+    if (a === "done") { state.editing = null; Store.put(p); return; }
+    if (a === "add-mat") p.materials.push({ id: newId(), name: "", amount: "", done: false });
+    if (a === "del-mat") p.materials.splice(i, 1);
+    if (a === "add-step") p.steps.push({ id: newId(), text: "", done: false, timers: [] });
+    if (a === "del-step") p.steps.splice(i, 1);
+    if (a === "up" && i > 0) [p.steps[i - 1], p.steps[i]] = [p.steps[i], p.steps[i - 1]];
+    if (a === "down" && i < p.steps.length - 1) [p.steps[i + 1], p.steps[i]] = [p.steps[i], p.steps[i + 1]];
+    if (a === "add-timer") (p.steps[i].timers = p.steps[i].timers || []).push({ id: newId(), label: "", seconds: 0, state: "idle", endAt: null, remaining: null });
+    if (a === "del-timer") p.steps[i].timers.splice(j, 1);
+    Store.put(p, true); renderEditor(p);
+  };
+}
+
+/* running-timer strip + ticking */
+function renderRunbar() {
+  const live = allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
+  $("#runbar").innerHTML = live.map(x => `<a class="runchip ${x.t.state}" href="#p-${esc(x.p.id)}" style="color:inherit;text-decoration:none"><span>${esc(x.t.label || "Step " + (x.si + 1))}</span><b data-tid="${x.t.id}">${fmtDur(timerLeft(x.t))}</b></a>`).join("");
+  syncWakeLock(live.some(x => x.t.state === "running"));
+}
+let lastLiveKey = "";
+setInterval(() => {
+  const now = Date.now(), all = allTimers();
+  let fired = [];
+  all.forEach(x => { if (x.t.state === "running" && x.t.endAt <= now) { x.t.state = "done"; x.t.endAt = null; fired.push(x); } });
+  if (fired.length) {
+    new Set(fired.map(x => x.p)).forEach(p => Store.put(p, true));
+    const x = fired[0];
+    alarm(`Timer done: ${x.t.label || "Step " + (x.si + 1)} · ${x.p.title}`);
+    if (!isTyping()) render(); return;
+  }
+  const liveKey = all.filter(x => x.t.state === "running" || x.t.state === "paused").map(x => x.t.id + x.t.state).join();
+  if (liveKey !== lastLiveKey) { lastLiveKey = liveKey; renderRunbar(); }
+  all.forEach(x => { if (x.t.state === "running") $$(`[data-tid="${x.t.id}"]`).forEach(el => (el.textContent = fmtDur(x.t.endAt - now))); });
+}, 250);
+
+/* ---------- AI protocol scanner ---------- */
+let sampleFn = null, scanCtl = null;
+function renderScan() {
+  const keyAI = HOST !== "claude" && aiReady();
+  const canAI = HOST === "claude" || keyAI;
+  $("#main").innerHTML = `
+  <div class="stack">
+    <a href="#protocols" class="small muted" style="text-decoration:none">← Protocols</a>
+    <h1>Import a protocol</h1>
+    ${HOST === "streamlit" && !keyAI ? `<div class="card stack"><h2>Scan a PDF or photo with AI</h2><p class="small muted" style="margin:0">Claude reads the protocol on the Scan page and sends it back here as a new protocol.</p><div><button class="btn primary" id="hostScan">Open Scan page</button></div></div>` : ""}
+    <div class="card stack">
+      ${!canAI && HOST !== "streamlit" ? `<p class="small muted" style="margin:0">To scan PDFs and photos with AI, add an API key in <a href="#settings">Settings</a>.</p>` : ""}
+      <div id="aiBox" class="stack" ${canAI ? "" : "hidden"}>
+        <p class="muted" style="margin:0">Add photos of a printed protocol or a PDF. Claude turns it into steps, materials and timers you can edit before running.</p>
+        <label class="f">Photos or PDF<input type="file" id="scanFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
+      </div>
+      <label class="f">Paste the protocol text<textarea id="scanText" rows="8" placeholder="1. Thaw cells at 37 °C for 2 min.&#10;2. Spin at 300 × g for 5 min.&#10;3. Resuspend in 10 mL medium."></textarea></label>
+      <div class="row"><button class="btn primary" id="scanGo" ${canAI ? "" : "hidden"}>Read with AI</button><button class="btn" id="splitGo">Split into steps (no AI)</button><button class="btn" id="scanStop" hidden>Stop</button></div>
+      <div id="scanStatus" class="small muted" aria-live="polite"></div>
+    </div>
+    <p class="note">“Split into steps” works offline: each numbered line becomes a step, and durations like “5 min” become timers. AI extraction can misread numbers, especially from blurry photos. Imported protocols are flagged until you check them.</p>
+  </div>`;
+  const status = m => ($("#scanStatus").textContent = m);
+  if ($("#hostScan")) $("#hostScan").onclick = () => {
+    // Same-origin srcdoc frame: hand the Scan URL to Streamlit's client-side router through a history
+    // change (a click on its sidebar link would also pop the sidebar open on phones).
+    try {
+      const P = window.parent, a = P.document.querySelector('a[href$="/scan"]');
+      if (a) {
+        try { P.history.pushState({}, "", a.href); P.dispatchEvent(new PopStateEvent("popstate", { state: {} })); }
+        catch { a.click(); }
+        return;
+      }
+    } catch {}
+    toast("Open the » menu at the top left of the page and choose Scan protocol.");
+  };
+  $("#splitGo").onclick = () => {
+    const d = splitProtocol($("#scanText").value);
+    if (!d.steps.length) { status("Paste some protocol text first."); return; }
+    const p = normalizeScan(d, "pasted text", "split");
+    Store.put(p, true); location.hash = "p-" + p.id;
+  };
+  if (HOST === "claude") (async () => {
+    if (!sampleFn && window.claude && claude.use) { try { sampleFn = await claude.use("sample"); } catch { sampleFn = null; } }
+    if (!sampleFn && $("#scanGo")) { $("#scanGo").disabled = true; status("AI scanning needs you to be signed in to Claude. You can still split pasted text or write protocols by hand."); }
+  })();
+  $("#scanStop").onclick = () => scanCtl && scanCtl.abort();
+  $("#scanGo").onclick = async () => {
+    if (keyAI) return scanWithKey(status);
+    if (!sampleFn) return;
+    const files = Array.from($("#scanFile").files || []), pasted = $("#scanText").value.trim();
+    if (!files.length && !pasted) { status("Add a photo, a PDF, or paste some text first."); return; }
+    $("#scanGo").disabled = true; $("#scanStop").hidden = false;
+    try {
+      let text = pasted, images = [];
+      const lim = await sampleFn.limits().catch(() => null);
+      const maxImg = lim && lim.images ? lim.images.maxCount : 0;
+      for (const f of files) {
+        if (f.type === "application/pdf") {
+          status("Reading PDF…");
+          const r = await readPdf(f, Math.max(0, maxImg - images.length));
+          if (r.text) text += "\n\n" + r.text;
+          images.push(...r.images);
+        } else if (f.type.startsWith("image/")) images.push(f);
+      }
+      if (images.length && !maxImg) { status("This view can't send images to Claude. Paste the text instead."); return; }
+      if (images.length > maxImg) { images = images.slice(0, maxImg); }
+      if (!text.trim() && !images.length) { status("Couldn't find any text or pages in that file."); return; }
+      status("Reading with Claude… this can take up to a minute.");
+      scanCtl = new AbortController();
+      const prompt = SCAN_PROMPT + (text.trim() ? "\n\nPROTOCOL TEXT:\n" + text.slice(0, 60000) : "\n\nThe protocol is in the attached image(s), in page order.");
+      const o = { signal: scanCtl.signal, modelTier: "default" };
+      if (images.length) o.images = images;
+      const data = await sampleFn.json(prompt, o);
+      if (!data || data.error || !Array.isArray(data.steps) || !data.steps.length) { status(data && data.error ? "Claude couldn't find a protocol: " + data.error : "Claude couldn't find protocol steps in that input."); return; }
+      const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text");
+      Store.put(p, true); location.hash = "p-" + p.id;
+    } catch (e) {
+      const msgs = { cancelled: "Stopped.", not_granted: "AI scanning was not allowed for this page.", rate_limited: "Too many requests right now. Try again in a minute.", image_rejected: "One of the images couldn't be read. Try a JPEG or PNG under 20 MB.", invalid_json: "Claude's answer couldn't be read as a protocol. Try again, or paste the text.", refused: "Claude declined this input.", prompt_too_large: "That document is too long. Scan fewer pages at a time." };
+      status(msgs[e && e.code] || "Something went wrong reading the protocol. Try again.");
+    } finally { if ($("#scanGo")) { $("#scanGo").disabled = false; $("#scanStop").hidden = true; } scanCtl = null; }
+  };
+}
+const SCAN_PROMPT = `You convert a laboratory protocol into structured data for a bench timer app.
+Reply with ONLY this JSON shape:
+{"title": string, "notes": string, "materials": [{"name": string, "amount": string}], "steps": [{"text": string, "timers": [{"label": string, "seconds": number}]}]}
+Rules:
+- Keep every step, in order, one main action per step. Keep exact volumes, concentrations, temperatures, speeds (rpm or × g) and times exactly as written. Never invent or "correct" values.
+- notes: one or two sentences on purpose plus any critical safety or timing warnings from the source.
+- materials: reagents, consumables and equipment with the amount or concentration if stated, otherwise "".
+- timers: only for explicit timed waits (incubate, centrifuge, boil, stain, wash, block, digest). label is 1-3 words. seconds is the duration in seconds. For a range like 3-5 min use the lower bound and keep the range in the step text. Overnight or indefinite waits get no timer.
+- If text is illegible write [unclear] in place of it.
+- If the input contains no protocol, reply {"error": "short reason"}.`;
+// Offline fallback: numbered or bulleted lines become steps; durations in each step become timers.
+const DUR_RE = /(\d+(?:\.\d+)?)\s*(?:(?:-|–|to)\s*\d+(?:\.\d+)?\s*)?(hours?|hrs?|h|minutes?|mins?|min|seconds?|secs?|sec|s)\b/gi;
+function findTimers(text) {
+  const out = [], seen = new Set();
+  let m; DUR_RE.lastIndex = 0;
+  while ((m = DUR_RE.exec(text))) {
+    const v = parseFloat(m[1]), u = m[2].toLowerCase();
+    const sec = Math.round(u[0] === "h" ? v * 3600 : u[0] === "m" ? v * 60 : v);
+    if (sec > 0 && sec <= 172800 && !seen.has(sec)) { seen.add(sec); out.push({ label: durText(sec), seconds: sec }); }
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+function splitProtocol(raw) {
+  const lines = String(raw || "").replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean);
+  let title = "", items = [], notes = [];
+  const marker = /^(?:step\s*)?(\d{1,3})\s*[.):-]\s+(.+)$|^[-•*–]\s+(.+)$/i;
+  lines.forEach(l => {
+    const m = l.match(marker);
+    if (m) items.push(m[2] || m[3]);
+    else if (items.length) items[items.length - 1] += " " + l;
+    else if (!title && l.length <= 90) title = l.replace(/[:.]$/, "");
+    else notes.push(l);
+  });
+  if (!items.length && notes.length) { items = notes.join(" ").split(/(?<=\.)\s+(?=[A-Z])/); notes = []; }
+  return { title: title || "Pasted protocol", notes: notes.join(" "), materials: [], steps: items.map(t => ({ text: t, timers: findTimers(t) })) };
+}
+function normalizeScan(d, sourceName, source = "scan") {
+  const str = v => (typeof v === "string" ? v : v == null ? "" : String(v)).slice(0, 4000);
+  return {
+    id: newId(), kind: "protocol", source, sourceName: str(sourceName).slice(0, 120), createdAt: Date.now(),
+    title: str(d.title) || "Scanned protocol", notes: str(d.notes),
+    materials: (Array.isArray(d.materials) ? d.materials : []).slice(0, 80).map(m => ({ id: newId(), name: str(m && m.name), amount: str(m && m.amount), done: false })).filter(m => m.name),
+    steps: (Array.isArray(d.steps) ? d.steps : []).slice(0, 150).map(s => ({
+      id: newId(), text: str(s && (s.text || s)), done: false,
+      timers: (Array.isArray(s && s.timers) ? s.timers : []).slice(0, 6).map(t => ({ id: newId(), label: str(t && t.label).slice(0, 40), seconds: Math.max(0, Math.min(172800, Math.round(Number(t && t.seconds) || 0))), state: "idle", endAt: null, remaining: null })).filter(t => t.seconds > 0)
+    }))
+  };
+}
+// Scan with the user's own API key (GitHub Pages, Streamlit, APK).
+async function imageToB64(file, maxEdge = 1568) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return { mime: "image/jpeg", b64: cv.toDataURL("image/jpeg", 0.88).split(",")[1] };
+}
+const blobToB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+function parseJsonReply(text) {
+  const t = String(text || "").trim(), tries = [t];
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (fence) tries.push(fence[1]);
+  const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a >= 0 && b > a) tries.push(t.slice(a, b + 1));
+  for (const x of tries) { try { return JSON.parse(x); } catch {} }
+  throw new Error("The AI's answer couldn't be read as a protocol. Try again, or paste the text.");
+}
+async function scanWithKey(status) {
+  const files = Array.from($("#scanFile").files || []), pasted = $("#scanText").value.trim();
+  if (!files.length && !pasted) { status("Add a photo, a PDF, or paste some text first."); return; }
+  const cfg = aiSettings(), anthropic = BenchAI.PROVIDERS[cfg.provider].kind === "anthropic";
+  $("#scanGo").disabled = true; $("#scanStop").hidden = false; scanCtl = new AbortController();
+  try {
+    let text = pasted; const images = [], pdfs = [];
+    for (const f of files) {
+      if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+        if (anthropic) { if (f.size > 30e6) throw new Error(`${f.name} is over 30 MB. Scan fewer pages at a time.`); pdfs.push(await blobToB64(f)); }
+        else { status("Reading PDF…"); const r = await readPdf(f, Math.max(0, 6 - images.length)); if (r.text) text += "\n\n" + r.text; for (const im of r.images) images.push({ mime: "image/jpeg", b64: await blobToB64(im) }); }
+      } else if (f.type.startsWith("image/")) images.push(await imageToB64(f));
+    }
+    status(`Reading with ${aiModelName()}… this can take up to a minute.`);
+    const prompt = SCAN_PROMPT + (text.trim() ? "\n\nPROTOCOL TEXT:\n" + text.slice(0, 60000) : "") + (images.length || pdfs.length ? "\n\nThe protocol is in the attached document(s) and image(s), in page order." : "");
+    const reply = await BenchAI.complete({ cfg, prompt, images, pdfs, signal: scanCtl.signal });
+    const data = parseJsonReply(reply);
+    if (!data || data.error || !Array.isArray(data.steps) || !data.steps.length) { status(data && data.error ? "No protocol found: " + data.error : "No protocol steps found in that input."); return; }
+    const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text", "scan");
+    Store.put(p, true); location.hash = "p-" + p.id;
+  } catch (e) {
+    status(e && e.name === "AbortError" ? "Stopped." : (e && e.message) || "Something went wrong reading the protocol.");
+  } finally { if ($("#scanGo")) { $("#scanGo").disabled = false; $("#scanStop").hidden = true; } scanCtl = null; }
+}
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+async function readPdf(file, maxPages) {
+  if (!window.pdfjsLib) { await loadLib("pdf", "pdfjsLib"); pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker; }
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  let text = "";
+  for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) {
+    const page = await pdf.getPage(i), c = await page.getTextContent();
+    text += c.items.map(it => it.str + (it.hasEOL ? "\n" : " ")).join("") + "\n";
+  }
+  const images = [];
+  if (text.replace(/\s/g, "").length < 200 * Math.min(pdf.numPages, 3) && maxPages > 0) {
+    for (let i = 1; i <= Math.min(pdf.numPages, maxPages); i++) {
+      const page = await pdf.getPage(i), vp = page.getViewport({ scale: 1.8 });
+      const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      images.push(await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85)));
+    }
+    text = "";
+  }
+  return { text: text.trim(), images };
+}
+
+/* ---------- calculators ---------- */
+const SCI_KEYS = [
+  [["DEG", "mode", "fn"], ["(", "(", "fn"], [")", ")", "fn"], ["⌫", "back", "fn"], ["AC", "clear", "fn"]],
+  [["sin", "sin(", "fn"], ["cos", "cos(", "fn"], ["tan", "tan(", "fn"], ["ln", "ln(", "fn"], ["log", "log(", "fn"]],
+  [["√", "sqrt(", "fn"], ["x²", "^2", "fn"], ["xʸ", "^", "fn"], ["EE", "E", "fn"], ["π", "π", "fn"]],
+  [["7", "7"], ["8", "8"], ["9", "9"], ["÷", "÷", "op"], ["e", "e", "fn"]],
+  [["4", "4"], ["5", "5"], ["6", "6"], ["×", "×", "op"], ["Ans", "ans", "fn"]],
+  [["1", "1"], ["2", "2"], ["3", "3"], ["−", "−", "op"], ["10ˣ", "10^", "fn"]],
+  [["0", "0"], [".", "."], ["(−)", "−", ""], ["+", "+", "op"], ["=", "eval", "eq"]]
+];
+const SCI_CONSTS = [["Nₐ", "NA", "Avogadro 6.022×10²³ /mol"], ["R", "R", "Gas constant 8.314 J/(mol·K)"], ["F", "F", "Faraday 96485 C/mol"], ["k_B", "kB", "Boltzmann 1.381×10⁻²³ J/K"], ["h", "h", "Planck 6.626×10⁻³⁴ J·s"], ["c", "c", "Speed of light 2.998×10⁸ m/s"]];
+function fmtCalc(v) {
+  if (!isFinite(v)) return String(v);
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e12 || a < 1e-6)) return sci(v, 10);
+  return String(Number(v.toPrecision(12)));
+}
+function calcScientific(root) {
+  const S = pref("sci", { expr: "", deg: true, ans: null, hist: [] });
+  const save = () => setPref("sci", S);
+  root.innerHTML = `
+    <div class="card stack">
+      <div class="calcdisp">
+        <input id="sci-expr" inputmode="none" autocomplete="off" spellcheck="false" aria-label="Expression" value="${esc(S.expr)}" placeholder="58.44 × 0.15 × 0.5">
+        <div class="calcres mono" id="sci-res" aria-live="polite"></div>
+      </div>
+      <div class="keys">${SCI_KEYS.map(row => row.map(([label, ins, cls]) =>
+        `<button type="button" class="key ${cls || ""}" data-k="${esc(ins)}" ${ins === "mode" ? `aria-pressed="false" id="sci-mode"` : ""}>${label}</button>`).join("")).join("")}</div>
+      <div class="chips">${SCI_CONSTS.map(([l, ins, title]) => `<button type="button" class="chip" data-k="${ins}" title="${esc(title)}">${l}</button>`).join("")}</div>
+      <p class="small muted" style="margin:0">Type with a keyboard too. Functions: sin cos tan asin acos atan ln log log2 exp sqrt cbrt abs round min max, plus % and !. Tap a constant for lab values (Nₐ, R, F…).</p>
+    </div>
+    <div class="card stack"><div class="row between"><h2>History</h2><button class="btn sm ghost" id="sci-hclear">Clear</button></div><div class="hist" id="sci-hist"></div></div>`;
+  const inp = $("#sci-expr"), res = $("#sci-res");
+  const mode = () => { $("#sci-mode").textContent = S.deg ? "DEG" : "RAD"; };
+  const preview = () => {
+    S.expr = inp.value; save();
+    if (!S.expr.trim()) { res.textContent = ""; res.classList.remove("err"); return; }
+    try { res.textContent = "= " + fmtCalc(BenchCore.evaluate(S.expr, { degrees: S.deg, ans: S.ans ?? undefined })); res.classList.remove("err"); }
+    catch { res.textContent = ""; }
+  };
+  const drawHist = () => {
+    $("#sci-hist").innerHTML = S.hist.length ? S.hist.map((h, i) => `<button type="button" data-h="${i}"><span>${esc(h.e)}</span><b>${esc(h.r)}</b></button>`).join("") : `<p class="small muted" style="margin:0">Results you calculate appear here. Tap one to reuse it.</p>`;
+  };
+  const insert = text => {
+    const st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, st) + text + inp.value.slice(en);
+    const pos = st + text.length; try { inp.setSelectionRange(pos, pos); } catch {}
+    preview();
+  };
+  const run = () => {
+    if (!inp.value.trim()) return;
+    try {
+      const v = BenchCore.evaluate(inp.value, { degrees: S.deg, ans: S.ans ?? undefined });
+      S.hist.unshift({ e: inp.value, r: fmtCalc(v) }); S.hist = S.hist.slice(0, 15); S.ans = v;
+      inp.value = fmtCalc(v).includes("×") ? String(v) : fmtCalc(v);
+      res.textContent = "= " + fmtCalc(v); res.classList.remove("err"); S.expr = inp.value; save(); drawHist();
+    } catch (e) { res.textContent = e.message; res.classList.add("err"); }
+  };
+  root.onclick = e => {
+    const b = e.target.closest("[data-k],[data-h]"); if (!b) return;
+    if (b.dataset.h !== undefined) { inp.value = S.hist[+b.dataset.h].e; preview(); return; }
+    const k = b.dataset.k;
+    if (k === "mode") { S.deg = !S.deg; mode(); preview(); }
+    else if (k === "clear") { inp.value = ""; preview(); }
+    else if (k === "back") { const st = inp.selectionStart ?? inp.value.length; if (st > 0) { inp.value = inp.value.slice(0, st - 1) + inp.value.slice(st); try { inp.setSelectionRange(st - 1, st - 1); } catch {} } preview(); }
+    else if (k === "eval") run();
+    else insert(k);
+  };
+  inp.oninput = preview;
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); run(); } };
+  $("#sci-hclear").onclick = () => { S.hist = []; save(); drawHist(); };
+  mode(); drawHist(); preview();
+}
+const CALCS = [["sci", "Scientific"], ["dilution", "C₁V₁"], ["serial", "Serial"], ["molarity", "Molarity"], ["buffer", "Buffer"], ["mix", "Master mix"], ["convert", "Convert"]];
+const VOL = { "µL": 1e-6, "mL": 1e-3, "L": 1 };
+const MASS = { "µg": 1e-6, "mg": 1e-3, "g": 1 };
+const MOLAR = { "nM": 1e-9, "µM": 1e-6, "mM": 1e-3, "M": 1 };
+const opts = (o, sel) => Object.keys(o).map(k => `<option ${k === sel ? "selected" : ""}>${k}</option>`).join("");
+function renderCalc() {
+  const t = state.calcTab;
+  $("#main").innerHTML = `<div class="stack"><h1>Calculate</h1>
+    <div class="chips" role="tablist">${CALCS.map(([k, l]) => `<button class="chip" data-ct="${k}" aria-pressed="${k === t}">${l}</button>`).join("")}</div>
+    <div id="calcBody" class="stack"></div></div>`;
+  $$("[data-ct]").forEach(b => (b.onclick = () => { state.calcTab = b.dataset.ct; setPref("calcTab", state.calcTab); renderCalc(); }));
+  ({ sci: calcScientific, dilution: calcDilution, serial: calcSerial, molarity: calcMolarity, buffer: calcBuffer, mix: calcMix, convert: calcConvert }[t] || calcDilution)($("#calcBody"));
+}
+function live(root, fn) { root.oninput = fn; root.onchange = fn; fn(); }
+function calcDilution(root) {
+  root.innerHTML = `<div class="card stack"><p class="small muted" style="margin:0">Fill three fields; the empty one is calculated. C₁ and C₂ must share a unit.</p>
+    <div class="grid2"><label class="f">C₁ stock<input type="number" id="d-c1" placeholder="10"></label><label class="f">C₂ final<input type="number" id="d-c2" placeholder="1"></label></div>
+    <div class="grid2"><label class="f">V₁ stock volume<div class="inunit"><input type="number" id="d-v1" placeholder="?"><select id="d-u1">${opts(VOL, "µL")}</select></div></label>
+    <label class="f">V₂ final volume<div class="inunit"><input type="number" id="d-v2" placeholder="1"><select id="d-u2">${opts(VOL, "mL")}</select></div></label></div></div>
+    <div class="out" id="d-out"></div>`;
+  live(root, () => {
+    let c1 = num($("#d-c1").value), c2 = num($("#d-c2").value), v1 = num($("#d-v1").value) * VOL[$("#d-u1").value], v2 = num($("#d-v2").value) * VOL[$("#d-u2").value];
+    const blanks = [c1, c2, v1, v2].filter(isNaN).length, out = $("#d-out");
+    if (blanks !== 1) { out.innerHTML = `<span class="muted">Leave exactly one field empty.</span>`; return; }
+    if (isNaN(v1)) v1 = c2 * v2 / c1; else if (isNaN(v2)) v2 = c1 * v1 / c2; else if (isNaN(c1)) c1 = c2 * v2 / v1; else c2 = c1 * v1 / v2;
+    if (![c1, c2, v1, v2].every(x => isFinite(x) && x > 0)) { out.innerHTML = `<span class="muted">Check the values: all must be above zero.</span>`; return; }
+    if (c2 > c1) { out.innerHTML = `<span style="color:var(--dead)">Final concentration is higher than the stock. Dilution can't do that.</span>`; return; }
+    out.innerHTML = `<div class="eyebrow">Pipette</div><div class="big">${fmtVol(v1)} stock</div><div>+ ${fmtVol(v2 - v1)} diluent → ${fmtVol(v2)} at ${fmt(c2)}</div><div class="small muted" style="margin-top:4px">C₁ ${fmt(c1)} · dilution 1:${fmt(c1 / c2)}</div>`;
+  });
+}
+function calcSerial(root) {
+  root.innerHTML = `<div class="card stack">
+    <div class="grid2"><label class="f">Starting concentration<input type="number" id="s-c0" value="1000000"></label><label class="f">Unit<input id="s-u" value="cells/mL"></label></div>
+    <div class="grid3"><label class="f">Fold per step<input type="number" id="s-f" value="10"></label><label class="f">Tubes<input type="number" id="s-n" value="6"></label>
+    <label class="f">Volume left in each<div class="inunit"><input type="number" id="s-v" value="900"><select id="s-vu">${opts(VOL, "µL")}</select></div></label></div></div>
+    <div class="out" id="s-out"></div>`;
+  live(root, () => {
+    const c0 = num($("#s-c0").value), F = num($("#s-f").value), n = Math.min(30, Math.round(num($("#s-n").value))), V = num($("#s-v").value) * VOL[$("#s-vu").value], u = $("#s-u").value;
+    const out = $("#s-out");
+    if (!(c0 > 0 && F > 1 && n >= 1 && V > 0)) { out.innerHTML = `<span class="muted">Fold must be above 1; other values above zero.</span>`; return; }
+    const tr = V / (F - 1);
+    let rows = ""; for (let i = 1; i <= n; i++) rows += `<tr><td class="n">${i}</td><td class="n">${fmt(c0 / Math.pow(F, i))}</td><td class="n">1:${fmt(Math.pow(F, i))}</td></tr>`;
+    out.innerHTML = `<div class="eyebrow">Each tube</div><div class="big">${fmtVol(V)} diluent</div><div>then transfer <b class="mono">${fmtVol(tr)}</b> from the previous tube, mix, and move ${fmtVol(tr)} on.</div>
+      <div class="small muted" style="margin:4px 0 8px">Discard ${fmtVol(tr)} from the last tube so every tube holds ${fmtVol(V)}.</div>
+      <div class="tablewrap"><table><thead><tr><th class="n">Tube</th><th class="n">${esc(u)}</th><th class="n">Dilution</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  });
+}
+function calcMolarity(root) {
+  root.innerHTML = `<div class="card stack"><p class="small muted" style="margin:0">Mass = concentration × volume × molecular weight. Leave one of mass, concentration or volume empty.</p>
+    <label class="f">Molecular weight (g/mol)<input type="number" id="m-mw" value="58.44"></label>
+    <div class="grid2"><label class="f">Concentration<div class="inunit"><input type="number" id="m-c" value="150"><select id="m-cu">${opts(MOLAR, "mM")}</select></div></label>
+    <label class="f">Volume<div class="inunit"><input type="number" id="m-v" value="500"><select id="m-vu">${opts(VOL, "mL")}</select></div></label></div>
+    <label class="f">Mass<div class="inunit"><input type="number" id="m-m" placeholder="?"><select id="m-mu">${opts(MASS, "g")}</select></div></label></div>
+    <div class="out" id="m-out"></div>`;
+  live(root, () => {
+    const mw = num($("#m-mw").value); let c = num($("#m-c").value) * MOLAR[$("#m-cu").value], v = num($("#m-v").value) * VOL[$("#m-vu").value], m = num($("#m-m").value) * MASS[$("#m-mu").value];
+    const out = $("#m-out");
+    if (!(mw > 0)) { out.innerHTML = `<span class="muted">Enter the molecular weight.</span>`; return; }
+    const blanks = [c, v, m].filter(isNaN).length;
+    if (blanks !== 1) { out.innerHTML = `<span class="muted">Leave exactly one of mass, concentration or volume empty.</span>`; return; }
+    if (isNaN(m)) { m = c * v * mw; out.innerHTML = `<div class="eyebrow">Weigh</div><div class="big">${fmtMass(m)}</div><div class="small muted">${fmt(c * v * 1e3)} mmol in ${fmtVol(v)}</div>`; }
+    else if (isNaN(c)) { c = m / mw / v; out.innerHTML = `<div class="eyebrow">Concentration</div><div class="big">${c >= 1 ? fmt(c) + " M" : c >= 1e-3 ? fmt(c * 1e3) + " mM" : c >= 1e-6 ? fmt(c * 1e6) + " µM" : fmt(c * 1e9) + " nM"}</div>`; }
+    else { v = m / mw / c; out.innerHTML = `<div class="eyebrow">Dissolve to</div><div class="big">${fmtVol(v)}</div>`; }
+  });
+}
+const BUF_UNITS = ["M", "mM", "µM", "g/L", "mg/mL", "% w/v", "% v/v", "X"];
+const BUF_PRESETS = {
+  "1X PBS, pH 7.4": { vol: 1, vu: "L", comps: [["NaCl", 137, "mM", 58.44, ""], ["KCl", 2.7, "mM", 74.55, ""], ["Na₂HPO₄ (anhydrous)", 10, "mM", 141.96, ""], ["KH₂PO₄", 1.8, "mM", 136.09, ""]] },
+  "50X TAE": { vol: 1, vu: "L", comps: [["Tris base", 2, "M", 121.14, ""], ["Glacial acetic acid", 5.71, "% v/v", "", ""], ["EDTA (0.5 M, pH 8 stock)", 50, "mM", "", 500]] },
+  "LB broth (Miller)": { vol: 1, vu: "L", comps: [["Tryptone", 10, "g/L", "", ""], ["Yeast extract", 5, "g/L", "", ""], ["NaCl", 10, "g/L", "", ""]] },
+  "Custom": { vol: 100, vu: "mL", comps: [["", "", "mM", "", ""]] }
+};
+function calcBuffer(root) {
+  let b = pref("buffer", null);
+  if (!b) b = { preset: "1X PBS, pH 7.4", ...clone(BUF_PRESETS["1X PBS, pH 7.4"]) };
+  const draw = () => {
+    root.innerHTML = `<div class="card stack">
+      <div class="grid2"><label class="f">Recipe<select id="b-pre">${Object.keys(BUF_PRESETS).map(k => `<option ${k === b.preset ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+      <label class="f">Final volume<div class="inunit"><input type="number" id="b-vol" value="${b.vol}"><select id="b-vu">${opts(VOL, b.vu)}</select></div></label></div>
+      <p class="small muted" style="margin:0">Molar units need a molecular weight to give a mass. Fill “Stock” (same unit as target) to pipette from a stock solution instead.</p>
+      <div class="stack" id="b-comps">${b.comps.map((c, i) => `<div class="comp">
+        <input class="full" id="bc-n-${i}" data-c="${i}" data-k="0" placeholder="Component" value="${esc(c[0])}">
+        <label class="f">Target<input type="number" id="bc-t-${i}" data-c="${i}" data-k="1" value="${esc(c[1])}"></label>
+        <label class="f">Unit<select id="bc-u-${i}" data-c="${i}" data-k="2">${BUF_UNITS.map(u => `<option ${u === c[2] ? "selected" : ""}>${u}</option>`).join("")}</select></label>
+        <label class="f">MW (g/mol)<input type="number" id="bc-mw-${i}" data-c="${i}" data-k="3" placeholder="—" value="${esc(c[3])}"></label>
+        <label class="f">Stock (optional)<input type="number" id="bc-s-${i}" data-c="${i}" data-k="4" placeholder="—" value="${esc(c[4])}"></label>
+        <div class="res"><span class="muted" id="br-l-${i}"></span><b id="br-${i}"></b></div>
+        <div class="full row between"><span></span><button class="btn sm ghost" data-del="${i}">Remove</button></div></div>`).join("")}</div>
+      <button class="btn" id="b-add">+ Component</button></div>
+      <div class="out" id="b-out"></div>`;
+    $("#b-pre").onchange = e => { b = { preset: e.target.value, ...clone(BUF_PRESETS[e.target.value]) }; setPref("buffer", b); draw(); };
+    $("#b-add").onclick = () => { b.comps.push(["", "", "mM", "", ""]); setPref("buffer", b); draw(); };
+    $$("[data-del]", root).forEach(x => (x.onclick = () => { b.comps.splice(+x.dataset.del, 1); setPref("buffer", b); draw(); }));
+    live(root, e => {
+      if (e && e.target && e.target.dataset && e.target.dataset.c !== undefined) { const v = e.target.value; b.comps[+e.target.dataset.c][+e.target.dataset.k] = e.target.dataset.k === "0" || e.target.dataset.k === "2" ? v : v; }
+      if (e && e.target && (e.target.id === "b-vol" || e.target.id === "b-vu")) { b.vol = num($("#b-vol").value); b.vu = $("#b-vu").value; }
+      setPref("buffer", b);
+      const V = num(b.vol) * VOL[b.vu]; let liquids = 0, lines = [];
+      b.comps.forEach((c, i) => {
+        const r = bufferLine(c, V); $("#br-" + i).textContent = r.text; $("#br-l-" + i).textContent = r.label;
+        if (r.vol) liquids += r.vol; if (r.ok) lines.push(`${r.label} ${r.text} ${c[0] || "component " + (i + 1)}`);
+      });
+      $("#b-out").innerHTML = V > 0 ? `<div class="eyebrow">Then</div><div>Dissolve in ~80% of the volume, adjust pH if needed, and bring to <b class="mono">${fmtVol(V)}</b> with water.${liquids ? ` Liquids added: ${fmtVol(liquids)}.` : ""}</div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="b-copy">Copy recipe</button></div>` : `<span class="muted">Enter a final volume.</span>`;
+      const cb = $("#b-copy"); if (cb) cb.onclick = () => copyText(`${b.preset}, ${fmtVol(V)}\n` + lines.join("\n") + `\nBring to ${fmtVol(V)} with water.`, cb);
+    });
+  };
+  draw();
+}
+function bufferLine(c, V) {
+  const t = num(c[1]), unit = c[2], mw = num(c[3]), stock = num(c[4]);
+  if (!(t > 0) || !(V > 0)) return { text: "", label: "" };
+  if (stock > 0) { if (stock < t) return { text: "stock too dilute", label: "" }; const v = t / stock * V; return { ok: 1, text: fmtVol(v), label: "Add stock", vol: v }; }
+  const molar = { M: 1, mM: 1e-3, "µM": 1e-6 }[unit];
+  if (molar) { if (!(mw > 0)) return { text: "needs MW or stock", label: "" }; return { ok: 1, text: fmtMass(t * molar * V * mw), label: "Weigh" }; }
+  if (unit === "g/L" || unit === "mg/mL") return { ok: 1, text: fmtMass(t * V), label: "Weigh" };
+  if (unit === "% w/v") return { ok: 1, text: fmtMass(t * 10 * V), label: "Weigh" };
+  if (unit === "% v/v") { const v = t / 100 * V; return { ok: 1, text: fmtVol(v), label: "Add", vol: v }; }
+  if (unit === "X") return { text: "enter stock X", label: "" };
+  return { text: "", label: "" };
+}
+const MIX_PRESETS = {
+  "PCR, Taq, 25 µL": { rxn: 25, tpl: 1, comps: [["10X buffer", 2.5], ["dNTPs (10 mM each)", 0.5], ["Forward primer (10 µM)", 1.25], ["Reverse primer (10 µM)", 1.25], ["Taq (5 U/µL)", 0.125]] },
+  "PCR, 2X master mix, 25 µL": { rxn: 25, tpl: 1, comps: [["2X master mix", 12.5], ["Forward primer (10 µM)", 1], ["Reverse primer (10 µM)", 1]] },
+  "qPCR, 2X SYBR, 20 µL": { rxn: 20, tpl: 2, comps: [["2X SYBR mix", 10], ["Forward primer (10 µM)", 0.8], ["Reverse primer (10 µM)", 0.8]] },
+  "Custom": { rxn: 20, tpl: 1, comps: [["", 0]] }
+};
+function calcMix(root) {
+  let m = pref("mix", null) || { preset: "PCR, Taq, 25 µL", n: 8, over: 10, ...clone(MIX_PRESETS["PCR, Taq, 25 µL"]) };
+  const draw = () => {
+    root.innerHTML = `<div class="card stack">
+      <label class="f">Recipe<select id="x-pre">${Object.keys(MIX_PRESETS).map(k => `<option ${k === m.preset ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+      <div class="grid2"><label class="f">Reactions<input type="number" id="x-n" value="${m.n}"></label><label class="f">Extra (%)<input type="number" id="x-o" value="${m.over}"></label></div>
+      <div class="grid2"><label class="f">Reaction volume (µL)<input type="number" id="x-r" value="${m.rxn}"></label><label class="f">Template per tube (µL)<input type="number" id="x-t" value="${m.tpl}"></label></div>
+      <div class="stack">${m.comps.map((c, i) => `<div class="row" style="flex-wrap:nowrap"><input class="grow" id="xc-n-${i}" data-c="${i}" data-k="0" placeholder="Component" value="${esc(c[0])}"><input type="number" style="width:96px" id="xc-v-${i}" data-c="${i}" data-k="1" value="${esc(c[1])}" aria-label="µL per reaction"><button class="iconbtn" data-del="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
+      <button class="btn" id="x-add">+ Component</button></div>
+      <div class="out" id="x-out"></div>`;
+    $("#x-pre").onchange = e => { m = { preset: e.target.value, n: m.n, over: m.over, ...clone(MIX_PRESETS[e.target.value]) }; setPref("mix", m); draw(); };
+    $("#x-add").onclick = () => { m.comps.push(["", 0]); setPref("mix", m); draw(); };
+    $$("[data-del]", root).forEach(x => (x.onclick = () => { m.comps.splice(+x.dataset.del, 1); setPref("mix", m); draw(); }));
+    live(root, e => {
+      const el = e && e.target;
+      if (el && el.dataset && el.dataset.c !== undefined) m.comps[+el.dataset.c][+el.dataset.k] = el.dataset.k === "1" ? num(el.value) : el.value;
+      m.n = num($("#x-n").value); m.over = num($("#x-o").value) || 0; m.rxn = num($("#x-r").value); m.tpl = num($("#x-t").value) || 0;
+      setPref("mix", m);
+      const k = m.n * (1 + m.over / 100), sum = m.comps.reduce((a, c) => a + (num(c[1]) || 0), 0), water = m.rxn - m.tpl - sum, out = $("#x-out");
+      if (!(m.n > 0 && m.rxn > 0)) { out.innerHTML = `<span class="muted">Enter reactions and reaction volume.</span>`; return; }
+      if (water < -1e-9) { out.innerHTML = `<span style="color:var(--dead)">Components plus template exceed the reaction volume by ${fmt(-water)} µL.</span>`; return; }
+      const rows = m.comps.filter(c => num(c[1]) > 0).map(c => [c[0] || "Component", num(c[1])]).concat([["Nuclease-free water", water]]);
+      out.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Component</th><th class="n">1 rxn</th><th class="n">×${fmt(k, 3)}</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[1] * k)}</td></tr>`).join("")}
+        <tr><td><b>Mix total</b></td><td class="n">${fmt(m.rxn - m.tpl)}</td><td class="n"><b>${fmt((m.rxn - m.tpl) * k)} µL</b></td></tr></tbody></table></div>
+        <p class="small" style="margin:8px 0 0">Dispense <b class="mono">${fmt(m.rxn - m.tpl)} µL</b> per tube, then add ${fmt(m.tpl)} µL template. Add enzyme last and keep the mix on ice.</p>`;
+    });
+  };
+  draw();
+}
+function calcConvert(root) {
+  root.innerHTML = `
+  <div class="card stack"><h2>Centrifuge: rpm ↔ × g</h2>
+    <label class="f">Rotor radius (cm)<input type="number" id="c-r" value="8.3"></label>
+    <div class="grid2"><label class="f">rpm<input type="number" id="c-rpm" value="13000"></label><label class="f">RCF (× g)<input type="number" id="c-g"></label></div>
+    <p class="small muted" style="margin:0">RCF = 1.118 × 10⁻⁵ × radius (cm) × rpm². Radius is on the rotor or in its manual; 8.3 cm is common for 24-place microcentrifuges.</p></div>
+  <div class="card stack"><h2>Nucleic acid from A260</h2>
+    <div class="grid3"><label class="f">A260<input type="number" id="a-a" value="0.25"></label><label class="f">Dilution<input type="number" id="a-d" value="1"></label>
+    <label class="f">Type<select id="a-t"><option value="50">dsDNA</option><option value="40">RNA</option><option value="33">ssDNA</option></select></label></div>
+    <div class="out"><span class="big" id="a-out"></span> <span class="muted">ng/µL</span></div></div>
+  <div class="card stack"><h2>Units</h2>
+    <div class="grid3"><label class="f">Value<input type="number" id="u-v" value="1"></label><label class="f">From<select id="u-f"></select></label><label class="f">To<select id="u-t"></select></label></div>
+    <div class="chips">${["Volume", "Mass", "Molar"].map((k, i) => `<button class="chip" data-uk="${k}" aria-pressed="${i === 0}">${k}</button>`).join("")}</div>
+    <div class="out"><span class="big" id="u-out"></span></div></div>`;
+  const rpmIn = $("#c-rpm"), gIn = $("#c-g"), rIn = $("#c-r");
+  const fromRpm = () => { const r = num(rIn.value), rpm = num(rpmIn.value); gIn.value = r > 0 && rpm > 0 ? Math.round(1.118e-5 * r * rpm * rpm) : ""; };
+  const fromG = () => { const r = num(rIn.value), g = num(gIn.value); rpmIn.value = r > 0 && g > 0 ? Math.round(Math.sqrt(g / (1.118e-5 * r))) : ""; };
+  rpmIn.oninput = fromRpm; rIn.oninput = fromRpm; gIn.oninput = fromG; fromRpm();
+  const a = () => { const v = num($("#a-a").value) * (num($("#a-d").value) || 1) * num($("#a-t").value); $("#a-out").textContent = isFinite(v) ? fmt(v) : "—"; };
+  ["#a-a", "#a-d", "#a-t"].forEach(s => ($(s).oninput = a, $(s).onchange = a)); a();
+  const U = { Volume: { nL: 1e-9, "µL": 1e-6, mL: 1e-3, L: 1 }, Mass: { pg: 1e-12, ng: 1e-9, "µg": 1e-6, mg: 1e-3, g: 1, kg: 1e3 }, Molar: { pM: 1e-12, nM: 1e-9, "µM": 1e-6, mM: 1e-3, M: 1 } };
+  let kind = "Volume";
+  const fill = () => { const ks = Object.keys(U[kind]); $("#u-f").innerHTML = ks.map(k => `<option>${k}</option>`).join(""); $("#u-t").innerHTML = ks.map(k => `<option>${k}</option>`).join(""); $("#u-f").value = ks[1]; $("#u-t").value = ks[2]; conv(); };
+  const conv = () => { const v = num($("#u-v").value) * U[kind][$("#u-f").value] / U[kind][$("#u-t").value]; $("#u-out").textContent = isFinite(v) ? fmt(v, 5) + " " + $("#u-t").value : "—"; };
+  ["#u-v", "#u-f", "#u-t"].forEach(s => ($(s).oninput = conv, $(s).onchange = conv));
+  $$("[data-uk]").forEach(b => (b.onclick = () => { kind = b.dataset.uk; $$("[data-uk]").forEach(x => x.setAttribute("aria-pressed", x === b)); fill(); }));
+  fill();
+}
+
+/* ---------- AI settings ---------- */
+function aiSettings() {
+  const s = pref("ai", null) || {};
+  const prov = BenchAI.PROVIDERS[s.provider] ? s.provider : "anthropic";
+  return { provider: prov, apiKey: s.apiKey || "", model: s.model || "", baseUrl: s.baseUrl || "" };
+}
+function aiReady() { const s = aiSettings(), p = BenchAI.PROVIDERS[s.provider]; return !!(s.apiKey && (s.model || p.model) && (s.baseUrl || p.baseUrl)); }
+function aiModelName() { const s = aiSettings(); return s.model || BenchAI.PROVIDERS[s.provider].model || "your model"; }
+
+function renderSettings() {
+  const s = aiSettings();
+  $("#main").innerHTML = `<div class="stack">
+    <h1>Settings</h1>
+    <section class="card stack"><h2>AI assistant</h2>
+      <p class="small muted" style="margin:0">Powers the Ask tab and AI protocol scanning. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</p>
+      <label class="f">Provider<select id="ai-prov">${Object.entries(BenchAI.PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
+      <label class="f">API key<input type="password" id="ai-key" autocomplete="off" spellcheck="false" value="${esc(s.apiKey)}" placeholder="Paste your key"></label>
+      <label class="f">Model<input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(s.model)}" placeholder=""></label>
+      <label class="f" id="ai-base-wrap">API base URL<input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
+      <div class="row"><button class="btn primary" data-act="save">Save</button><button class="btn" data-act="test">Test connection</button><span class="grow"></span><button class="btn sm danger" data-act="forget">Remove key</button></div>
+      <div id="aiStatus" class="small muted" aria-live="polite"></div>
+      <p class="note">Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.</p>
+    </section>
+    <section class="card stack"><h2>Backup</h2>
+      <p class="small muted" style="margin:0">Protocols, tables and plate maps live on this device. Export a backup before switching phones or reinstalling the app.</p>
+      <div class="row"><button class="btn sm" data-act="export">Export backup</button><label class="btn sm" style="cursor:pointer">Restore backup<input type="file" id="restoreFile2" accept="application/json,.json" hidden></label></div>
+    </section>
+    <section class="card stack"><h2>About</h2><p class="small muted" style="margin:0">Benchside ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</p></section>
+  </div>`;
+  const syncHints = () => {
+    const p = BenchAI.PROVIDERS[$("#ai-prov").value];
+    $("#ai-model").placeholder = p.model ? `Default: ${p.model}` : "Model name from your provider's docs";
+    $("#ai-base").placeholder = p.baseUrl || "https://…/v1";
+    $("#ai-base-wrap").hidden = p.kind === "anthropic";
+  };
+  const read = () => ({ provider: $("#ai-prov").value, apiKey: $("#ai-key").value.trim(), model: $("#ai-model").value.trim(), baseUrl: $("#ai-base").value.trim() });
+  const status = m => ($("#aiStatus").textContent = m);
+  $("#ai-prov").onchange = () => { syncHints(); };
+  syncHints();
+  $("#main").onclick = async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act;
+    if (a === "save") { setPref("ai", read()); status("Saved on this device."); }
+    else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); $("#ai-key").value = ""; status("Key removed from this device."); }
+    else if (a === "export") exportBackup();
+    else if (a === "test") {
+      setPref("ai", read()); status("Testing…"); b.disabled = true;
+      try {
+        const out = await BenchAI.runAgent({ cfg: aiSettings(), system: "Reply with exactly: OK", history: [{ role: "user", content: "Connection test. Reply OK." }] });
+        status(`Connected. ${aiModelName()} replied: “${out.text.slice(0, 60)}”`);
+      } catch (err) { status(err.message || String(err)); }
+      finally { b.disabled = false; }
+    }
+  };
+  $("#restoreFile2").onchange = e => { const f = e.target.files && e.target.files[0]; if (f) restoreBackup(f); };
+}
+
+/* ---------- assistant tools ---------- */
+function protocolSummary(p) {
+  return { id: p.id, title: p.title, steps: (p.steps || []).length, timers: (p.steps || []).reduce((a, s) => a + (s.timers || []).length, 0), source: p.source || "manual" };
+}
+function findDataset(id) { return (id && Store.get(id) && Store.get(id).kind === "dataset") ? Store.get(id) : Store.get(state.dataId) || Store.list("dataset")[0] || null; }
+const ASSISTANT_TOOLS = [
+  { name: "calculate", description: "Evaluate a math expression exactly. Supports + - * / ^, parentheses, %, !, sqrt, cbrt, ln, log (base 10), log2, exp, sin/cos/tan (radians unless degrees=true), asin/acos/atan, abs, round, min, max, and constants pi, e, NA (Avogadro), R, F, kB, h, c. Use it for every arithmetic step.",
+    parameters: { type: "object", properties: { expression: { type: "string" }, degrees: { type: "boolean", description: "Trig in degrees" } }, required: ["expression"] },
+    run: ({ expression, degrees }) => ({ expression, result: BenchCore.evaluate(String(expression), { degrees: !!degrees }) }) },
+  { name: "dilution", description: "Solve C1·V1 = C2·V2. Give exactly three of c1, c2, v1, v2 (c1 and c2 in the same unit; v1 and v2 in the same unit). Returns all four plus diluent volume (v2 − v1).",
+    parameters: { type: "object", properties: { c1: { type: "number" }, c2: { type: "number" }, v1: { type: "number" }, v2: { type: "number" } } },
+    run: a => BenchCore.solveDilution(a) },
+  { name: "molarity", description: "Relate mass, molar concentration and volume for a compound: mass_g = concentration_M × volume_L × mw. Give mw (g/mol) and exactly two of mass_g, concentration_M, volume_L.",
+    parameters: { type: "object", properties: { mw: { type: "number" }, mass_g: { type: "number" }, concentration_M: { type: "number" }, volume_L: { type: "number" } }, required: ["mw"] },
+    run: a => BenchCore.solveMolarity(a) },
+  { name: "list_protocols", description: "List the user's saved protocols (id, title, step and timer counts).", parameters: { type: "object", properties: {} },
+    run: () => Store.list("protocol").slice(0, 50).map(protocolSummary) },
+  { name: "get_protocol", description: "Read one saved protocol in full: notes, materials, and steps with timers (seconds).",
+    parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    run: ({ id }) => { const p = Store.get(String(id)); if (!p || p.kind !== "protocol") throw new Error("No protocol with that id"); return { title: p.title, notes: p.notes, materials: (p.materials || []).map(m => ({ name: m.name, amount: m.amount })), steps: (p.steps || []).map((s, i) => ({ n: i + 1, text: s.text, done: !!s.done, timers: (s.timers || []).map(t => ({ label: t.label, seconds: t.seconds })) })) }; } },
+  { name: "create_protocol", description: "Save a new protocol in the app. One action per step; add timers only for explicit timed waits (seconds). The user will review it before use.",
+    parameters: { type: "object", properties: { title: { type: "string" }, notes: { type: "string" }, materials: { type: "array", items: { type: "object", properties: { name: { type: "string" }, amount: { type: "string" } }, required: ["name"] } }, steps: { type: "array", items: { type: "object", properties: { text: { type: "string" }, timers: { type: "array", items: { type: "object", properties: { label: { type: "string" }, seconds: { type: "number" } }, required: ["seconds"] } } }, required: ["text"] } } }, required: ["title", "steps"] },
+    run: a => { if (!Array.isArray(a.steps) || !a.steps.length) throw new Error("steps must be a non-empty list"); const p = normalizeScan(a, "assistant", "ai"); Store.put(p, true); return { id: p.id, title: p.title, steps: p.steps.length, link: "#p-" + p.id }; } },
+  { name: "list_tables", description: "List the user's data tables (id, name, columns, row count).", parameters: { type: "object", properties: {} },
+    run: () => Store.list("dataset").slice(0, 30).map(d => ({ id: d.id, name: d.name, columns: d.columns, rows: d.rows.length, current: d.id === state.dataId })) },
+  { name: "get_table", description: "Read a data table: columns, the first rows, and summary stats (n, mean, SD, SEM, min, max, CV%) for numeric columns. Omit id for the table open in the Data tab.",
+    parameters: { type: "object", properties: { id: { type: "string" }, max_rows: { type: "number", description: "Rows to return, default 40, max 200" } } },
+    run: ({ id, max_rows }) => { const d = findDataset(id); if (!d) throw new Error("No tables yet"); const n = Math.min(200, Math.max(1, Number(max_rows) || 40));
+      const stats = {}; d.columns.forEach((c, i) => { if (BenchCore.isNumericColumn(d, i)) stats[c] = BenchCore.describe(BenchCore.columnValues(d, i)); });
+      return { id: d.id, name: d.name, columns: d.columns, total_rows: d.rows.length, rows: d.rows.slice(0, n), stats }; } },
+  { name: "create_table", description: "Create a new data table in the app (e.g. a plate plan, reagent list or results table). Cells are strings or numbers.",
+    parameters: { type: "object", properties: { name: { type: "string" }, columns: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: {} } } }, required: ["name", "columns", "rows"] },
+    run: ({ name, columns, rows }) => { if (!Array.isArray(columns) || !columns.length) throw new Error("columns must be a non-empty list"); const d = makeDataset(name, columns, Array.isArray(rows) ? rows : []); Store.put(d, true); state.dataId = d.id; return { id: d.id, name: d.name, rows: d.rows.length, link: "#data" }; } },
+  { name: "set_chart", description: "Change the chart for a table in the Data tab. type: auto | line | scatter | bar | meansd (mean ± SD by group). x and y are column names (x may be '#' for row number). Returns linear-fit results when linear_fit is true.",
+    parameters: { type: "object", properties: { id: { type: "string" }, type: { type: "string", enum: ["auto", "line", "scatter", "bar", "meansd"] }, x: { type: "string" }, y: { type: "array", items: { type: "string" } }, log_y: { type: "boolean" }, linear_fit: { type: "boolean" }, title: { type: "string" } } },
+    run: a => { const d = findDataset(a.id); if (!d) throw new Error("No tables yet");
+      const col = n => { if (n === "#") return -1; const i = d.columns.indexOf(String(n)); if (i < 0) throw new Error(`No column named ${n}. Columns: ${d.columns.join(", ")}`); return i; };
+      const c = Object.assign({}, d.chart || {});
+      if (a.type) c.type = a.type; if (a.x !== undefined) c.xi = col(a.x); if (Array.isArray(a.y) && a.y.length) c.yis = a.y.map(col);
+      if (a.log_y !== undefined) c.logY = !!a.log_y; if (a.linear_fit !== undefined) c.fit = !!a.linear_fit; if (a.title !== undefined) c.title = String(a.title);
+      d.chart = c; Store.put(d, true); state.dataId = d.id;
+      const sp = chartSpec(d), out = { ok: true, table: d.name, type: sp.type, x: sp.xi < 0 ? "#" : d.columns[sp.xi], y: sp.yis.map(i => d.columns[i]), link: "#data" };
+      if (sp.fit && (sp.type === "line" || sp.type === "scatter")) out.fits = sp.yis.map(yi => { const f = BenchCore.linearFit(d.rows.map((r, ri) => sp.xi < 0 ? ri + 1 : BenchCore.toNumber(r[sp.xi])), d.rows.map(r => BenchCore.toNumber(r[yi]))); return f ? { y: d.columns[yi], slope: f.slope, intercept: f.intercept, r2: f.r2, n: f.n } : { y: d.columns[yi], error: "not enough points" }; });
+      return out; } }
+];
+function assistantSystemPrompt() {
+  return `You are the assistant inside Benchside, a phone app used at the lab bench by biology and biotechnology researchers. Today is ${new Date().toDateString()}.
+How to work:
+- Use the calculate tool for every arithmetic step, and the dilution and molarity tools for those problems. Never do arithmetic in your head.
+- State units and assumptions. Give final numbers clearly, rounded sensibly for pipetting or weighing.
+- Read the user's saved protocols and tables with the tools before answering questions about them. Do not guess their contents.
+- When asked to make a protocol or a table, create it with create_protocol or create_table, then say where to find it. When asked to plot or fit data, call set_chart and report the result.
+- For protocols written from general knowledge, say the values are typical starting points to check against a kit manual or validated source, and flag hazards (e.g. acrylamide, phenol, ethidium bromide) briefly.
+- If unsure, say so. Never invent citations, catalog numbers or kit-specific values.
+- Be brief: the user reads on a phone. Prefer short lists to long paragraphs. Plain Markdown only (bold, lists, inline code).
+Useful formulas: RCF (× g) = 1.118e-5 × rotor radius (cm) × rpm². dsDNA ng/µL = A260 × 50 × dilution (RNA 40, ssDNA 33). Hemocytometer cells/mL = mean count per large square × dilution × 1e4. CFU/mL = colonies × dilution factor ÷ volume plated (mL).`;
+}
+
+/* ---------- Ask (chat) ---------- */
+function mdLite(src) {
+  const lines = esc(src).split("\n"); let html = "", list = null, code = false;
+  const inline = t => t.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*([^*\s][^*]*)\*(?=\W|$)/g, "$1<i>$2</i>");
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const line of lines) {
+    if (/^```/.test(line)) { close(); html += code ? "</pre>" : "<pre>"; code = !code; continue; }
+    if (code) { html += line + "\n"; continue; }
+    let m;
+    if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else if (!line.trim()) close();
+    else if ((m = line.match(/^#{1,6}\s+(.*)/))) { close(); html += `<p><b>${inline(m[1])}</b></p>`; }
+    else { close(); html += `<p>${inline(line)}</p>`; }
+  }
+  close(); if (code) html += "</pre>";
+  return html;
+}
+const SUGGESTIONS = ["How much NaCl do I weigh for 500 mL of 150 mM?", "Make 1 mL of 70% ethanol from absolute ethanol.", "Fit a line to my table and tell me the R².", "Make a table for a 6-point BSA standard curve, 0 to 2000 µg/mL."];
+let askCtl = null;
+function renderAsk() {
+  const log = pref("chat", []);
+  const ready = aiReady();
+  $("#main").innerHTML = `<div class="stack">
+    <div class="row between"><h1>Ask</h1><span class="row"><a class="btn sm" href="#settings">Settings</a>${log.length ? `<button class="btn sm" data-act="clear">New chat</button>` : ""}</span></div>
+    ${ready ? "" : `<div class="card stack"><h2>Connect an AI model</h2><p class="small muted" style="margin:0">Add an API key from Anthropic, OpenAI, OpenRouter, Groq or Google in Settings. The assistant can then do exact calculations, read your protocols and tables, draw charts, and write new protocols into the app.</p><div><a class="btn primary" href="#settings">Open Settings</a></div></div>`}
+    <div class="chat" id="chat"></div>
+    <form class="composer" id="composer"><textarea id="ask" rows="1" placeholder="Ask about a calculation, your data or a protocol" ${ready ? "" : "disabled"}></textarea><button class="btn primary" id="send" ${ready ? "" : "disabled"}>Send</button><button type="button" class="btn" id="stop" hidden>Stop</button></form>
+    <p class="note">Answers come from ${esc(aiModelName())} and can be wrong. Check numbers before you use them at the bench. Your chat stays on this device; messages go to your chosen provider.</p>
+  </div>`;
+  const chat = $("#chat");
+  const draw = () => {
+    chat.innerHTML = log.length ? log.map(m => m.t === "user" ? `<div class="msg user">${esc(m.text)}</div>`
+      : m.t === "bot" ? `<div class="msg bot">${mdLite(m.text)}</div>`
+      : `<div class="toolchip ${m.err ? "err" : ""}">${esc(m.text)}${m.link ? ` · <a href="${esc(m.link)}">open</a>` : ""}</div>`).join("")
+      : ready ? `<div class="suggest">${SUGGESTIONS.map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : "";
+  };
+  const scrollEnd = () => { const last = chat.lastElementChild; if (last) last.scrollIntoView({ block: "end" }); };
+  draw(); scrollEnd();
+  const box = $("#ask");
+  box.oninput = () => { box.style.height = "auto"; box.style.height = Math.min(140, box.scrollHeight) + "px"; };
+  box.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !/Android|iPhone/i.test(navigator.userAgent)) { e.preventDefault(); $("#composer").requestSubmit(); } };
+  $("#stop").onclick = () => askCtl && askCtl.abort();
+  const send = async text => {
+    text = text.trim(); if (!text || askCtl) return;
+    log.push({ t: "user", text }); box.value = ""; box.oninput(); draw(); scrollEnd();
+    const thinking = document.createElement("div"); thinking.className = "toolchip"; thinking.textContent = "Thinking…"; chat.appendChild(thinking); scrollEnd();
+    const history = [];
+    log.filter(m => m.t !== "tool").slice(-24).forEach(m => {
+      const role = m.t === "user" ? "user" : "assistant";
+      if (history.length && history[history.length - 1].role === role) history[history.length - 1].content += "\n\n" + m.text;
+      else history.push({ role, content: m.text });
+    });
+    while (history.length && history[0].role !== "user") history.shift();
+    askCtl = new AbortController(); $("#send").hidden = true; $("#stop").hidden = false;
+    const describeTool = ev => {
+      const r = ev.result || {};
+      if (ev.error) return `${ev.name} failed: ${ev.error}`;
+      if (ev.name === "calculate") return `calculate ${ev.input.expression} = ${fmtCalc(r.result)}`;
+      if (ev.name === "create_protocol") return `created protocol “${r.title}” (${r.steps} steps)`;
+      if (ev.name === "create_table") return `created table “${r.name}” (${r.rows} rows)`;
+      if (ev.name === "set_chart") return `updated chart: ${r.type} of ${(r.y || []).join(", ")} vs ${r.x}`;
+      return `${ev.name.replace(/_/g, " ")}`;
+    };
+    try {
+      await BenchAI.runAgent({
+        cfg: aiSettings(), system: assistantSystemPrompt(), history, tools: ASSISTANT_TOOLS, signal: askCtl.signal,
+        onEvent: ev => {
+          if (ev.type === "text") log.push({ t: "bot", text: ev.text });
+          else log.push({ t: "tool", text: describeTool(ev), err: !!ev.error, link: ev.result && ev.result.link });
+          setPref("chat", log.slice(-60)); draw(); chat.appendChild(thinking); scrollEnd();
+        }
+      });
+    } catch (e) {
+      if (!(e && e.name === "AbortError")) log.push({ t: "tool", text: e.message || String(e), err: true });
+      else log.push({ t: "tool", text: "Stopped." });
+    } finally {
+      askCtl = null; setPref("chat", log.slice(-60));
+      if (route() === "ask") { draw(); scrollEnd(); $("#send").hidden = false; $("#stop").hidden = true; }
+    }
+  };
+  $("#composer").onsubmit = e => { e.preventDefault(); send(box.value); };
+  $("#main").onclick = e => {
+    const q = e.target.closest("[data-q]"); if (q) { send(q.dataset.q); return; }
+    const b = e.target.closest("[data-act]"); if (b && b.dataset.act === "clear") { setPref("chat", []); renderAsk(); }
+  };
+}
+
+/* ---------- data: tables + graphs ---------- */
+const MAX_ROWS = 5000, MAX_COLS = 40, GRID_ROWS = 300;
+const CHART_TYPES = [["auto", "Auto"], ["line", "Line"], ["scatter", "Scatter"], ["bar", "Bar"], ["meansd", "Mean ± SD"]];
+function exampleDataset() {
+  return {
+    id: newId(), kind: "dataset", example: true, name: "Bradford standard curve (example)", createdAt: Date.now(),
+    columns: ["BSA (µg/mL)", "A595 rep 1", "A595 rep 2", "A595 rep 3"],
+    rows: [["0", "0.002", "0.004", "0.001"], ["125", "0.081", "0.088", "0.079"], ["250", "0.162", "0.158", "0.170"], ["500", "0.318", "0.305", "0.322"], ["750", "0.452", "0.470", "0.461"], ["1000", "0.598", "0.611", "0.590"]],
+    chart: { type: "auto", fit: true }
+  };
+}
+function makeDataset(name, columns, rows) {
+  const w = Math.min(MAX_COLS, columns.length);
+  const clipped = rows.length > MAX_ROWS || columns.length > MAX_COLS;
+  return {
+    id: newId(), kind: "dataset", name: String(name || "Untitled table").slice(0, 80), createdAt: Date.now(),
+    columns: BenchCore.dedupeNames(columns.slice(0, w).map(String)),
+    rows: rows.slice(0, MAX_ROWS).map(r => Array.from({ length: w }, (_, i) => r[i] === undefined || r[i] === null ? "" : String(r[i]))),
+    chart: { type: "auto" }, clipped
+  };
+}
+function chartSpec(ds) {
+  const c = ds.chart || {}, auto = BenchCore.autoChart(ds);
+  const idx = name => name === "#" ? -1 : ds.columns.indexOf(name);
+  let type = c.type && c.type !== "auto" ? c.type : auto.type;
+  let xi = Number.isInteger(c.xi) && c.xi < ds.columns.length ? c.xi : idx(auto.x);
+  let yis = Array.isArray(c.yis) && c.yis.length ? c.yis.filter(i => i >= 0 && i < ds.columns.length) : (auto.ys || []).map(idx).filter(i => i >= 0);
+  if (!yis.length) yis = ds.columns.map((_, i) => i).filter(i => i !== xi && BenchCore.isNumericColumn(ds, i)).slice(0, 6);
+  return { type, xi, yis, logY: !!c.logY, fit: !!c.fit, title: c.title || "", why: c.type && c.type !== "auto" ? "" : auto.reason || "" };
+}
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+const SERIES = () => ["--g1", "--g2", "--g3", "--g4", "--g5", "--g6", "--g7", "--g8"].map(cssVar);
+const errorBars = {
+  id: "errorBars",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart, y = chart.scales.y;
+    chart.data.datasets.forEach((d, di) => {
+      const meta = chart.getDatasetMeta(di); if (!d.sd || meta.hidden) return;
+      ctx.save(); ctx.strokeStyle = cssVar("--ink"); ctx.lineWidth = 1.4;
+      meta.data.forEach((bar, i) => {
+        const m = d.data[i], sd = d.sd[i]; if (!isFinite(m) || !isFinite(sd) || sd === 0) return;
+        const top = y.getPixelForValue(m + sd), low = m - sd > 0 || y.type !== "logarithmic" ? y.getPixelForValue(m - sd) : bar.y;
+        const cap = Math.min(10, (bar.width || 12) / 3);
+        ctx.beginPath(); ctx.moveTo(bar.x, top); ctx.lineTo(bar.x, low);
+        ctx.moveTo(bar.x - cap, top); ctx.lineTo(bar.x + cap, top); ctx.moveTo(bar.x - cap, low); ctx.lineTo(bar.x + cap, low); ctx.stroke();
+      });
+      ctx.restore();
+    });
+  }
+};
+let chartObj = null;
+async function drawChart(ds) {
+  const box = $("#chartBox"); if (!box) return;
+  const spec = chartSpec(ds), cols = ds.columns, colors = SERIES();
+  $("#fitText").textContent = ""; $("#chartWhy").textContent = spec.why;
+  if (chartObj) { chartObj.destroy(); chartObj = null; }
+  if (spec.type === "none" || !spec.yis.length || !ds.rows.length) { box.innerHTML = `<div class="empty">Add numeric data to see a chart.</div>`; return; }
+  let Chart;
+  try { Chart = await loadLib("chart", "Chart"); } catch { box.innerHTML = `<div class="empty">The chart library couldn't load. Check your connection.</div>`; return; }
+  box.innerHTML = `<canvas id="chartCv" role="img" aria-label="Chart of ${esc(ds.name)}"></canvas>`;
+  const muted = cssVar("--muted"), line = cssVar("--line"), ink = cssVar("--ink");
+  Chart.defaults.color = muted; Chart.defaults.font.family = cssVar("--f-body") || "system-ui";
+  const xName = spec.xi < 0 ? "Row" : cols[spec.xi];
+  const yName = spec.yis.length === 1 ? cols[spec.yis[0]] : "";
+  const num = v => BenchCore.toNumber(v);
+  let config, fits = [];
+  if (spec.type === "line" || spec.type === "scatter") {
+    const datasets = spec.yis.map((yi, k) => {
+      let pts = ds.rows.map((r, ri) => ({ x: spec.xi < 0 ? ri + 1 : num(r[spec.xi]), y: num(r[yi]) })).filter(p => isFinite(p.x) && isFinite(p.y));
+      if (spec.type === "line") pts.sort((a, b) => a.x - b.x);
+      return { label: cols[yi], data: pts, showLine: spec.type === "line", borderColor: colors[k % 8], backgroundColor: colors[k % 8], pointRadius: 3.5, pointHoverRadius: 5, borderWidth: 2, tension: 0 };
+    });
+    if (spec.fit) datasets.slice().forEach((d, k) => {
+      const f = BenchCore.linearFit(d.data.map(p => p.x), d.data.map(p => p.y)); if (!f) return;
+      const xs = d.data.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+      datasets.push({ label: d.label + " fit", data: [{ x: x0, y: f.slope * x0 + f.intercept }, { x: x1, y: f.slope * x1 + f.intercept }], showLine: true, borderDash: [6, 4], pointRadius: 0, borderColor: colors[k % 8], borderWidth: 1.5 });
+      fits.push(`${d.label}: y = ${fmt(f.slope, 5)}·x ${f.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(f.intercept), 5)} · R² = ${f.r2.toFixed(4)} · n = ${f.n}`);
+    });
+    config = { type: "scatter", data: { datasets }, options: { scales: { x: { type: "linear", title: { display: true, text: xName }, grid: { color: line } } } } };
+  } else if (spec.type === "meansd") {
+    const groups = spec.yis.map(yi => BenchCore.groupMeans(ds, cols[spec.xi < 0 ? 0 : spec.xi], cols[yi]));
+    const labels = groups[0] ? groups[0].map(g => g.label) : [];
+    config = { type: "bar", data: { labels, datasets: groups.map((g, k) => {
+      const byLabel = Object.fromEntries(g.map(x => [x.label, x]));
+      return { label: cols[spec.yis[k]], data: labels.map(l => byLabel[l] ? byLabel[l].mean : NaN), sd: labels.map(l => byLabel[l] ? byLabel[l].sd : NaN), ns: labels.map(l => byLabel[l] ? byLabel[l].n : 0), backgroundColor: colors[k % 8] + "CC", borderColor: colors[k % 8], borderWidth: 1 };
+    }) }, options: { scales: { x: { title: { display: true, text: xName }, grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} ± ${fmt(c.dataset.sd[c.dataIndex])} (n = ${c.dataset.ns[c.dataIndex]})` } } } }, plugins: [errorBars] };
+    fits.push("Bars show the mean; whiskers show ± 1 SD (sample SD, n − 1).");
+  } else {
+    const labels = ds.rows.map((r, ri) => spec.xi < 0 ? String(ri + 1) : String(r[spec.xi] ?? ""));
+    config = { type: "bar", data: { labels, datasets: spec.yis.map((yi, k) => ({ label: cols[yi], data: ds.rows.map(r => num(r[yi])), backgroundColor: colors[k % 8] + "CC", borderColor: colors[k % 8], borderWidth: 1 })) }, options: { scales: { x: { title: { display: true, text: xName }, grid: { display: false } } } } };
+  }
+  config.options = Object.assign(config.options, { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", intersect: false } });
+  config.options.scales.y = { type: spec.logY ? "logarithmic" : "linear", title: { display: !!yName, text: yName }, grid: { color: line }, beginAtZero: config.type === "bar" && !spec.logY };
+  config.options.plugins = Object.assign({ legend: { display: spec.yis.length > 1 || spec.fit, labels: { boxWidth: 12, color: ink } }, title: { display: !!spec.title, text: spec.title, color: ink, font: { size: 15, weight: "600" } } }, config.options.plugins || {});
+  try { chartObj = new Chart($("#chartCv"), config); } catch (e) { box.innerHTML = `<div class="empty">This chart type doesn't fit the selected columns. Try another type.</div>`; return; }
+  $("#fitText").innerHTML = fits.map(esc).join("<br>");
+}
+function statsHTML(ds) {
+  const rows = ds.columns.map((c, i) => [c, i]).filter(([, i]) => BenchCore.isNumericColumn(ds, i)).map(([c, i]) => [c, BenchCore.describe(BenchCore.columnValues(ds, i))]);
+  if (!rows.length) return `<p class="small muted" style="margin:0">No numeric columns yet.</p>`;
+  return `<div class="tablewrap"><table><thead><tr><th>Column</th><th class="n">n</th><th class="n">Mean</th><th class="n">SD</th><th class="n">SEM</th><th class="n">CV%</th><th class="n">Min</th><th class="n">Max</th></tr></thead><tbody>${rows.map(([c, d]) =>
+    `<tr><td>${esc(c)}</td><td class="n">${d.n}</td><td class="n">${fmt(d.mean)}</td><td class="n">${fmt(d.sd)}</td><td class="n">${fmt(d.sem)}</td><td class="n">${isFinite(d.cv) ? fmt(d.cv, 3) : "—"}</td><td class="n">${fmt(d.min)}</td><td class="n">${fmt(d.max)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function gridHTML(ds) {
+  const shown = ds.rows.slice(0, GRID_ROWS);
+  return `<table class="grid"><thead><tr><th class="rn">#</th>${ds.columns.map((c, j) => `<th><div class="row" style="flex-wrap:nowrap;gap:0"><input id="h-${ds.id}-${j}" data-h="${j}" value="${esc(c)}" aria-label="Column ${j + 1} name"><button class="colx" data-delcol="${j}" aria-label="Delete column ${esc(c)}">×</button></div></th>`).join("")}</tr></thead>
+    <tbody>${shown.map((r, i) => `<tr><td class="rn"><button data-delrow="${i}" aria-label="Delete row ${i + 1}">${i + 1}</button></td>${ds.columns.map((_, j) => `<td><input id="c-${ds.id}-${i}-${j}" data-r="${i}" data-c="${j}" value="${esc(r[j] ?? "")}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function renderData() {
+  const list = Store.list("dataset");
+  if (!state.dataId || !Store.get(state.dataId)) state.dataId = list[0] ? list[0].id : null;
+  const ds = state.dataId && Store.get(state.dataId);
+  const showImport = !ds || state.dataImport;
+  $("#main").innerHTML = `<div class="stack">
+    <div class="row between"><h1>Data</h1><div class="row">${ds ? `<button class="btn" data-act="toggle-import">${showImport ? "Close" : "Import"}</button>` : ""}<button class="btn primary" data-act="blank">New table</button></div></div>
+    ${list.length > 1 ? `<div class="chips">${list.map(d => `<button class="chip" data-ds="${d.id}" aria-pressed="${ds && d.id === ds.id}">${esc(d.name)}</button>`).join("")}</div>` : ""}
+    <section class="card stack" ${showImport ? "" : "hidden"}>
+      <h2>Load data</h2>
+      <label class="f">CSV, TSV or Excel file<input type="file" id="dataFile" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/plain,text/tab-separated-values"></label>
+      <label class="f">Or paste cells copied from Excel or Google Sheets<textarea id="dataPaste" rows="5" placeholder="Conc&#9;A595&#10;0&#9;0.002&#10;125&#9;0.081"></textarea></label>
+      <div class="grid2"><label class="f">First row<select id="dataHdr"><option value="auto">Detect automatically</option><option value="yes">Is column names</option><option value="no">Is data</option></select></label><label class="f">Table name<input id="dataName" placeholder="e.g. Growth curve 14 Dec"></label></div>
+      <div class="row"><button class="btn primary" data-act="load-paste">Use pasted data</button>${list.some(d => d.example) ? "" : `<button class="btn" data-act="example">Load example data</button>`}</div>
+      <div id="dataStatus" class="small muted" aria-live="polite"></div>
+    </section>
+    ${ds ? `
+    <section class="card stack">
+      <input id="dsName" value="${esc(ds.name)}" aria-label="Table name" style="font-family:var(--f-display);font-weight:600;font-size:18px;border:0;padding:0;background:transparent">
+      ${ds.example ? `<div class="banner">Example data so you can see how charts and stats work. Load or paste your own data above.</div>` : ""}
+      ${ds.clipped ? `<div class="banner">This file was larger than ${MAX_ROWS} rows or ${MAX_COLS} columns, so only the first part was kept.</div>` : ""}
+      <div class="chartbox" id="chartBox"></div>
+      <p class="small muted" id="chartWhy" style="margin:0"></p>
+      <div class="fit" id="fitText"></div>
+      <div class="grid2"><label class="f">Chart<select id="ch-type">${CHART_TYPES.map(([v, l]) => `<option value="${v}" ${((ds.chart || {}).type || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label class="f">X axis<select id="ch-x"><option value="-1">Row number</option>${ds.columns.map((c, i) => `<option value="${i}" ${chartSpec(ds).xi === i ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
+      <div class="stack" style="gap:6px"><span class="eyebrow">Y series · tap to show or hide</span><div class="chips" id="ch-ys">${ds.columns.map((c, i) => i === chartSpec(ds).xi ? "" : `<button class="ychip" data-y="${i}" aria-pressed="${chartSpec(ds).yis.includes(i)}"><span class="dot" style="background:${GCOL[chartSpec(ds).yis.indexOf(i) >= 0 ? chartSpec(ds).yis.indexOf(i) % 8 : 7]}"></span>${esc(c)}</button>`).join("")}</div></div>
+      <label class="f">Chart title<input id="ch-title" value="${esc((ds.chart || {}).title || "")}" placeholder="Optional"></label>
+      <div class="row"><label class="row small"><input type="checkbox" id="ch-log" ${(ds.chart || {}).logY ? "checked" : ""}> Log Y axis</label><label class="row small"><input type="checkbox" id="ch-fit" ${(ds.chart || {}).fit ? "checked" : ""}> Linear fit (R²)</label><span class="grow"></span><button class="btn sm" data-act="png">Save image</button></div>
+    </section>
+    <section class="card stack"><h2>Summary</h2><div id="statsBox">${statsHTML(ds)}</div></section>
+    <section class="card stack">
+      <div class="row between"><h2>Table</h2><span class="eyebrow">${ds.rows.length} rows × ${ds.columns.length} columns</span></div>
+      ${ds.rows.length > GRID_ROWS ? `<p class="small muted" style="margin:0">Showing the first ${GRID_ROWS} rows for editing. Charts and stats use all ${ds.rows.length}.</p>` : ""}
+      <div class="grid-wrap" id="gridBox">${gridHTML(ds)}</div>
+      <div class="row"><button class="btn sm" data-act="add-row">+ Row</button><button class="btn sm" data-act="add-col" ${ds.columns.length >= MAX_COLS ? "disabled" : ""}>+ Column</button><span class="grow"></span><button class="btn sm" data-act="copy">Copy for Excel</button><button class="btn sm" data-act="csv">Save CSV</button></div>
+      <div id="dsDel"><button class="btn sm danger" data-act="del">Delete table</button></div>
+    </section>` : `<div class="card empty">No tables yet. Load a file, paste cells, start a blank table, or load the example data.</div>`}
+  </div>`;
+  const main = $("#main");
+  const status = m => { const el = $("#dataStatus"); if (el) el.textContent = m; };
+  const open = d => { Store.put(d, true); state.dataId = d.id; state.dataImport = false; renderData(); };
+  const hdrOpt = () => ({ auto: undefined, yes: true, no: false })[$("#dataHdr").value];
+  const fromRows = (rows, name) => {
+    if (!rows.length) { status("No rows found in that data."); return; }
+    const t = BenchCore.toDataset(rows, hdrOpt());
+    open(makeDataset($("#dataName").value || name, t.columns, t.rows));
+  };
+  let redraw = null;
+  const refresh = (grid = false) => {
+    clearTimeout(redraw);
+    redraw = setTimeout(() => { if (!ds) return; drawChart(ds); $("#statsBox").innerHTML = statsHTML(ds); if (grid) $("#gridBox").innerHTML = gridHTML(ds); }, grid ? 0 : 350);
+  };
+  const setChart = patch => { ds.chart = Object.assign({}, ds.chart || {}, patch); Store.put(ds, true); };
+  main.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.ds) { state.dataId = b.dataset.ds; renderData(); return; }
+    if (b.dataset.y !== undefined) {
+      const sp = chartSpec(ds), i = +b.dataset.y, ys = sp.yis.includes(i) ? sp.yis.filter(x => x !== i) : sp.yis.concat(i);
+      setChart({ yis: ys.length ? ys : sp.yis, xi: sp.xi }); renderData(); return;
+    }
+    if (b.dataset.delrow !== undefined) { ds.rows.splice(+b.dataset.delrow, 1); Store.put(ds, true); refresh(true); return; }
+    if (b.dataset.delcol !== undefined) {
+      const j = +b.dataset.delcol; if (ds.columns.length <= 1) return;
+      ds.columns.splice(j, 1); ds.rows.forEach(r => r.splice(j, 1));
+      const c = ds.chart || {}; ds.chart = { type: c.type, logY: c.logY, fit: c.fit, title: c.title };
+      Store.put(ds, true); renderData(); return;
+    }
+    const a = b.dataset.act;
+    if (a === "toggle-import") { state.dataImport = !state.dataImport; renderData(); }
+    else if (a === "blank") open(makeDataset("New table", ["Sample", "Value"], Array.from({ length: 5 }, () => ["", ""])));
+    else if (a === "example") open(exampleDataset());
+    else if (a === "load-paste") { const t = $("#dataPaste").value; if (!t.trim()) { status("Paste some cells first."); return; } fromRows(BenchCore.parseDelimited(t), "Pasted data"); }
+    else if (a === "add-row") { ds.rows.push(ds.columns.map(() => "")); Store.put(ds, true); refresh(true); }
+    else if (a === "add-col") { ds.columns = BenchCore.dedupeNames(ds.columns.concat("New column")); ds.rows.forEach(r => r.push("")); Store.put(ds, true); renderData(); }
+    else if (a === "copy") copyText(BenchCore.toDelimited(ds.columns, ds.rows, "\t"), b);
+    else if (a === "csv") saveFile((ds.name || "table").replace(/[^\w.-]+/g, "_") + ".csv", BenchCore.toDelimited(ds.columns, ds.rows), "text/csv");
+    else if (a === "png") {
+      const cv = $("#chartCv"); if (!cv) return;
+      const out = document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+      const g = out.getContext("2d"); g.fillStyle = cssVar("--surface") || "#fff"; g.fillRect(0, 0, out.width, out.height); g.drawImage(cv, 0, 0);
+      saveFile((ds.name || "chart").replace(/[^\w.-]+/g, "_") + ".png", out.toDataURL("image/png").split(",")[1], "image/png", true);
+    }
+    else if (a === "del") { $("#dsDel").innerHTML = `<div class="banner row between"><span>Delete “${esc(ds.name)}”?</span><span class="row"><button class="btn sm" data-act="del-no">Keep</button><button class="btn sm danger" data-act="del-yes">Delete</button></span></div>`; }
+    else if (a === "del-no") renderData();
+    else if (a === "del-yes") { Store.remove(ds.id); state.dataId = null; }
+  };
+  main.oninput = e => {
+    const el = e.target; if (!ds) return;
+    if (el.dataset.r !== undefined) { ds.rows[+el.dataset.r][+el.dataset.c] = el.value; Store.put(ds, true); refresh(); }
+    else if (el.dataset.h !== undefined) { ds.columns[+el.dataset.h] = el.value; Store.put(ds, true); refresh(); }
+    else if (el.id === "dsName") { ds.name = el.value; Store.put(ds, true); }
+    else if (el.id === "ch-title") { setChart({ title: el.value }); refresh(); }
+  };
+  main.onchange = async e => {
+    const el = e.target;
+    if (el.id === "dataFile") {
+      const f = el.files && el.files[0]; if (!f) return;
+      const base = f.name.replace(/\.[^.]+$/, "");
+      try {
+        if (/\.xlsx?$/i.test(f.name)) {
+          status("Reading Excel file…");
+          const XLSX = await loadLib("xlsx", "XLSX").catch(() => { throw new Error("Excel import needs an internet connection the first time. You can also save the sheet as CSV."); });
+          const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          fromRows(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" }).map(r => r.map(c => String(c).trim())).filter(r => r.some(Boolean)), base);
+        } else fromRows(BenchCore.parseDelimited(await f.text()), base);
+      } catch (err) { status(err.message || "That file couldn't be read."); }
+      return;
+    }
+    if (!ds) return;
+    if (el.id === "ch-type") { setChart({ type: el.value }); renderData(); }
+    else if (el.id === "ch-x") { const sp = chartSpec(ds), xi = +el.value; setChart({ xi, yis: sp.yis.filter(i => i !== xi) }); renderData(); }
+    else if (el.id === "ch-log") { setChart({ logY: el.checked }); refresh(); }
+    else if (el.id === "ch-fit") { setChart({ fit: el.checked }); refresh(); }
+  };
+  if (ds) drawChart(ds);
+}
+
+/* ---------- tools hub ---------- */
+function renderTools() {
+  const card = (href, icon, title, text) => `<a class="toolcard" href="#${href}">${icon}<b>${title}</b><span class="small muted">${text}</span></a>`;
+  $("#main").innerHTML = `<div class="stack"><h1>Tools</h1><div class="toolgrid">
+    ${card("colonies", ICON_COLONY, "Colony counter", "Count colonies from a plate photo and get CFU/mL.")}
+    ${card("cells", ICON_CELLS, "Cell counter", "Hemocytometer tally, viability and seeding volumes.")}
+    ${card("plates", ICON_PLATES, "Plate maps", "Lay out 6- to 384-well plates by condition.")}
+    ${card("calc", ICON_CALC, "Calculators", "Scientific, dilutions, molarity, buffers, master mix.")}
+    ${card("data", ICON_DATA, "Data & graphs", "Tables, summary stats and quick charts.")}
+    ${card("settings", ICON_GEAR, "Settings", "AI provider, API key, backups.")}
+  </div></div>`;
+}
+const ICON_COLONY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="13" cy="15" r="1.6" fill="currentColor"/></svg>`;
+const ICON_CELLS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="16.5" r="1.2" fill="currentColor"/></svg>`;
+const ICON_PLATES = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="7" cy="9.5" r="1.4"/><circle cx="12" cy="9.5" r="1.4"/><circle cx="17" cy="9.5" r="1.4"/><circle cx="7" cy="14.5" r="1.4"/><circle cx="12" cy="14.5" r="1.4"/><circle cx="17" cy="14.5" r="1.4"/></svg>`;
+const ICON_CALC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>`;
+const ICON_DATA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>`;
+const ICON_GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`;
+
+/* ---------- colony counter ---------- */
+const Col = { base: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: false, df: 1e6, vol: 100, info: "" };
+function renderColonies() {
+  $("#main").innerHTML = `<div class="stack">
+    <h1>Colony counter</h1>
+    <div class="card stack">
+      <label class="f">Plate photo<input type="file" id="col-file" accept="image/*" capture="environment"></label>
+      <p class="small muted" style="margin:0">Shoot straight down on a dark, even background with the lid off and no glare.</p>
+    </div>
+    <div id="col-work" ${Col.base ? "" : "hidden"} class="stack">
+      <div class="row between"><div><div class="eyebrow">Count</div><div class="count mono" id="col-count">0</div></div>
+        <div class="row"><button class="btn primary" id="col-auto">Auto-count</button><button class="btn" id="col-clear">Clear</button><button class="btn" id="col-zoom" aria-pressed="${Col.zoom}">${Col.zoom ? "Fit" : "Zoom"}</button></div></div>
+      <div class="canvaswrap ${Col.zoom ? "zoom" : ""}" id="col-wrap"><canvas id="col-cv"></canvas></div>
+      <p class="small muted" style="margin:0" id="col-info">Tap a colony to add it. Tap a marker to remove it.</p>
+      <details class="card"><summary style="cursor:pointer;font-weight:600">Detection settings</summary>
+        <div class="stack" style="margin-top:10px">
+          <label class="f">Colonies are<select id="col-pol"><option value="auto">Detect automatically</option><option value="light">Lighter than agar</option><option value="dark">Darker than agar</option></select></label>
+          <label class="f">Sensitivity <span class="mono" id="col-sens-v"></span><input type="range" id="col-sens" min="1" max="10" step="1" value="${Col.sens}"></label>
+          <label class="f">Smallest colony (px²) <span class="mono" id="col-min-v"></span><input type="range" id="col-min" min="3" max="80" step="1" value="${Col.minA}"></label>
+          <label class="f">Plate edge (exclude rim) <span class="mono" id="col-roi-v"></span><input type="range" id="col-roi" min="25" max="50" step="1" value="${Col.roi}"></label>
+        </div></details>
+      <div class="card stack"><h2>CFU per mL</h2>
+        <div class="grid2"><label class="f">Dilution plated<select id="col-df">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(e => `<option value="${Math.pow(10, e)}" ${Math.pow(10, e) === Col.df ? "selected" : ""}>10⁻${"⁰¹²³⁴⁵⁶⁷⁸⁹"[e]}</option>`).join("")}<option value="1" ${Col.df === 1 ? "selected" : ""}>Undiluted</option></select></label>
+        <label class="f">Volume plated (µL)<input type="number" id="col-vol" value="${Col.vol}"></label></div>
+        <div class="out"><div class="big" id="col-cfu">—</div><div class="small muted" id="col-cfu-n"></div></div>
+        <div><button class="btn sm" id="col-copy">Copy result</button></div></div>
+    </div></div>`;
+  $("#col-pol").value = Col.pol;
+  $("#col-file").onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadPlate(f); };
+  if (Col.base) colWire();
+}
+function loadPlate(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    Col.base = c; Col.w = c.width; Col.h = c.height; Col.marks = []; URL.revokeObjectURL(url);
+    $("#col-work").hidden = false; colWire(); autoCount();
+  };
+  img.onerror = () => toast("That image couldn't be opened. Try a JPEG or PNG.");
+  img.src = url;
+}
+function colWire() {
+  const cv = $("#col-cv"); cv.width = Col.w; cv.height = Col.h;
+  const k = s => 4 - (s - 1) * (2.5 / 9);
+  const labels = () => { $("#col-sens-v").textContent = `(${Col.sens})`; $("#col-min-v").textContent = `(${Col.minA})`; $("#col-roi-v").textContent = `(${Col.roi}%)`; };
+  labels(); colDraw();
+  $("#col-auto").onclick = autoCount;
+  $("#col-clear").onclick = () => { Col.marks = []; colDraw(); };
+  $("#col-zoom").onclick = () => { Col.zoom = !Col.zoom; $("#col-wrap").classList.toggle("zoom", Col.zoom); $("#col-zoom").textContent = Col.zoom ? "Fit" : "Zoom"; };
+  $("#col-pol").onchange = e => { Col.pol = e.target.value; autoCount(); };
+  $("#col-sens").onchange = e => { Col.sens = +e.target.value; labels(); autoCount(); };
+  $("#col-min").onchange = e => { Col.minA = +e.target.value; labels(); autoCount(); };
+  $("#col-roi").oninput = e => { Col.roi = +e.target.value; labels(); colDraw(); };
+  $("#col-roi").onchange = () => autoCount();
+  $("#col-df").onchange = e => { Col.df = +e.target.value; colCfu(); };
+  $("#col-vol").oninput = e => { Col.vol = num(e.target.value); colCfu(); };
+  $("#col-copy").onclick = e => copyText(`${$("#col-count").textContent} colonies · ${$("#col-cfu").textContent} CFU/mL (${$("#col-cfu-n").textContent})`, e.target);
+  cv.onclick = e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * Col.w / r.width, y = (e.clientY - r.top) * Col.h / r.height;
+    const rad = markR() * 1.6;
+    let hit = -1, best = Infinity;
+    Col.marks.forEach((m, i) => { const d = Math.hypot(m.x - x, m.y - y); if (d < rad && d < best) { best = d; hit = i; } });
+    if (hit >= 0) Col.marks.splice(hit, 1); else Col.marks.push({ x, y, n: 1, manual: true });
+    colDraw();
+  };
+  Col.kFn = k;
+}
+const markR = () => Math.max(5, Math.min(Col.w, Col.h) / 110);
+function colDraw() {
+  const cv = $("#col-cv"); if (!cv || !Col.base) return;
+  const g = cv.getContext("2d"); g.drawImage(Col.base, 0, 0);
+  const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue("--accent").trim() || "#E2A048";
+  g.save(); g.setLineDash([8, 6]); g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,.7)";
+  g.beginPath(); g.arc(Col.w / 2, Col.h / 2, Col.roi / 100 * Math.min(Col.w, Col.h), 0, Math.PI * 2); g.stroke(); g.restore();
+  const R = markR();
+  g.lineWidth = Math.max(1.5, R / 3); g.font = `600 ${Math.round(R * 2)}px "IBM Plex Mono", monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+  Col.marks.forEach(m => {
+    g.strokeStyle = m.manual ? "#4FD1C5" : acc; g.beginPath(); g.arc(m.x, m.y, R * (m.n > 1 ? 1.5 : 1), 0, Math.PI * 2); g.stroke();
+    if (m.n > 1) { g.fillStyle = "#fff"; g.strokeStyle = "#000"; g.lineWidth = 3; g.strokeText("×" + m.n, m.x, m.y - R * 2.6); g.fillText("×" + m.n, m.x, m.y - R * 2.6); g.lineWidth = Math.max(1.5, R / 3); }
+  });
+  const total = Col.marks.reduce((a, m) => a + m.n, 0);
+  $("#col-count").textContent = total; colCfu();
+}
+function colCfu() {
+  const n = Col.marks.reduce((a, m) => a + m.n, 0), v = Col.vol / 1000;
+  if (!(v > 0)) { $("#col-cfu").textContent = "—"; return; }
+  const cfu = n * Col.df / v;
+  $("#col-cfu").textContent = n ? sci(cfu, 3) : "0";
+  $("#col-cfu-n").textContent = n < 30 ? "Below 30 colonies: too few to count reliably. Use a less diluted plate." : n > 300 ? "Above 300 colonies: too many to count reliably. Use a more diluted plate." : "Within the usual countable range (30–300).";
+}
+function autoCount() {
+  if (!Col.base) return;
+  const W = Col.w, H = Col.h, px = Col.base.getContext("2d").getImageData(0, 0, W, H).data;
+  const gray = new Float32Array(W * H);
+  for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = 0.299 * px[j] + 0.587 * px[j + 1] + 0.114 * px[j + 2];
+  const I = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += gray[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+  const R = Math.max(8, Math.round(Math.min(W, H) * 0.04)), cx = W / 2, cy = H / 2, rr = Col.roi / 100 * Math.min(W, H), rr2 = rr * rr;
+  const diff = new Float32Array(W * H), inR = new Uint8Array(W * H);
+  let sum = 0, sum2 = 0, cnt = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if ((x - cx) ** 2 + (y - cy) ** 2 > rr2) continue;
+    const x0 = Math.max(0, x - R), x1 = Math.min(W, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1);
+    const mean = (I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+    const d = gray[i] - mean; diff[i] = d; inR[i] = 1; sum += d; sum2 += d * d; cnt++;
+  }
+  if (!cnt) return;
+  const m = sum / cnt, sd = Math.sqrt(Math.max(1e-6, sum2 / cnt - m * m));
+  let pol = Col.pol === "light" ? 1 : Col.pol === "dark" ? -1 : 0;
+  if (!pol) { let s3 = 0; for (let i = 0; i < diff.length; i++) if (inR[i]) s3 += ((diff[i] - m) / sd) ** 3; pol = s3 >= 0 ? 1 : -1; }
+  const thr = (4 - (Col.sens - 1) * (2.5 / 9)) * sd;
+  const mask = new Uint8Array(W * H);
+  for (let i = 0; i < mask.length; i++) if (inR[i] && pol * (diff[i] - m) > thr) mask[i] = 1;
+  const comps = [], stack = new Int32Array(W * H), maxA = 0.02 * Math.PI * rr2;
+  for (let i = 0; i < mask.length; i++) {
+    if (mask[i] !== 1) continue;
+    let sp = 0, a = 0, sx = 0, sy = 0; stack[sp++] = i; mask[i] = 2;
+    while (sp) {
+      const p = stack[--sp], x = p % W, y = (p - x) / W; a++; sx += x; sy += y;
+      if (x > 0 && mask[p - 1] === 1) { mask[p - 1] = 2; stack[sp++] = p - 1; }
+      if (x < W - 1 && mask[p + 1] === 1) { mask[p + 1] = 2; stack[sp++] = p + 1; }
+      if (y > 0 && mask[p - W] === 1) { mask[p - W] = 2; stack[sp++] = p - W; }
+      if (y < H - 1 && mask[p + W] === 1) { mask[p + W] = 2; stack[sp++] = p + W; }
+    }
+    if (a >= Col.minA && a <= maxA) comps.push({ x: sx / a, y: sy / a, a });
+    if (comps.length > 5000) break;
+  }
+  const areas = comps.map(c => c.a).sort((p, q) => p - q), med = areas.length ? areas[Math.floor(areas.length / 2)] : 1;
+  Col.marks = Col.marks.filter(mk => mk.manual).concat(comps.map(c => ({ x: c.x, y: c.y, n: c.a > 2.2 * med && areas.length >= 5 ? Math.round(c.a / med) : 1 })));
+  colDraw();
+  const merged = Col.marks.filter(mk => mk.n > 1).length;
+  $("#col-info").textContent = `Found ${comps.length} spots${merged ? `; ${merged} look like merged colonies and are counted by size (×n)` : ""}. Tap to add missed colonies or remove false ones.`;
+}
+
+/* ---------- cell counter ---------- */
+function cellsState() { const s = pref("cells", null); return s && Array.isArray(s.live) ? s : { squares: 4, cur: 0, live: [0, 0, 0, 0], dead: [0, 0, 0, 0], hist: [], df: 2, susp: 10, target: 100000, wells: 24, wellVol: 1 }; }
+function renderCells() {
+  const c = cellsState();
+  const save = () => setPref("cells", c);
+  const draw = () => {
+    const n = c.squares, L = c.live.slice(0, n), D = c.dead.slice(0, n);
+    const avgL = L.reduce((a, b) => a + b, 0) / n, avgD = D.reduce((a, b) => a + b, 0) / n;
+    const conc = avgL * c.df * 1e4, viab = avgL + avgD ? 100 * avgL / (avgL + avgD) : NaN, total = conc * c.susp;
+    const need = c.target * c.wells * 1.1, suspV = need / conc, medium = c.wells * c.wellVol * 1.1 - suspV;
+    $("#main").innerHTML = `<div class="stack">
+      <h1>Cell counter</h1>
+      <div class="card stack">
+        <div class="row between"><span class="eyebrow">Hemocytometer square</span><span class="small muted">Count cells touching the top and left lines only</span></div>
+        <div class="chips">${Array.from({ length: n }, (_, i) => `<button class="chip" data-sq="${i}" aria-pressed="${i === c.cur}">Sq ${i + 1} · ${c.live[i]}/${c.dead[i]}</button>`).join("")}</div>
+        <div class="tally"><button class="tallybtn live" data-add="live">Live +1<span class="mono">${c.live[c.cur]}</span></button><button class="tallybtn dead" data-add="dead">Dead +1<span class="mono">${c.dead[c.cur]}</span></button></div>
+        <div class="row"><button class="btn sm" data-act="undo" ${c.hist.length ? "" : "disabled"}>Undo</button><button class="btn sm" data-act="next">Next square</button><span class="grow"></span><button class="btn sm danger" data-act="clear">Clear counts</button></div>
+      </div>
+      <div class="out stack" style="gap:6px">
+        <div><div class="eyebrow">Live cells</div><div class="big">${isFinite(conc) ? sci(conc, 3) : "—"} <span class="small muted">cells/mL</span></div></div>
+        <div class="grid3 small"><div><div class="eyebrow">Viability</div><span class="mono">${isFinite(viab) ? fmt(viab, 3) + "%" : "—"}</span></div><div><div class="eyebrow">Mean/square</div><span class="mono">${fmt(avgL, 3)}</span></div><div><div class="eyebrow">Total live</div><span class="mono">${conc ? sci(total, 3) : "—"}</span></div></div>
+        ${n && L.some(v => v > 0) && (Math.max(...L) > 2 * Math.max(1, Math.min(...L))) ? `<div class="small" style="color:var(--dead)">Squares differ more than 2-fold. Mix the suspension and reload the chamber.</div>` : ""}
+      </div>
+      <div class="card stack"><h2>Settings</h2>
+        <div class="grid3"><label class="f">Squares<input type="number" id="ce-sq" value="${c.squares}" min="1" max="9"></label><label class="f">Dilution factor<input type="number" id="ce-df" value="${c.df}"></label><label class="f">Suspension (mL)<input type="number" id="ce-sv" value="${c.susp}"></label></div>
+        <p class="small muted" style="margin:0">Cells/mL = mean live per large square × dilution × 10⁴. A 1:1 mix with trypan blue is a dilution of 2.</p></div>
+      <div class="card stack"><h2>Seeding</h2>
+        <div class="grid3"><label class="f">Cells per well<input type="number" id="ce-t" value="${c.target}"></label><label class="f">Wells<input type="number" id="ce-w" value="${c.wells}"></label><label class="f">mL per well<input type="number" id="ce-wv" value="${c.wellVol}"></label></div>
+        <div class="out">${conc > 0 && suspV > 0 ? `Mix <b class="mono">${fmtVol(suspV / 1000)}</b> suspension with <b class="mono">${medium > 0 ? fmtVol(medium / 1000) : "no"}</b> medium, then plate ${c.wellVol} mL per well. Includes 10% extra.${medium < 0 ? `<div class="small" style="color:var(--dead)">The suspension is too dilute for this volume. Spin down and resuspend in less medium.</div>` : ""}${suspV > c.susp ? `<div class="small" style="color:var(--dead)">You need more cells than the ${c.susp} mL suspension holds.</div>` : ""}` : `<span class="muted">Count cells first.</span>`}</div></div>
+    </div>`;
+  };
+  draw();
+  const main = $("#main");
+  main.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.sq !== undefined) c.cur = +b.dataset.sq;
+    else if (b.dataset.add) { c[b.dataset.add][c.cur]++; c.hist.push([b.dataset.add, c.cur]); if (c.hist.length > 500) c.hist.shift(); }
+    else if (b.dataset.act === "undo") { const h = c.hist.pop(); if (h) c[h[0]][h[1]] = Math.max(0, c[h[0]][h[1]] - 1); }
+    else if (b.dataset.act === "next") c.cur = (c.cur + 1) % c.squares;
+    else if (b.dataset.act === "clear") { c.live = c.live.map(() => 0); c.dead = c.dead.map(() => 0); c.hist = []; c.cur = 0; }
+    else return;
+    save(); draw();
+  };
+  main.onchange = e => {
+    const id = e.target.id, v = num(e.target.value);
+    if (id === "ce-sq" && v >= 1) { c.squares = Math.min(9, Math.round(v)); while (c.live.length < c.squares) { c.live.push(0); c.dead.push(0); } c.cur = Math.min(c.cur, c.squares - 1); }
+    else if (id === "ce-df" && v > 0) c.df = v; else if (id === "ce-sv" && v > 0) c.susp = v;
+    else if (id === "ce-t" && v > 0) c.target = v; else if (id === "ce-w" && v > 0) c.wells = Math.round(v); else if (id === "ce-wv" && v > 0) c.wellVol = v;
+    else return;
+    save(); draw();
+  };
+  main.oninput = null;
+}
+
+/* ---------- plate maps ---------- */
+const FORMATS = { 6: [2, 3], 12: [3, 4], 24: [4, 6], 48: [6, 8], 96: [8, 12], 384: [16, 24] };
+const GCOL = ["var(--g1)", "var(--g2)", "var(--g3)", "var(--g4)", "var(--g5)", "var(--g6)", "var(--g7)", "var(--g8)"];
+function newPlate() { return { id: newId(), kind: "plate", name: "Plate " + new Date().toLocaleDateString(), format: 96, groups: [{ id: newId(), name: "Control", c: 0 }, { id: newId(), name: "Treatment", c: 1 }], wells: {}, notes: "", createdAt: Date.now() }; }
+let activeGroup = null;
+function renderPlates() {
+  const plates = Store.list("plate");
+  if (!state.plateId || !Store.get(state.plateId)) state.plateId = plates[0] ? plates[0].id : null;
+  const p = state.plateId && Store.get(state.plateId);
+  if (!p) {
+    $("#main").innerHTML = `<div class="stack"><h1>Plate maps</h1><div class="card empty stack"><h2 style="color:var(--ink)">No plate maps yet</h2><p style="margin:0">Lay out a 6- to 384-well plate, colour wells by condition, and keep notes with it.</p><div class="row" style="justify-content:center"><button class="btn primary" id="pl-new">New plate map</button></div></div></div>`;
+    $("#pl-new").onclick = () => { const n = newPlate(); Store.put(n, true); state.plateId = n.id; renderPlates(); };
+    return;
+  }
+  if (!p.groups.find(g => g.id === activeGroup)) activeGroup = p.groups[0] ? p.groups[0].id : null;
+  const [R, C] = FORMATS[p.format] || FORMATS[96];
+  const gmap = Object.fromEntries(p.groups.map(g => [g.id, g]));
+  const counts = {}; Object.values(p.wells).forEach(g => (counts[g] = (counts[g] || 0) + 1));
+  const rows = "ABCDEFGHIJKLMNOP".slice(0, R).split("");
+  const minW = C > 12 ? 24 * C + 40 : 0;
+  $("#main").innerHTML = `<div class="stack">
+    <div class="row between"><h1>Plate maps</h1><button class="btn" id="pl-new">New</button></div>
+    ${plates.length > 1 ? `<div class="chips">${plates.map(x => `<button class="chip" data-pl="${x.id}" aria-pressed="${x.id === p.id}">${esc(x.name)}</button>`).join("")}</div>` : ""}
+    <div class="grid2"><label class="f">Name<input id="pl-name" value="${esc(p.name)}"></label><label class="f">Format<select id="pl-fmt">${Object.keys(FORMATS).map(k => `<option value="${k}" ${+k === p.format ? "selected" : ""}>${k}-well</option>`).join("")}</select></label></div>
+    <div class="stack" style="gap:6px"><span class="eyebrow">Paint with · drag across wells</span>
+      ${p.groups.map(g => `<div class="grp" role="button" tabindex="0" data-g="${g.id}" aria-pressed="${g.id === activeGroup}"><span class="dot" style="background:${GCOL[g.c % 8]}"></span><input id="gn-${g.id}" data-gn="${g.id}" value="${esc(g.name)}" class="grow" aria-label="Group name"><span class="mono small muted">${counts[g.id] || 0}</span><button class="iconbtn" data-gdel="${g.id}" aria-label="Delete group">×</button></div>`).join("")}
+      <div class="row"><button class="btn sm" id="pl-addg" ${p.groups.length >= 8 ? "disabled" : ""}>+ Condition</button><button class="btn sm ghost" id="pl-clear">Clear wells</button></div></div>
+    ${C > 12 ? `<p class="small muted" style="margin:0">Tap wells one at a time on 384-well plates; swipe to scroll.</p>` : ""}
+    <div class="platewrap" style="${C > 12 ? "touch-action:pan-x pan-y" : ""}"><div class="plate" id="plate" style="grid-template-columns:18px repeat(${C},1fr);${minW ? `min-width:${minW}px` : ""}">
+      <span></span>${Array.from({ length: C }, (_, j) => `<span class="lab">${j + 1}</span>`).join("")}
+      ${rows.map(r => `<span class="lab">${r}</span>` + Array.from({ length: C }, (_, j) => { const k = r + (j + 1), g = gmap[p.wells[k]]; return `<button class="well" data-w="${k}" aria-label="${k}${g ? " " + esc(g.name) : ""}" style="${g ? `background:${GCOL[g.c % 8]};border-color:${GCOL[g.c % 8]}` : ""}"></button>`; }).join("")).join("")}
+    </div></div>
+    <label class="f">Notes<textarea id="pl-notes" placeholder="Cell line, seeding density, treatment concentrations, timepoints">${esc(p.notes)}</textarea></label>
+    <div class="row"><button class="btn sm" id="pl-copy">Copy layout as text</button><span class="grow"></span><span id="pl-del"><button class="btn sm danger" id="pl-del-btn">Delete map</button></span></div>
+  </div>`;
+  const save = q => Store.put(p, q);
+  $("#pl-new").onclick = () => { const n = newPlate(); Store.put(n, true); state.plateId = n.id; renderPlates(); };
+  $$("[data-pl]").forEach(b => (b.onclick = () => { state.plateId = b.dataset.pl; renderPlates(); }));
+  $("#pl-name").oninput = e => { p.name = e.target.value; save(true); };
+  $("#pl-notes").oninput = e => { p.notes = e.target.value; save(true); };
+  $("#pl-fmt").onchange = e => { p.format = +e.target.value; const [r2, c2] = FORMATS[p.format]; const okRows = "ABCDEFGHIJKLMNOP".slice(0, r2); Object.keys(p.wells).forEach(k => { if (!okRows.includes(k[0]) || +k.slice(1) > c2) delete p.wells[k]; }); save(true); renderPlates(); };
+  $$("[data-g]").forEach(el => el.addEventListener("click", e => { if (e.target.closest("input,button")) return; activeGroup = el.dataset.g; $$("[data-g]").forEach(x => x.setAttribute("aria-pressed", x === el)); }));
+  $$("[data-gn]").forEach(el => { el.oninput = () => { gmap[el.dataset.gn].name = el.value; save(true); }; el.onfocus = () => { activeGroup = el.dataset.gn; $$("[data-g]").forEach(x => x.setAttribute("aria-pressed", x.dataset.g === activeGroup)); }; });
+  $$("[data-gdel]").forEach(b => (b.onclick = () => { const id = b.dataset.gdel; p.groups = p.groups.filter(g => g.id !== id); Object.keys(p.wells).forEach(k => { if (p.wells[k] === id) delete p.wells[k]; }); save(true); renderPlates(); }));
+  $("#pl-addg").onclick = () => { const used = new Set(p.groups.map(g => g.c)); let c = 0; while (used.has(c)) c++; const g = { id: newId(), name: "Condition " + (p.groups.length + 1), c }; p.groups.push(g); activeGroup = g.id; save(true); renderPlates(); };
+  $("#pl-clear").onclick = () => { p.wells = {}; save(true); renderPlates(); };
+  $("#pl-copy").onclick = e => {
+    const lines = [`${p.name} (${p.format}-well)`]; p.groups.forEach(g => { const ws = Object.keys(p.wells).filter(k => p.wells[k] === g.id).sort((a, b) => a[0] === b[0] ? +a.slice(1) - +b.slice(1) : a < b ? -1 : 1); if (ws.length) lines.push(`${g.name}: ${ws.join(", ")}`); });
+    if (p.notes) lines.push("Notes: " + p.notes); copyText(lines.join("\n"), e.target);
+  };
+  $("#pl-del-btn").onclick = () => { $("#pl-del").innerHTML = `<span class="row"><span class="small">Delete this map?</span><button class="btn sm" id="pl-keep">Keep</button><button class="btn sm danger" id="pl-yes">Delete</button></span>`; $("#pl-keep").onclick = renderPlates; $("#pl-yes").onclick = () => { Store.remove(p.id); state.plateId = null; }; };
+  // drag painting
+  const plate = $("#plate"); let painting = null;
+  const paint = el => {
+    if (!el || !el.dataset.w) return;
+    const k = el.dataset.w, g = gmap[activeGroup];
+    if (painting === "erase") delete p.wells[k]; else if (g) p.wells[k] = g.id;
+    const cur = gmap[p.wells[k]]; el.style.background = cur ? GCOL[cur.c % 8] : ""; el.style.borderColor = cur ? GCOL[cur.c % 8] : "";
+  };
+  plate.onpointerdown = e => { const el = e.target.closest(".well"); if (!el || !activeGroup) return; e.preventDefault(); painting = p.wells[el.dataset.w] === activeGroup ? "erase" : "paint"; paint(el); try { plate.setPointerCapture(e.pointerId); } catch {} };
+  plate.onpointermove = e => { if (!painting) return; paint(document.elementFromPoint(e.clientX, e.clientY)); };
+  const end = () => { if (painting) { painting = null; save(true); const c2 = {}; Object.values(p.wells).forEach(g => (c2[g] = (c2[g] || 0) + 1)); $$("[data-g]").forEach(el => { const s = el.querySelector(".mono"); if (s) s.textContent = c2[el.dataset.g] || 0; }); } };
+  plate.onpointerup = end; plate.onpointercancel = end;
+}
+
+/* ---------- imports handed over by the Streamlit scan page ---------- */
+function applyHostImports() {
+  const list = Array.isArray(window.BENCHSIDE_IMPORTS) ? window.BENCHSIDE_IMPORTS : [];
+  const done = pref("importedIds", []);
+  let last = null;
+  list.forEach(x => {
+    if (!x || typeof x.importId !== "string" || done.includes(x.importId) || !x.protocol) return;
+    const p = normalizeScan(x.protocol, x.sourceName || "scan", "scan");
+    Store.put(p, true); done.push(x.importId); last = p;
+  });
+  setPref("importedIds", done.slice(-50));
+  if (last) { location.hash = "p-" + last.id; toast(`Imported “${last.title}”. Check it against the original.`); }
+}
+
+/* ---------- boot ---------- */
+Store.loadLocal();
+applyHostImports();
+if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
+render();
+Store.connect();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderRunbar(); });
+</script>
+</body>
+</html>
