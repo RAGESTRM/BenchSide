@@ -1,0 +1,293 @@
+{
+ "dna": [
+  {
+   "seq": "AGCGGATAACAATTTCACACAGGA",
+   "tm": 54.83876216628528,
+   "tm2": 61.04579647945923,
+   "gc": 0.4166666666666667,
+   "mw": 7458.7916000000005,
+   "rc": "TCCTGTGTGAAATTGTTATCCGCT",
+   "tr": "SG*QFHTG"
+  },
+  {
+   "seq": "GTAAAACGACGGCCAGT",
+   "tm": 49.168082289117706,
+   "tm2": 56.04304834053755,
+   "gc": 0.5294117647058824,
+   "mw": 5308.3974,
+   "rc": "ACTGGCCGTCGTTTTAC",
+   "tr": "VKRRP"
+  },
+  {
+   "seq": "TAATACGACTCACTATAGGG",
+   "tm": 44.59186903857932,
+   "tm2": 51.11570150124032,
+   "gc": 0.4,
+   "mw": 6204.9776,
+   "rc": "CCCTATAGTGAGTCGTATTA",
+   "tr": "*YDSL*"
+  },
+  {
+   "seq": "CTAAAGACAATTACATAACATACAC",
+   "tm": 46.61818000068945,
+   "tm2": 52.496304045113334,
+   "gc": 0.28,
+   "mw": 7674.9625,
+   "rc": "GTGTATGTTATGTAATTGTCTTTAG",
+   "tr": "LKTIT*HT"
+  },
+  {
+   "seq": "TCAGCACGAAACTTGTTGGCCCAG",
+   "tm": 60.11677054658844,
+   "tm2": 66.30481136000861,
+   "gc": 0.5416666666666666,
+   "mw": 7417.7283,
+   "rc": "CTGGGCCAACAAGTTTCGTGCTGA",
+   "tr": "SARNLLAQ"
+  },
+  {
+   "seq": "TGTGAATCGCTTAAGGGTTAAGTAAGTGTGA",
+   "tm": 58.37162768345428,
+   "tm2": 64.07221267999239,
+   "gc": 0.3870967741935484,
+   "mw": 9749.2284,
+   "rc": "TCACACTTACTTAACCCTTAAGCGATTCACA",
+   "tr": "CESLKG*VSV"
+  },
+  {
+   "seq": "GCATACGCCTTTACTTGCTGTGTCCACCC",
+   "tm": 63.39361510961771,
+   "tm2": 69.18247579001735,
+   "gc": 0.5517241379310345,
+   "mw": 8835.6094,
+   "rc": "GGGTGGACACAGCAAGTAAAGGCGTATGC",
+   "tr": "AYAFTCCVH"
+  },
+  {
+   "seq": "ATCGGACTGGCATTTTTATTAC",
+   "tm": 49.083417841478024,
+   "tm2": 55.36018444786214,
+   "gc": 0.36363636363636365,
+   "mw": 6795.3374,
+   "rc": "GTAATAAAAATGCCAGTCCGAT",
+   "tr": "IGLAFLL"
+  },
+  {
+   "seq": "CTCAGAAACAGAACTCG",
+   "tm": 43.76694124748002,
+   "tm2": 50.49850487774887,
+   "gc": 0.47058823529411764,
+   "mw": 5252.3739,
+   "rc": "CGAGTTCTGTTTCTGAG",
+   "tr": "LRNRT"
+  },
+  {
+   "seq": "GTAATTTTGACAGGTCACGCAGAGGC",
+   "tm": 58.68122516952741,
+   "tm2": 64.59382260392545,
+   "gc": 0.5,
+   "mw": 8115.1762,
+   "rc": "GCCTCTGCGTGACCTGTCAAAATTAC",
+   "tr": "VILTGHAE"
+  },
+  {
+   "seq": "CGCCCTCCTGAAGTGCGTGGACACTC",
+   "tm": 64.84760287567542,
+   "tm2": 70.85151464292966,
+   "gc": 0.6538461538461539,
+   "mw": 7988.0666,
+   "rc": "GAGTGTCCACGCACTTCAGGAGGGCG",
+   "tr": "RPPEVRGH"
+  },
+  {
+   "seq": "CTATGAATCTCTGATTTACCCACTC",
+   "tm": 50.90688445985046,
+   "tm2": 56.92904272560156,
+   "gc": 0.4,
+   "mw": 7606.8593,
+   "rc": "GAGTGGGTAAATCAGAGATTCATAG",
+   "tr": "L*ISDLPT"
+  },
+  {
+   "seq": "TGCCAAACTCCAGCGCGGTCAGTTCCATCACCCT",
+   "tm": 70.03826173420526,
+   "tm2": 75.72613142905965,
+   "gc": 0.5882352941176471,
+   "mw": 10363.5938,
+   "rc": "AGGGTGATGGAACTGACCGCGCTGGAGTTTGGCA",
+   "tr": "CQTPARSVPSP"
+  },
+  {
+   "seq": "AAGTAACCGAATAATGCGTTCGCTCTATTGACTA",
+   "tm": 60.001014972542066,
+   "tm2": 65.4868428817357,
+   "gc": 0.38235294117647056,
+   "mw": 10504.7268,
+   "rc": "TAGTCAATAGAGCGAACGCATTATTCGGTTACTT",
+   "tr": "K*PNNAFALLT"
+  },
+  {
+   "seq": "GACGCGCTCATTCCCTTGTCG",
+   "tm": 58.511497790547935,
+   "tm2": 64.80287462015798,
+   "gc": 0.6190476190476191,
+   "mw": 6429.071400000001,
+   "rc": "CGACAAGGGAATGAGCGCGTC",
+   "tr": "DALIPLS"
+  }
+ ],
+ "prot": [
+  {
+   "seq": "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL",
+   "mw": 14313.004,
+   "pi": 9.323756217956543,
+   "ext": [
+    37470,
+    37970
+   ],
+   "ch7": 7.772433124286126
+  },
+  {
+   "seq": "MKVLAAGIVGLLLAAC",
+   "mw": 1542.9907,
+   "pi": 7.975528907775878,
+   "ext": [
+    0,
+    0
+   ],
+   "ch7": 0.48945469644333417
+  },
+  {
+   "seq": "DAEFRHDSGYEVHHQKLVFFAEDVGSNKGAIIGLMVGGVVIA",
+   "mw": 4514.0381,
+   "pi": 5.311115074157715,
+   "ext": [
+    1490,
+    1490
+   ],
+   "ch7": -2.969589155204776
+  },
+  {
+   "seq": "DNAMVRRAPMTYLTDEIEDKKCGKFQKPFVTWSMDKCGQDKADKDYIDKE",
+   "mw": 5890.635499999999,
+   "pi": 5.304919624328612,
+   "ext": [
+    8480,
+    8605
+   ],
+   "ch7": -1.2470756225928508
+  },
+  {
+   "seq": "AMVQKYFCTIEGKCGHLLTHLRTGKNAKCAATVHTSIREQSVPTLHIMHFPNCFADKQGCDPTLYILC",
+   "mw": 7592.8487,
+   "pi": 8.633622169494632,
+   "ext": [
+    2980,
+    3355
+   ],
+   "ch7": 3.173189027566062
+  },
+  {
+   "seq": "GGKRAKNMVMICLHNGAMPDSKTHITADKDFPWCPALLIDWTFYPMSFLYFCTQTFTTWAWIDACFNE",
+   "mw": 7900.097000000001,
+   "pi": 6.051272392272949,
+   "ext": [
+    24980,
+    25230
+   ],
+   "ch7": -1.0975064291516468
+  },
+  {
+   "seq": "RVCAVISKARDTVDTDSKDKIHIRSPDSLCYHDYFMKLYWFASCSKEHSLTLRRREVH",
+   "mw": 6915.8313,
+   "pi": 8.93900890350342,
+   "ext": [
+    9970,
+    10095
+   ],
+   "ch7": 3.0833888791040973
+  },
+  {
+   "seq": "DSALRDTRKPHHDWDFTKNFYTKENISSPAGASRPLFQNPMEMAMMPEH",
+   "mw": 5734.3569,
+   "pi": 6.287154197692872,
+   "ext": [
+    6990,
+    6990
+   ],
+   "ch7": -0.9694873950639353
+  },
+  {
+   "seq": "LKNDPPWDNQK",
+   "mw": 1354.4669999999999,
+   "pi": 5.959761619567872,
+   "ext": [
+    5500,
+    5500
+   ],
+   "ch7": -0.23965486592901009
+  },
+  {
+   "seq": "KECLFIKQTMHNQAPV",
+   "mw": 1887.2301000000002,
+   "pi": 8.206648063659667,
+   "ext": [
+    0,
+    0
+   ],
+   "ch7": 0.8381872723200883
+  },
+  {
+   "seq": "HDCQRYFLSCVFGSQMLLKKPILSVPEGGDHTSVIRMRQFVHIDGMVDMINKWHAQPQTHPKMCSKWNFTTHDKIPPRQL",
+   "mw": 9374.8634,
+   "pi": 9.25980358123779,
+   "ext": [
+    12490,
+    12615
+   ],
+   "ch7": 4.254825033499217
+  }
+ ],
+ "formula": [
+  {
+   "f": "NaCl",
+   "mass": 58.43976928000001
+  },
+  {
+   "f": "C4H11NO3",
+   "mass": 121.136
+  },
+  {
+   "f": "CuSO4\u00b75H2O",
+   "mass": 249.67700000000002
+  },
+  {
+   "f": "Ca(OH)2",
+   "mass": 74.09200000000001
+  },
+  {
+   "f": "K3[Fe(CN)6]",
+   "mass": 329.2479
+  },
+  {
+   "f": "Na2HPO4\u00b77H2O",
+   "mass": 268.062300558
+  },
+  {
+   "f": "C8H18N2O4S",
+   "mass": 238.30200000000002
+  },
+  {
+   "f": "MgCl2\u00b76H2O",
+   "mass": 203.29500000000002
+  },
+  {
+   "f": "C6H12O6",
+   "mass": 180.156
+  },
+  {
+   "f": "(NH4)2SO4",
+   "mass": 132.13400000000001
+  }
+ ]
+}

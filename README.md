@@ -16,7 +16,8 @@
 
 | Area | What you get |
 |---|---|
-| **Protocols** | Steps, materials checklist, several named timers per step, a running-timer strip that follows you across tabs, duplicate/reset, an example miniprep. |
+| **Home** | Greeting, search across everything, runs in progress, recent protocols and quick tools. |
+| **Protocols** | Colour-coded protocols with an icon. Each step can have a title, icon, colour, group (e.g. “Day 1”), to-do checklist, embedded table, links to a plate map, table, protocol or web page, and several named timers. Step-by-step **run mode**, a running-timer strip that follows you across tabs, duplicate/reset, an example miniprep. |
 | **Import** | Scan a PDF or photo with AI into steps, materials and timers. Or paste text and split it into steps offline: numbered lines become steps, and “5 min” becomes a timer. |
 | **Calculate** | Scientific calculator (DEG/RAD, ln/log, powers, factorial, `Ans`, history, lab constants Nₐ, R, F, k_B, h, c). Also C₁V₁, serial dilutions, molarity, buffer builder (PBS, TAE, LB presets), PCR/qPCR master mix, rpm ↔ × g, A260 → ng/µL, unit conversion. |
 | **Data** | Upload CSV/TSV/Excel or paste cells from Excel or Sheets. The app picks a first chart (line, scatter, bar, or mean ± SD for repeated groups), and you can change the type, axis labels, log scale, error bars (SD or SEM) and linear fit. Replicate columns can be averaged into one series. You also get an editable table, summary stats and CSV/Excel/PNG export. |
@@ -25,7 +26,9 @@
 | **Standard curves** | Linear or quadratic fit of standards (Bradford, BCA, DNA…). Reads unknowns back to concentration with a dilution factor, and flags values outside the standards' range. |
 | **Run log** | Start a run of a protocol; step and timer events are timestamped, and deviations are recorded. Run history per protocol, exportable as CSV. |
 | **Ask** | Chat with an AI model using your own API key. It uses tools for exact arithmetic, dilution and molarity, statistics, standard curves, reading your protocols and tables, creating protocols and tables, and redrawing charts. **Pin** a protocol or table so the assistant always has it in context. |
-| **Tools** | Colony counter (photo auto-count, tap to correct, CFU/mL), hemocytometer cell counter (viability, seeding), 6–384-well plate maps. |
+| **Timer** | Named standalone timers with a scroll-wheel picker, presets and +1:00; stopwatch with laps; clock-time alarms. Choose the alert sound, repeat and vibration in Settings. |
+| **Tools** | Colony counter (photo auto-count, tap to correct, CFU/mL), hemocytometer cell counter (viability, seeding), 6–384-well plate maps, tally counters, saved custom equations, notes. |
+| **Library** | Amino acids (MW, pI, pKa, hydropathy, codons), codon table, DNA/protein ladders with gel band sizing, periodic table with molar mass from a formula, and sequence tools: primer Tm (nearest-neighbour, matches Biopython), GC, reverse complement, translation, protein MW, pI, ε280 and A280 → concentration (matches ProtParam). |
 | **Backup** | Export/restore everything as one JSON file. |
 
 ---
@@ -140,6 +143,7 @@ Use **Test connection** to check the key, model and URL. The assistant's tools a
 | `list_tables`, `get_table`, `create_table` | Read your data and its summary stats, or create a table. |
 | `set_chart` | Change the chart type, axes, replicate series, error bars, log scale or linear fit, and return the fit results. |
 | `run_test`, `standard_curve` | t-tests and ANOVA with exact p-values; read unknowns off a standard curve. Neither is ever computed by the model itself. |
+| `formula_mass`, `sequence_stats` | Molar mass from a formula; primer Tm, GC and reverse complement, or protein MW, pI and ε280. |
 
 **Key safety.** Your key is stored only on your device (browser or app storage) and sent only to the provider you pick. Anyone who can unlock the phone, or open developer tools on that browser, could read it. Use a key with a **monthly spending limit**.
 

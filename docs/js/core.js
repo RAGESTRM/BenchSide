@@ -45,7 +45,7 @@
   }
 
   function evaluate(src, opts = {}) {
-    const deg = !!opts.degrees, ans = opts.ans;
+    const deg = !!opts.degrees, ans = opts.ans, vars = opts.vars || {};
     const toks = tokenize(src);
     if (!toks.length) throw new Error("Empty expression");
     let p = 0;
@@ -104,6 +104,7 @@
         if (name in TRIG) { const [x] = args(); return TRIG[name](deg ? x * Math.PI / 180 : x); }
         if (name in ITRIG) { const [x] = args(); const r = ITRIG[name](x); return deg ? r * 180 / Math.PI : r; }
         if (name in FUNCS) return FUNCS[name](...args());
+        if (Object.prototype.hasOwnProperty.call(vars, name)) { const raw = vars[name], v = raw === "" || raw == null ? NaN : Number(raw); if (!Number.isFinite(v)) throw new Error(`Give a value for “${name}”`); return v; }
         if (name === "ans") { if (ans === undefined || !isFinite(ans)) throw new Error("No previous answer"); return ans; }
         if (name in CONSTANTS) return CONSTANTS[name];
         throw new Error(`Unknown name “${name}”`);
@@ -397,11 +398,158 @@
     return { volume_L: m / W / c, solved: "volume_L" };
   }
 
+
+  /* ---------------- reference library: elements, formulas, sequences ---------------- */
+  // Standard atomic weights (IUPAC, via the periodictable package). Elements with no stable isotope use the
+  // mass number of the longest-lived isotope; NO_STD_WEIGHT marks them.
+  const ELEMENTS = "H,Hydrogen,1.008;He,Helium,4.0026;Li,Lithium,6.94;Be,Beryllium,9.0122;B,Boron,10.81;C,Carbon,12.011;N,Nitrogen,14.007;O,Oxygen,15.999;F,Fluorine,18.9984;Ne,Neon,20.1797;Na,Sodium,22.9898;Mg,Magnesium,24.305;Al,Aluminum,26.9815;Si,Silicon,28.085;P,Phosphorus,30.9738;S,Sulfur,32.06;Cl,Chlorine,35.45;Ar,Argon,39.95;K,Potassium,39.0983;Ca,Calcium,40.078;Sc,Scandium,44.9559;Ti,Titanium,47.867;V,Vanadium,50.9415;Cr,Chromium,51.9961;Mn,Manganese,54.938;Fe,Iron,55.845;Co,Cobalt,58.9332;Ni,Nickel,58.6934;Cu,Copper,63.546;Zn,Zinc,65.38;Ga,Gallium,69.723;Ge,Germanium,72.63;As,Arsenic,74.9216;Se,Selenium,78.971;Br,Bromine,79.904;Kr,Krypton,83.798;Rb,Rubidium,85.4678;Sr,Strontium,87.62;Y,Yttrium,88.9058;Zr,Zirconium,91.224;Nb,Niobium,92.9064;Mo,Molybdenum,95.95;Tc,Technetium,98;Ru,Ruthenium,101.07;Rh,Rhodium,102.905;Pd,Palladium,106.42;Ag,Silver,107.868;Cd,Cadmium,112.414;In,Indium,114.818;Sn,Tin,118.71;Sb,Antimony,121.76;Te,Tellurium,127.6;I,Iodine,126.904;Xe,Xenon,131.293;Cs,Cesium,132.905;Ba,Barium,137.327;La,Lanthanum,138.905;Ce,Cerium,140.116;Pr,Praseodymium,140.908;Nd,Neodymium,144.242;Pm,Promethium,145;Sm,Samarium,150.36;Eu,Europium,151.964;Gd,Gadolinium,157.25;Tb,Terbium,158.925;Dy,Dysprosium,162.5;Ho,Holmium,164.93;Er,Erbium,167.259;Tm,Thulium,168.934;Yb,Ytterbium,173.045;Lu,Lutetium,174.967;Hf,Hafnium,178.486;Ta,Tantalum,180.948;W,Tungsten,183.84;Re,Rhenium,186.207;Os,Osmium,190.23;Ir,Iridium,192.217;Pt,Platinum,195.084;Au,Gold,196.967;Hg,Mercury,200.592;Tl,Thallium,204.38;Pb,Lead,207.2;Bi,Bismuth,208.98;Po,Polonium,209;At,Astatine,210;Rn,Radon,222;Fr,Francium,223;Ra,Radium,226;Ac,Actinium,227;Th,Thorium,232.038;Pa,Protactinium,231.036;U,Uranium,238.029;Np,Neptunium,237;Pu,Plutonium,244;Am,Americium,243;Cm,Curium,247;Bk,Berkelium,247;Cf,Californium,251;Es,Einsteinium,252;Fm,Fermium,257;Md,Mendelevium,258;No,Nobelium,259;Lr,Lawrencium,262;Rf,Rutherfordium,261;Db,Dubnium,262;Sg,Seaborgium,266;Bh,Bohrium,264;Hs,Hassium,277;Mt,Meitnerium,268;Ds,Darmstadtium,281;Rg,Roentgenium,272;Cn,Copernicium,285;Nh,Nihonium,286;Fl,Flerovium,289;Mc,Moscovium,289;Lv,Livermorium,293;Ts,Tennessine,294;Og,Oganesson,294".split(";").map((r, i) => { const [symbol, name, mass] = r.split(","); return { z: i + 1, symbol, name, mass: Number(mass) }; });
+  const NO_STD_WEIGHT = new Set([43, 61, 84, 85, 86, 87, 88, 89, ...Array.from({ length: 26 }, (_, k) => 93 + k)]);
+  const EL = Object.fromEntries(ELEMENTS.map(e => [e.symbol, e]));
+  function elementCategory(z) {
+    if ([1, 6, 7, 8, 15, 16, 34].includes(z)) return "nonmetal";
+    if ([9, 17, 35, 53, 85, 117].includes(z)) return "halogen";
+    if ([2, 10, 18, 36, 54, 86, 118].includes(z)) return "noble gas";
+    if ([3, 11, 19, 37, 55, 87].includes(z)) return "alkali metal";
+    if ([4, 12, 20, 38, 56, 88].includes(z)) return "alkaline earth";
+    if ([5, 14, 32, 33, 51, 52].includes(z)) return "metalloid";
+    if (z >= 57 && z <= 71) return "lanthanide";
+    if (z >= 89 && z <= 103) return "actinide";
+    if ((z >= 21 && z <= 30) || (z >= 39 && z <= 48) || (z >= 72 && z <= 80) || (z >= 104 && z <= 112)) return "transition metal";
+    return "post-transition metal";
+  }
+  // Row (period) and column (group, 1-18) in the standard 18-column layout; La-Lu and Ac-Lr sit in rows 8 and 9.
+  function elementPosition(z) {
+    if (z >= 57 && z <= 71) return { row: 8, col: z - 57 + 3, period: 6 };
+    if (z >= 89 && z <= 103) return { row: 9, col: z - 89 + 3, period: 7 };
+    const starts = [1, 3, 11, 19, 37, 55, 87, 119];
+    let period = 1; while (z >= starts[period]) period++;
+    const k = z - starts[period - 1];
+    const col = period === 1 ? (z === 1 ? 1 : 18) : period <= 3 ? (k < 2 ? k + 1 : k + 11) : period <= 5 ? k + 1 : (k < 2 ? k + 1 : k - 13);
+    return { row: period, col, period };
+  }
+  // Molar mass from a formula: NaCl, Ca(OH)2, CuSO4·5H2O, CuSO4*5H2O, [Fe(CN)6]3-, C4H11NO3.
+  function formulaMass(src) {
+    const s = String(src || "").replace(/\s+/g, "").replace(/[⁺⁻][0-9]*$|[0-9]*[+-]$/, "").replace(/[₀-₉]/g, d => String("₀₁₂₃₄₅₆₇₈₉".indexOf(d)));
+    if (!s) throw new Error("Type a formula, e.g. NaCl or CuSO4·5H2O");
+    const parts = s.split(/[·•*.]/);
+    let total = 0; const counts = {};
+    for (const part of parts) {
+      const m = /^(\d+(?:\.\d+)?)?(.+)$/.exec(part); if (!m) throw new Error("Couldn't read “" + part + "”");
+      const mult = m[1] ? Number(m[1]) : 1, body = m[2];
+      let i = 0;
+      const group = () => {
+        const c = {};
+        while (i < body.length) {
+          const ch = body[i];
+          if (ch === "(" || ch === "[") { i++; const inner = group(); const close = body[i]; if (close !== ")" && close !== "]") throw new Error("Missing closing bracket"); i++; const n = num(); for (const k in inner) c[k] = (c[k] || 0) + inner[k] * n; }
+          else if (ch === ")" || ch === "]") return c;
+          else { const em = /^[A-Z][a-z]?/.exec(body.slice(i)); if (!em || !EL[em[0]]) throw new Error("Unknown element at “" + body.slice(i, i + 3) + "”"); i += em[0].length; const n = num(); c[em[0]] = (c[em[0]] || 0) + n; }
+        }
+        return c;
+      };
+      const num = () => { const nm = /^\d+(?:\.\d+)?/.exec(body.slice(i)); if (!nm) return 1; i += nm[0].length; return Number(nm[0]); };
+      const c = group(); if (i < body.length) throw new Error("Unexpected “" + body[i] + "”");
+      for (const k in c) { counts[k] = (counts[k] || 0) + c[k] * mult; total += EL[k].mass * c[k] * mult; }
+    }
+    return { mass: total, counts };
+  }
+  const AA = {
+    A: ["Ala", "Alanine", "nonpolar"], R: ["Arg", "Arginine", "basic"], N: ["Asn", "Asparagine", "polar"], D: ["Asp", "Aspartic acid", "acidic"],
+    C: ["Cys", "Cysteine", "polar"], E: ["Glu", "Glutamic acid", "acidic"], Q: ["Gln", "Glutamine", "polar"], G: ["Gly", "Glycine", "nonpolar"],
+    H: ["His", "Histidine", "basic"], I: ["Ile", "Isoleucine", "nonpolar"], L: ["Leu", "Leucine", "nonpolar"], K: ["Lys", "Lysine", "basic"],
+    M: ["Met", "Methionine", "nonpolar"], F: ["Phe", "Phenylalanine", "aromatic"], P: ["Pro", "Proline", "nonpolar"], S: ["Ser", "Serine", "polar"],
+    T: ["Thr", "Threonine", "polar"], W: ["Trp", "Tryptophan", "aromatic"], Y: ["Tyr", "Tyrosine", "aromatic"], V: ["Val", "Valine", "nonpolar"]
+  };
+  // Free amino acid average masses (Biopython IUPACData.protein_weights).
+  const AA_MW = { A: 89.0932, C: 121.1582, D: 133.1027, E: 147.1293, F: 165.1891, G: 75.0666, H: 155.1546, I: 131.1729, K: 146.1876, L: 131.1729, M: 149.2113, N: 132.1179, P: 115.1305, Q: 146.1445, R: 174.201, S: 105.0926, T: 119.1192, V: 117.1463, W: 204.2252, Y: 181.1885 };
+  // Kyte-Doolittle hydropathy and side-chain pKa (Lehninger) for the reference card.
+  const AA_KD = { A: 1.8, R: -4.5, N: -3.5, D: -3.5, C: 2.5, E: -3.5, Q: -3.5, G: -0.4, H: -3.2, I: 4.5, L: 3.8, K: -3.9, M: 1.9, F: 2.8, P: -1.6, S: -0.8, T: -0.7, W: -0.9, Y: -1.3, V: 4.2 };
+  const AA_PKR = { D: 3.65, E: 4.25, H: 6.0, C: 8.18, Y: 10.07, K: 10.53, R: 12.48 };
+  const AA_PI = { A: 6.01, R: 10.76, N: 5.41, D: 2.77, C: 5.07, E: 3.22, Q: 5.65, G: 5.97, H: 7.59, I: 6.02, L: 5.98, K: 9.74, M: 5.74, F: 5.48, P: 6.48, S: 5.68, T: 5.87, W: 5.89, Y: 5.66, V: 5.97 };
+  const BASES = "TCAG";
+  const CODE = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+  const CODONS = {}; let ci = 0;
+  for (const a of BASES) for (const b of BASES) for (const c of BASES) CODONS[a + b + c] = CODE[ci++];
+  const cleanSeq = (s, alphabet) => String(s || "").replace(/^>.*$/gm, "").toUpperCase().replace(/U/g, alphabet === "dna" ? "T" : "U").replace(alphabet === "dna" ? /[^ACGTN]/g : /[^A-Z]/g, "");
+  const COMP = { A: "T", T: "A", G: "C", C: "G", N: "N" };
+  const revComp = s => cleanSeq(s, "dna").split("").reverse().map(b => COMP[b]).join("");
+  function translate(s, frame = 0) {
+    const d = cleanSeq(s, "dna"); let out = "";
+    for (let i = frame; i + 3 <= d.length; i += 3) out += CODONS[d.slice(i, i + 3)] || "X";
+    return out;
+  }
+  const NN = { "AA/TT": [-7.9, -22.2], "AT/TA": [-7.2, -20.4], "TA/AT": [-7.2, -21.3], "CA/GT": [-8.5, -22.7], "GT/CA": [-8.4, -22.4], "CT/GA": [-7.8, -21.0], "GA/CT": [-8.2, -22.2], "CG/GC": [-10.6, -27.2], "GC/CG": [-9.8, -24.4], "GG/CC": [-8.0, -19.9] };
+  // Nearest-neighbour Tm (Allawi & SantaLucia 1997 table, Na+ salt correction on ΔS), matching Biopython Tm_NN defaults.
+  function tmNN(seq, { naMM = 50, primerNM = 25 } = {}) {
+    const s = cleanSeq(seq, "dna").replace(/N/g, "");
+    if (s.length < 2) return NaN;
+    const c = s.split("").map(b => COMP[b]).join("");
+    let dh = 0, ds = 0;
+    const ends = s[0] + s[s.length - 1], at = (ends.match(/[AT]/g) || []).length, gc = 2 - at;
+    dh += 2.3 * at + 0.1 * gc; ds += 4.1 * at - 2.8 * gc;
+    for (let i = 0; i < s.length - 1; i++) {
+      const k = s.slice(i, i + 2) + "/" + c.slice(i, i + 2), r = k.split("").reverse().join("");
+      const v = NN[k] || NN[r]; dh += v[0]; ds += v[1];
+    }
+    ds += 0.368 * (s.length - 1) * Math.log(naMM / 1000);
+    const k = (primerNM - primerNM / 2) * 1e-9;
+    return (1000 * dh) / (ds + 1.987 * Math.log(k)) - 273.15;
+  }
+  function dnaStats(seq) {
+    const s = cleanSeq(seq, "dna"), n = s.length, cnt = { A: 0, C: 0, G: 0, T: 0, N: 0 };
+    for (const b of s) cnt[b]++;
+    const gc = n ? (cnt.G + cnt.C) / (n - cnt.N || 1) : NaN;
+    // ssDNA MW (Biopython molecular_weight, linear single strand): sum of nucleotide weights − (n−1) × water.
+    const W = { A: 331.2218, C: 307.1971, G: 347.2212, T: 322.2085 }, water = 18.0153;
+    let ss = 0; for (const b of "ACGT") ss += W[b] * cnt[b];
+    ss = n ? ss - (n - cnt.N - 1) * water : NaN;
+    return { length: n, counts: cnt, gc, mwSingle: ss, tmWallace: 2 * (cnt.A + cnt.T) + 4 * (cnt.G + cnt.C) };
+  }
+  const PKPOS = { Nterm: 7.5, K: 10.0, R: 12.0, H: 5.98 }, PKNEG = { Cterm: 3.55, D: 4.05, E: 4.45, C: 9.0, Y: 10.0 };
+  const PKN = { A: 7.59, M: 7.0, S: 6.93, P: 8.36, T: 6.82, V: 7.44, E: 7.7 }, PKC = { D: 4.55, E: 4.75 };
+  function proteinStats(seq) {
+    const s = cleanSeq(seq, "protein").replace(/\*/g, ""), n = s.length, cnt = {};
+    for (const a of s) cnt[a] = (cnt[a] || 0) + 1;
+    const unknown = Object.keys(cnt).filter(a => !AA_MW[a]);
+    let mw = NaN, ext = [NaN, NaN], pi = NaN, charge7 = NaN;
+    if (n && !unknown.length) {
+      mw = s.split("").reduce((t, a) => t + AA_MW[a], 0) - (n - 1) * 18.0153;
+      const W = cnt.W || 0, Y = cnt.Y || 0, C = cnt.C || 0;
+      ext = [W * 5500 + Y * 1490, W * 5500 + Y * 1490 + Math.floor(C / 2) * 125];
+      const pos = Object.assign({}, PKPOS), neg = Object.assign({}, PKNEG);
+      if (PKN[s[0]]) pos.Nterm = PKN[s[0]];
+      if (PKC[s[n - 1]]) neg.Cterm = PKC[s[n - 1]];
+      const amt = k => (k === "Nterm" || k === "Cterm" ? 1 : cnt[k] || 0);
+      const charge = pH => { let q = 0; for (const k in pos) q += amt(k) / (Math.pow(10, pH - pos[k]) + 1); for (const k in neg) q -= amt(k) / (Math.pow(10, neg[k] - pH) + 1); return q; };
+      let lo = 4.05, hi = 12, pH = 7.775;
+      while (hi - lo > 0.0001) { if (charge(pH) > 0) lo = pH; else hi = pH; pH = (lo + hi) / 2; }
+      pi = pH; charge7 = charge(7);
+    }
+    return { length: n, counts: cnt, unknown, mw, ext280: ext, pi, chargeAt7: charge7 };
+  }
+  // Gel band sizing: fit log10(size) vs migration distance through the ladder bands you measured.
+  function bandSize(points, distance) {
+    const pts = points.filter(p => Number.isFinite(p.distance) && p.size > 0);
+    if (pts.length < 2) return null;
+    const f = linearFit(pts.map(p => p.distance), pts.map(p => Math.log10(p.size)));
+    if (!f) return null;
+    const ds = pts.map(p => p.distance);
+    return { size: Math.pow(10, f.slope * distance + f.intercept), r2: f.r2, n: f.n, outside: distance < Math.min(...ds) || distance > Math.max(...ds) };
+  }
+  // Variables of a custom equation: identifiers that aren't functions, constants or "ans".
+  function equationVariables(src) {
+    const seen = [];
+    for (const tk of tokenize(src)) if (tk.t === "id" && !(tk.v in FUNCS) && !(tk.v in TRIG) && !(tk.v in ITRIG) && !(tk.v in CONSTANTS) && tk.v !== "ans" && !seen.includes(tk.v)) seen.push(tk.v);
+    return seen;
+  }
+
   root.BenchCore = {
     evaluate, CONSTANTS, tokenize,
     detectDelimiter, parseDelimited, toNumber, looksLikeHeader, toDataset, toDelimited, dedupeNames,
     columnValues, isNumericColumn, describe, linearFit, groupMeans, autoChart,
     solveDilution, solveMolarity,
-    betaInc, tTwoSidedP, fUpperP, tCritical, welchT, pairedT, anova1, pairwiseWelchHolm, quadFit, standardCurve
+    betaInc, tTwoSidedP, fUpperP, tCritical, welchT, pairedT, anova1, pairwiseWelchHolm, quadFit, standardCurve,
+    ELEMENTS, NO_STD_WEIGHT, elementCategory, elementPosition, formulaMass, AA, AA_MW, AA_KD, AA_PKR, AA_PI, CODONS,
+    cleanSeq, revComp, translate, tmNN, dnaStats, proteinStats, bandSize, equationVariables
   };
 })(typeof window !== "undefined" ? window : globalThis);
