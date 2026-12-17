@@ -240,6 +240,141 @@
       : { type: "bar", x, ys, reason: `${x} names categories, so this is a bar chart.` };
   }
 
+
+  /* ---------------- hypothesis tests ----------------
+   * Exact p-values via the regularized incomplete beta function (Numerical Recipes, Lentz continued fraction). */
+  function logGamma(x) {
+    const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - logGamma(1 - x);
+    x -= 1; let a = c[0]; const t = x + g + 0.5;
+    for (let i = 1; i < g + 2; i++) a += c[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
+  function betacf(x, a, b) {
+    const FPMIN = 1e-300; let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN; d = 1 / d; let h = d;
+    for (let m = 1; m <= 300; m++) {
+      const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN; c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN; d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN; c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN; d = 1 / d;
+      const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break;
+    }
+    return h;
+  }
+  function betaInc(x, a, b) { // regularized I_x(a, b)
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    return x < (a + 1) / (a + b + 2) ? bt * betacf(x, a, b) / a : 1 - bt * betacf(1 - x, b, a) / b;
+  }
+  const tTwoSidedP = (t, df) => betaInc(df / (df + t * t), df / 2, 0.5);
+  const fUpperP = (F, d1, d2) => F <= 0 ? 1 : betaInc(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+  function tCritical(df, alpha = 0.05) { // two-sided critical value by bisection
+    let lo = 0, hi = 1000;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (tTwoSidedP(mid, df) > alpha) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  const clean = v => v.map(Number).filter(x => Number.isFinite(x));
+  function meanVar(v) { const n = v.length, m = v.reduce((a, b) => a + b, 0) / n; return { n, mean: m, var: n > 1 ? v.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1) : NaN }; }
+
+  /** Welch's two-sample t-test (unequal variances). */
+  function welchT(a, b) {
+    a = clean(a); b = clean(b);
+    if (a.length < 2 || b.length < 2) throw new Error("Each group needs at least 2 values");
+    const A = meanVar(a), B = meanVar(b), sa = A.var / A.n, sb = B.var / B.n, se = Math.sqrt(sa + sb);
+    if (se === 0) throw new Error("Both groups have zero variance");
+    const t = (A.mean - B.mean) / se, df = (sa + sb) ** 2 / (sa ** 2 / (A.n - 1) + sb ** 2 / (B.n - 1));
+    const p = tTwoSidedP(t, df), tc = tCritical(df), diff = A.mean - B.mean;
+    return { test: "Welch t-test", t, df, p, meanA: A.mean, meanB: B.mean, nA: A.n, nB: B.n, diff, ci95: [diff - tc * se, diff + tc * se] };
+  }
+  /** Paired t-test on equal-length samples (pairs with a missing value are dropped). */
+  function pairedT(a, b) {
+    const d = [];
+    for (let i = 0; i < Math.min(a.length, b.length); i++) { const x = Number(a[i]), y = Number(b[i]); if (Number.isFinite(x) && Number.isFinite(y)) d.push(x - y); }
+    if (d.length < 2) throw new Error("Need at least 2 complete pairs");
+    const D = meanVar(d), se = Math.sqrt(D.var / D.n);
+    if (se === 0) throw new Error("All differences are identical");
+    const t = D.mean / se, df = D.n - 1, tc = tCritical(df);
+    return { test: "Paired t-test", t, df, p: tTwoSidedP(t, df), nPairs: D.n, diff: D.mean, ci95: [D.mean - tc * se, D.mean + tc * se] };
+  }
+  /** One-way ANOVA. groups: [{label, values}] */
+  function anova1(groups) {
+    const gs = groups.map(g => ({ label: g.label, v: clean(g.values) })).filter(g => g.v.length);
+    if (gs.length < 2) throw new Error("ANOVA needs at least 2 groups");
+    const all = gs.flatMap(g => g.v), N = all.length, k = gs.length, grand = all.reduce((a, b) => a + b, 0) / N;
+    if (N - k < 1) throw new Error("Not enough replicates for ANOVA");
+    let ssb = 0, ssw = 0;
+    gs.forEach(g => { const m = g.v.reduce((a, b) => a + b, 0) / g.v.length; ssb += g.v.length * (m - grand) ** 2; g.v.forEach(x => { ssw += (x - m) ** 2; }); });
+    const df1 = k - 1, df2 = N - k, F = (ssb / df1) / (ssw / df2);
+    return { test: "One-way ANOVA", F, df1, df2, p: ssw === 0 ? 0 : fUpperP(F, df1, df2), etaSquared: ssb / (ssb + ssw), groups: gs.map(g => ({ label: g.label, n: g.v.length, mean: g.v.reduce((a, b) => a + b, 0) / g.v.length })) };
+  }
+  /** All pairwise Welch t-tests with Holm-adjusted p-values (a post-hoc for ANOVA). */
+  function pairwiseWelchHolm(groups) {
+    const pairs = [];
+    for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) {
+      try { const r = welchT(groups[i].values, groups[j].values); pairs.push({ a: groups[i].label, b: groups[j].label, diff: r.diff, p: r.p }); } catch { /* skip pairs without 2 values each */ }
+    }
+    const order = pairs.map((x, i) => i).sort((i, j) => pairs[i].p - pairs[j].p);
+    let running = 0;
+    order.forEach((idx, rank) => { running = Math.max(running, Math.min(1, (pairs.length - rank) * pairs[idx].p)); pairs[idx].pHolm = running; });
+    return pairs;
+  }
+
+  /* ---------------- standard curves ---------------- */
+  function quadFit(xs, ys) { // y = a + b x + c x^2 by least squares
+    const pts = xs.map((x, i) => [x, ys[i]]).filter(([x, y]) => isFinite(x) && isFinite(y));
+    if (pts.length < 3) return null;
+    let S = [0, 0, 0, 0, 0], T = [0, 0, 0];
+    pts.forEach(([x, y]) => { for (let k = 0; k < 5; k++) S[k] += x ** k; for (let k = 0; k < 3; k++) T[k] += y * x ** k; });
+    const M = [[S[0], S[1], S[2], T[0]], [S[1], S[2], S[3], T[1]], [S[2], S[3], S[4], T[2]]];
+    for (let c = 0; c < 3; c++) { // Gauss-Jordan
+      let piv = c; for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      [M[c], M[piv]] = [M[piv], M[c]]; if (Math.abs(M[c][c]) < 1e-15) return null;
+      for (let r = 0; r < 3; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; }
+    }
+    const a = M[0][3] / M[0][0], b = M[1][3] / M[1][1], c = M[2][3] / M[2][2];
+    const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const ssr = pts.reduce((s, [x, y]) => s + (y - (a + b * x + c * x * x)) ** 2, 0), sst = pts.reduce((s, p) => s + (p[1] - my) ** 2, 0);
+    return { a, b, c, r2: sst ? 1 - ssr / sst : 1, n: pts.length };
+  }
+  /**
+   * Fit a standard curve (x = known concentration, y = signal) and read unknown signals back to concentration.
+   * model: "linear" | "quadratic". Unknowns outside the standards' signal range are flagged as extrapolated.
+   */
+  function standardCurve(xs, ys, unknowns, model = "linear", dilution = 1) {
+    const pts = xs.map((x, i) => [Number(x), Number(ys[i])]).filter(([x, y]) => isFinite(x) && isFinite(y));
+    const yMin = Math.min(...pts.map(p => p[1])), yMax = Math.max(...pts.map(p => p[1]));
+    const xMin = Math.min(...pts.map(p => p[0])), xMax = Math.max(...pts.map(p => p[0]));
+    let fit, invert;
+    if (model === "quadratic") {
+      fit = quadFit(pts.map(p => p[0]), pts.map(p => p[1]));
+      if (!fit) throw new Error("A quadratic curve needs at least 3 standards");
+      invert = y => {
+        const { a, b, c } = fit;
+        if (Math.abs(c) < 1e-14) return (y - a) / b;
+        const disc = b * b - 4 * c * (a - y); if (disc < 0) return NaN;
+        const r1 = (-b + Math.sqrt(disc)) / (2 * c), r2 = (-b - Math.sqrt(disc)) / (2 * c);
+        const span = xMax - xMin, inR = r => r >= xMin - span && r <= xMax + span; // prefer the root near the standards
+        const c1 = inR(r1), c2 = inR(r2);
+        if (c1 && !c2) return r1; if (c2 && !c1) return r2;
+        const mid = (xMin + xMax) / 2; return Math.abs(r1 - mid) <= Math.abs(r2 - mid) ? r1 : r2;
+      };
+    } else {
+      fit = linearFit(pts.map(p => p[0]), pts.map(p => p[1]));
+      if (!fit) throw new Error("A linear curve needs at least 2 standards with different concentrations");
+      if (fit.slope === 0) throw new Error("The standards' signal doesn't change with concentration");
+      invert = y => (y - fit.intercept) / fit.slope;
+    }
+    const results = (unknowns || []).map(u => {
+      const y = Number(u.signal);
+      if (!isFinite(y)) return { label: u.label, signal: u.signal, conc: NaN, note: "not a number" };
+      const x = invert(y), conc = x * (Number(dilution) || 1);
+      const outside = y < yMin || y > yMax;
+      return { label: u.label, signal: y, conc, note: !isFinite(x) ? "no solution on this curve" : outside ? (y < yMin ? "below lowest standard: extrapolated" : "above highest standard: extrapolated, dilute and re-run") : "" };
+    });
+    return { model, fit, range: { yMin, yMax, xMin, xMax }, results };
+  }
+
   /* ---------------- bench math used by the assistant ---------------- */
   function solveDilution({ c1, c2, v1, v2 }) {
     const vals = { c1, c2, v1, v2 }, missing = Object.keys(vals).filter(k => vals[k] === undefined || vals[k] === null || vals[k] === "");
@@ -266,6 +401,7 @@
     evaluate, CONSTANTS, tokenize,
     detectDelimiter, parseDelimited, toNumber, looksLikeHeader, toDataset, toDelimited, dedupeNames,
     columnValues, isNumericColumn, describe, linearFit, groupMeans, autoChart,
-    solveDilution, solveMolarity
+    solveDilution, solveMolarity,
+    betaInc, tTwoSidedP, fUpperP, tCritical, welchT, pairedT, anova1, pairwiseWelchHolm, quadFit, standardCurve
   };
 })(typeof window !== "undefined" ? window : globalThis);

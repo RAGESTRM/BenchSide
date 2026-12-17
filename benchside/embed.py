@@ -7,7 +7,7 @@ would resolve against the Streamlit app, so this module:
 
 * inlines the app's own scripts (``docs/js/*.js``),
 * points heavy libraries at a CDN instead of ``docs/vendor/``,
-* drops the PWA manifest and icon links, and
+* drops the PWA manifest and icon links, swaps bundled fonts for Google Fonts, and
 * injects a boot script that marks the host as Streamlit and hands over any
   protocols scanned on the Scan page.
 """
@@ -24,6 +24,11 @@ APP_HTML = DOCS / "index.html"
 
 BOOT_MARKER = "<!--BENCHSIDE:BOOT-->"
 _PWA_BLOCK = re.compile(r"<!--BENCHSIDE:PWA-->.*?<!--/BENCHSIDE:PWA-->", re.S)
+_FONTS_BLOCK = re.compile(r"<!--BENCHSIDE:FONTS-->.*?<!--/BENCHSIDE:FONTS-->", re.S)
+GOOGLE_FONTS = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">'
+)
 _LOCAL_SCRIPT = re.compile(r'<script src="(js/[\w.-]+\.js)"></script>')
 
 # Same versions as the files in docs/vendor/.
@@ -47,6 +52,8 @@ def _template() -> str:
     if BOOT_MARKER not in html:
         raise RuntimeError(f"{APP_HTML} is missing the {BOOT_MARKER} marker")
     html = _PWA_BLOCK.sub("", html)
+    # Bundled fonts live at a relative URL, which a srcdoc iframe can't resolve: use Google Fonts instead.
+    html = _FONTS_BLOCK.sub(lambda _: GOOGLE_FONTS, html)
     return _LOCAL_SCRIPT.sub(_inline_script, html)
 
 

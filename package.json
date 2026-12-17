@@ -1,6 +1,6 @@
 {
   "name": "benchside",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Phone-first lab companion: protocol timers, AI protocol scanning, calculators, data tables and graphs, an AI assistant, colony and cell counters, plate maps.",
   "license": "MIT",
