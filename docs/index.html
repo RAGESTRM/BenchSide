@@ -22,8 +22,9 @@ body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<!--BENCHSIDE:FONTS-->
+<link rel="stylesheet" href="fonts/fonts.css">
+<!--/BENCHSIDE:FONTS-->
 <style>
 /* Layout: one-column phone app — sticky header + running-timer strip, scrolling view, fixed bottom tab bar. Agar amber accent on cool bench-grey. */
 :root{
@@ -102,7 +103,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:11px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+th{font-size:12px;font-family:var(--f-body);color:var(--muted);font-weight:600}
 td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
 .banner{background:var(--warn-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:13px}
@@ -221,7 +222,7 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.1.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.2.0";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 </head>
@@ -614,13 +615,33 @@ async function restoreBackup(file) {
     const items = Array.isArray(d && d.items) ? d.items : [];
     let n = 0;
     items.forEach(it => {
-      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset"].includes(it.kind)) return;
+      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset", "run"].includes(it.kind)) return;
       const cur = Store.items[it.id];
       if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); n++; }
     });
     Store.saveLocal(); Store.emit();
     toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
   } catch { toast("That file isn't a Benchside backup."); }
+}
+/* ---------- protocol run log ---------- */
+function activeRun(p) { const r = p.activeRun && Store.get(p.activeRun); return r && r.kind === "run" && r.status === "running" ? r : null; }
+function logRunEvent(p, ev) { const r = activeRun(p); if (!r) return; (r.events = r.events || []).push(Object.assign({ at: Date.now() }, ev)); Store.put(r, true); }
+function runsFor(pid) { return Store.list("run").filter(r => r.protocolId === pid).sort((a, b) => b.startedAt - a.startedAt); }
+const fmtWhen = t => new Date(t).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtMins = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+function runsCSV(p, runs) {
+  const rows = runs.map(r => [r.protocolTitle || p.title, new Date(r.startedAt).toISOString(), r.endedAt ? new Date(r.endedAt).toISOString() : "", r.endedAt ? Math.round((r.endedAt - r.startedAt) / 60000) : "",
+    (r.events || []).filter(e => e.type === "step" && e.done).length, (p.steps || []).length, r.notes || "", (r.events || []).map(e => `${new Date(e.at).toLocaleTimeString()} ${e.type === "step" ? `step ${e.step} ${e.done ? "done" : "undone"}` : `timer ${e.label} ${e.what}`}`).join("; ")]);
+  return BenchCore.toDelimited(["Protocol", "Started", "Ended", "Duration (min)", "Steps done", "Steps total", "Deviations and observations", "Event log"], rows);
+}
+function runSectionHTML(p) {
+  const r = activeRun(p), runs = runsFor(p.id).filter(x => x.status === "done");
+  const active = r ? `<div class="banner stack" style="gap:8px"><div class="row between"><b>Run in progress</b><span class="small">since ${esc(fmtWhen(r.startedAt))} · ${(r.events || []).filter(e => e.type === "step" && e.done).length} step events</span></div>
+      <label class="f">Deviations and observations<textarea id="runNotes" rows="2" placeholder="e.g. Spun 12 min instead of 10; lysate was viscous">${esc(r.notes || "")}</textarea></label>
+      <div class="row"><button class="btn sm primary" data-act="run-finish">Finish run</button><button class="btn sm ghost" data-act="run-discard">Discard run</button></div></div>` : "";
+  const hist = runs.length ? `<section class="card stack"><div class="row between"><h2>Run history</h2><button class="btn sm" data-act="run-csv">Save CSV</button></div>
+      ${runs.slice(0, 20).map(x => `<div class="mat" style="flex-direction:column;gap:2px"><div class="row between" style="width:100%"><b class="small">${esc(fmtWhen(x.startedAt))}</b><span class="mono small muted">${x.endedAt ? fmtMins(x.endedAt - x.startedAt) : ""}</span></div>${x.notes ? `<span class="small">${esc(x.notes)}</span>` : `<span class="small muted">No deviations noted</span>`}</div>`).join("")}</section>` : "";
+  return { active, hist };
 }
 function renderProtocol(id) {
   const p = Store.get(id);
@@ -635,7 +656,8 @@ function renderProtocol(id) {
     ${p.source === "split" ? `<div class="banner">Split from pasted text without AI. Check the step breaks and timers before you run it.</div>` : ""}
     ${p.source === "ai" ? `<div class="banner">Written by the assistant from general knowledge. Treat every value as a starting point and check it against your kit manual or a validated protocol.</div>` : ""}
     ${p.notes ? `<p class="stext muted" style="margin:0">${esc(p.notes)}</p>` : ""}
-    <div class="row"><button class="btn" data-act="edit">Edit</button><button class="btn" data-act="reset">Reset run</button><button class="btn ghost" data-act="dup">Duplicate</button><span class="grow"></span><button class="btn danger sm" data-act="del">Delete</button></div>
+    <div class="row"><button class="btn" data-act="edit">Edit</button>${activeRun(p) ? "" : `<button class="btn primary" data-act="run-start">Start run</button>`}<button class="btn" data-act="reset">Reset</button><button class="btn ghost" data-act="dup">Duplicate</button><button class="btn ghost" data-act="pin">${p.pinned ? "Unpin from assistant" : "Pin for assistant"}</button><span class="grow"></span><button class="btn danger sm" data-act="del">Delete</button></div>
+    ${runSectionHTML(p).active}
     <div id="delConfirm"></div>
     ${mats.length ? `<section class="card"><div class="row between"><h2>Materials</h2><span class="eyebrow">${mats.filter(m => m.done).length}/${mats.length} ready</span></div>
       <div style="margin-top:6px">${mats.map((m, i) => `<label class="mat ${m.done ? "done" : ""}"><input type="checkbox" data-mat="${i}" ${m.done ? "checked" : ""}><span class="grow mn">${esc(m.name)}</span><span class="mono small muted">${esc(m.amount || "")}</span></label>`).join("")}</div></section>` : ""}
@@ -646,13 +668,27 @@ function renderProtocol(id) {
           <div style="min-width:0"><div class="stext">${esc(s.text) || '<span class="muted">Empty step</span>'}</div>
           ${(s.timers || []).length ? `<div class="timers">${s.timers.map((t, j) => timerHTML(t, i, j)).join("")}</div>` : ""}</div>
         </div>`).join("")}</div></section>
+    ${runSectionHTML(p).hist}
   </div>`;
   $("#main").onclick = e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const a = b.dataset.act, si = +b.dataset.s, tj = +b.dataset.t;
     if (a === "edit") { state.editing = id; render(); }
-    else if (a === "toggle") { steps[si].done = !steps[si].done; Store.put(p); }
-    else if (a === "t-start") { startTimer(p, steps[si].timers[tj]); }
+    else if (a === "toggle") { steps[si].done = !steps[si].done; logRunEvent(p, { type: "step", step: si + 1, done: steps[si].done }); Store.put(p); }
+    else if (a === "t-start") { logRunEvent(p, { type: "timer", label: steps[si].timers[tj].label || "Timer", what: "started" }); startTimer(p, steps[si].timers[tj]); }
+    else if (a === "run-start") {
+      steps.forEach(s => { s.done = false; }); mats.forEach(m => (m.done = false));
+      const r = { id: newId(), kind: "run", protocolId: p.id, protocolTitle: p.title, startedAt: Date.now(), status: "running", events: [], notes: "" };
+      Store.put(r, true); p.activeRun = r.id; Store.put(p);
+    }
+    else if (a === "run-finish" || a === "run-discard") {
+      const r = activeRun(p);
+      if (r && a === "run-finish") { r.status = "done"; r.endedAt = Date.now(); r.notes = ($("#runNotes") || {}).value || r.notes || ""; Store.put(r, true); toast("Run saved to this protocol's history."); }
+      if (r && a === "run-discard") Store.remove(r.id);
+      p.activeRun = null; Store.put(p);
+    }
+    else if (a === "run-csv") saveFile((p.title || "protocol").replace(/[^\w.-]+/g, "_") + "-runs.csv", runsCSV(p, runsFor(p.id).filter(x => x.status === "done")), "text/csv");
+    else if (a === "pin") { p.pinned = !p.pinned; Store.put(p); toast(p.pinned ? "Pinned: the assistant will always see this protocol." : "Unpinned."); }
     else if (a === "t-pause") { const t = steps[si].timers[tj]; t.remaining = Math.max(0, t.endAt - Date.now()); t.endAt = null; t.state = "paused"; cancelTimerNotif(t); Store.put(p); }
     else if (a === "t-reset") { const t = steps[si].timers[tj]; t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); Store.put(p); }
     else if (a === "reset") { steps.forEach(s => { s.done = false; (s.timers || []).forEach(t => { t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); }); }); mats.forEach(m => (m.done = false)); Store.put(p); }
@@ -662,6 +698,7 @@ function renderProtocol(id) {
     else if (a === "del-yes") { steps.forEach(s => (s.timers || []).forEach(cancelTimerNotif)); Store.remove(p.id); location.hash = "protocols"; }
   };
   $("#main").onchange = e => { const c = e.target.closest("[data-mat]"); if (c) { mats[+c.dataset.mat].done = c.checked; Store.put(p); } };
+  $("#main").oninput = e => { if (e.target.id === "runNotes") { const r = activeRun(p); if (r) { r.notes = e.target.value; Store.put(r, true); } } };
 }
 function timerHTML(t, i, j) {
   const left = timerLeft(t);
@@ -740,6 +777,7 @@ setInterval(() => {
   if (fired.length) {
     new Set(fired.map(x => x.p)).forEach(p => Store.put(p, true));
     const x = fired[0];
+    fired.forEach(f => logRunEvent(f.p, { type: "timer", label: f.t.label || "Step " + (f.si + 1), what: "finished" }));
     alarm(`Timer done: ${x.t.label || "Step " + (x.si + 1)} · ${x.p.title}`);
     if (!isTyping()) render(); return;
   }
@@ -1300,7 +1338,8 @@ const ASSISTANT_TOOLS = [
     run: () => Store.list("protocol").slice(0, 50).map(protocolSummary) },
   { name: "get_protocol", description: "Read one saved protocol in full: notes, materials, and steps with timers (seconds).",
     parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
-    run: ({ id }) => { const p = Store.get(String(id)); if (!p || p.kind !== "protocol") throw new Error("No protocol with that id"); return { title: p.title, notes: p.notes, materials: (p.materials || []).map(m => ({ name: m.name, amount: m.amount })), steps: (p.steps || []).map((s, i) => ({ n: i + 1, text: s.text, done: !!s.done, timers: (s.timers || []).map(t => ({ label: t.label, seconds: t.seconds })) })) }; } },
+    run: ({ id }) => { const p = Store.get(String(id)); if (!p || p.kind !== "protocol") throw new Error("No protocol with that id"); return { title: p.title, notes: p.notes, materials: (p.materials || []).map(m => ({ name: m.name, amount: m.amount })), steps: (p.steps || []).map((s, i) => ({ n: i + 1, text: s.text, done: !!s.done, timers: (s.timers || []).map(t => ({ label: t.label, seconds: t.seconds })) })),
+      recent_runs: runsFor(p.id).filter(r => r.status === "done").slice(0, 5).map(r => ({ started: new Date(r.startedAt).toISOString(), minutes: r.endedAt ? Math.round((r.endedAt - r.startedAt) / 60000) : null, deviations: r.notes || "" })) }; } },
   { name: "create_protocol", description: "Save a new protocol in the app. One action per step; add timers only for explicit timed waits (seconds). The user will review it before use.",
     parameters: { type: "object", properties: { title: { type: "string" }, notes: { type: "string" }, materials: { type: "array", items: { type: "object", properties: { name: { type: "string" }, amount: { type: "string" } }, required: ["name"] } }, steps: { type: "array", items: { type: "object", properties: { text: { type: "string" }, timers: { type: "array", items: { type: "object", properties: { label: { type: "string" }, seconds: { type: "number" } }, required: ["seconds"] } } }, required: ["text"] } } }, required: ["title", "steps"] },
     run: a => { if (!Array.isArray(a.steps) || !a.steps.length) throw new Error("steps must be a non-empty list"); const p = normalizeScan(a, "assistant", "ai"); Store.put(p, true); return { id: p.id, title: p.title, steps: p.steps.length, link: "#p-" + p.id }; } },
@@ -1314,29 +1353,96 @@ const ASSISTANT_TOOLS = [
   { name: "create_table", description: "Create a new data table in the app (e.g. a plate plan, reagent list or results table). Cells are strings or numbers.",
     parameters: { type: "object", properties: { name: { type: "string" }, columns: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: {} } } }, required: ["name", "columns", "rows"] },
     run: ({ name, columns, rows }) => { if (!Array.isArray(columns) || !columns.length) throw new Error("columns must be a non-empty list"); const d = makeDataset(name, columns, Array.isArray(rows) ? rows : []); Store.put(d, true); state.dataId = d.id; return { id: d.id, name: d.name, rows: d.rows.length, link: "#data" }; } },
-  { name: "set_chart", description: "Change the chart for a table in the Data tab. type: auto | line | scatter | bar | meansd (mean ± SD by group). x and y are column names (x may be '#' for row number). Returns linear-fit results when linear_fit is true.",
-    parameters: { type: "object", properties: { id: { type: "string" }, type: { type: "string", enum: ["auto", "line", "scatter", "bar", "meansd"] }, x: { type: "string" }, y: { type: "array", items: { type: "string" } }, log_y: { type: "boolean" }, linear_fit: { type: "boolean" }, title: { type: "string" } } },
+  { name: "set_chart", description: "Set the chart for a table in the Data tab. type: auto | line | scatter | bar | meansd (bars of group mean ± error, grouped by the x column's labels). x is a column name ('#' = row number). Either y (column names, one series each) or series: groups of replicate columns, each plotted as their mean with error bars. error: sd or sem. Returns linear-fit results when linear_fit is true.",
+    parameters: { type: "object", properties: { id: { type: "string" }, type: { type: "string", enum: ["auto", "line", "scatter", "bar", "meansd"] }, x: { type: "string" }, y: { type: "array", items: { type: "string" } },
+      series: { type: "array", description: "Replicate groups, e.g. [{name:'Wild type', columns:['WT1','WT2','WT3']}]", items: { type: "object", properties: { name: { type: "string" }, columns: { type: "array", items: { type: "string" } } }, required: ["name", "columns"] } },
+      error: { type: "string", enum: ["sd", "sem"] }, x_label: { type: "string" }, y_label: { type: "string" }, log_y: { type: "boolean" }, linear_fit: { type: "boolean" }, title: { type: "string" } } },
     run: a => { const d = findDataset(a.id); if (!d) throw new Error("No tables yet");
       const col = n => { if (n === "#") return -1; const i = d.columns.indexOf(String(n)); if (i < 0) throw new Error(`No column named ${n}. Columns: ${d.columns.join(", ")}`); return i; };
       const c = Object.assign({}, d.chart || {});
-      if (a.type) c.type = a.type; if (a.x !== undefined) c.xi = col(a.x); if (Array.isArray(a.y) && a.y.length) c.yis = a.y.map(col);
+      if (a.type) c.type = a.type; if (a.x !== undefined) c.xi = col(a.x);
+      if (Array.isArray(a.series) && a.series.length) { c.series = a.series.map(s => ({ name: String(s.name || "Series"), cols: (s.columns || []).map(col), agg: "mean" })); c.yis = c.series.flatMap(s => s.cols); }
+      else if (Array.isArray(a.y) && a.y.length) { c.yis = a.y.map(col); c.series = null; c.replicates = false; }
+      if (a.error) c.err = a.error === "sem" ? "sem" : "sd";
+      if (a.x_label !== undefined) c.xLabel = String(a.x_label); if (a.y_label !== undefined) c.yLabel = String(a.y_label);
       if (a.log_y !== undefined) c.logY = !!a.log_y; if (a.linear_fit !== undefined) c.fit = !!a.linear_fit; if (a.title !== undefined) c.title = String(a.title);
       d.chart = c; Store.put(d, true); state.dataId = d.id;
-      const sp = chartSpec(d), out = { ok: true, table: d.name, type: sp.type, x: sp.xi < 0 ? "#" : d.columns[sp.xi], y: sp.yis.map(i => d.columns[i]), link: "#data" };
-      if (sp.fit && (sp.type === "line" || sp.type === "scatter")) out.fits = sp.yis.map(yi => { const f = BenchCore.linearFit(d.rows.map((r, ri) => sp.xi < 0 ? ri + 1 : BenchCore.toNumber(r[sp.xi])), d.rows.map(r => BenchCore.toNumber(r[yi]))); return f ? { y: d.columns[yi], slope: f.slope, intercept: f.intercept, r2: f.r2, n: f.n } : { y: d.columns[yi], error: "not enough points" }; });
-      return out; } }
+      const sp = chartSpec(d), out = { ok: true, table: d.name, type: sp.type, x: sp.xi < 0 ? "#" : d.columns[sp.xi], series: sp.series.map(s => ({ name: s.name, columns: s.cols.map(i => d.columns[i]) })), link: "#data" };
+      if (sp.fit && (sp.type === "line" || sp.type === "scatter")) out.fits = sp.series.map(s => { const xs = [], ys = []; d.rows.forEach((r, ri) => { const st = rowStat(r, s.cols, "sd"); const x = sp.xi < 0 ? ri + 1 : BenchCore.toNumber(r[sp.xi]); if (Number.isFinite(x) && Number.isFinite(st.y)) { xs.push(x); ys.push(st.y); } }); const f = BenchCore.linearFit(xs, ys); return f ? { series: s.name, slope: f.slope, intercept: f.intercept, r2: f.r2, n: f.n } : { series: s.name, error: "not enough points" }; });
+      return out; } },
+  { name: "run_test", description: "Run a statistical test on a table. Either columns (each column is one group; 2 columns = Welch t-test, or paired t-test if paired=true; 3+ = one-way ANOVA with Holm-corrected pairwise Welch tests) or group_column + value_column (group labels in one column). Returns test statistic, df, p, means and the post-hoc table.",
+    parameters: { type: "object", properties: { id: { type: "string" }, columns: { type: "array", items: { type: "string" } }, group_column: { type: "string" }, value_column: { type: "string" }, paired: { type: "boolean" } } },
+    run: a => { const d = findDataset(a.id); if (!d) throw new Error("No tables yet");
+      const col = n => { const i = d.columns.indexOf(String(n)); if (i < 0) throw new Error(`No column named ${n}. Columns: ${d.columns.join(", ")}`); return i; };
+      const spec = a.group_column ? { mode: "group", groupCol: col(a.group_column), valueCol: col(a.value_column) } : { mode: "cols", cols: (a.columns || []).map(col), paired: !!a.paired };
+      d.compare = spec; Store.put(d, true); state.dataId = d.id;
+      const out = compareGroups(d, spec);
+      return { test: out.r.test, statistic: out.kind === "t" ? { t: out.r.t, df: out.r.df } : { F: out.r.F, df1: out.r.df1, df2: out.r.df2, eta_squared: out.r.etaSquared }, p: out.r.p, mean_difference: out.r.diff, ci95: out.r.ci95,
+        groups: out.groups.map(g => ({ label: g.label, ...BenchCore.describe(g.values) })), posthoc_holm: out.posthoc, link: "#data" }; } },
+  { name: "standard_curve", description: "Fit a standard curve in a table (concentration column vs one or more signal columns, replicates averaged) and convert unknown signals to concentrations. model: linear or quadratic. Flags unknowns outside the standards' range.",
+    parameters: { type: "object", properties: { id: { type: "string" }, concentration_column: { type: "string" }, signal_columns: { type: "array", items: { type: "string" } }, model: { type: "string", enum: ["linear", "quadratic"] }, unknowns: { type: "array", items: { type: "object", properties: { label: { type: "string" }, signal: { type: "number" } }, required: ["signal"] } }, dilution_factor: { type: "number" } }, required: ["concentration_column", "signal_columns"] },
+    run: a => { const d = findDataset(a.id); if (!d) throw new Error("No tables yet");
+      const col = n => { const i = d.columns.indexOf(String(n)); if (i < 0) throw new Error(`No column named ${n}. Columns: ${d.columns.join(", ")}`); return i; };
+      const cv = { xCol: col(a.concentration_column), yCols: (a.signal_columns || []).map(col), model: a.model === "quadratic" ? "quadratic" : "linear", dilution: a.dilution_factor || 1,
+        unknowns: (a.unknowns || []).map((u, i) => `${u.label || "Sample " + (i + 1)}, ${u.signal}`).join("\n") };
+      d.curve = cv; Store.put(d, true); state.dataId = d.id;
+      const r = curveCalc(d, cv); return { model: r.model, fit: r.fit, standards_signal_range: [r.range.yMin, r.range.yMax], results: r.results, link: "#data" }; } }
 ];
+let nlCtl = null;
+async function describeAndPlot(ds) {
+  const text = ($("#nlText") || {}).value || "";
+  const status = m => { const el = $("#nlStatus"); if (el) el.innerHTML = m; };
+  if (!text.trim()) { status("Describe what the columns mean and what to plot first."); return; }
+  if (nlCtl) return;
+  ds.describe = text; Store.put(ds, true);
+  const preview = [ds.columns.join("\t"), ...ds.rows.slice(0, 15).map(r => r.join("\t"))].join("\n");
+  const sys = `You turn a researcher's description of a data table into a chart in the Benchside app. Today is ${new Date().toDateString()}.
+Work only through the tools. Steps:
+1. Read the description and the table preview. Map every term the user uses to exact column names.
+2. If the table is "raw" and can't be plotted as is (e.g. plate-reader layout, values spread over rows, mixed units, notes in cells), call create_table with a tidy version (one header row, one observation per row, replicate columns side by side), then plot that new table.
+3. Call set_chart once with the right type, x column, series (group replicate columns, one series per condition), error (sd unless the user asks for sem), axis labels with units, and title. Use log_y or linear_fit only if asked or clearly appropriate.
+4. If the user asks for a comparison or a test, call run_test; for unknowns against standards, call standard_curve.
+5. Reply in at most 3 short sentences: what you plotted, any assumptions you made about the columns, and anything that looked wrong in the data. Never invent values.`;
+  const user = `Description from the user:\n${text}\n\nTable id: ${ds.id}\nTable name: ${ds.name}\nColumns: ${JSON.stringify(ds.columns)}\nRows: ${ds.rows.length}\nFirst rows (tab-separated):\n${preview}`;
+  const tools = ASSISTANT_TOOLS.filter(t => ["set_chart", "create_table", "get_table", "run_test", "standard_curve", "calculate"].includes(t.name));
+  const btn = $('[data-act="nl-plot"]'); if (btn) btn.disabled = true;
+  const stop = $("#nlStop"); if (stop) { stop.hidden = false; stop.onclick = () => nlCtl && nlCtl.abort(); }
+  status("Working out the plot…");
+  nlCtl = new AbortController(); let last = "";
+  try {
+    const out = await BenchAI.runAgent({ cfg: aiSettings(), system: sys, history: [{ role: "user", content: user }], tools, signal: nlCtl.signal,
+      onEvent: ev => { if (ev.type === "tool") status(ev.error ? `${esc(ev.name)} failed: ${esc(ev.error)}` : `Ran ${esc(ev.name.replace(/_/g, " "))}…`); } });
+    last = out.text;
+  } catch (e) { last = e && e.name === "AbortError" ? "Stopped." : (e && e.message) || "Something went wrong."; }
+  finally {
+    nlCtl = null;
+    if (route() === "data") { renderData(); const el = $("#nlStatus"); if (el) el.innerHTML = mdLite(last || "Done."); }
+  }
+}
+function pinnedContext(limit = 12000) {
+  const items = Object.values(Store.items).filter(i => i && i.pinned && (i.kind === "protocol" || i.kind === "dataset"));
+  if (!items.length) return "";
+  let out = "\n\nPINNED BY THE USER (always relevant; use it without asking):";
+  for (const i of items) {
+    let block;
+    if (i.kind === "protocol") block = `\n[Protocol id=${i.id}] ${i.title}\n${(i.notes || "").slice(0, 300)}\nSteps:\n${(i.steps || []).map((s, k) => `${k + 1}. ${s.text}${(s.timers || []).length ? ` [timers: ${s.timers.map(t => `${t.label} ${t.seconds}s`).join(", ")}]` : ""}`).join("\n")}`;
+    else block = `\n[Table id=${i.id}] ${i.name} (${i.rows.length} rows)${i.describe ? `\nUser's description: ${i.describe}` : ""}\n${[i.columns.join("\t"), ...i.rows.slice(0, 25).map(r => r.join("\t"))].join("\n")}`;
+    if (out.length + block.length > limit) { out += `\n[${i.kind} ${i.title || i.name} omitted: context limit reached]`; continue; }
+    out += block;
+  }
+  return out;
+}
 function assistantSystemPrompt() {
   return `You are the assistant inside Benchside, a phone app used at the lab bench by biology and biotechnology researchers. Today is ${new Date().toDateString()}.
 How to work:
 - Use the calculate tool for every arithmetic step, and the dilution and molarity tools for those problems. Never do arithmetic in your head.
 - State units and assumptions. Give final numbers clearly, rounded sensibly for pipetting or weighing.
 - Read the user's saved protocols and tables with the tools before answering questions about them. Do not guess their contents.
-- When asked to make a protocol or a table, create it with create_protocol or create_table, then say where to find it. When asked to plot or fit data, call set_chart and report the result.
+- When asked to make a protocol or a table, create it with create_protocol or create_table, then say where to find it. When asked to plot or fit data, call set_chart (group replicate columns into series) and report the result. Use run_test for statistics and standard_curve for unknowns against standards; never compute p-values yourself.
 - For protocols written from general knowledge, say the values are typical starting points to check against a kit manual or validated source, and flag hazards (e.g. acrylamide, phenol, ethidium bromide) briefly.
 - If unsure, say so. Never invent citations, catalog numbers or kit-specific values.
 - Be brief: the user reads on a phone. Prefer short lists to long paragraphs. Plain Markdown only (bold, lists, inline code).
-Useful formulas: RCF (× g) = 1.118e-5 × rotor radius (cm) × rpm². dsDNA ng/µL = A260 × 50 × dilution (RNA 40, ssDNA 33). Hemocytometer cells/mL = mean count per large square × dilution × 1e4. CFU/mL = colonies × dilution factor ÷ volume plated (mL).`;
+Useful formulas: RCF (× g) = 1.118e-5 × rotor radius (cm) × rpm². dsDNA ng/µL = A260 × 50 × dilution (RNA 40, ssDNA 33). Hemocytometer cells/mL = mean count per large square × dilution × 1e4. CFU/mL = colonies × dilution factor ÷ volume plated (mL).${pinnedContext()}`;
 }
 
 /* ---------- Ask (chat) ---------- */
@@ -1364,6 +1470,7 @@ function renderAsk() {
   const ready = aiReady();
   $("#main").innerHTML = `<div class="stack">
     <div class="row between"><h1>Ask</h1><span class="row"><a class="btn sm" href="#settings">Settings</a>${log.length ? `<button class="btn sm" data-act="clear">New chat</button>` : ""}</span></div>
+    ${(() => { const pins = Object.values(Store.items).filter(i => i && i.pinned && (i.kind === "protocol" || i.kind === "dataset")); return pins.length ? `<div class="stack" style="gap:6px"><span class="eyebrow">Pinned for the assistant</span><div class="chips">${pins.map(i => `<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(i.title || i.name)}<button class="colx" data-unpin="${esc(i.id)}" aria-label="Unpin" style="border:0;background:transparent;padding:0 2px">×</button></span>`).join("")}</div></div>` : ""; })()}
     ${ready ? "" : `<div class="card stack"><h2>Connect an AI model</h2><p class="small muted" style="margin:0">Add an API key from Anthropic, OpenAI, OpenRouter, Groq or Google in Settings. The assistant can then do exact calculations, read your protocols and tables, draw charts, and write new protocols into the app.</p><div><a class="btn primary" href="#settings">Open Settings</a></div></div>`}
     <div class="chat" id="chat"></div>
     <form class="composer" id="composer"><textarea id="ask" rows="1" placeholder="Ask about a calculation, your data or a protocol" ${ready ? "" : "disabled"}></textarea><button class="btn primary" id="send" ${ready ? "" : "disabled"}>Send</button><button type="button" class="btn" id="stop" hidden>Stop</button></form>
@@ -1423,6 +1530,7 @@ function renderAsk() {
   $("#composer").onsubmit = e => { e.preventDefault(); send(box.value); };
   $("#main").onclick = e => {
     const q = e.target.closest("[data-q]"); if (q) { send(q.dataset.q); return; }
+    const u = e.target.closest("[data-unpin]"); if (u) { const it = Store.get(u.dataset.unpin); if (it) { it.pinned = false; Store.put(it, true); } renderAsk(); return; }
     const b = e.target.closest("[data-act]"); if (b && b.dataset.act === "clear") { setPref("chat", []); renderAsk(); }
   };
 }
@@ -1449,80 +1557,109 @@ function makeDataset(name, columns, rows) {
   };
 }
 function chartSpec(ds) {
-  const c = ds.chart || {}, auto = BenchCore.autoChart(ds);
+  const c = ds.chart || {}, auto = BenchCore.autoChart(ds), ncol = ds.columns.length;
   const idx = name => name === "#" ? -1 : ds.columns.indexOf(name);
-  let type = c.type && c.type !== "auto" ? c.type : auto.type;
-  let xi = Number.isInteger(c.xi) && c.xi < ds.columns.length ? c.xi : idx(auto.x);
-  let yis = Array.isArray(c.yis) && c.yis.length ? c.yis.filter(i => i >= 0 && i < ds.columns.length) : (auto.ys || []).map(idx).filter(i => i >= 0);
+  const okCol = i => Number.isInteger(i) && i >= 0 && i < ncol;
+  const type = c.type && c.type !== "auto" ? c.type : auto.type;
+  const xi = Number.isInteger(c.xi) && c.xi < ncol ? c.xi : idx(auto.x);
+  let yis = Array.isArray(c.yis) && c.yis.length ? c.yis.filter(okCol) : (auto.ys || []).map(idx).filter(i => i >= 0);
   if (!yis.length) yis = ds.columns.map((_, i) => i).filter(i => i !== xi && BenchCore.isNumericColumn(ds, i)).slice(0, 6);
-  return { type, xi, yis, logY: !!c.logY, fit: !!c.fit, title: c.title || "", why: c.type && c.type !== "auto" ? "" : auto.reason || "" };
+  // Series: explicit groups (set by the assistant), replicate averaging, or one series per Y column.
+  let series = Array.isArray(c.series) ? c.series.map(s => ({ name: String(s.name || "Series"), cols: (s.cols || []).filter(okCol), agg: s.agg === "none" ? "none" : "mean" })).filter(s => s.cols.length) : [];
+  if (!series.length && c.replicates && yis.length > 1) series = [{ name: c.repName || "Mean", cols: yis, agg: "mean" }];
+  if (!series.length) series = yis.map(i => ({ name: ds.columns[i], cols: [i], agg: "none" }));
+  return { type, xi, yis, series, err: c.err === "sem" ? "sem" : "sd", logY: !!c.logY, fit: !!c.fit, title: c.title || "", xLabel: c.xLabel || "", yLabel: c.yLabel || "",
+    custom: Array.isArray(c.series) && c.series.length > 0, why: c.type && c.type !== "auto" ? "" : auto.reason || "" };
 }
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 const SERIES = () => ["--g1", "--g2", "--g3", "--g4", "--g5", "--g6", "--g7", "--g8"].map(cssVar);
+// Whiskers for any dataset carrying an `errs` array (bars and points alike).
 const errorBars = {
   id: "errorBars",
   afterDatasetsDraw(chart) {
     const { ctx } = chart, y = chart.scales.y;
     chart.data.datasets.forEach((d, di) => {
-      const meta = chart.getDatasetMeta(di); if (!d.sd || meta.hidden) return;
-      ctx.save(); ctx.strokeStyle = cssVar("--ink"); ctx.lineWidth = 1.4;
-      meta.data.forEach((bar, i) => {
-        const m = d.data[i], sd = d.sd[i]; if (!isFinite(m) || !isFinite(sd) || sd === 0) return;
-        const top = y.getPixelForValue(m + sd), low = m - sd > 0 || y.type !== "logarithmic" ? y.getPixelForValue(m - sd) : bar.y;
-        const cap = Math.min(10, (bar.width || 12) / 3);
-        ctx.beginPath(); ctx.moveTo(bar.x, top); ctx.lineTo(bar.x, low);
-        ctx.moveTo(bar.x - cap, top); ctx.lineTo(bar.x + cap, top); ctx.moveTo(bar.x - cap, low); ctx.lineTo(bar.x + cap, low); ctx.stroke();
+      const meta = chart.getDatasetMeta(di); if (!d.errs || meta.hidden) return;
+      ctx.save(); ctx.strokeStyle = d.borderColor || cssVar("--ink"); ctx.lineWidth = 1.4;
+      meta.data.forEach((el, i) => {
+        const raw = d.data[i], m = raw !== null && typeof raw === "object" ? raw.y : raw, e = d.errs[i];
+        if (!isFinite(m) || !isFinite(e) || e === 0) return;
+        const top = y.getPixelForValue(m + e), low = m - e > 0 || y.type !== "logarithmic" ? y.getPixelForValue(m - e) : el.y;
+        const cap = Math.min(8, (el.width || 12) / 3);
+        ctx.beginPath(); ctx.moveTo(el.x, top); ctx.lineTo(el.x, low);
+        ctx.moveTo(el.x - cap, top); ctx.lineTo(el.x + cap, top); ctx.moveTo(el.x - cap, low); ctx.lineTo(el.x + cap, low); ctx.stroke();
       });
       ctx.restore();
     });
   }
 };
+// Mean and SD/SEM of one row across a group of replicate columns.
+function rowStat(row, cols, err) {
+  const v = cols.map(i => BenchCore.toNumber(row[i])).filter(Number.isFinite);
+  if (!v.length) return { y: NaN, e: NaN, n: 0 };
+  const d = BenchCore.describe(v);
+  return { y: d.mean, e: v.length > 1 ? (err === "sem" ? d.sem : d.sd) : NaN, n: v.length };
+}
 let chartObj = null;
 async function drawChart(ds) {
   const box = $("#chartBox"); if (!box) return;
   const spec = chartSpec(ds), cols = ds.columns, colors = SERIES();
   $("#fitText").textContent = ""; $("#chartWhy").textContent = spec.why;
   if (chartObj) { chartObj.destroy(); chartObj = null; }
-  if (spec.type === "none" || !spec.yis.length || !ds.rows.length) { box.innerHTML = `<div class="empty">Add numeric data to see a chart.</div>`; return; }
+  if (spec.type === "none" || !spec.series.length || !ds.rows.length) { box.innerHTML = `<div class="empty">Add numeric data to see a chart.</div>`; return; }
   let Chart;
   try { Chart = await loadLib("chart", "Chart"); } catch { box.innerHTML = `<div class="empty">The chart library couldn't load. Check your connection.</div>`; return; }
   box.innerHTML = `<canvas id="chartCv" role="img" aria-label="Chart of ${esc(ds.name)}"></canvas>`;
   const muted = cssVar("--muted"), line = cssVar("--line"), ink = cssVar("--ink");
   Chart.defaults.color = muted; Chart.defaults.font.family = cssVar("--f-body") || "system-ui";
-  const xName = spec.xi < 0 ? "Row" : cols[spec.xi];
-  const yName = spec.yis.length === 1 ? cols[spec.yis[0]] : "";
-  const num = v => BenchCore.toNumber(v);
-  let config, fits = [];
+  const xName = spec.xLabel || (spec.xi < 0 ? "Row" : cols[spec.xi]);
+  const yName = spec.yLabel || (spec.series.length === 1 ? spec.series[0].name : "");
+  const anyAgg = spec.series.some(s => s.agg === "mean" && s.cols.length > 1);
+  const errLabel = spec.err === "sem" ? "SEM" : "SD";
+  let config, notes = [];
   if (spec.type === "line" || spec.type === "scatter") {
-    const datasets = spec.yis.map((yi, k) => {
-      let pts = ds.rows.map((r, ri) => ({ x: spec.xi < 0 ? ri + 1 : num(r[spec.xi]), y: num(r[yi]) })).filter(p => isFinite(p.x) && isFinite(p.y));
+    const datasets = spec.series.map((s, k) => {
+      let pts = ds.rows.map((r, ri) => { const st = rowStat(r, s.cols, spec.err); return { x: spec.xi < 0 ? ri + 1 : BenchCore.toNumber(r[spec.xi]), y: st.y, e: st.e, n: st.n }; }).filter(p => isFinite(p.x) && isFinite(p.y));
       if (spec.type === "line") pts.sort((a, b) => a.x - b.x);
-      return { label: cols[yi], data: pts, showLine: spec.type === "line", borderColor: colors[k % 8], backgroundColor: colors[k % 8], pointRadius: 3.5, pointHoverRadius: 5, borderWidth: 2, tension: 0 };
+      return { label: s.name, data: pts.map(p => ({ x: p.x, y: p.y })), errs: s.cols.length > 1 ? pts.map(p => p.e) : null, ns: pts.map(p => p.n), showLine: spec.type === "line", borderColor: colors[k % 8], backgroundColor: colors[k % 8], pointRadius: 3.5, pointHoverRadius: 5, borderWidth: 2, tension: 0 };
     });
     if (spec.fit) datasets.slice().forEach((d, k) => {
       const f = BenchCore.linearFit(d.data.map(p => p.x), d.data.map(p => p.y)); if (!f) return;
       const xs = d.data.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
       datasets.push({ label: d.label + " fit", data: [{ x: x0, y: f.slope * x0 + f.intercept }, { x: x1, y: f.slope * x1 + f.intercept }], showLine: true, borderDash: [6, 4], pointRadius: 0, borderColor: colors[k % 8], borderWidth: 1.5 });
-      fits.push(`${d.label}: y = ${fmt(f.slope, 5)}·x ${f.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(f.intercept), 5)} · R² = ${f.r2.toFixed(4)} · n = ${f.n}`);
+      notes.push(`${d.label}: y = ${fmt(f.slope, 5)}·x ${f.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(f.intercept), 5)} · R² = ${f.r2.toFixed(4)} · n = ${f.n}`);
     });
-    config = { type: "scatter", data: { datasets }, options: { scales: { x: { type: "linear", title: { display: true, text: xName }, grid: { color: line } } } } };
+    if (anyAgg) notes.push(`Points show the mean of each replicate group; whiskers show ± 1 ${errLabel}.`);
+    config = { type: "scatter", data: { datasets }, options: { scales: { x: { type: "linear", title: { display: true, text: xName }, grid: { color: line } } } }, plugins: [errorBars] };
   } else if (spec.type === "meansd") {
-    const groups = spec.yis.map(yi => BenchCore.groupMeans(ds, cols[spec.xi < 0 ? 0 : spec.xi], cols[yi]));
-    const labels = groups[0] ? groups[0].map(g => g.label) : [];
-    config = { type: "bar", data: { labels, datasets: groups.map((g, k) => {
-      const byLabel = Object.fromEntries(g.map(x => [x.label, x]));
-      return { label: cols[spec.yis[k]], data: labels.map(l => byLabel[l] ? byLabel[l].mean : NaN), sd: labels.map(l => byLabel[l] ? byLabel[l].sd : NaN), ns: labels.map(l => byLabel[l] ? byLabel[l].n : 0), backgroundColor: colors[k % 8] + "CC", borderColor: colors[k % 8], borderWidth: 1 };
-    }) }, options: { scales: { x: { title: { display: true, text: xName }, grid: { display: false } } }, plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} ± ${fmt(c.dataset.sd[c.dataIndex])} (n = ${c.dataset.ns[c.dataIndex]})` } } } }, plugins: [errorBars] };
-    fits.push("Bars show the mean; whiskers show ± 1 SD (sample SD, n − 1).");
+    const gx = spec.xi < 0 ? 0 : spec.xi, labels = [];
+    const groups = spec.series.map(s => {
+      const m = new Map();
+      ds.rows.forEach(r => { const k = String(r[gx] ?? "").trim(); if (!k) return; if (!m.has(k)) { m.set(k, []); if (!labels.includes(k)) labels.push(k); } s.cols.forEach(ci => { const v = BenchCore.toNumber(r[ci]); if (Number.isFinite(v)) m.get(k).push(v); }); });
+      return m;
+    });
+    config = { type: "bar", data: { labels, datasets: groups.map((m, k) => {
+      const st = labels.map(l => BenchCore.describe(m.get(l) || []));
+      return { label: spec.series[k].name, data: st.map(d => d.n ? d.mean : NaN), errs: st.map(d => spec.err === "sem" ? d.sem : d.sd), ns: st.map(d => d.n || 0), backgroundColor: colors[k % 8] + "CC", borderColor: colors[k % 8], borderWidth: 1 };
+    }) }, options: { scales: { x: { title: { display: true, text: xName }, grid: { display: false } } } }, plugins: [errorBars] };
+    notes.push(`Bars show the group mean; whiskers show ± 1 ${errLabel}${spec.err === "sd" ? " (sample SD, n − 1)" : ""}.`);
   } else {
     const labels = ds.rows.map((r, ri) => spec.xi < 0 ? String(ri + 1) : String(r[spec.xi] ?? ""));
-    config = { type: "bar", data: { labels, datasets: spec.yis.map((yi, k) => ({ label: cols[yi], data: ds.rows.map(r => num(r[yi])), backgroundColor: colors[k % 8] + "CC", borderColor: colors[k % 8], borderWidth: 1 })) }, options: { scales: { x: { title: { display: true, text: xName }, grid: { display: false } } } } };
+    config = { type: "bar", data: { labels, datasets: spec.series.map((s, k) => {
+      const st = ds.rows.map(r => rowStat(r, s.cols, spec.err));
+      return { label: s.name, data: st.map(x => x.y), errs: s.cols.length > 1 ? st.map(x => x.e) : null, ns: st.map(x => x.n), backgroundColor: colors[k % 8] + "CC", borderColor: colors[k % 8], borderWidth: 1 };
+    }) }, options: { scales: { x: { title: { display: true, text: xName }, grid: { display: false } } } }, plugins: [errorBars] };
+    if (anyAgg) notes.push(`Bars show the mean of each replicate group; whiskers show ± 1 ${errLabel}.`);
   }
   config.options = Object.assign(config.options, { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", intersect: false } });
   config.options.scales.y = { type: spec.logY ? "logarithmic" : "linear", title: { display: !!yName, text: yName }, grid: { color: line }, beginAtZero: config.type === "bar" && !spec.logY };
-  config.options.plugins = Object.assign({ legend: { display: spec.yis.length > 1 || spec.fit, labels: { boxWidth: 12, color: ink } }, title: { display: !!spec.title, text: spec.title, color: ink, font: { size: 15, weight: "600" } } }, config.options.plugins || {});
+  config.options.plugins = {
+    legend: { display: spec.series.length > 1 || spec.fit, labels: { boxWidth: 12, color: ink } },
+    title: { display: !!spec.title, text: spec.title, color: ink, font: { size: 15, weight: "600" } },
+    tooltip: { callbacks: { label: c => { const d = c.dataset, e = d.errs && d.errs[c.dataIndex], n = d.ns && d.ns[c.dataIndex]; const v = c.parsed.y; return `${d.label}: ${fmt(v)}${isFinite(e) ? ` ± ${fmt(e)} ${errLabel}` : ""}${n > 1 ? ` (n = ${n})` : ""}`; } } }
+  };
   try { chartObj = new Chart($("#chartCv"), config); } catch (e) { box.innerHTML = `<div class="empty">This chart type doesn't fit the selected columns. Try another type.</div>`; return; }
-  $("#fitText").innerHTML = fits.map(esc).join("<br>");
+  $("#fitText").innerHTML = notes.map(esc).join("<br>");
 }
 function statsHTML(ds) {
   const rows = ds.columns.map((c, i) => [c, i]).filter(([, i]) => BenchCore.isNumericColumn(ds, i)).map(([c, i]) => [c, BenchCore.describe(BenchCore.columnValues(ds, i))]);
@@ -1535,6 +1672,61 @@ function gridHTML(ds) {
   return `<table class="grid"><thead><tr><th class="rn">#</th>${ds.columns.map((c, j) => `<th><div class="row" style="flex-wrap:nowrap;gap:0"><input id="h-${ds.id}-${j}" data-h="${j}" value="${esc(c)}" aria-label="Column ${j + 1} name"><button class="colx" data-delcol="${j}" aria-label="Delete column ${esc(c)}">×</button></div></th>`).join("")}</tr></thead>
     <tbody>${shown.map((r, i) => `<tr><td class="rn"><button data-delrow="${i}" aria-label="Delete row ${i + 1}">${i + 1}</button></td>${ds.columns.map((_, j) => `<td><input id="c-${ds.id}-${i}-${j}" data-r="${i}" data-c="${j}" value="${esc(r[j] ?? "")}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
+/* ---------- data: statistics and standard curves ---------- */
+const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "< 0.0001" : p.toPrecision(3);
+// Build groups for a test. spec: {mode:"cols", cols:[i...], paired} or {mode:"group", groupCol, valueCol}
+function buildGroups(ds, spec) {
+  if (spec.mode === "group") {
+    const gi = spec.groupCol, vi = spec.valueCol, m = new Map();
+    if (!(gi >= 0 && vi >= 0)) throw new Error("Choose a group column and a value column");
+    ds.rows.forEach(r => { const k = String(r[gi] ?? "").trim(), v = BenchCore.toNumber(r[vi]); if (!k || !Number.isFinite(v)) return; if (!m.has(k)) m.set(k, []); m.get(k).push(v); });
+    return [...m.entries()].map(([label, values]) => ({ label, values }));
+  }
+  return (spec.cols || []).map(i => ({ label: ds.columns[i], values: BenchCore.columnValues(ds, i).filter(Number.isFinite), raw: BenchCore.columnValues(ds, i) }));
+}
+function compareGroups(ds, spec) {
+  const groups = buildGroups(ds, spec);
+  if (groups.length < 2) throw new Error("Pick at least two groups to compare");
+  if (groups.length === 2) {
+    const r = spec.paired && spec.mode !== "group" ? BenchCore.pairedT(groups[0].raw, groups[1].raw) : BenchCore.welchT(groups[0].values, groups[1].values);
+    return { kind: "t", groups, r };
+  }
+  return { kind: "anova", groups, r: BenchCore.anova1(groups), posthoc: BenchCore.pairwiseWelchHolm(groups) };
+}
+function compareHTML(out) {
+  const { groups, r } = out;
+  const gtable = `<div class="tablewrap"><table><thead><tr><th>Group</th><th class="n">n</th><th class="n">Mean</th><th class="n">SD</th></tr></thead><tbody>${groups.map(g => { const d = BenchCore.describe(g.values); return `<tr><td>${esc(g.label)}</td><td class="n">${d.n}</td><td class="n">${fmt(d.mean)}</td><td class="n">${fmt(d.sd)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const sig = r.p < 0.05 ? "<b>Statistically significant</b> at α = 0.05." : "<b>Not statistically significant</b> at α = 0.05.";
+  const small = groups.some(g => g.values.length < 5) ? " Some groups have fewer than 5 values, so treat the p-value with caution." : "";
+  let head;
+  if (out.kind === "t") head = `<p style="margin:0"><b>${r.test}</b>: t(${fmt(r.df, 3)}) = ${fmt(r.t, 4)}, p = ${fmtP(r.p)}. Mean difference ${fmt(r.diff)} (95% CI ${fmt(r.ci95[0])} to ${fmt(r.ci95[1])}). ${sig}</p>`;
+  else head = `<p style="margin:0"><b>One-way ANOVA</b>: F(${r.df1}, ${r.df2}) = ${fmt(r.F, 4)}, p = ${fmtP(r.p)}, η² = ${fmt(r.etaSquared, 3)}. ${sig}</p>
+    <div class="tablewrap"><table><thead><tr><th>Pair</th><th class="n">Diff</th><th class="n">p (Holm)</th></tr></thead><tbody>${out.posthoc.map(x => `<tr><td>${esc(x.a)} vs ${esc(x.b)}</td><td class="n">${fmt(x.diff)}</td><td class="n">${fmtP(x.pHolm)}${x.pHolm < 0.05 ? " *" : ""}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted" style="margin:0">Post-hoc: pairwise Welch t-tests with Holm correction. * = p &lt; 0.05.</p>`;
+  return `${head}${gtable}<p class="note">Assumes independent samples${out.kind === "t" && r.test.startsWith("Paired") ? " (pairs matched by row)" : ""} and roughly normal data. Welch's test does not assume equal variances.${small}</p>`;
+}
+function parseUnknowns(text) {
+  return String(text || "").split(/\n/).map(l => l.trim()).filter(Boolean).map((l, i) => {
+    const parts = l.split(/[\t,;]+|\s{2,}/).map(s => s.trim()).filter(Boolean);
+    return parts.length >= 2 ? { label: parts[0], signal: parts[parts.length - 1] } : { label: `Sample ${i + 1}`, signal: parts[0] };
+  });
+}
+function curveCalc(ds, cv) {
+  const xi = cv.xCol, ycols = (cv.yCols || []).filter(i => i >= 0 && i < ds.columns.length);
+  if (!(xi >= 0) || !ycols.length) throw new Error("Choose the concentration column and at least one signal column");
+  const xs = [], ys = [];
+  ds.rows.forEach(r => { const x = BenchCore.toNumber(r[xi]), st = rowStat(r, ycols, "sd"); if (Number.isFinite(x) && Number.isFinite(st.y)) { xs.push(x); ys.push(st.y); } });
+  return BenchCore.standardCurve(xs, ys, parseUnknowns(cv.unknowns), cv.model || "linear", Number(cv.dilution) || 1);
+}
+function curveHTML(res, ds, cv) {
+  const f = res.fit, unit = ds.columns[cv.xCol];
+  const eq = res.model === "quadratic" ? `y = ${fmt(f.a, 5)} + ${fmt(f.b, 5)}·x + ${fmt(f.c, 5)}·x²` : `y = ${fmt(f.slope, 5)}·x ${f.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(f.intercept), 5)}`;
+  return `<p class="fit" style="margin:0">${esc(eq)} · R² = ${f.r2.toFixed(4)} · standards span signal ${fmt(res.range.yMin)}–${fmt(res.range.yMax)}</p>
+    ${f.r2 < 0.98 ? `<div class="banner">R² is below 0.98. Check for an outlier standard${res.model === "linear" ? ", or try the quadratic model if the curve bends (common for Bradford)" : ""}.</div>` : ""}
+    ${res.results.length ? `<div class="tablewrap"><table><thead><tr><th>Sample</th><th class="n">Signal</th><th class="n">${esc(unit)}${Number(cv.dilution) > 1 ? ` × ${esc(cv.dilution)}` : ""}</th><th>Note</th></tr></thead><tbody>${res.results.map(r => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.signal)}</td><td class="n">${fmt(r.conc)}</td><td class="small" style="color:${r.note ? "var(--dead)" : "inherit"}">${esc(r.note)}</td></tr>`).join("")}</tbody></table></div>
+    <div><button class="btn sm" data-act="curve-copy">Copy results</button></div>` : `<p class="small muted" style="margin:0">Add unknown signals above to read their concentrations.</p>`}`;
+}
+
 function renderData() {
   const list = Store.list("dataset");
   if (!state.dataId || !Store.get(state.dataId)) state.dataId = list[0] ? list[0].id : null;
@@ -1556,22 +1748,46 @@ function renderData() {
       <input id="dsName" value="${esc(ds.name)}" aria-label="Table name" style="font-family:var(--f-display);font-weight:600;font-size:18px;border:0;padding:0;background:transparent">
       ${ds.example ? `<div class="banner">Example data so you can see how charts and stats work. Load or paste your own data above.</div>` : ""}
       ${ds.clipped ? `<div class="banner">This file was larger than ${MAX_ROWS} rows or ${MAX_COLS} columns, so only the first part was kept.</div>` : ""}
+      <div class="stack" style="gap:6px">
+        <label class="f">Describe your data and the plot you want<textarea id="nlText" rows="3" placeholder="Column A is time in hours. B–D are OD600 replicates of wild type, E–G of the mutant. Plot mean ± SD growth curves with a log y-axis.">${esc(ds.describe || "")}</textarea></label>
+        <div class="row"><button class="btn sm primary" data-act="nl-plot" ${aiReady() ? "" : "disabled"}>Plot with AI</button><button class="btn sm" id="nlStop" hidden>Stop</button><span class="small muted grow" id="nlStatus">${aiReady() ? "The assistant can group replicate columns, label axes, reshape raw tables and pick the chart." : `Needs an AI key in <a href="#settings">Settings</a>.`}</span></div>
+      </div>
       <div class="chartbox" id="chartBox"></div>
       <p class="small muted" id="chartWhy" style="margin:0"></p>
       <div class="fit" id="fitText"></div>
       <div class="grid2"><label class="f">Chart<select id="ch-type">${CHART_TYPES.map(([v, l]) => `<option value="${v}" ${((ds.chart || {}).type || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="f">X axis<select id="ch-x"><option value="-1">Row number</option>${ds.columns.map((c, i) => `<option value="${i}" ${chartSpec(ds).xi === i ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
-      <div class="stack" style="gap:6px"><span class="eyebrow">Y series · tap to show or hide</span><div class="chips" id="ch-ys">${ds.columns.map((c, i) => i === chartSpec(ds).xi ? "" : `<button class="ychip" data-y="${i}" aria-pressed="${chartSpec(ds).yis.includes(i)}"><span class="dot" style="background:${GCOL[chartSpec(ds).yis.indexOf(i) >= 0 ? chartSpec(ds).yis.indexOf(i) % 8 : 7]}"></span>${esc(c)}</button>`).join("")}</div></div>
+      ${chartSpec(ds).custom ? `<div class="banner row between"><span>Series set by the assistant: ${chartSpec(ds).series.map(x => `<b>${esc(x.name)}</b> (${x.cols.length} column${x.cols.length > 1 ? "s" : ""})`).join(", ")}</span><button class="btn sm" data-act="reset-series">Reset</button></div>`
+        : `<div class="stack" style="gap:6px"><span class="eyebrow">Y series · tap to show or hide</span><div class="chips" id="ch-ys">${ds.columns.map((c, i) => i === chartSpec(ds).xi ? "" : `<button class="ychip" data-y="${i}" aria-pressed="${chartSpec(ds).yis.includes(i)}"><span class="dot" style="background:${GCOL[chartSpec(ds).yis.indexOf(i) >= 0 ? chartSpec(ds).yis.indexOf(i) % 8 : 7]}"></span>${esc(c)}</button>`).join("")}</div>
+          ${chartSpec(ds).yis.length > 1 ? `<label class="row small"><input type="checkbox" id="ch-rep" ${(ds.chart || {}).replicates ? "checked" : ""}> Selected columns are replicates: plot their mean with error bars</label>` : ""}</div>`}
       <label class="f">Chart title<input id="ch-title" value="${esc((ds.chart || {}).title || "")}" placeholder="Optional"></label>
-      <div class="row"><label class="row small"><input type="checkbox" id="ch-log" ${(ds.chart || {}).logY ? "checked" : ""}> Log Y axis</label><label class="row small"><input type="checkbox" id="ch-fit" ${(ds.chart || {}).fit ? "checked" : ""}> Linear fit (R²)</label><span class="grow"></span><button class="btn sm" data-act="png">Save image</button></div>
+      <div class="grid2"><label class="f">X axis label<input id="ch-xl" value="${esc((ds.chart || {}).xLabel || "")}" placeholder="e.g. Time (h)"></label><label class="f">Y axis label<input id="ch-yl" value="${esc((ds.chart || {}).yLabel || "")}" placeholder="e.g. OD600"></label></div>
+      <div class="row"><label class="row small"><input type="checkbox" id="ch-log" ${(ds.chart || {}).logY ? "checked" : ""}> Log Y axis</label><label class="row small"><input type="checkbox" id="ch-fit" ${(ds.chart || {}).fit ? "checked" : ""}> Linear fit (R²)</label><label class="row small">Error bars <select id="ch-err" style="width:auto;padding:4px 6px"><option value="sd" ${(ds.chart || {}).err !== "sem" ? "selected" : ""}>SD</option><option value="sem" ${(ds.chart || {}).err === "sem" ? "selected" : ""}>SEM</option></select></label><span class="grow"></span><button class="btn sm" data-act="png">Save image</button></div>
     </section>
     <section class="card stack"><h2>Summary</h2><div id="statsBox">${statsHTML(ds)}</div></section>
+    <section class="card stack"><h2>Compare groups</h2>
+      <div class="grid2"><label class="f">Groups are<select id="cmp-mode"><option value="cols" ${(ds.compare || {}).mode !== "group" ? "selected" : ""}>Separate columns</option><option value="group" ${(ds.compare || {}).mode === "group" ? "selected" : ""}>Labels in one column</option></select></label><span></span></div>
+      ${(ds.compare || {}).mode === "group"
+        ? `<div class="grid2"><label class="f">Group column<select id="cmp-g"><option value="-1">Choose…</option>${ds.columns.map((c, i) => `<option value="${i}" ${(ds.compare || {}).groupCol === i ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label><label class="f">Value column<select id="cmp-v"><option value="-1">Choose…</option>${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<option value="${i}" ${(ds.compare || {}).valueCol === i ? "selected" : ""}>${esc(c)}</option>` : "").join("")}</select></label></div>`
+        : `<div class="chips">${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<button class="ychip" data-cmpcol="${i}" aria-pressed="${((ds.compare || {}).cols || []).includes(i)}">${esc(c)}</button>` : "").join("")}</div>
+           ${((ds.compare || {}).cols || []).length === 2 ? `<label class="row small"><input type="checkbox" id="cmp-paired" ${(ds.compare || {}).paired ? "checked" : ""}> Paired (same subjects or wells in each row)</label>` : ""}`}
+      <div><button class="btn sm primary" data-act="cmp-run">Run test</button> <span class="small muted">2 groups: t-test. 3 or more: one-way ANOVA with post-hoc.</span></div>
+      <div id="cmpOut" class="stack" style="gap:8px"></div>
+    </section>
+    <section class="card stack"><h2>Standard curve</h2>
+      <p class="small muted" style="margin:0">Fit known standards, then read unknown samples' concentrations off the curve (Bradford, BCA, Lowry, DNA standards…).</p>
+      <div class="grid2"><label class="f">Concentration column<select id="cv-x"><option value="-1">Choose…</option>${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<option value="${i}" ${(ds.curve || {}).xCol === i ? "selected" : ""}>${esc(c)}</option>` : "").join("")}</select></label>
+        <label class="f">Model<select id="cv-model"><option value="linear">Linear</option><option value="quadratic" ${(ds.curve || {}).model === "quadratic" ? "selected" : ""}>Quadratic</option></select></label></div>
+      <div class="stack" style="gap:6px"><span class="eyebrow">Signal columns · replicates are averaged</span><div class="chips">${ds.columns.map((c, i) => i !== (ds.curve || {}).xCol && BenchCore.isNumericColumn(ds, i) ? `<button class="ychip" data-cvy="${i}" aria-pressed="${((ds.curve || {}).yCols || []).includes(i)}">${esc(c)}</button>` : "").join("")}</div></div>
+      <div class="grid2"><label class="f">Unknowns: one per line, “name, signal”<textarea id="cv-unk" rows="4" placeholder="Lysate A, 0.231&#10;Lysate B, 0.415">${esc((ds.curve || {}).unknowns || "")}</textarea></label><label class="f">Sample dilution factor<input type="number" id="cv-dil" value="${esc((ds.curve || {}).dilution || 1)}"></label></div>
+      <div id="cvOut" class="stack" style="gap:8px"></div>
+    </section>
     <section class="card stack">
       <div class="row between"><h2>Table</h2><span class="eyebrow">${ds.rows.length} rows × ${ds.columns.length} columns</span></div>
       ${ds.rows.length > GRID_ROWS ? `<p class="small muted" style="margin:0">Showing the first ${GRID_ROWS} rows for editing. Charts and stats use all ${ds.rows.length}.</p>` : ""}
       <div class="grid-wrap" id="gridBox">${gridHTML(ds)}</div>
       <div class="row"><button class="btn sm" data-act="add-row">+ Row</button><button class="btn sm" data-act="add-col" ${ds.columns.length >= MAX_COLS ? "disabled" : ""}>+ Column</button><span class="grow"></span><button class="btn sm" data-act="copy">Copy for Excel</button><button class="btn sm" data-act="csv">Save CSV</button></div>
-      <div id="dsDel"><button class="btn sm danger" data-act="del">Delete table</button></div>
+      <div class="row"><button class="btn sm ghost" data-act="ds-pin">${ds.pinned ? "Unpin from assistant" : "Pin for assistant"}</button><span class="grow"></span><span id="dsDel"><button class="btn sm danger" data-act="del">Delete table</button></span></div>
     </section>` : `<div class="card empty">No tables yet. Load a file, paste cells, start a blank table, or load the example data.</div>`}
   </div>`;
   const main = $("#main");
@@ -1603,7 +1819,18 @@ function renderData() {
       const c = ds.chart || {}; ds.chart = { type: c.type, logY: c.logY, fit: c.fit, title: c.title };
       Store.put(ds, true); renderData(); return;
     }
+    if (b.dataset.cmpcol !== undefined) { const c = Object.assign({ mode: "cols", cols: [] }, ds.compare); const i = +b.dataset.cmpcol; c.cols = c.cols.includes(i) ? c.cols.filter(x => x !== i) : c.cols.concat(i); ds.compare = c; Store.put(ds, true); renderData(); return; }
+    if (b.dataset.cvy !== undefined) { const c = Object.assign({ yCols: [] }, ds.curve); const i = +b.dataset.cvy; c.yCols = c.yCols.includes(i) ? c.yCols.filter(x => x !== i) : c.yCols.concat(i); ds.curve = c; Store.put(ds, true); renderData(); return; }
     const a = b.dataset.act;
+    if (a === "reset-series") { setChart({ series: null }); renderData(); return; }
+    if (a === "ds-pin") { ds.pinned = !ds.pinned; Store.put(ds, true); renderData(); toast(ds.pinned ? "Pinned: the assistant will always see this table." : "Unpinned."); return; }
+    if (a === "cmp-run") {
+      try { $("#cmpOut").innerHTML = compareHTML(compareGroups(ds, Object.assign({ mode: "cols", cols: [] }, ds.compare))); }
+      catch (err) { $("#cmpOut").innerHTML = `<p class="small" style="color:var(--dead);margin:0">${esc(err.message)}</p>`; }
+      return;
+    }
+    if (a === "curve-copy") { try { const r = curveCalc(ds, ds.curve || {}); copyText(["Sample\tSignal\tConcentration\tNote", ...r.results.map(x => [x.label, x.signal, x.conc, x.note].join("\t"))].join("\n"), b); } catch {} return; }
+    if (a === "nl-plot") { describeAndPlot(ds); return; }
     if (a === "toggle-import") { state.dataImport = !state.dataImport; renderData(); }
     else if (a === "blank") open(makeDataset("New table", ["Sample", "Value"], Array.from({ length: 5 }, () => ["", ""])));
     else if (a === "example") open(exampleDataset());
@@ -1628,6 +1855,10 @@ function renderData() {
     else if (el.dataset.h !== undefined) { ds.columns[+el.dataset.h] = el.value; Store.put(ds, true); refresh(); }
     else if (el.id === "dsName") { ds.name = el.value; Store.put(ds, true); }
     else if (el.id === "ch-title") { setChart({ title: el.value }); refresh(); }
+    else if (el.id === "ch-xl") { setChart({ xLabel: el.value }); refresh(); }
+    else if (el.id === "ch-yl") { setChart({ yLabel: el.value }); refresh(); }
+    else if (el.id === "nlText") { ds.describe = el.value; Store.put(ds, true); }
+    else if (el.id === "cv-unk" || el.id === "cv-dil") { ds.curve = Object.assign({}, ds.curve, el.id === "cv-unk" ? { unknowns: el.value } : { dilution: el.value }); Store.put(ds, true); clearTimeout(curveTimer); curveTimer = setTimeout(drawCurve, 300); }
   };
   main.onchange = async e => {
     const el = e.target;
@@ -1650,8 +1881,21 @@ function renderData() {
     else if (el.id === "ch-x") { const sp = chartSpec(ds), xi = +el.value; setChart({ xi, yis: sp.yis.filter(i => i !== xi) }); renderData(); }
     else if (el.id === "ch-log") { setChart({ logY: el.checked }); refresh(); }
     else if (el.id === "ch-fit") { setChart({ fit: el.checked }); refresh(); }
+    else if (el.id === "ch-rep") { setChart({ replicates: el.checked }); refresh(); }
+    else if (el.id === "ch-err") { setChart({ err: el.value }); refresh(); }
+    else if (el.id === "cmp-mode") { ds.compare = Object.assign({}, ds.compare, { mode: el.value }); Store.put(ds, true); renderData(); }
+    else if (el.id === "cmp-g" || el.id === "cmp-v") { ds.compare = Object.assign({}, ds.compare, el.id === "cmp-g" ? { groupCol: +el.value } : { valueCol: +el.value }); Store.put(ds, true); }
+    else if (el.id === "cmp-paired") { ds.compare = Object.assign({}, ds.compare, { paired: el.checked }); Store.put(ds, true); }
+    else if (el.id === "cv-x" || el.id === "cv-model") { ds.curve = Object.assign({}, ds.curve, el.id === "cv-x" ? { xCol: +el.value, yCols: ((ds.curve || {}).yCols || []).filter(i => i !== +el.value) } : { model: el.value }); Store.put(ds, true); renderData(); }
   };
-  if (ds) drawChart(ds);
+  let curveTimer = null;
+  function drawCurve() {
+    const out = $("#cvOut"); if (!out || !ds) return;
+    const cv = ds.curve || {};
+    if (!(cv.xCol >= 0) || !(cv.yCols || []).length) { out.innerHTML = ""; return; }
+    try { out.innerHTML = curveHTML(curveCalc(ds, cv), ds, cv); } catch (err) { out.innerHTML = `<p class="small" style="color:var(--dead);margin:0">${esc(err.message)}</p>`; }
+  }
+  if (ds) { drawChart(ds); drawCurve(); }
 }
 
 /* ---------- tools hub ---------- */

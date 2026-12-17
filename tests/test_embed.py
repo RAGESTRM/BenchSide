@@ -41,3 +41,10 @@ def test_versions_agree():
     from benchside import __version__
 
     assert f'window.BENCHSIDE_VERSION = "{__version__}"' in APP_HTML.read_text(encoding="utf-8")
+
+
+def test_fonts_swapped_for_google_in_streamlit():
+    html = build_app_html()
+    assert "fonts/fonts.css" not in html
+    assert "fonts.googleapis.com/css2" in html
+    assert 'href="fonts/fonts.css"' in APP_HTML.read_text(encoding="utf-8")

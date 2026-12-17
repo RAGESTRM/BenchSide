@@ -19,8 +19,12 @@
 | **Protocols** | Steps, materials checklist, several named timers per step, a running-timer strip that follows you across tabs, duplicate/reset, an example miniprep. |
 | **Import** | Scan a PDF or photo with AI into steps, materials and timers. Or paste text and split it into steps offline: numbered lines become steps, and “5 min” becomes a timer. |
 | **Calculate** | Scientific calculator (DEG/RAD, ln/log, powers, factorial, `Ans`, history, lab constants Nₐ, R, F, k_B, h, c). Also C₁V₁, serial dilutions, molarity, buffer builder (PBS, TAE, LB presets), PCR/qPCR master mix, rpm ↔ × g, A260 → ng/µL, unit conversion. |
-| **Data** | Upload CSV/TSV/Excel or paste cells from Excel or Sheets. The app picks a first chart from the data (line, scatter, bar, or mean ± SD for repeated groups). You can change the chart, add a linear fit with equation and R², use a log axis, and save it as PNG. You also get an editable table, summary stats (n, mean, SD, SEM, CV%, min, max) and CSV/Excel export. |
-| **Ask** | Chat with an AI model using your own API key. It uses tools for exact arithmetic, dilution and molarity, reading your protocols and tables, creating protocols and tables, and redrawing charts. |
+| **Data** | Upload CSV/TSV/Excel or paste cells from Excel or Sheets. The app picks a first chart (line, scatter, bar, or mean ± SD for repeated groups), and you can change the type, axis labels, log scale, error bars (SD or SEM) and linear fit. Replicate columns can be averaged into one series. You also get an editable table, summary stats and CSV/Excel/PNG export. |
+| **Describe & plot** | Describe the table in plain words ("A is time in h, B–D are OD600 triplicates of WT…") and the assistant groups replicates, labels axes, reshapes raw tables if needed, and draws the chart. |
+| **Statistics** | Welch or paired t-test, and one-way ANOVA with Holm-corrected pairwise post-hoc tests, with exact p-values (checked against SciPy). |
+| **Standard curves** | Linear or quadratic fit of standards (Bradford, BCA, DNA…). Reads unknowns back to concentration with a dilution factor, and flags values outside the standards' range. |
+| **Run log** | Start a run of a protocol; step and timer events are timestamped, and deviations are recorded. Run history per protocol, exportable as CSV. |
+| **Ask** | Chat with an AI model using your own API key. It uses tools for exact arithmetic, dilution and molarity, statistics, standard curves, reading your protocols and tables, creating protocols and tables, and redrawing charts. **Pin** a protocol or table so the assistant always has it in context. |
 | **Tools** | Colony counter (photo auto-count, tap to correct, CFU/mL), hemocytometer cell counter (viability, seeding), 6–384-well plate maps. |
 | **Backup** | Export/restore everything as one JSON file. |
 
@@ -33,7 +37,7 @@ All three use the **same app files in [`docs/`](docs/)**.
 | | Streamlit | GitHub Pages | Android APK |
 |---|---|---|---|
 | Install | Open a URL | Open a URL, then “Add to Home screen” | Install the `.apk` |
-| Works offline | No | Partly (after first load) | **Yes** (except AI and Excel import) |
+| Works offline | No | Partly (after first load) | **Yes**, fonts included (except AI and Excel import) |
 | Timer alerts with phone locked | No | No | **Yes** (system notifications) |
 | AI protocol scan | Server key (Scan page) or your own key | Your own key | Your own key |
 | Cost | Free (Community Cloud) | Free | Free (GitHub Actions builds it) |
@@ -134,11 +138,16 @@ Use **Test connection** to check the key, model and URL. The assistant's tools a
 | `calculate`, `dilution`, `molarity` | Exact math, so the model never does arithmetic in its head. |
 | `list_protocols`, `get_protocol`, `create_protocol` | Read your saved protocols, or write a new one. |
 | `list_tables`, `get_table`, `create_table` | Read your data and its summary stats, or create a table. |
-| `set_chart` | Change the chart type, axes, log scale or linear fit, and return the fit results. |
+| `set_chart` | Change the chart type, axes, replicate series, error bars, log scale or linear fit, and return the fit results. |
+| `run_test`, `standard_curve` | t-tests and ANOVA with exact p-values; read unknowns off a standard curve. Neither is ever computed by the model itself. |
 
 **Key safety.** Your key is stored only on your device (browser or app storage) and sent only to the provider you pick. Anyone who can unlock the phone, or open developer tools on that browser, could read it. Use a key with a **monthly spending limit**.
 
 ---
+
+## Roadmap
+
+Sync between the Android app and the web (Google Drive preferred, Supabase parked) and more student-focused tools are tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Privacy and data
 
@@ -163,12 +172,15 @@ benchside/
 │   ├── index.html           # UI (all screens)
 │   ├── js/core.js           # pure logic: expression evaluator, CSV parsing, stats, linear fit, auto-chart
 │   ├── js/ai.js             # tool-using agent loop for Anthropic + OpenAI-compatible APIs
+│   ├── js/sync.js           # sync engine (newest edit wins + tombstones); not wired up yet, see ROADMAP.md
+│   ├── fonts/               # bundled IBM Plex and Bricolage Grotesque (OFL), so the APK works offline
 │   ├── vendor/              # Chart.js 4.6.3, pdf.js 3.11.174 (offline copies)
 │   ├── icons/, manifest.webmanifest
 ├── streamlit_app.py         # Streamlit entry point
 ├── app_pages/               # Bench (embedded app), Scan protocol, About
 ├── benchside/               # Python: embed.py (prepares the HTML for Streamlit), scanner.py (Claude API scan)
 ├── assets/                  # Android icon and splash sources
+├── supabase/schema.sql      # parked sync backend (see ROADMAP.md)
 ├── capacitor.config.json, package.json
 ├── scripts/                 # check_js.py, android/patch_android.py
 ├── tests/                   # pytest + node:test suites
@@ -189,4 +201,4 @@ ruff check . && ruff format --check .
 
 ## License
 
-[MIT](LICENSE) © 2026 Kristen Cyril. Bundled third-party code: Chart.js (MIT) and pdf.js (Apache-2.0); see [`docs/vendor/`](docs/vendor/).
+[MIT](LICENSE) © 2026 Kristen Cyril. Bundled third-party code: Chart.js (MIT), pdf.js (Apache-2.0), IBM Plex and Bricolage Grotesque fonts (SIL OFL 1.1); see [`docs/vendor/`](docs/vendor/) and [`docs/fonts/`](docs/fonts/).
