@@ -338,9 +338,10 @@ nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.4.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.5.0";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
+<script src="js/sync.js"></script>
 </head>
 <body>
 <header class="top">
@@ -427,8 +428,8 @@ const Store = {
   saveLocal() { try { localStorage.setItem(LS, JSON.stringify(this.items)); } catch {} },
   list(kind) { return Object.values(this.items).filter(i => i && i.kind === kind).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
   get(id) { return this.items[id]; },
-  put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); if (!quiet) this.emit(); },
-  remove(id) { delete this.items[id]; this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
+  put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); Cloud.touch(item.id); if (!quiet) this.emit(); },
+  remove(id) { const kind = this.items[id] && this.items[id].kind; delete this.items[id]; Cloud.removed(id, kind); this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
   queue(id) { if (!this.col) return; clearTimeout(this.pending[id]); this.pending[id] = setTimeout(() => this.flush(id), 900); },
   async flush(id) {
     if (!this.col) return;
@@ -523,6 +524,7 @@ const LIBS = Object.assign({
   chart: "vendor/chart.umd.min.js",
   pdf: "vendor/pdf.min.js",
   pdfWorker: "vendor/pdf.worker.min.js",
+  supabase: "vendor/supabase.js",
   xlsx: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
 }, window.BENCHSIDE_LIBS || {});
 const libCache = {};
@@ -664,7 +666,7 @@ function render() {
   else if (r === "data") renderData();
   else if (r === "ask") renderAsk();
   else if (r === "tools") renderTools();
-  else if (r === "settings") renderSettings();
+  else if (r === "settings") { renderSettings(); paintAccount(); }
   else renderHome();
   renderRunbar();
 }
@@ -786,7 +788,7 @@ async function restoreBackup(file) {
     items.forEach(it => {
       if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset", "run", "timer", "counter", "equation", "note"].includes(it.kind)) return;
       const cur = Store.items[it.id];
-      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); n++; }
+      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); Cloud.touch(it.id); n++; }
     });
     Store.saveLocal(); Store.emit();
     toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
@@ -1630,6 +1632,7 @@ function renderSettings() {
       <div id="aiStatus" class="small muted" aria-live="polite"></div>
       <p class="note">Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.</p>
     </section>
+    <section class="card stack" id="acctCard"></section>
     <section class="card stack"><h2>Timer alerts</h2>
       <div class="grid2"><label class="f">Sound<select id="al-sound">${[["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().sound === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label class="f">Repeat<select id="al-repeat">${[[1, "Once"], [3, "3 times"], [6, "6 times (~12 s)"], [27, "Up to 1 minute"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().repeat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
@@ -3069,6 +3072,138 @@ function applyHostImports() {
   if (last) { location.hash = "p-" + last.id; toast(`Imported “${last.title}”. Check it against the original.`); }
 }
 
+/* ---------- account + cloud sync (Supabase) ---------- */
+// The publishable key is meant to ship in apps: row-level security (supabase/schema.sql) lets each
+// signed-in user reach only their own rows. Nothing loads or connects until someone signs in.
+const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
+const Cloud = {
+  client: null, engine: null, user: null, state: "off", error: "", timer: null, pendingEmail: pref("cloudEmail", ""), codeSent: false,
+  enabled() { return !!(CLOUD.url && CLOUD.key); },
+  async init() {
+    if (this.client) return this.client;
+    await loadLib("supabase", "supabase");
+    this.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "benchside.auth" } });
+    const { data } = await this.client.auth.getSession();
+    this.setUser(data && data.session ? data.session.user : null);
+    this.client.auth.onAuthStateChange((_ev, session) => this.setUser(session ? session.user : null));
+    return this.client;
+  },
+  setUser(u) {
+    const before = this.user ? this.user.id : null;
+    this.user = u || null;
+    if ((this.user ? this.user.id : null) === before) return;
+    this.engine = null;
+    if (this.user) {
+      const uid = this.user.id, key = k => `sync.${uid}.${k}`;
+      this.engine = BenchSync.createEngine({
+        items: () => Store.items,
+        apply: changes => Cloud.apply(changes),
+        storage: { get: k => pref(key(k), null), set: (k, v) => setPref(key(k), v) }
+      }, BenchSync.supabaseBackend(this.client, uid));
+      setPref("cloudOn", true);
+      if (!pref(key("merged"), false)) { this.engine.markAllDirty(); setPref(key("merged"), true); }
+      this.schedule(50);
+    }
+    this.label(); paintAccount();
+  },
+  apply(changes) {
+    let shown = false;
+    changes.forEach(c => {
+      if (c.deleted) { const old = Store.items[c.id]; if (old && old.kind === "protocol") (old.steps || []).forEach(s => (s.timers || []).forEach(cancelTimerNotif)); delete Store.items[c.id]; }
+      else Store.items[c.id] = c.item;
+      shown = true;
+    });
+    if (!shown) return;
+    Store.saveLocal();
+    if (isTyping()) this.needsRender = true; else Store.emit();
+  },
+  touch(id) { if (this.engine && Store.items[id] && BenchSync.SYNCED_KINDS.includes(Store.items[id].kind)) { this.engine.markDirty(id); this.schedule(); } },
+  removed(id, kind) { if (this.engine && BenchSync.SYNCED_KINDS.includes(kind)) { this.engine.markDeleted(id, kind); this.schedule(); } },
+  schedule(ms = 2500) { if (!this.engine) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  async run() {
+    if (!this.engine) return;
+    if (!navigator.onLine) { this.state = "offline"; this.label(); return; }
+    this.state = "syncing"; this.label();
+    try {
+      const r = await this.engine.sync();
+      this.state = "ok"; this.error = ""; setPref("cloudLastSync", Date.now());
+      if (r.pulled && this.needsRender && !isTyping()) { this.needsRender = false; Store.emit(); }
+    } catch (e) {
+      this.state = "error"; this.error = (e && e.message) || "Sync failed";
+      this.schedule(60000);
+    }
+    this.label(); paintAccount();
+  },
+  label() {
+    if (!this.user) { if (pref("cloudOn", false) && this.state === "off") setSync("signed out"); return; }
+    const n = this.engine ? this.engine.pending() : 0;
+    setSync(this.state === "syncing" ? "syncing…" : this.state === "offline" ? `offline${n ? " · " + n + " waiting" : ""}` : this.state === "error" ? "sync problem" : "synced");
+  },
+  async sendCode(email) {
+    await this.init();
+    const { error } = await this.client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) throw new Error(cloudError(error));
+    this.pendingEmail = email; setPref("cloudEmail", email); this.codeSent = true;
+  },
+  async verify(code) {
+    const { error } = await this.client.auth.verifyOtp({ email: this.pendingEmail, token: code, type: "email" });
+    if (error) throw new Error(cloudError(error));
+    this.codeSent = false;
+  },
+  async signOut() {
+    if (this.client) await this.client.auth.signOut({ scope: "local" }).catch(() => {});
+    setPref("cloudOn", false); this.state = "off"; this.setUser(null);
+    setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
+  }
+};
+function cloudError(e) {
+  const m = String((e && e.message) || e || "");
+  if (/not authori[sz]ed/i.test(m)) return "Supabase's built-in mailer only sends to members of the Supabase organisation. Add a custom SMTP sender (see README → Cloud sync) to sign in other addresses.";
+  if (/rate limit/i.test(m)) return "Too many sign-in emails for now (Supabase's built-in mailer allows only a few per hour). Wait and try again, or set up custom SMTP.";
+  if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return "That code is wrong or has expired. Request a new one.";
+  if (/fetch|network/i.test(m)) return "Couldn't reach the sync server. Check your connection.";
+  return m || "Something went wrong.";
+}
+function paintAccount() {
+  const box = document.getElementById("acctCard"); if (!box) return;
+  const C = Cloud, last = pref("cloudLastSync", 0);
+  if (!C.enabled()) { box.innerHTML = `<h2>Account & sync</h2><p class="small muted" style="margin:0">Sync isn't configured in this build.</p>`; return; }
+  if (C.user) {
+    const n = C.engine ? C.engine.pending() : 0;
+    box.innerHTML = `<h2>Account & sync</h2>
+      <div class="row between"><div><b>${esc(C.user.email || "Signed in")}</b><div class="small muted">${C.state === "syncing" ? "Syncing…" : C.state === "error" ? "Last attempt failed: " + esc(C.error) : last ? "Last synced " + esc(fmtWhen(last)) : "Not synced yet"}${n ? ` · ${n} change${n === 1 ? "" : "s"} waiting` : ""}</div></div></div>
+      <div class="row"><button class="btn sm primary" data-cact="sync">Sync now</button><span class="grow"></span><button class="btn sm ghost" data-cact="out">Sign out</button></div>
+      <p class="small muted" style="margin:0">Protocols, runs, tables, plate maps, notes, counters and equations sync to your account. Your AI key, chat history, timers and settings stay on each device. Signing out keeps everything on this device.</p>`;
+  } else {
+    box.innerHTML = `<h2>Account & sync</h2>
+      <p class="small muted" style="margin:0">Optional. Sign in with your email to use the same protocols and data in the Android app and on the website. Nothing leaves this device until you sign in.</p>
+      ${C.codeSent ? `<label class="f">Code sent to ${esc(C.pendingEmail)}<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code"></label>
+        <div class="row"><button class="btn sm primary" data-cact="verify">Sign in</button><button class="btn sm ghost" data-cact="resend">Send again</button><button class="btn sm ghost" data-cact="change">Different email</button></div>`
+      : `<div class="row" style="flex-wrap:nowrap"><input id="cEmail" class="grow" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(C.pendingEmail)}"><button class="btn sm primary" data-cact="send">Email me a code</button></div>`}
+      <div id="cMsg" class="small" aria-live="polite"></div>
+      <p class="small muted" style="margin:0">On first sign-in, what's already on this device is merged into your account. Data is stored in Benchside's Supabase project; row-level security means only your account can read it.</p>`;
+  }
+  const msg = (t, bad) => { const m = $("#cMsg"); if (m) { m.textContent = t; m.style.color = bad ? "var(--dead)" : ""; } };
+  box.onclick = async e => {
+    const b = e.target.closest("[data-cact]"); if (!b) return;
+    const a = b.dataset.cact; b.disabled = true;
+    try {
+      if (a === "send" || a === "resend") {
+        const email = a === "send" ? ($("#cEmail").value || "").trim() : C.pendingEmail;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("Enter a valid email address.", true); return; }
+        msg("Sending…"); await C.sendCode(email); paintAccount(); msg("Check your inbox (and spam) for the code."); $("#cCode") && $("#cCode").focus();
+      } else if (a === "verify") {
+        const code = ($("#cCode").value || "").replace(/\s+/g, "");
+        if (!/^\d{6,10}$/.test(code)) { msg("Enter the code from the email.", true); return; }
+        msg("Checking…"); await C.verify(code); toast("Signed in. Syncing your data.");
+      } else if (a === "change") { C.codeSent = false; paintAccount(); }
+      else if (a === "sync") { await C.run(); }
+      else if (a === "out") { await C.signOut(); toast("Signed out. Your data stays on this device."); }
+    } catch (err) { msg(err.message || String(err), true); }
+    finally { if (b.isConnected) b.disabled = false; }
+  };
+}
+
 /* ---------- boot ---------- */
 Store.loadLocal();
 applyHostImports();
@@ -3076,7 +3211,11 @@ if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : 
 render();
 Store.connect();
 autoCheckUpdates();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); } });
+if (Cloud.enabled() && pref("cloudOn", false)) Cloud.init().catch(() => setSync("sync unavailable"));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); Cloud.schedule(500); } });
+window.addEventListener("online", () => Cloud.schedule(300));
+window.addEventListener("offline", () => { if (Cloud.engine) { Cloud.state = "offline"; Cloud.label(); } });
+setInterval(() => { if (!document.hidden && Cloud.engine && Cloud.state !== "syncing") Cloud.run(); }, 90000);
 </script>
 </body>
 </html>

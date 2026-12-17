@@ -1,0 +1,25 @@
+# Free Supabase projects pause after about a week without database activity.
+# This calls the harmless public.ping() function (supabase/schema.sql) every 3 days so sync keeps working.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 5 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Public values: the publishable key ships inside the app anyway; row-level security protects the data.
+      SUPABASE_URL: https://ubtyixmazuaojujnoort.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3
+    steps:
+      - name: Ping the database
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" -d '{}'
+          echo

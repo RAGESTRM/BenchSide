@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
 
-  const SYNCED_KINDS = ["protocol", "plate", "dataset", "run"];
+  const SYNCED_KINDS = ["protocol", "plate", "dataset", "run", "note", "counter", "equation"];
 
   /**
    * host: {
@@ -86,8 +86,8 @@
     return c;
   }
 
-  /** Adapter for the Supabase `items` table (see supabase/schema.sql). */
-  function supabaseBackend(client) {
+  /** Adapter for the Supabase `items` table (see supabase/schema.sql). userId is the signed-in user's id. */
+  function supabaseBackend(client, userId) {
     return {
       async pull(cursor) {
         const rows = [];
@@ -105,7 +105,7 @@
         return { rows, cursor: last };
       },
       async push(rows) {
-        const { error } = await client.from("items").upsert(rows, { onConflict: "user_id,id" });
+        const { error } = await client.from("items").upsert(rows.map(r => Object.assign({ user_id: userId }, r)), { onConflict: "user_id,id", defaultToNull: false });
         if (error) throw new Error(error.message || "Couldn't upload your changes");
       }
     };
