@@ -19,7 +19,7 @@ Thumbs.db
 
 # Node / Capacitor (android/ is generated in CI; see README)
 node_modules/
-android/
+/android/
 *.apk
 *.jks
 *.keystore
