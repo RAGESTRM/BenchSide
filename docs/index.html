@@ -302,8 +302,11 @@ details.more[open]>summary::before{content:"－ "}
 .wheel{height:176px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:14px;background:var(--surface-2);text-align:center;font-family:var(--f-mono);font-size:24px;
   mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .wheel::-webkit-scrollbar{display:none}
-.wheel div{height:44px;line-height:44px;scroll-snap-align:center}
-.wheel .pad{scroll-snap-align:none}
+.wheel{padding-block:66px;box-sizing:border-box}
+.wheel div{height:44px;line-height:44px;scroll-snap-align:center;cursor:pointer}
+.stat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface-2);min-width:0}
+.stat .eyebrow{text-transform:none;letter-spacing:.02em}
+.stat b{font-family:var(--f-display);font-size:18px;overflow-wrap:anywhere}
 .wheelbox::after{content:"";position:absolute;left:0;right:0;top:66px;height:44px;border-radius:12px;border:2px solid var(--accent);pointer-events:none;grid-column:1/-1}
 .wheellab{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px;color:var(--muted);font-weight:600}
 .tcard{display:flex;flex-direction:column;gap:10px;border-radius:18px;padding:14px;background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 38%,transparent)}
@@ -335,7 +338,7 @@ nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.3.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.4.0";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 </head>
@@ -355,7 +358,7 @@ nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 <nav class="tabs" aria-label="Sections"><div class="in">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
   <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Protocols</a>
-  <a href="#data" data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/><circle cx="11" cy="10" r="1" fill="currentColor"/><circle cx="14" cy="13" r="1" fill="currentColor"/></svg>Data</a>
+  <a href="#timer" data-tab="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18.5 6.5l1.5-1.5"/></svg>Timer</a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>Tools</a>
   <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke-linecap="round"/></svg>Ask</a>
 </div></nav>
@@ -500,9 +503,10 @@ function toast(msg, action) {
   if (!action) setTimeout(() => { if ($("#toastBtn") && !alarmLoop) host.innerHTML = ""; }, 4500);
 }
 function alarm(msg) {
-  beep(3); clearInterval(alarmLoop);
-  let n = 0; alarmLoop = setInterval(() => { beep(3); if (++n >= 5) { clearInterval(alarmLoop); alarmLoop = null; } }, 2200);
-  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch {}
+  const a = alertPrefs();
+  playAlert(a.sound); clearInterval(alarmLoop); alarmLoop = null;
+  if (a.repeat > 1) { let n = 1; alarmLoop = setInterval(() => { playAlert(a.sound); buzz([300, 150, 300]); if (++n >= a.repeat) { clearInterval(alarmLoop); alarmLoop = null; } }, 2200); }
+  buzz([300, 150, 300, 150, 300]);
   toast(msg, "Dismiss");
 }
 let wakeLock = null;
@@ -631,9 +635,10 @@ function render() {
   const r = route();
   if (r.startsWith("ds-")) { state.dataId = r.slice(3); state.dataImport = false; location.replace("#data"); return; }
   if (r.startsWith("pl-")) { state.plateId = r.slice(3); location.replace("#plates"); return; }
+  if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; location.replace("#lib-ptable"); return; }
   if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
-  const TAB_OF = { scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", calc: "tools", settings: "", search: "home" };
-  const tab = r.startsWith("p-") || r.startsWith("run-") ? "protocols" : r.startsWith("calc-") ? "tools" : (r in TAB_OF ? TAB_OF[r] : r);
+  const TAB_OF = { scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", calc: "tools", data: "tools", seq: "tools", counter: "tools", eq: "tools", notes: "tools", settings: "", search: "home" };
+  const tab = r.startsWith("p-") || r.startsWith("run-") ? "protocols" : /^(calc-|lib-|note-)/.test(r) ? "tools" : (r in TAB_OF ? TAB_OF[r] : r);
   $$("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
   const main = $("#main");
   main.onclick = main.oninput = main.onchange = null;
@@ -643,6 +648,16 @@ function render() {
   else if (r === "calc" || r.startsWith("calc-")) renderCalc();
   else if (r === "protocols") renderProtocols();
   else if (r === "search") renderSearch();
+  else if (r === "timer") renderTimer();
+  else if (r === "lib-aa") renderAminoAcids();
+  else if (r === "lib-codon") renderCodons();
+  else if (r === "lib-ladder") renderLadders();
+  else if (r === "lib-ptable") renderPeriodic();
+  else if (r === "seq") renderSeqTools();
+  else if (r === "counter") renderCounters();
+  else if (r === "eq") renderEquations();
+  else if (r === "notes") renderNotes();
+  else if (r.startsWith("note-")) renderNote(r.slice(5));
   else if (r === "colonies") renderColonies();
   else if (r === "cells") renderCells();
   else if (r === "plates") renderPlates();
@@ -700,6 +715,7 @@ function blankProtocol() { return { id: newId(), kind: "protocol", title: "Untit
 function allTimers() {
   const out = [];
   Store.list("protocol").forEach(p => (p.steps || []).forEach((s, si) => (s.timers || []).forEach(t => out.push({ p, s, si, t }))));
+  Store.list("timer").forEach(t => out.push({ p: t, s: null, si: 0, t }));
   return out;
 }
 function timerLeft(t, now = Date.now()) {
@@ -768,7 +784,7 @@ async function restoreBackup(file) {
     const items = Array.isArray(d && d.items) ? d.items : [];
     let n = 0;
     items.forEach(it => {
-      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset", "run"].includes(it.kind)) return;
+      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset", "run", "timer", "counter", "equation", "note"].includes(it.kind)) return;
       const cur = Store.items[it.id];
       if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); n++; }
     });
@@ -1097,8 +1113,8 @@ function renderEditor(p) {
 
 /* running-timer strip + ticking */
 function renderRunbar() {
-  const live = allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
-  $("#runbar").innerHTML = live.map(x => `<a class="runchip ${x.t.state}" href="#p-${esc(x.p.id)}" style="color:inherit;text-decoration:none"><span>${esc(x.t.label || "Step " + (x.si + 1))}</span><b data-tid="${x.t.id}">${fmtDur(timerLeft(x.t))}</b></a>`).join("");
+  const live = allTimers().filter(x => (x.t.state === "running" || x.t.state === "paused") && !(x.t.alarmAt && timerLeft(x.t) > 3600000)).sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
+  $("#runbar").innerHTML = live.map(x => `<a class="runchip ${x.t.state}" href="${x.p.kind === "timer" ? "#timer" : "#p-" + esc(x.p.id)}" style="color:inherit;text-decoration:none"><span>${esc(x.t.label || "Step " + (x.si + 1))}</span><b data-tid="${x.t.id}">${fmtDur(timerLeft(x.t))}</b></a>`).join("");
   syncWakeLock(live.some(x => x.t.state === "running") || route().startsWith("run-"));
 }
 let lastLiveKey = "";
@@ -1110,7 +1126,7 @@ setInterval(() => {
     new Set(fired.map(x => x.p)).forEach(p => Store.put(p, true));
     const x = fired[0];
     fired.forEach(f => logRunEvent(f.p, { type: "timer", label: f.t.label || "Step " + (f.si + 1), what: "finished" }));
-    alarm(`Timer done: ${x.t.label || "Step " + (x.si + 1)} · ${x.p.title}`);
+    alarm(x.p.kind === "timer" ? `${x.t.alarmAt ? "Alarm" : "Timer done"}: ${x.t.label || "Timer"}` : `Timer done: ${x.t.label || "Step " + (x.si + 1)} · ${x.p.title}`);
     if (!isTyping()) render(); return;
   }
   const liveKey = all.filter(x => x.t.state === "running" || x.t.state === "paused").map(x => x.t.id + x.t.state).join();
@@ -1454,7 +1470,7 @@ function calcSerial(root) {
 }
 function calcMolarity(root) {
   root.innerHTML = `<div class="card stack"><p class="small muted" style="margin:0">Mass = concentration × volume × molecular weight. Leave one of mass, concentration or volume empty.</p>
-    <label class="f">Molecular weight (g/mol)<input type="number" id="m-mw" value="58.44"></label>
+    <label class="f">Molecular weight (g/mol)<input type="number" id="m-mw" value="${(() => { const v = pref("molarityMW", null); setPref("molarityMW", null); return v ? +v.toFixed(3) : 58.44; })()}"></label>
     <div class="grid2"><label class="f">Concentration<div class="inunit"><input type="number" id="m-c" value="150"><select id="m-cu">${opts(MOLAR, "mM")}</select></div></label>
     <label class="f">Volume<div class="inunit"><input type="number" id="m-v" value="500"><select id="m-vu">${opts(VOL, "mL")}</select></div></label></div>
     <label class="f">Mass<div class="inunit"><input type="number" id="m-m" placeholder="?"><select id="m-mu">${opts(MASS, "g")}</select></div></label></div>
@@ -1614,6 +1630,13 @@ function renderSettings() {
       <div id="aiStatus" class="small muted" aria-live="polite"></div>
       <p class="note">Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.</p>
     </section>
+    <section class="card stack"><h2>Timer alerts</h2>
+      <div class="grid2"><label class="f">Sound<select id="al-sound">${[["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().sound === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="f">Repeat<select id="al-repeat">${[[1, "Once"], [3, "3 times"], [6, "6 times (~12 s)"], [27, "Up to 1 minute"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().repeat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+      <label class="row small" style="gap:8px"><input type="checkbox" id="al-vib" ${alertPrefs().vibrate ? "checked" : ""}> Vibrate (phones that support it)</label>
+      <div class="row"><button class="btn sm" data-act="al-test">Test alert</button></div>
+      <p class="small muted" style="margin:0">On the Android app, a notification also fires when the phone is locked; its sound follows the phone's notification settings.</p>
+    </section>
     <section class="card stack" id="updCard"><h2>App updates</h2>
       <div id="updInfo" class="small muted">Checking this build…</div>
       <div class="row" id="updActions" hidden><button class="btn sm" data-act="upd-check">Check for updates</button><span id="updLink"></span></div>
@@ -1634,6 +1657,8 @@ function renderSettings() {
   const read = () => ({ provider: $("#ai-prov").value, apiKey: $("#ai-key").value.trim(), model: $("#ai-model").value.trim(), baseUrl: $("#ai-base").value.trim() });
   const status = m => ($("#aiStatus").textContent = m);
   $("#ai-prov").onchange = () => { syncHints(); };
+  const saveAlert = () => setPref("alert", { sound: $("#al-sound").value, repeat: +$("#al-repeat").value, vibrate: $("#al-vib").checked });
+  ["#al-sound", "#al-repeat", "#al-vib"].forEach(sel => ($(sel).onchange = saveAlert));
   syncHints();
   $("#main").onclick = async e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
@@ -1641,6 +1666,7 @@ function renderSettings() {
     if (a === "save") { setPref("ai", read()); status("Saved on this device."); }
     else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); $("#ai-key").value = ""; status("Key removed from this device."); }
     else if (a === "export") exportBackup();
+    else if (a === "al-test") { ensureAudio(); setTimeout(() => alarm("Test alert"), 50); }
     else if (a === "upd-check") {
       b.disabled = true; $("#updStatus").textContent = "Checking…";
       try { const st = await Updates.check(true); paintUpdates(st); showUpdateBar(st); }
@@ -1695,6 +1721,13 @@ const ASSISTANT_TOOLS = [
   { name: "create_protocol", description: "Save a new protocol in the app. One action per step with a 1-4 word title. Use group for sections (same string on consecutive steps), todos for checklists inside a step, table for a pipetting or mix table, and timers only for explicit timed waits (seconds). The user will review it before use.",
     parameters: { type: "object", properties: { title: { type: "string" }, notes: { type: "string" }, materials: { type: "array", items: { type: "object", properties: { name: { type: "string" }, amount: { type: "string" } }, required: ["name"] } }, steps: { type: "array", items: { type: "object", properties: { title: { type: "string" }, group: { type: "string" }, text: { type: "string" }, todos: { type: "array", items: { type: "string" } }, table: { type: "object", properties: { columns: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: { type: "string" } } } } }, timers: { type: "array", items: { type: "object", properties: { label: { type: "string" }, seconds: { type: "number" } }, required: ["seconds"] } } }, required: ["text"] } } }, required: ["title", "steps"] },
     run: a => { if (!Array.isArray(a.steps) || !a.steps.length) throw new Error("steps must be a non-empty list"); const p = normalizeScan(a, "assistant", "ai"); Store.put(p, true); return { id: p.id, title: p.title, steps: p.steps.length, link: "#p-" + p.id }; } },
+  { name: "formula_mass", description: "Molar mass (g/mol) of a chemical formula from IUPAC atomic weights. Handles brackets and hydrates, e.g. CuSO4·5H2O or (NH4)2SO4.",
+    parameters: { type: "object", properties: { formula: { type: "string" } }, required: ["formula"] },
+    run: ({ formula }) => { const r = BenchCore.formulaMass(String(formula)); return { formula, molar_mass_g_per_mol: r.mass, atoms: r.counts }; } },
+  { name: "sequence_stats", description: "Analyse a DNA/primer or protein sequence. DNA: length, GC fraction, nearest-neighbour Tm (°C; Na+ mM and oligo nM adjustable), Wallace Tm, ssDNA MW, reverse complement, frame-1 translation. Protein: length, MW (Da), pI, net charge at pH 7, ε280 (reduced and all-cystine).",
+    parameters: { type: "object", properties: { sequence: { type: "string" }, type: { type: "string", enum: ["dna", "protein"] }, na_mM: { type: "number" }, oligo_nM: { type: "number" } }, required: ["sequence", "type"] },
+    run: a => { if (a.type === "protein") { const p = BenchCore.proteinStats(a.sequence); return { length: p.length, mw_da: p.mw, pi: p.pi, charge_ph7: p.chargeAt7, ext280_reduced: p.ext280[0], ext280_cystines: p.ext280[1], nonstandard: p.unknown }; }
+      const d = BenchCore.dnaStats(a.sequence); return { length: d.length, gc_fraction: d.gc, tm_nn_c: BenchCore.tmNN(a.sequence, { naMM: a.na_mM || 50, primerNM: a.oligo_nM || 250 }), tm_wallace_c: d.tmWallace, ssdna_mw: d.mwSingle, reverse_complement: BenchCore.revComp(a.sequence), translation_frame1: BenchCore.translate(a.sequence) }; } },
   { name: "list_tables", description: "List the user's data tables (id, name, columns, row count).", parameters: { type: "object", properties: {} },
     run: () => Store.list("dataset").slice(0, 30).map(d => ({ id: d.id, name: d.name, columns: d.columns, rows: d.rows.length, current: d.id === state.dataId })) },
   { name: "get_table", description: "Read a data table: columns, the first rows, and summary stats (n, mean, SD, SEM, min, max, CV%) for numeric columns. Omit id for the table open in the Data tab.",
@@ -1788,6 +1821,7 @@ function assistantSystemPrompt() {
   return `You are the assistant inside Benchside, a phone app used at the lab bench by biology and biotechnology researchers. Today is ${new Date().toDateString()}.
 How to work:
 - Use the calculate tool for every arithmetic step, and the dilution and molarity tools for those problems. Never do arithmetic in your head.
+- Use formula_mass for molar masses from a formula and sequence_stats for primer Tm, GC, reverse complements, protein MW, pI and extinction coefficients. Never recall these from memory.
 - State units and assumptions. Give final numbers clearly, rounded sensibly for pipetting or weighing.
 - Read the user's saved protocols and tables with the tools before answering questions about them. Do not guess their contents.
 - When asked to make a protocol or a table, create it with create_protocol or create_table, then say where to find it. When asked to plot or fit data, call set_chart (group replicate columns into series) and report the result. Use run_test for statistics and standard_curve for unknowns against standards; never compute p-values yourself.
@@ -2268,6 +2302,15 @@ const ICON_DROP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_SERIAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="4" height="11" rx="1.5"/><rect x="10" y="7" width="4" height="11" rx="1.5"/><rect x="17.5" y="7" width="4" height="11" rx="1.5"/><path d="M3 14h3M10.5 15.5h3M18 17h3"/></svg>`;
 const ICON_SCALE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg>`;
 const ICON_SWAP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>`;
+const ICON_AA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 11v8M12 11l7-4M12 11L5 7"/></svg>`;
+const ICON_CODON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`;
+const ICON_LADDER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8M8 8.5h8M8 11.5h8M8 15.5h8M9 19h6"/></svg>`;
+const ICON_ATOM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="1.8" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>`;
+const ICON_HELIX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 6.5h7M8.5 17.5h7M10 12h4"/></svg>`;
+const ICON_TIMER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18.5 6.5l1.5-1.5"/></svg>`;
+const ICON_TALLY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 16L20 8"/></svg>`;
+const ICON_FX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4c-2 0-2.5 1.5-3 4l-2 10c-.4 2-1 2.5-2 2.5M4 10h6"/><path d="M14 11l6 7M20 11l-6 7"/></svg>`;
+const ICON_NOTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/></svg>`;
 const ICON_HOME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>`;
 const TOOLS = [
   { id: "colonies", href: "colonies", sec: "lab", hue: "g3", icon: ICON_COLONY, title: "Colony counter", text: "Tap colonies on a plate photo, get CFU/mL.", kw: "cfu bacteria agar plate count" },
@@ -2279,13 +2322,22 @@ const TOOLS = [
   { id: "serial", href: "calc-serial", sec: "calc", hue: "g4", icon: ICON_SERIAL, title: "Serial dilution", text: "Fold series and transfer volumes.", kw: "series fold log ten-fold" },
   { id: "molarity", href: "calc-molarity", sec: "calc", hue: "g3", icon: ICON_SCALE, title: "Molarity", text: "Mass ↔ concentration ↔ volume.", kw: "molar mass weigh grams mw mol" },
   { id: "convert", href: "calc-convert", sec: "calc", hue: "g8", icon: ICON_SWAP, title: "Unit converter", text: "Concentration, volume and mass units.", kw: "units convert" },
+  { id: "aa", href: "lib-aa", sec: "library", hue: "g3", icon: ICON_AA, title: "Amino acids", text: "Codes, MW, pI, pKa, hydropathy.", kw: "amino acid residue one letter three letter pka hydrophobic" },
+  { id: "codon", href: "lib-codon", sec: "library", hue: "g4", icon: ICON_CODON, title: "Codon table", text: "Standard genetic code, DNA or RNA.", kw: "codon genetic code start stop translation" },
+  { id: "ladder", href: "lib-ladder", sec: "library", hue: "g1", icon: ICON_LADDER, title: "Ladders & gel sizing", text: "Band sizes; size unknown bands.", kw: "dna ladder marker protein ladder gel agarose sds-page band size generuler pageruler" },
+  { id: "ptable", href: "lib-ptable", sec: "library", hue: "g2", icon: ICON_ATOM, title: "Periodic table", text: "Elements and molar mass from formula.", kw: "element atomic weight formula molar mass molecular weight" },
+  { id: "seqt", href: "seq", sec: "library", hue: "g6", icon: ICON_HELIX, title: "Sequence tools", text: "Primer Tm, GC, reverse complement, protein MW, pI, ε280.", kw: "dna primer tm melting gc reverse complement translate protein pi extinction coefficient a280 concentration" },
+  { id: "timer", href: "timer", sec: "general", hue: "g2", icon: ICON_TIMER, title: "Timers", text: "Named timers, stopwatch, alarms.", kw: "timer stopwatch alarm countdown" },
+  { id: "counter", href: "counter", sec: "general", hue: "g7", icon: ICON_TALLY, title: "Counters", text: "Tally counters with big buttons.", kw: "tally counter clicker count" },
+  { id: "eq", href: "eq", sec: "general", hue: "g5", icon: ICON_FX, title: "My equations", text: "Save formulas, fill in values.", kw: "custom equation formula variables" },
+  { id: "notes", href: "notes", sec: "general", hue: "g3", icon: ICON_NOTE, title: "Notes", text: "Quick bench notes.", kw: "notes notebook memo" },
   { id: "sci", href: "calc-sci", sec: "general", hue: "g1", icon: ICON_CALC, title: "Calculator", text: "Scientific, with lab constants.", kw: "calculator math scientific" },
   { id: "data", href: "data", sec: "general", hue: "g4", icon: ICON_DATA, title: "Data & graphs", text: "Tables, stats, charts, standard curves.", kw: "plot chart graph csv excel t-test anova standard curve statistics bradford" },
   { id: "scan", href: "scan", sec: "general", hue: "g2", icon: ICON_SCAN, title: "Import protocol", text: "From a PDF, photo or pasted text.", kw: "scan import pdf photo ai ocr" },
   { id: "ask", href: "ask", sec: "general", hue: "g6", icon: ICON_SPARK, title: "Assistant", text: "Ask questions, plot, make protocols.", kw: "ai chat llm question gemini claude" },
   { id: "settings", href: "settings", sec: "general", hue: "g8", icon: ICON_GEAR, title: "Settings", text: "AI key, updates, backup.", kw: "api key backup restore update" }
 ];
-const TOOL_SECTIONS = [["lab", "Lab"], ["calc", "Calculators"], ["general", "General"]];
+const TOOL_SECTIONS = [["lab", "Lab"], ["calc", "Calculators"], ["library", "Library"], ["general", "General"]];
 const tileHTML = t => `<a class="tile" href="#${t.href}" style="${cv(t.hue)}">${t.icon}<b>${esc(t.title)}</b>${t.text ? `<span class="small">${esc(t.text)}</span>` : ""}</a>`;
 function renderTools() {
   $("#main").innerHTML = `<div class="stack" style="gap:14px"><h1>Tools</h1>
@@ -2297,7 +2349,7 @@ function renderHome() {
   const protos = Store.list("protocol").sort(byRecent);
   const runs = protos.filter(p => activeRun(p));
   const h = new Date().getHours(), greet = h < 5 ? "Working late?" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const quick = ["sci", "dilution", "cells", "plates", "mix", "data"].map(id => TOOLS.find(t => t.id === id)).filter(Boolean);
+  const quick = ["data", "timer", "sci", "dilution", "cells", "seqt"].map(id => TOOLS.find(t => t.id === id)).filter(Boolean);
   const ready = aiReady();
   $("#main").innerHTML = `<div class="stack" style="gap:16px">
     <div class="hello"><div><div class="eyebrow">${esc(new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div><h1>${greet}</h1></div></div>
@@ -2363,6 +2415,390 @@ function renderSearch() {
   q.oninput = paint; paint();
   q.focus();
 }
+
+/* ---------- alerts: sound + vibration preferences (2.4) ---------- */
+function alertPrefs() { return Object.assign({ sound: "beeps", vibrate: true, repeat: 6 }, pref("alert", {}) || {}); }
+function playAlert(kind) {
+  if (!audioCtx || kind === "off") return;
+  const notes = { beeps: [[880, 0], [880, 0.32], [880, 0.64]], chime: [[660, 0], [880, 0.18], [1320, 0.36]], soft: [[520, 0], [520, 0.6]] }[kind] || [[880, 0]];
+  const type = kind === "beeps" ? "square" : "sine", len = kind === "soft" ? 0.45 : 0.22, vol = kind === "beeps" ? 0.18 : 0.3;
+  try {
+    notes.forEach(([f, dt]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + dt;
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      o.start(t0); o.stop(t0 + len + 0.03);
+    });
+  } catch {}
+}
+function buzz(pattern) { try { if (alertPrefs().vibrate && navigator.vibrate) navigator.vibrate(pattern); } catch {} }
+
+/* ---------- Timer tab: standalone timers, stopwatch, alarms ---------- */
+const TIMER_PRESETS = [["30 s", 30], ["1 min", 60], ["2 min", 120], ["5 min", 300], ["10 min", 600], ["15 min", 900], ["30 min", 1800], ["1 h", 3600]];
+const hmsOf = sec => [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60];
+function wheelHTML(key, max, value) {
+  return `<div class="wheel" data-w="${key}" tabindex="0" aria-label="${{ h: "Hours", m: "Minutes", s: "Seconds" }[key]}">${Array.from({ length: max + 1 }, (_, i) => `<div data-wv="${i}">${String(i).padStart(2, "0")}</div>`).join("")}</div>`;
+}
+const wheelVal = key => { const w = $(`[data-w="${key}"]`); return w ? Math.max(0, Math.round(w.scrollTop / 44)) : 0; };
+function setWheels(sec) { const [h, m, s] = hmsOf(sec); [["h", h], ["m", m], ["s", s]].forEach(([k, v]) => { const w = $(`[data-w="${k}"]`); if (w) w.scrollTop = v * 44; }); }
+function nextAlarmTime(hhmm) {
+  const [h, m] = String(hhmm).split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0);
+  if (d.getTime() <= Date.now() + 1000) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+function timerCardHTML(t) {
+  const left = timerLeft(t), act = t.state === "running" ? `<button class="btn primary" data-act="tm-pause" data-id="${t.id}">Pause</button>` : `<button class="btn primary" data-act="tm-start" data-id="${t.id}">${t.state === "paused" ? "Resume" : t.state === "done" ? "Again" : "Start"}</button>`;
+  return `<div class="tcard ${t.state}" style="${cv(t.color || "g1")}">
+    <div class="row between"><b>${t.alarmAt ? "⏰ " : ""}${esc(t.label || (t.alarmAt ? "Alarm" : "Timer"))}</b><span class="small muted mono">${t.alarmAt ? esc(t.alarmAt) + (t.state === "running" ? " · " + new Date(t.endAt).toLocaleDateString([], { weekday: "short" }) : "") : esc(durText(t.seconds))}</span></div>
+    <div class="tbig" data-tid="${t.id}">${t.state === "done" ? "Done" : fmtDur(left)}</div>
+    <div class="row">${t.alarmAt ? (t.state === "running" ? `<button class="btn" data-act="tm-reset" data-id="${t.id}">Turn off</button>` : `<button class="btn primary" data-act="al-on" data-id="${t.id}">Turn on</button>`) : `${act}<button class="btn" data-act="tm-plus" data-id="${t.id}">+1:00</button>${t.state !== "idle" ? `<button class="btn ghost" data-act="tm-reset" data-id="${t.id}">Reset</button>` : ""}`}<span class="grow"></span><button class="iconbtn" data-act="tm-del" data-id="${t.id}" aria-label="Delete">×</button></div>
+  </div>`;
+}
+function swState() { return Object.assign({ start: null, acc: 0, laps: [] }, pref("sw", {}) || {}); }
+const swTotal = sw => sw.acc + (sw.start ? Date.now() - sw.start : 0);
+function fmtSW(ms) { const cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s % 60).padStart(2, "0") + "." + String(cs).padStart(2, "0"); }
+function renderTimer() {
+  const mode = state.tmode || "timers";
+  const items = Store.list("timer"), timers = items.filter(t => !t.alarmAt).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)), alarms = items.filter(t => t.alarmAt).sort((a, b) => a.alarmAt.localeCompare(b.alarmAt));
+  const protoLive = allTimers().filter(x => x.p.kind === "protocol" && (x.t.state === "running" || x.t.state === "paused"));
+  const sw = swState(), a = alertPrefs();
+  let body = "";
+  if (mode === "timers") body = `
+    <section class="card stack">
+      <div class="wheellab"><span>Hours</span><span>Minutes</span><span>Seconds</span></div>
+      <div class="wheelbox">${wheelHTML("h", 23)}${wheelHTML("m", 59)}${wheelHTML("s", 59)}</div>
+      <div class="chips">${TIMER_PRESETS.map(([l, s]) => `<button class="chip" data-preset="${s}">${l}</button>`).join("")}</div>
+      <input id="tmLabel" placeholder="Name, e.g. Gel run, Blocking" value="${esc(state.tmLabel || "")}" maxlength="40">
+      <div class="row"><button class="btn primary grow" data-act="tm-new-start" style="justify-content:center">▶ Start</button><button class="btn" data-act="tm-new-save">Save for later</button></div>
+    </section>
+    ${timers.length ? timers.map(timerCardHTML).join("") : ""}
+    ${protoLive.length ? `<div class="sechead"><h2>From protocols</h2></div>${protoLive.map(x => `<a class="runline" href="#p-${esc(x.p.id)}" style="${cv(pHue(x.p))}"><span>${esc(pEmoji(x.p))}</span><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t.label || "Step " + (x.si + 1))} · ${esc(x.p.title)}</span><b class="mono" data-tid="${x.t.id}">${fmtDur(timerLeft(x.t))}</b></a>`).join("")}` : ""}`;
+  else if (mode === "stopwatch") body = `
+    <section class="card stack" style="align-items:stretch">
+      <div class="swbig" id="swv">${fmtSW(swTotal(sw))}</div>
+      <div class="row" style="justify-content:center">${sw.start ? `<button class="btn" data-act="sw-lap" style="min-width:110px;justify-content:center">Lap</button><button class="btn primary" data-act="sw-stop" style="min-width:110px;justify-content:center">Pause</button>` : `<button class="btn" data-act="sw-reset" style="min-width:110px;justify-content:center" ${swTotal(sw) ? "" : "disabled"}>Reset</button><button class="btn primary" data-act="sw-start" style="min-width:110px;justify-content:center">${swTotal(sw) ? "Resume" : "Start"}</button>`}</div>
+      ${sw.laps.length ? `<table><thead><tr><th>Lap</th><th>Lap time</th><th>Total</th></tr></thead><tbody>${sw.laps.map((t, i) => `<tr><td>${i + 1}</td><td class="mono">${fmtSW(t - (sw.laps[i - 1] || 0))}</td><td class="mono">${fmtSW(t)}</td></tr>`).reverse().join("")}</tbody></table>` : ""}
+    </section>`;
+  else body = `
+    <section class="card stack">
+      <div class="row" style="flex-wrap:nowrap"><input type="time" id="alTime" value="${esc(state.alTime || "")}" style="font-size:28px;font-family:var(--f-mono);flex:0 0 auto;width:auto"><input id="alLabel" class="grow" placeholder="Name, e.g. Check culture" maxlength="40"></div>
+      <button class="btn primary" data-act="al-new" style="justify-content:center">⏰ Set alarm</button>
+      <p class="small muted" style="margin:0">${Native.cap() ? "The phone shows a notification at that time even when it's locked." : "On the web, the alarm only sounds while this page is open. The Android app also notifies you when the phone is locked."}</p>
+    </section>
+    ${alarms.map(timerCardHTML).join("") || ""}`;
+  $("#main").innerHTML = `<div class="stack">
+    <div class="row between"><h1>Timer</h1><a class="small muted" href="#settings" style="text-decoration:none">🔔 ${{ beeps: "Beeps", chime: "Chime", soft: "Soft", off: "Silent" }[a.sound] || "Beeps"}${a.vibrate ? " · vibrate" : ""}</a></div>
+    <div class="seg">${[["timers", "Timers"], ["stopwatch", "Stopwatch"], ["alarms", "Alarms"]].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join("")}</div>
+    ${body}
+  </div>`;
+  if (mode === "timers") {
+    setWheels(state.tmSec ?? 300);
+    $$(".wheel").forEach(w => (w.onscroll = () => { clearTimeout(w._t); w._t = setTimeout(() => { state.tmSec = wheelVal("h") * 3600 + wheelVal("m") * 60 + wheelVal("s"); }, 120); }));
+    $("#tmLabel").oninput = e => (state.tmLabel = e.target.value);
+  }
+  if ($("#alTime")) $("#alTime").oninput = e => (state.alTime = e.target.value);
+  const get = id => Store.get(id);
+  $("#main").onclick = e => {
+    const m = e.target.closest("[data-mode]"); if (m) { state.tmode = m.dataset.mode; renderTimer(); return; }
+    const pr = e.target.closest("[data-preset]"); if (pr) { state.tmSec = +pr.dataset.preset; setWheels(state.tmSec); return; }
+    const wv = e.target.closest("[data-wv]"); if (wv) { wv.parentElement.scrollTo({ top: +wv.dataset.wv * 44, behavior: "smooth" }); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act, t = b.dataset.id && get(b.dataset.id);
+    if (act === "tm-new-start" || act === "tm-new-save") {
+      const sec = wheelVal("h") * 3600 + wheelVal("m") * 60 + wheelVal("s");
+      if (!sec) { toast("Pick a duration first."); return; }
+      const nt = { id: newId(), kind: "timer", label: ($("#tmLabel").value || "").trim() || durText(sec), seconds: sec, state: "idle", endAt: null, remaining: null, color: HUES[Store.list("timer").length % 7], createdAt: Date.now() };
+      state.tmLabel = ""; state.tmSec = sec;
+      if (act === "tm-new-start") startTimer(nt, nt); else Store.put(nt);
+    }
+    else if (act === "tm-start" && t) startTimer(t, t);
+    else if (act === "tm-pause" && t) { t.remaining = Math.max(0, t.endAt - Date.now()); t.endAt = null; t.state = "paused"; cancelTimerNotif(t); Store.put(t); }
+    else if (act === "tm-reset" && t) { t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); Store.put(t); }
+    else if (act === "tm-plus" && t) {
+      if (t.state === "running") { t.endAt += 60000; scheduleTimerNotif(t, t); }
+      else if (t.state === "paused") t.remaining += 60000;
+      else { t.seconds += 60; t.state = "idle"; t.remaining = null; }
+      Store.put(t);
+    }
+    else if (act === "tm-del" && t) { cancelTimerNotif(t); Store.remove(t.id); }
+    else if (act === "al-new" || act === "al-on") {
+      ensureAudio();
+      const at = act === "al-new" ? $("#alTime").value : t.alarmAt;
+      if (!/^\d{2}:\d{2}$/.test(at || "")) { toast("Pick a time first."); return; }
+      const al = t || { id: newId(), kind: "timer", label: ($("#alLabel").value || "").trim() || "Alarm", alarmAt: at, color: "g4", createdAt: Date.now() };
+      al.endAt = nextAlarmTime(at); al.seconds = Math.round((al.endAt - Date.now()) / 1000); al.state = "running"; al.remaining = null;
+      Store.put(al); scheduleTimerNotif(al, al);
+      toast(`Alarm set for ${new Date(al.endAt).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}.`);
+    }
+    else if (act.startsWith("sw-")) {
+      const s = swState();
+      if (act === "sw-start") { s.start = Date.now(); }
+      if (act === "sw-stop") { s.acc = swTotal(s); s.start = null; }
+      if (act === "sw-lap") { s.laps.push(swTotal(s)); buzz(15); }
+      if (act === "sw-reset") { s.acc = 0; s.start = null; s.laps = []; }
+      setPref("sw", s); renderTimer();
+    }
+  };
+}
+setInterval(() => { const el = document.getElementById("swv"); if (el) el.textContent = fmtSW(swTotal(swState())); }, 60);
+
+/* ---------- Library ---------- */
+const AA_CLASS_HUE = { nonpolar: "g5", polar: "g3", acidic: "g2", basic: "g1", aromatic: "g4" };
+const codonsFor = (aa, rna) => Object.entries(BenchCore.CODONS).filter(([, a]) => a === aa).map(([c]) => (rna ? c.replace(/T/g, "U") : c));
+function renderAminoAcids() {
+  const f = state.aaClass || "all", q = (state.aaQ || "").toLowerCase();
+  const rows = Object.entries(BenchCore.AA).filter(([k, [three, name, cls]]) => (f === "all" || cls === f) && (!q || `${k} ${three} ${name}`.toLowerCase().includes(q)));
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a><h1>Amino acids</h1>
+    <input id="aaQ" type="search" placeholder="Filter by name or code" value="${esc(state.aaQ || "")}">
+    <div class="chips">${["all", "nonpolar", "polar", "aromatic", "acidic", "basic"].map(c => `<button class="chip" data-cls="${c}" aria-pressed="${f === c}" style="${cv(AA_CLASS_HUE[c])}">${c === "all" ? "All 20" : c}</button>`).join("")}</div>
+    <section class="card" style="padding-block:4px">${rows.map(([k, [three, name, cls]]) => `<div class="aa" style="${cv(AA_CLASS_HUE[cls])}"><span class="one">${k}</span>
+        <div><b>${name}</b> <span class="muted">${three} · ${cls}</span></div><span class="mono small">${fmt(BenchCore.AA_MW[k], 6)} g/mol</span>
+        <div class="small muted mono" style="grid-column:2/4">pI ${BenchCore.AA_PI[k].toFixed(2)}${BenchCore.AA_PKR[k] ? ` · side-chain pKa ${BenchCore.AA_PKR[k]}` : ""} · hydropathy ${BenchCore.AA_KD[k] > 0 ? "+" : ""}${BenchCore.AA_KD[k]} · ${codonsFor(k).join(" ")}</div></div>`).join("") || `<p class="muted">No match.</p>`}</section>
+    <p class="note">Masses are free amino acids (Biopython averages); subtract 18.015 per peptide bond. pI and side-chain pKa are textbook (Lehninger) values; hydropathy is Kyte–Doolittle. pKa values shift inside folded proteins.</p>
+  </div>`;
+  $("#aaQ").oninput = e => { state.aaQ = e.target.value; const pos = e.target.selectionStart; renderAminoAcids(); const i = $("#aaQ"); i.focus(); i.setSelectionRange(pos, pos); };
+  $("#main").onclick = e => { const c = e.target.closest("[data-cls]"); if (c) { state.aaClass = c.dataset.cls; renderAminoAcids(); } };
+}
+function renderCodons() {
+  const rna = !!state.rna, B = "TCAG", hl = (state.codonQ || "").toUpperCase().replace(/U/g, "T");
+  const showB = x => (rna ? x.replace(/T/g, "U") : x);
+  const cell = (a, b) => `<div style="--c:var(--g8);background:var(--surface);text-align:left;padding:6px">${B.split("").map(c => {
+    const cod = a + b + c, aa = BenchCore.CODONS[cod], info = BenchCore.AA[aa], hue = aa === "*" ? "g8" : AA_CLASS_HUE[info[2]];
+    const on = hl && (cod.startsWith(hl) || hl === aa || (info && info[0].toUpperCase() === hl));
+    return `<div style="${cv(hue)};display:flex;justify-content:space-between;gap:4px;padding:2px 4px;border-radius:6px;background:color-mix(in srgb,var(--c) ${on ? 45 : cod === "ATG" ? 30 : 12}%,var(--surface))"><span>${showB(cod)}</span><b style="display:inline">${aa === "*" ? "Stop" : info[0]}</b></div>`;
+  }).join("")}</div>`;
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a><h1>Codon table</h1>
+    <div class="row" style="flex-wrap:nowrap"><input id="codonQ" class="grow" placeholder="Highlight: codon (ATG), amino acid (W or Trp)" value="${esc(state.codonQ || "")}"><div class="seg" style="flex:0 0 120px"><button data-rna="0" aria-pressed="${!rna}">DNA</button><button data-rna="1" aria-pressed="${rna}">RNA</button></div></div>
+    <div style="overflow-x:auto"><div style="display:grid;grid-template-columns:22px repeat(4,minmax(92px,1fr));gap:4px;font-family:var(--f-mono);font-size:12px;min-width:400px">
+      <span></span>${B.split("").map(b => `<b style="text-align:center">${showB(b)}</b>`).join("")}
+      ${B.split("").map(a => `<b style="display:grid;place-items:center">${showB(a)}</b>${B.split("").map(b => cell(a, b)).join("")}`).join("")}
+    </div></div>
+    <p class="note">Standard genetic code (NCBI table 1). Rows are the first base, columns the second; each box lists the third base. ATG is the usual start codon. Colours: nonpolar, polar, aromatic, acidic, basic, as on the amino acid card.</p>
+  </div>`;
+  $("#codonQ").oninput = e => { state.codonQ = e.target.value; const pos = e.target.selectionStart; renderCodons(); const i = $("#codonQ"); i.focus(); i.setSelectionRange(pos, pos); };
+  $("#main").onclick = e => { const r = e.target.closest("[data-rna]"); if (r) { state.rna = r.dataset.rna === "1"; renderCodons(); } };
+}
+// Band sizes from the manufacturers' product pages (checked Dec 2026). Lots can differ: check your datasheet.
+const LADDERS = {
+  gr1kb: { name: "GeneRuler 1 kb (Thermo SM0311)", unit: "bp", sizes: [10000, 8000, 6000, 5000, 4000, 3500, 3000, 2500, 2000, 1500, 1000, 750, 500, 250], ref: [6000, 3000, 1000] },
+  gr1kbplus: { name: "GeneRuler 1 kb Plus (Thermo SM1331)", unit: "bp", sizes: [20000, 10000, 7000, 5000, 4000, 3000, 2000, 1500, 1000, 700, 500, 400, 300, 200, 75], ref: [5000, 1500, 500] },
+  neb1kb: { name: "NEB 1 kb DNA Ladder (N3232)", unit: "bp", sizes: [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 500], ref: [3000] },
+  prplus: { name: "PageRuler Plus Prestained (Thermo 26619)", unit: "kDa", sizes: [250, 130, 100, 70, 55, 35, 25, 15, 10], ref: [70, 25] }
+};
+function ladderSVG(L) {
+  const lo = Math.log10(Math.min(...L.sizes)), hi = Math.log10(Math.max(...L.sizes)), y = s => 20 + (hi - Math.log10(s)) / (hi - lo || 1) * 300;
+  return `<svg viewBox="0 0 220 340" style="width:100%;max-width:300px;display:block;margin:0 auto" role="img" aria-label="${esc(L.name)} band pattern">
+    <rect x="70" y="6" width="56" height="328" rx="6" fill="var(--surface-2)"/><rect x="74" y="8" width="48" height="6" rx="2" fill="var(--line)"/>
+    ${L.sizes.map(s => `<rect x="76" y="${y(s) - (L.ref.includes(s) ? 3 : 2)}" width="44" height="${L.ref.includes(s) ? 6 : 4}" rx="2" fill="var(--accent)" opacity="${L.ref.includes(s) ? 1 : 0.7}"/><text x="134" y="${y(s) + 4}" font-size="11" font-family="var(--f-mono)" fill="var(--ink)">${s >= 1000 && L.unit === "bp" ? s / 1000 + " kb" : s + (L.unit === "kDa" ? " kDa" : " bp")}</text>`).join("")}
+  </svg>`;
+}
+function renderLadders() {
+  const key = LADDERS[state.ladder] ? state.ladder : "gr1kb", L = LADDERS[key];
+  const dist = (state.ladDist = state.ladDist || {})[key] = state.ladDist[key] || {};
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a><h1>Ladders & gel sizing</h1>
+    <select id="ladSel">${Object.entries(LADDERS).map(([k, l]) => `<option value="${k}" ${k === key ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+    <section class="card">${ladderSVG(L)}<p class="small muted" style="margin:6px 0 0;text-align:center">Thicker bands are the brighter reference bands. Positions are drawn on a log scale, as on a gel.</p></section>
+    <section class="card stack"><h2>Size an unknown band</h2>
+      <p class="small muted" style="margin:0">Measure how far each ladder band ran from the well (mm or any unit), fill in at least two, then the unknowns. Fits log(size) against distance.</p>
+      <div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${L.sizes.map(s => `<label class="f">${s} ${L.unit}<input type="number" inputmode="decimal" data-lad="${s}" value="${esc(dist[s] ?? "")}" placeholder="distance"></label>`).join("")}</div>
+      <label class="f">Unknown band distances (one per line, optional label first)<textarea id="ladUnk" rows="3" placeholder="PCR product, 31.5">${esc(state.ladUnk || "")}</textarea></label>
+      <div id="ladOut"></div>
+    </section>
+    <p class="note">Band sizes are from the manufacturers' product pages. Prestained protein markers run at apparent sizes that shift between gel and buffer systems; check your lot's datasheet.</p>
+  </div>`;
+  const calc = () => {
+    const pts = L.sizes.map(s => ({ size: s, distance: num(dist[s]) })).filter(p => isFinite(p.distance));
+    const lines = (state.ladUnk || "").split("\n").map(l => l.trim()).filter(Boolean);
+    if (pts.length < 2) { $("#ladOut").innerHTML = `<p class="small muted" style="margin:0">Enter distances for at least two ladder bands.</p>`; return; }
+    const r0 = BenchCore.bandSize(pts, 0);
+    $("#ladOut").innerHTML = `<p class="small" style="margin:0">Fit from ${pts.length} bands · R² ${r0 ? r0.r2.toFixed(4) : "—"}</p>` + (lines.length ? `<table><thead><tr><th>Band</th><th>Distance</th><th>Size</th></tr></thead><tbody>${lines.map((l, i) => { const m = /^(.*?)[,\t ]*(-?\d+(?:\.\d+)?)\s*$/.exec(l); if (!m) return `<tr><td colspan="3" class="muted">Couldn't read “${esc(l)}”</td></tr>`; const d = Number(m[2]), r = BenchCore.bandSize(pts, d); return `<tr><td>${esc(m[1] || "Band " + (i + 1))}</td><td class="mono">${d}</td><td class="mono"><b>${r ? fmt(r.size, 3) + " " + L.unit : "—"}</b>${r && r.outside ? ` <span class="tag" style="color:var(--dead);border-color:var(--dead)">outside ladder</span>` : ""}</td></tr>`; }).join("")}</tbody></table>` : "");
+  };
+  calc();
+  $("#ladSel").onchange = e => { state.ladder = e.target.value; renderLadders(); };
+  $("#main").oninput = e => { const s = e.target.dataset.lad; if (s) { dist[s] = e.target.value; calc(); } else if (e.target.id === "ladUnk") { state.ladUnk = e.target.value; calc(); } };
+}
+const EL_HUE = { "nonmetal": "g3", "halogen": "g7", "noble gas": "g4", "alkali metal": "g2", "alkaline earth": "g5", "metalloid": "g6", "transition metal": "g1", "post-transition metal": "g8", "lanthanide": "g6", "actinide": "g2" };
+function renderPeriodic() {
+  const C = BenchCore, sel = C.ELEMENTS[(state.elZ || 6) - 1];
+  const massTxt = e => (C.NO_STD_WEIGHT.has(e.z) ? `[${Math.round(e.mass)}]` : fmt(e.mass, 6));
+  let fm = null, ferr = "";
+  if ((state.formula || "").trim()) { try { fm = C.formulaMass(state.formula); } catch (err) { ferr = err.message; } }
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a><h1>Periodic table</h1>
+    <section class="card stack"><h2>Molar mass</h2>
+      <input id="fmIn" placeholder="Formula, e.g. CuSO4·5H2O, C4H11NO3, Na2HPO4*7H2O" value="${esc(state.formula || "")}" autocomplete="off" spellcheck="false">
+      <div id="fmOut">${fm ? `<div class="row between"><b style="font-family:var(--f-display);font-size:24px">${fmt(fm.mass, 6)} g/mol</b><a class="btn sm" href="#calc-molarity" data-mw="${fm.mass}">Use in molarity</a></div>
+        <div class="small muted mono">${Object.entries(fm.counts).map(([k, n]) => `${k}${n === 1 ? "" : "<sub>" + n + "</sub>"} ${(C.ELEMENTS.find(e => e.symbol === k).mass * n / fm.mass * 100).toFixed(1)}%`).join(" · ")}</div>` : ferr ? `<span class="small" style="color:var(--dead)">${esc(ferr)}</span>` : `<span class="small muted">Brackets and hydrates work. Uses IUPAC standard atomic weights.</span>`}</div>
+    </section>
+    <section class="card stack" style="${cv(EL_HUE[C.elementCategory(sel.z)])}">
+      <div class="row" style="gap:14px"><span class="one" style="width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,var(--surface));font-family:var(--f-display);font-size:30px;font-weight:700">${sel.symbol}</span>
+        <div><b style="font-size:18px">${sel.name}</b><div class="small muted">Atomic number ${sel.z} · ${C.elementCategory(sel.z)}</div><div class="mono">${massTxt(sel)} g/mol</div></div></div>
+    </section>
+    <div style="overflow-x:auto;padding-bottom:4px"><div class="ptable">${C.ELEMENTS.map(e => { const p = C.elementPosition(e.z); return `<button style="grid-row:${p.row + (p.row >= 8 ? 1 : 0)};grid-column:${p.col};${cv(EL_HUE[C.elementCategory(e.z)])}" data-z="${e.z}" aria-pressed="${e.z === sel.z}" aria-label="${e.name}"><span>${e.z}</span><b>${e.symbol}</b></button>`; }).join("")}<div style="grid-row:8;grid-column:1/-1;height:8px"></div></div></div>
+    <div class="chips">${Object.entries(EL_HUE).map(([k, h]) => `<span class="chip" style="${cv(h)};background:color-mix(in srgb,var(--c) 20%,var(--surface))">${k}</span>`).join("")}</div>
+    <p class="note">Masses in [brackets] are the mass number of the longest-lived isotope of an element with no stable isotopes.</p>
+  </div>`;
+  $("#fmIn").oninput = e => { state.formula = e.target.value; const pos = e.target.selectionStart; renderPeriodic(); const i = $("#fmIn"); i.focus(); i.setSelectionRange(pos, pos); };
+  $("#main").onclick = e => {
+    const z = e.target.closest("[data-z]"); if (z) { state.elZ = +z.dataset.z; renderPeriodic(); return; }
+    const mw = e.target.closest("[data-mw]"); if (mw) setPref("molarityMW", Number(mw.dataset.mw));
+  };
+}
+/* sequence tools */
+function renderSeqTools() {
+  const mode = state.seqMode || "dna", C = BenchCore;
+  const raw = (state.seq || {})[mode] || "";
+  let out = "";
+  if (mode === "dna") {
+    const d = C.dnaStats(raw), na = state.na ?? 50, pc = state.pc ?? 250, tm = C.tmNN(raw, { naMM: na, primerNM: pc });
+    out = d.length ? `<div class="grid3">
+        <div class="stat"><span class="eyebrow">Length</span><b>${d.length} nt</b></div><div class="stat"><span class="eyebrow">GC</span><b>${(d.gc * 100).toFixed(1)}%</b></div>
+        <div class="stat"><span class="eyebrow">Tm (NN)</span><b>${isFinite(tm) ? tm.toFixed(1) + " °C" : "—"}</b></div><div class="stat"><span class="eyebrow">Tm (Wallace)</span><b>${d.tmWallace} °C</b></div>
+        <div class="stat"><span class="eyebrow">MW (ssDNA)</span><b>${fmt(d.mwSingle, 6)} g/mol</b></div><div class="stat"><span class="eyebrow">A · C · G · T</span><b class="mono" style="font-size:14px">${d.counts.A}·${d.counts.C}·${d.counts.G}·${d.counts.T}</b></div></div>
+      <div class="row"><label class="f" style="width:130px">Na⁺ (mM)<input type="number" data-k="na" value="${na}"></label><label class="f" style="width:150px">Oligo each strand (nM)<input type="number" data-k="pc" value="${pc}"></label></div>
+      <div class="stack" style="gap:6px"><div class="row between"><b>Reverse complement</b><button class="btn sm" data-copy="rc">Copy</button></div><div class="mono small" style="overflow-wrap:anywhere" id="rc">${C.revComp(raw)}</div></div>
+      ${[0, 1, 2].map(f => `<div class="stack" style="gap:4px"><b class="small">Frame ${f + 1} translation</b><div class="mono small" style="overflow-wrap:anywhere">${esc(C.translate(raw, f)) || "—"}</div></div>`).join("")}
+      <p class="note">Nearest-neighbour Tm uses the Allawi & SantaLucia (1997) table with a Na⁺ entropy correction, matching Biopython's Tm_NN. Mg²⁺ and DMSO lower or raise real annealing temperatures; polymerase-specific calculators fold those in.</p>` : "";
+  } else {
+    const p = C.proteinStats(raw);
+    const a280 = num(state.a280), path = num(state.path) || 1, eps = p.ext280[state.cys ? 1 : 0];
+    const conc = isFinite(a280) && eps ? a280 / (eps * path) : NaN;
+    out = p.length ? (p.unknown.length ? `<div class="banner">Not standard amino acids: ${esc(p.unknown.join(", "))}. Remove them to compute MW and pI.</div>` : `<div class="grid3">
+        <div class="stat"><span class="eyebrow">Length</span><b>${p.length} aa</b></div><div class="stat"><span class="eyebrow">MW</span><b>${fmt(p.mw / 1000, 5)} kDa</b></div>
+        <div class="stat"><span class="eyebrow">pI</span><b>${p.pi.toFixed(2)}</b></div><div class="stat"><span class="eyebrow">Charge at pH 7</span><b>${p.chargeAt7 > 0 ? "+" : ""}${p.chargeAt7.toFixed(1)}</b></div>
+        <div class="stat"><span class="eyebrow">ε280 reduced</span><b>${p.ext280[0].toLocaleString()} M⁻¹cm⁻¹</b></div><div class="stat"><span class="eyebrow">ε280 all Cys paired</span><b>${p.ext280[1].toLocaleString()} M⁻¹cm⁻¹</b></div></div>
+      <div class="stat"><span class="eyebrow">A280 of 1 mg/mL (path 1 cm)</span><b>${eps ? (eps / p.mw).toFixed(3) : "— (no Trp or Tyr)"}</b></div>
+      <section class="stack" style="gap:8px"><b>Concentration from A280</b>
+        <div class="row"><label class="f" style="width:110px">A280<input type="number" inputmode="decimal" data-k="a280" value="${esc(state.a280 ?? "")}"></label><label class="f" style="width:110px">Path (cm)<input type="number" inputmode="decimal" data-k="path" value="${esc(state.path ?? "1")}"></label>
+        <label class="row small" style="gap:6px;margin-top:18px"><input type="checkbox" data-k="cys" ${state.cys ? "checked" : ""}> Cystines (disulfides)</label></div>
+        ${isFinite(conc) ? `<div><b style="font-family:var(--f-display);font-size:22px">${fmt(conc * p.mw, 4)} mg/mL</b> <span class="muted">· ${fmt(conc * 1e6, 4)} µM</span></div>` : ""}</section>
+      <p class="note">MW, pI (Bjellqvist pKa set) and ε280 (Pace 1995: Trp 5500, Tyr 1490, cystine 125) match ExPASy ProtParam and Biopython. Remove signal peptides and tags that aren't in your final protein.</p>`) : "";
+  }
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a><h1>Sequence tools</h1>
+    <div class="seg"><button data-sm="dna" aria-pressed="${mode === "dna"}">DNA / primer</button><button data-sm="protein" aria-pressed="${mode === "protein"}">Protein</button></div>
+    <textarea id="seqIn" rows="4" class="mono" spellcheck="false" autocapitalize="characters" placeholder="${mode === "dna" ? "Paste DNA or a primer (FASTA is fine)" : "Paste a protein sequence, one-letter codes"}">${esc(raw)}</textarea>
+    <div id="seqOut" class="stack">${out}</div>
+  </div>`;
+  const keep = id => { const el = document.activeElement; const sel = el && el.id === id ? [el.selectionStart, el.selectionEnd] : null; return () => { if (sel) { const n = $("#" + id); n.focus(); n.setSelectionRange(...sel); } }; };
+  $("#seqIn").oninput = e => { (state.seq = state.seq || {})[mode] = e.target.value; const r = keep("seqIn"); renderSeqTools(); r(); };
+  $("#main").oninput = e => { const k = e.target.dataset.k; if (!k) return; state[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; const sel = `[data-k="${k}"]`, pos = e.target.selectionStart; renderSeqTools(); const n = $(sel); if (n && n.type !== "checkbox") { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } };
+  $("#main").onclick = e => {
+    const m = e.target.closest("[data-sm]"); if (m) { state.seqMode = m.dataset.sm; renderSeqTools(); return; }
+    const c = e.target.closest("[data-copy]"); if (c) copyText($("#" + c.dataset.copy).textContent, c);
+  };
+}
+
+/* ---------- extras: tally counters, custom equations, notes ---------- */
+function renderCounters() {
+  const list = Store.list("counter").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a>
+    <div class="row between"><h1>Counters</h1><button class="btn primary" data-act="c-new">＋ Counter</button></div>
+    ${list.map(c => `<div class="counter" style="${cv(c.color || "g1")}">
+      <div class="row" style="flex-wrap:nowrap"><input class="grow" data-cname="${c.id}" value="${esc(c.name)}" aria-label="Counter name" style="background:transparent;border-color:transparent;font-weight:600"><button class="btn sm ghost" data-act="c-reset" data-id="${c.id}">Reset</button><button class="iconbtn" data-act="c-del" data-id="${c.id}" aria-label="Delete counter">×</button></div>
+      <div class="cbig" aria-live="polite">${c.n}</div>
+      <div class="cbtns"><button class="minus" data-act="c-minus" data-id="${c.id}" aria-label="Minus one">−</button><button class="plus" data-act="c-plus" data-id="${c.id}" aria-label="Plus one">+</button></div>
+    </div>`).join("") || `<div class="card empty">Tap “＋ Counter” for a tally: colonies, cells, plaques, embryos, anything.</div>`}
+    ${list.length > 1 ? `<p class="small muted" style="margin:0">Total across counters: <b>${list.reduce((a, c) => a + c.n, 0)}</b></p>` : ""}
+  </div>`;
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act, c = b.dataset.id && Store.get(b.dataset.id);
+    if (a === "c-new") { const n = Store.list("counter").length; Store.put({ id: newId(), kind: "counter", name: "Counter " + (n + 1), n: 0, color: HUES[(n * 3) % 7], createdAt: Date.now() }); }
+    if (!c) return;
+    if (a === "c-plus") { c.n++; buzz(8); Store.put(c); }
+    if (a === "c-minus" && c.n > 0) { c.n--; buzz(8); Store.put(c); }
+    if (a === "c-reset") { c.n = 0; Store.put(c); }
+    if (a === "c-del") Store.remove(c.id);
+  };
+  $("#main").oninput = e => { const id = e.target.dataset.cname; if (id) { const c = Store.get(id); c.name = e.target.value; Store.put(c, true); } };
+}
+const EQ_PRESETS = [
+  { name: "Volume of cells to seed", expr: "cells_needed / cells_per_mL", unit: "mL" },
+  { name: "RCF (× g) from rpm", expr: "1.118e-5 * radius_cm * rpm^2", unit: "× g" },
+  { name: "rpm from RCF", expr: "sqrt(rcf / (1.118e-5 * radius_cm))", unit: "rpm" },
+  { name: "Beer–Lambert concentration", expr: "A / (epsilon * path_cm)", unit: "M" },
+  { name: "Doubling time", expr: "hours * ln(2) / ln(N_end / N_start)", unit: "h" },
+  { name: "Percent viability", expr: "live / (live + dead) * 100", unit: "%" }
+];
+function eqResult(q) {
+  try { const vars = BenchCore.equationVariables(q.expr); const vals = {}; vars.forEach(v => (vals[v] = (q.values || {})[v])); return { vars, value: BenchCore.evaluate(q.expr, { vars: vals }) }; }
+  catch (err) { let vars = []; try { vars = BenchCore.equationVariables(q.expr); } catch {} return { vars, error: err.message }; }
+}
+function renderEquations() {
+  const list = Store.list("equation").sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const card = q => { const r = eqResult(q); return `<section class="card stack" data-eq="${q.id}">
+      <div class="row" style="flex-wrap:nowrap"><input class="grow" data-ef="name" value="${esc(q.name)}" aria-label="Equation name" style="font-weight:600"><button class="iconbtn" data-act="eq-del" aria-label="Delete equation">×</button></div>
+      <div class="row" style="flex-wrap:nowrap"><input class="grow mono" data-ef="expr" value="${esc(q.expr)}" aria-label="Formula" spellcheck="false" autocapitalize="off"><input data-ef="unit" value="${esc(q.unit || "")}" placeholder="unit" style="width:80px" aria-label="Result unit"></div>
+      <div class="grid3" data-vars="${esc(r.vars.join(","))}">${r.vars.map(v => `<label class="f">${esc(v.replace(/_/g, " "))}<input type="number" inputmode="decimal" data-ev="${esc(v)}" value="${esc((q.values || {})[v] ?? "")}"></label>`).join("")}</div>
+      <div class="eqout">${r.error ? `<span class="small muted">${esc(r.error)}</span>` : `<b style="font-family:var(--f-display);font-size:24px">${esc(fmtCalc(r.value))}</b> <span class="muted">${esc(q.unit || "")}</span>`}</div>
+    </section>`; };
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a>
+    <div class="row between"><h1>My equations</h1><button class="btn primary" data-act="eq-new">＋ New</button></div>
+    ${list.map(card).join("") || `<div class="card empty">Save formulas you use often. Variables are any names in the formula: <span class="mono">C1*V1/C2</span> asks for C1, V1 and C2.</div>`}
+    <div class="sechead"><h2>Add a ready-made one</h2></div>
+    <div class="chips" style="flex-wrap:wrap">${EQ_PRESETS.map((p, i) => `<button class="chip" data-preset="${i}">${esc(p.name)}</button>`).join("")}</div>
+    <p class="note">Formulas use the calculator's syntax: + − × ÷ ^, sqrt, ln, log, exp, pi, and lab constants (NA, R, F, kB, h, c).</p>
+  </div>`;
+  const qOf = el => { const s = el.closest("[data-eq]"); return s && Store.get(s.dataset.eq); };
+  $("#main").onclick = e => {
+    const pr = e.target.closest("[data-preset]"); if (pr) { const p = EQ_PRESETS[+pr.dataset.preset]; Store.put(Object.assign({ id: newId(), kind: "equation", values: {}, createdAt: Date.now() }, p)); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "eq-new") Store.put({ id: newId(), kind: "equation", name: "New equation", expr: "a * b / c", unit: "", values: {}, createdAt: Date.now() });
+    if (b.dataset.act === "eq-del") { const q = qOf(b); if (q) Store.remove(q.id); }
+  };
+  $("#main").oninput = e => {
+    const q = qOf(e.target); if (!q) return;
+    if (e.target.dataset.ef) q[e.target.dataset.ef] = e.target.value;
+    else if (e.target.dataset.ev) (q.values = q.values || {})[e.target.dataset.ev] = e.target.value;
+    Store.put(q, true);
+    const sec = e.target.closest("[data-eq]"), r = eqResult(q);
+    if (e.target.dataset.ef === "expr" && sec.querySelector("[data-vars]").dataset.vars !== r.vars.join(",")) {
+      sec.querySelector("[data-vars]").dataset.vars = r.vars.join(",");
+      sec.querySelector("[data-vars]").innerHTML = r.vars.map(v => `<label class="f">${esc(v.replace(/_/g, " "))}<input type="number" inputmode="decimal" data-ev="${esc(v)}" value="${esc((q.values || {})[v] ?? "")}"></label>`).join("");
+    }
+    sec.querySelector(".eqout").innerHTML = r.error ? `<span class="small muted">${esc(r.error)}</span>` : `<b style="font-family:var(--f-display);font-size:24px">${esc(fmtCalc(r.value))}</b> <span class="muted">${esc(q.unit || "")}</span>`;
+  };
+}
+function renderNotes() {
+  const list = Store.list("note").sort(byRecent);
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#tools" class="small muted" style="text-decoration:none">← Tools</a>
+    <div class="row between"><h1>Notes</h1><button class="btn primary" data-act="n-new">＋ Note</button></div>
+    ${list.map(n => `<a class="tip" href="#note-${esc(n.id)}" style="${cv(n.color || "g5")};padding:12px 14px"><div style="min-width:0"><b>${esc(n.title || "Untitled note")}</b><div class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((n.body || "").split("\n")[0] || "Empty")}</div><div class="small muted mono">${esc(fmtWhen(n.updatedAt || n.createdAt))}</div></div></a>`).join("") || `<div class="card empty">Quick notes for the bench: observations, lot numbers, things to tell your PI. Search finds them too.</div>`}
+  </div>`;
+  $("#main").onclick = e => { if (e.target.closest("[data-act=n-new]")) { const n = { id: newId(), kind: "note", title: "", body: "", color: "g5", createdAt: Date.now() }; Store.put(n, true); location.hash = "note-" + n.id; } };
+}
+function renderNote(id) {
+  const n = Store.get(id);
+  if (!n || n.kind !== "note") { $("#main").innerHTML = `<div class="card empty">This note isn't here. <a href="#notes">Back to notes</a></div>`; return; }
+  $("#main").innerHTML = `<div class="stack">
+    <div class="row between"><a href="#notes" class="small muted" style="text-decoration:none">← Notes</a><span class="small muted" id="nSaved">Saved</span></div>
+    <input id="nTitle" placeholder="Title" value="${esc(n.title)}" style="font-family:var(--f-display);font-size:22px;font-weight:600">
+    <textarea id="nBody" rows="14" placeholder="Write here…">${esc(n.body)}</textarea>
+    <div class="swatches">${HUES.map(h => `<button class="swatch" style="${cv(h)}" data-nc="${h}" aria-pressed="${(n.color || "g5") === h}" aria-label="${HUE_NAMES[h]}"></button>`).join("")}</div>
+    <div class="row"><button class="btn sm" data-act="n-copy">Copy text</button><span class="grow"></span><span id="nDel"><button class="btn sm danger" data-act="n-del">Delete note</button></span></div>
+  </div>`;
+  if (!n.title && !n.body) $("#nTitle").focus();
+  $("#main").oninput = e => { if (e.target.id === "nTitle") n.title = e.target.value; else if (e.target.id === "nBody") n.body = e.target.value; else return; Store.put(n, true); $("#nSaved").textContent = "Saved"; };
+  $("#main").onclick = e => {
+    const c = e.target.closest("[data-nc]"); if (c) { n.color = c.dataset.nc; Store.put(n, true); $$("[data-nc]").forEach(x => x.setAttribute("aria-pressed", x === c)); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "n-copy") copyText(`${n.title}\n\n${n.body}`.trim(), b);
+    if (b.dataset.act === "n-del") $("#nDel").innerHTML = `<button class="btn sm" data-act="n-keep">Keep</button> <button class="btn sm danger" data-act="n-del-yes">Delete for good</button>`;
+    if (b.dataset.act === "n-keep") renderNote(id);
+    if (b.dataset.act === "n-del-yes") { Store.remove(n.id); location.hash = "notes"; }
+  };
+}
+/* search hooks for 2.4 content */
+SEARCH_EXTRA.push((terms, has) => [["Notes", Store.list("note").sort(byRecent).filter(n => has(`${n.title} ${n.body}`.toLowerCase())).map(n => ({ title: n.title || "Untitled note", href: "note-" + n.id, hue: n.color || "g5", icon: "📝", sub: snippet(has((n.title || "").toLowerCase()) ? n.body : `${n.body}`, terms) }))]]);
+SEARCH_EXTRA.push((terms, has) => [["Amino acids", Object.entries(BenchCore.AA).filter(([k, [three, name]]) => terms.length === 1 && (terms[0] === k.toLowerCase() || terms[0] === three.toLowerCase() || name.toLowerCase().includes(terms[0]))).map(([k, [three, name, cls]]) => ({ title: `${name} (${three}, ${k})`, href: "lib-aa", hue: AA_CLASS_HUE[cls], icon: `<b style="font-size:18px">${k}</b>`, sub: esc(`${cls} · ${fmt(BenchCore.AA_MW[k], 6)} g/mol · pI ${BenchCore.AA_PI[k]}`) }))]]);
+SEARCH_EXTRA.push((terms, has) => [["Elements", BenchCore.ELEMENTS.filter(e => terms.length === 1 && (terms[0] === e.symbol.toLowerCase() || (terms[0].length > 2 && e.name.toLowerCase().startsWith(terms[0])))).map(e => ({ title: `${e.name} (${e.symbol})`, href: "el-" + e.z, hue: EL_HUE[BenchCore.elementCategory(e.z)], icon: `<b>${e.symbol}</b>`, sub: esc(`Z ${e.z} · ${fmt(e.mass, 6)} g/mol`) }))]]);
 
 /* ---------- colony counter ---------- */
 const Col = { base: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: false, df: 1e6, vol: 100, info: "" };
