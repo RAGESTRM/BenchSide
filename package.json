@@ -1,6 +1,6 @@
 {
   "name": "benchside",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "description": "Phone-first lab companion: protocol timers, AI protocol scanning, calculators, data tables and graphs, an AI assistant, colony and cell counters, plate maps.",
   "license": "MIT",
@@ -19,7 +19,8 @@
     "@capacitor/core": "9.2.0",
     "@capacitor/filesystem": "9.0.0",
     "@capacitor/local-notifications": "9.0.0",
-    "@capacitor/share": "9.0.2"
+    "@capacitor/share": "9.0.2",
+    "@capawesome/capacitor-google-sign-in": "9.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "4.0.0",

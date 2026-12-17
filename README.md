@@ -149,24 +149,35 @@ Use **Test connection** to check the key, model and URL. The assistant's tools a
 
 ---
 
-## Cloud sync (Supabase)
+## Sync, backup & restore
 
-Optional. Signed-in users get the same protocols, runs, tables, plate maps, notes, counters and equations in the Android app, on GitHub Pages and on Streamlit. AI keys, chat history, timers and settings never leave the device, and nothing contacts Supabase until someone signs in. Sign-in is a 6-digit email code, which works the same inside the APK, a browser and Streamlit's iframe.
+Optional, under **Settings → Sync, backup & restore**.
 
-One-time setup in the [Supabase dashboard](https://supabase.com/dashboard) for project `ubtyixmazuaojujnoort`:
+| Where | What |
+|---|---|
+| **Your own Google Drive**, hidden app folder (`drive.appdata` scope) | Protocols, runs, tables, plate maps, notes, counters, equations (one small JSON file each) and backups |
+| **Supabase** (project `ubtyixmazuaojujnoort`) | Account (email, sign-in times) and harmless preferences: alert sound, sort order, calculator tab, sync switches |
+| **Each device only** | AI keys, chat history, running timers |
 
-1. **SQL Editor → New query**: paste [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It is safe to run again after updates.
-2. **Authentication → Emails → Templates**: in both **Magic link** and **Confirm signup**, add the code, for example `<p>Your Benchside code: <b>{{ .Token }}</b></p>`. Without `{{ .Token }}` users get a link instead of a code.
-3. **Authentication → Emails → SMTP settings**: Supabase's built-in mailer only sends to members of your Supabase organisation, a few emails an hour. To sign in anyone else, turn on custom SMTP (Brevo and Resend both have free tiers).
-4. Optional: **Authentication → Sign In / Providers**, turn off "Allow new users to sign up" once your own account exists, and invite labmates from **Authentication → Users** instead.
+- **Sign in with Google** connects Drive and the Supabase account in one step. On the website the first sign-in is a redirect; Google's Drive permission there lasts about an hour, after which one tap on "Reconnect Google Drive" renews it. The Android app renews it silently.
+- An email code still signs in to the account (preferences only).
+- Newest edit wins; deletions sync as tombstones; duplicate files from two devices are cleaned up.
+- **Auto Backup** saves a snapshot to Drive once a day after a sync and keeps the last 14. Manual backups are kept until you delete them. Tap a backup to restore it (a safety backup of the current data is made first), save it to the device, or delete it. **Import file** merges a backup JSON from the device.
+- Streamlit can't run Google sign-in inside its frame, so it links to the GitHub Pages site for syncing.
 
-The keep-alive workflow (`.github/workflows/keepalive.yml`) pings the database every three days, because free projects pause after about a week of inactivity.
+One-time setup:
 
-Never put the `secret` / `service_role` key or the database password in this repo or the app: the publishable key plus row-level security is all the app needs.
+1. **Google Cloud** (project with the Drive API enabled): OAuth consent screen with scopes `openid`, `email`, `profile`, `.../auth/drive.appdata`; a **Web** client (JavaScript origin `https://ragestrm.github.io`, redirect URI `https://ubtyixmazuaojujnoort.supabase.co/auth/v1/callback`) and an **Android** client (package `com.benchside.app`, SHA-1 of the release key). The web client ID is in `docs/index.html` (`GOOGLE.webClientId`); the Android client only has to exist.
+2. **Supabase → Authentication → Sign In / Providers → Google**: enable; Client IDs = web ID, then Android ID; client secret = the web client's secret.
+3. **Supabase → Authentication → URL Configuration**: Site URL and Redirect URLs `https://ragestrm.github.io/BenchSide/`.
+4. **Supabase → SQL Editor**: run [`supabase/schema.sql`](supabase/schema.sql) (the `user_settings` table).
+5. While the Google consent screen is in **Testing**, only listed test users can sign in and their permission lapses after 7 days; publish it once sync works.
+
+The keep-alive workflow (`.github/workflows/keepalive.yml`) pings Supabase every three days so the free project doesn't pause. Never put a client secret, the Supabase `secret`/`service_role` key or the database password in this repo.
 
 ## Roadmap
 
-More student-focused tools, and a possible Google Drive backend, are tracked in [ROADMAP.md](ROADMAP.md).
+More student-focused tools and attachment sync are tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Privacy and data
 
@@ -199,7 +210,7 @@ benchside/
 ├── app_pages/               # Bench (embedded app), Scan protocol, About
 ├── benchside/               # Python: embed.py (prepares the HTML for Streamlit), scanner.py (Claude API scan)
 ├── assets/                  # Android icon and splash sources
-├── supabase/schema.sql      # sync table, row-level security, newest-edit-wins trigger
+├── supabase/schema.sql      # account preferences table (research data lives in Google Drive)
 ├── capacitor.config.json, package.json
 ├── scripts/                 # check_js.py, android/patch_android.py
 ├── tests/                   # pytest + node:test suites

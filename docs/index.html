@@ -330,6 +330,12 @@ details.more[open]>summary::before{content:"－ "}
 .counter .cbtns button{min-height:64px;border-radius:16px;font-size:28px;font-weight:700;border:0}
 .counter .plus{background:var(--c);color:#fff}
 .counter .minus{background:var(--surface-2)}
+input.switch{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .15s;margin:0}
+input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+input.switch:checked{background:var(--accent)}
+input.switch:checked::after{left:21px}
+.bkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer}
+.bkrow .bkcount{border-left:1px solid var(--line);padding-left:14px;min-width:56px;text-align:right}
 mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
 nav.tabs a{position:relative}
 nav.tabs a svg{padding:4px 14px;box-sizing:content-box;border-radius:12px}
@@ -338,10 +344,11 @@ nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.5.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.6.0";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/drive.js"></script>
 </head>
 <body>
 <header class="top">
@@ -428,8 +435,8 @@ const Store = {
   saveLocal() { try { localStorage.setItem(LS, JSON.stringify(this.items)); } catch {} },
   list(kind) { return Object.values(this.items).filter(i => i && i.kind === kind).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
   get(id) { return this.items[id]; },
-  put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); Cloud.touch(item.id); if (!quiet) this.emit(); },
-  remove(id) { const kind = this.items[id] && this.items[id].kind; delete this.items[id]; Cloud.removed(id, kind); this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
+  put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); Drive.touch(item.id); if (!quiet) this.emit(); },
+  remove(id) { const kind = this.items[id] && this.items[id].kind; delete this.items[id]; Drive.removed(id, kind); this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
   queue(id) { if (!this.col) return; clearTimeout(this.pending[id]); this.pending[id] = setTimeout(() => this.flush(id), 900); },
   async flush(id) {
     if (!this.col) return;
@@ -480,7 +487,7 @@ const Store = {
 function setSync(t) { $("#sync").textContent = t; }
 function isTyping() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $("#main").contains(a); }
 function pref(k, d) { try { const v = localStorage.getItem("benchside." + k); return v === null ? d : JSON.parse(v); } catch { return d; } }
-function setPref(k, v) { try { localStorage.setItem("benchside." + k, JSON.stringify(v)); } catch {} }
+function setPref(k, v) { try { localStorage.setItem("benchside." + k, JSON.stringify(v)); } catch {} if (window.__benchsideSettingHook) window.__benchsideSettingHook(k); }
 
 /* ---------- toast + alarm ---------- */
 let audioCtx = null;
@@ -639,7 +646,7 @@ function render() {
   if (r.startsWith("pl-")) { state.plateId = r.slice(3); location.replace("#plates"); return; }
   if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; location.replace("#lib-ptable"); return; }
   if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
-  const TAB_OF = { scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", calc: "tools", data: "tools", seq: "tools", counter: "tools", eq: "tools", notes: "tools", settings: "", search: "home" };
+  const TAB_OF = { sync: "", scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", calc: "tools", data: "tools", seq: "tools", counter: "tools", eq: "tools", notes: "tools", settings: "", search: "home" };
   const tab = r.startsWith("p-") || r.startsWith("run-") ? "protocols" : /^(calc-|lib-|note-)/.test(r) ? "tools" : (r in TAB_OF ? TAB_OF[r] : r);
   $$("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
   const main = $("#main");
@@ -666,7 +673,8 @@ function render() {
   else if (r === "data") renderData();
   else if (r === "ask") renderAsk();
   else if (r === "tools") renderTools();
-  else if (r === "settings") { renderSettings(); paintAccount(); }
+  else if (r === "settings") { renderSettings(); paintSettingsSyncLink(); }
+  else if (r === "sync") renderSyncPage();
   else renderHome();
   renderRunbar();
 }
@@ -788,7 +796,7 @@ async function restoreBackup(file) {
     items.forEach(it => {
       if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset", "run", "timer", "counter", "equation", "note"].includes(it.kind)) return;
       const cur = Store.items[it.id];
-      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); Cloud.touch(it.id); n++; }
+      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); Drive.touch(it.id); n++; }
     });
     Store.saveLocal(); Store.emit();
     toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
@@ -1632,7 +1640,7 @@ function renderSettings() {
       <div id="aiStatus" class="small muted" aria-live="polite"></div>
       <p class="note">Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.</p>
     </section>
-    <section class="card stack" id="acctCard"></section>
+    <a class="tip" href="#sync" style="--c:var(--g1)"><span class="ticon">${ICON_SWAP}</span><div class="grow" style="min-width:0"><b>Sync, backup & restore</b><div class="small muted" id="syncLinkSub"></div></div><span aria-hidden="true">›</span></a>
     <section class="card stack"><h2>Timer alerts</h2>
       <div class="grid2"><label class="f">Sound<select id="al-sound">${[["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().sound === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label class="f">Repeat<select id="al-repeat">${[[1, "Once"], [3, "3 times"], [6, "6 times (~12 s)"], [27, "Up to 1 minute"]].map(([k, l]) => `<option value="${k}" ${alertPrefs().repeat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
@@ -3072,19 +3080,34 @@ function applyHostImports() {
   if (last) { location.hash = "p-" + last.id; toast(`Imported “${last.title}”. Check it against the original.`); }
 }
 
-/* ---------- account + cloud sync (Supabase) ---------- */
-// The publishable key is meant to ship in apps: row-level security (supabase/schema.sql) lets each
-// signed-in user reach only their own rows. Nothing loads or connects until someone signs in.
+/* ---------- account (Supabase) + research-data sync (Google Drive) ---------- */
+// Supabase holds only the account and harmless preferences. Research data lives in each user's own
+// Google Drive (hidden app folder, scope drive.appdata). The publishable key and the web client ID are
+// public identifiers; row-level security and Google's consent screen protect the data.
 const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
-const Cloud = {
-  client: null, engine: null, user: null, state: "off", error: "", timer: null, pendingEmail: pref("cloudEmail", ""), codeSent: false,
-  enabled() { return !!(CLOUD.url && CLOUD.key); },
+const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://ragestrm.github.io/BenchSide/" }, window.BENCHSIDE_GOOGLE || {});
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup"];
+// Where Google sign-in can work: the Android app, the website over https, or a test stub.
+function googleMode() {
+  if (window.BENCHSIDE_TEST_GOOGLE) return "test";
+  if (Native.cap()) return "native";
+  if (HOST === "web" && location.protocol === "https:") return "web";
+  return null;
+}
+const fmtStamp = t => { const d = new Date(t); return `${d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}, ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`; };
+
+const Account = {
+  client: null, user: null, codeSent: false, pendingEmail: pref("cloudEmail", ""), settingsTimer: null, applying: false,
   async init() {
     if (this.client) return this.client;
     await loadLib("supabase", "supabase");
-    this.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "benchside.auth" } });
+    this.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: googleMode() === "web", flowType: "pkce", storageKey: "benchside.auth" } });
     const { data } = await this.client.auth.getSession();
-    this.setUser(data && data.session ? data.session.user : null);
+    const s = data && data.session;
+    if (s && s.provider_token && pref("pendingGoogle", false)) { setPref("pendingGoogle", false); Drive.setToken(s.provider_token, 3300); Drive.connect(s.user.email); }
+    if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
+    this.setUser(s ? s.user : null);
     this.client.auth.onAuthStateChange((_ev, session) => this.setUser(session ? session.user : null));
     return this.client;
   },
@@ -3092,52 +3115,26 @@ const Cloud = {
     const before = this.user ? this.user.id : null;
     this.user = u || null;
     if ((this.user ? this.user.id : null) === before) return;
-    this.engine = null;
-    if (this.user) {
-      const uid = this.user.id, key = k => `sync.${uid}.${k}`;
-      this.engine = BenchSync.createEngine({
-        items: () => Store.items,
-        apply: changes => Cloud.apply(changes),
-        storage: { get: k => pref(key(k), null), set: (k, v) => setPref(key(k), v) }
-      }, BenchSync.supabaseBackend(this.client, uid));
-      setPref("cloudOn", true);
-      if (!pref(key("merged"), false)) { this.engine.markAllDirty(); setPref(key("merged"), true); }
-      this.schedule(50);
+    setPref("acctOn", !!this.user);
+    if (this.user) this.pullSettings();
+    paintSync();
+  },
+  async googleSignIn() {
+    const mode = googleMode();
+    if (!mode) throw new Error("Google sign-in works in the Android app and on the website, not here.");
+    if (mode === "web") {
+      // One redirect gives both the Supabase account and a Drive token.
+      await this.init(); setPref("pendingGoogle", true);
+      const { error } = await this.client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, scopes: DRIVE_SCOPE, queryParams: { prompt: "consent" } } });
+      if (error) { setPref("pendingGoogle", false); throw new Error(error.message); }
+      return;
     }
-    this.label(); paintAccount();
-  },
-  apply(changes) {
-    let shown = false;
-    changes.forEach(c => {
-      if (c.deleted) { const old = Store.items[c.id]; if (old && old.kind === "protocol") (old.steps || []).forEach(s => (s.timers || []).forEach(cancelTimerNotif)); delete Store.items[c.id]; }
-      else Store.items[c.id] = c.item;
-      shown = true;
-    });
-    if (!shown) return;
-    Store.saveLocal();
-    if (isTyping()) this.needsRender = true; else Store.emit();
-  },
-  touch(id) { if (this.engine && Store.items[id] && BenchSync.SYNCED_KINDS.includes(Store.items[id].kind)) { this.engine.markDirty(id); this.schedule(); } },
-  removed(id, kind) { if (this.engine && BenchSync.SYNCED_KINDS.includes(kind)) { this.engine.markDeleted(id, kind); this.schedule(); } },
-  schedule(ms = 2500) { if (!this.engine) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
-  async run() {
-    if (!this.engine) return;
-    if (!navigator.onLine) { this.state = "offline"; this.label(); return; }
-    this.state = "syncing"; this.label();
+    const r = mode === "test" ? await window.BENCHSIDE_TEST_GOOGLE.signIn() : await GoogleNative.signIn();
+    Drive.setToken(r.accessToken, 3300); Drive.connect(r.email);
     try {
-      const r = await this.engine.sync();
-      this.state = "ok"; this.error = ""; setPref("cloudLastSync", Date.now());
-      if (r.pulled && this.needsRender && !isTyping()) { this.needsRender = false; Store.emit(); }
-    } catch (e) {
-      this.state = "error"; this.error = (e && e.message) || "Sync failed";
-      this.schedule(60000);
-    }
-    this.label(); paintAccount();
-  },
-  label() {
-    if (!this.user) { if (pref("cloudOn", false) && this.state === "off") setSync("signed out"); return; }
-    const n = this.engine ? this.engine.pending() : 0;
-    setSync(this.state === "syncing" ? "syncing…" : this.state === "offline" ? `offline${n ? " · " + n + " waiting" : ""}` : this.state === "error" ? "sync problem" : "synced");
+      await this.init();
+      if (!this.user && r.idToken) { const { error } = await this.client.auth.signInWithIdToken({ provider: "google", token: r.idToken }); if (error) throw error; }
+    } catch (e) { toast("Google Drive connected. Account sign-in failed: " + ((e && e.message) || e)); }
   },
   async sendCode(email) {
     await this.init();
@@ -3150,59 +3147,281 @@ const Cloud = {
     if (error) throw new Error(cloudError(error));
     this.codeSent = false;
   },
-  async signOut() {
-    if (this.client) await this.client.auth.signOut({ scope: "local" }).catch(() => {});
-    setPref("cloudOn", false); this.state = "off"; this.setUser(null);
-    setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
+  async signOut() { if (this.client) await this.client.auth.signOut({ scope: "local" }).catch(() => {}); this.setUser(null); },
+  async pullSettings() {
+    try {
+      const { data, error } = await this.client.from("user_settings").select("settings,updated_at").maybeSingle();
+      if (error || !data) { if (!error) this.pushSettingsSoon(); return; }
+      if (Number(data.updated_at) > pref("settingsAt", 0)) {
+        this.applying = true;
+        SETTINGS_KEYS.forEach(k => { if (data.settings && k in data.settings) setPref(k, data.settings[k]); });
+        setPref("settingsAt", Number(data.updated_at)); this.applying = false;
+      } else if (Number(data.updated_at) < pref("settingsAt", 0)) this.pushSettingsSoon();
+    } catch { /* settings sync is best-effort */ }
+  },
+  pushSettingsSoon() {
+    if (!this.user || this.applying) return;
+    clearTimeout(this.settingsTimer);
+    this.settingsTimer = setTimeout(async () => {
+      const settings = {}; SETTINGS_KEYS.forEach(k => { const v = pref(k, undefined); if (v !== undefined) settings[k] = v; });
+      const at = pref("settingsAt", 0) || Date.now();
+      try { await this.client.from("user_settings").upsert({ user_id: this.user.id, settings, updated_at: at }, { onConflict: "user_id" }); } catch {}
+    }, 3000);
+  }
+};
+window.__benchsideSettingHook = k => { if (SETTINGS_KEYS.includes(k) && !Account.applying) { try { localStorage.setItem("benchside.settingsAt", String(Date.now())); } catch {} Account.pushSettingsSoon(); } };
+
+// Native Google sign-in (Android Credential Manager via @capawesome/capacitor-google-sign-in).
+const GoogleNative = {
+  ready: null,
+  plugin() { const P = Native.plugin("GoogleSignIn"); if (!P) throw new Error("Google sign-in isn't available in this build of the app. Update the app."); return P; },
+  init() { if (!this.ready) this.ready = this.plugin().initialize({ clientId: GOOGLE.webClientId, scopes: [DRIVE_SCOPE] }); return this.ready; },
+  async signIn() { await this.init(); const r = await this.plugin().signIn(); if (!r.accessToken) throw new Error("Google didn't grant Drive access."); return r; },
+  async token() { await this.init(); const r = await this.plugin().authorize({ scopes: [DRIVE_SCOPE] }); return r.accessToken; },
+  async signOut() { try { await this.init(); await this.plugin().signOut(); } catch {} }
+};
+// Website: a fresh Drive token after the first hour comes from Google Identity Services (needs a tap).
+const GoogleWeb = {
+  async token(email) {
+    if (!(window.google && google.accounts && google.accounts.oauth2)) await loadScript("https://accounts.google.com/gsi/client");
+    return new Promise((res, rej) => {
+      const tc = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE.webClientId, scope: DRIVE_SCOPE, login_hint: email || undefined,
+        callback: r => (r && r.access_token ? res(r) : rej(new Error((r && r.error_description) || "Google didn't grant Drive access."))),
+        error_callback: e => rej(new Error((e && e.message) || "Google sign-in window was closed.")) });
+      tc.requestAccessToken({ prompt: "" });
+    });
+  }
+};
+
+const Drive = {
+  engine: null, email: (pref("drive", null) || {}).email || null, state: "off", error: "", timer: null, ctl: null, progress: "", needsReconnect: false,
+  connected() { return !!this.email; },
+  setToken(t, secs) { setPref("driveTok", { t, exp: Date.now() + secs * 1000 }); this.needsReconnect = false; },
+  connect(email) {
+    setPref("drive", { email, at: Date.now() }); this.email = email; this.engine = null; this.makeEngine();
+    this.schedule(50); paintSync();
+  },
+  key(k) { return `drive.${this.email}.${k}`; },
+  storage() { return { get: k => pref(this.key(k), null), set: (k, v) => setPref(this.key(k), v) }; },
+  makeEngine() {
+    if (this.engine || !this.email) return this.engine;
+    const backend = BenchDrive.driveBackend({ token: () => this.token(), storage: this.storage() });
+    this.engine = BenchSync.createEngine({ items: () => Store.items, apply: ch => this.apply(ch), storage: this.storage() }, backend);
+    if (!pref(this.key("merged"), false)) { this.engine.markAllDirty(); setPref(this.key("merged"), true); }
+    return this.engine;
+  },
+  async token(interactive = false) {
+    const k = pref("driveTok", null);
+    if (k && k.t && k.exp > Date.now() + 60000) return k.t;
+    const mode = googleMode();
+    if (mode === "native") { const t = await GoogleNative.token(); this.setToken(t, 3300); return t; }
+    if (mode === "test") { const t = await window.BENCHSIDE_TEST_GOOGLE.authorize(); this.setToken(t, 3300); return t; }
+    if (mode === "web" && interactive) { const r = await GoogleWeb.token(this.email); this.setToken(r.access_token, Math.max(300, (Number(r.expires_in) || 3600) - 120)); return r.access_token; }
+    this.needsReconnect = true;
+    throw new BenchDrive.DriveError("Reconnect Google Drive to keep syncing.", 401);
+  },
+  async reconnect() { setPref("driveTok", null); await this.token(true); this.needsReconnect = false; await this.run(true); },
+  apply(changes) {
+    changes.forEach(c => {
+      if (c.deleted) { const old = Store.items[c.id]; if (old && old.kind === "protocol") (old.steps || []).forEach(s => (s.timers || []).forEach(cancelTimerNotif)); delete Store.items[c.id]; }
+      else Store.items[c.id] = c.item;
+    });
+    if (!changes.length) return;
+    Store.saveLocal();
+    if (isTyping()) this.needsRender = true; else Store.emit();
+  },
+  touch(id) { if (this.engine && Store.items[id] && BenchSync.SYNCED_KINDS.includes(Store.items[id].kind)) { this.engine.markDirty(id); if (pref("syncAuto", true)) this.schedule(); else this.label(); } },
+  removed(id, kind) { if (this.engine && BenchSync.SYNCED_KINDS.includes(kind)) { this.engine.markDeleted(id, kind); if (pref("syncAuto", true)) this.schedule(); else this.label(); } },
+  schedule(ms = 3000) { if (!this.engine || this.needsReconnect) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  cancel() { if (this.ctl) this.ctl.abort(); },
+  async run(manual = false) {
+    if (!this.makeEngine() || this.state === "syncing") return;
+    if (!navigator.onLine) { this.state = "offline"; this.label(); paintSync(); return; }
+    this.ctl = new AbortController(); this.state = "syncing"; this.progress = "Connecting to the cloud"; this.label(); paintSync();
+    try {
+      if (manual) await this.token(true);
+      const r = await this.engine.sync({ signal: this.ctl.signal, progress: (dir, n, of) => { this.progress = `${dir === "up" ? "Uploading" : "Downloading"} ${n} of ${of}`; paintSyncStatus(); } });
+      this.state = "ok"; this.error = ""; this.needsReconnect = false;
+      setPref(this.key("last"), { at: Date.now(), ok: true, msg: r.pulled || r.pushed ? `Successful synchronization · ${r.pushed} up, ${r.pulled} down` : "Successful synchronization" });
+      if (this.needsRender && !isTyping()) { this.needsRender = false; Store.emit(); }
+      this.autoBackup().catch(() => {});
+    } catch (e) {
+      const aborted = this.ctl && this.ctl.signal.aborted;
+      this.state = aborted ? "ok" : e && e.auth && googleMode() === "web" ? "reconnect" : "error";
+      if (e && e.auth) { setPref("driveTok", null); if (googleMode() === "web") this.needsReconnect = true; }
+      this.error = aborted ? "" : (e && e.message) || "Sync failed";
+      setPref(this.key("last"), { at: Date.now(), ok: false, msg: aborted ? "Synchronization cancelled" : this.error });
+      if (!aborted && !this.needsReconnect) this.schedule(60000);
+    } finally { this.ctl = null; this.progress = ""; this.label(); paintSync(); }
+  },
+  label() {
+    if (!this.connected()) { setSync(Account.user ? "signed in" : HOST === "streamlit" ? "saved in this browser" : "saved on this device"); return; }
+    const n = this.engine ? this.engine.pending() : 0;
+    setSync(this.state === "syncing" ? "syncing…" : this.needsReconnect ? "reconnect Drive" : this.state === "offline" ? `offline${n ? " · " + n + " waiting" : ""}` : this.state === "error" ? "sync problem" : n ? `${n} to sync` : "synced");
+  },
+  backups() { return BenchDrive.backups({ token: () => this.token(), storage: this.storage() }); },
+  payload() { return { app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: Object.values(Store.items).filter(i => i && BenchSync.SYNCED_KINDS.includes(i.kind)) }; },
+  async autoBackup() {
+    if (!pref("autoBackup", true) || Date.now() - pref(this.key("lastAuto"), 0) < 20 * 3600000) return;
+    const b = this.backups(); await b.create(this.payload(), { auto: true }); await b.prune(14);
+    setPref(this.key("lastAuto"), Date.now()); if (route() === "sync") paintBackups(true);
+  },
+  async restore(fileId) {
+    const b = this.backups();
+    const snap = await b.read(fileId);
+    await b.create(this.payload(), { auto: false }); // safety copy of what's there now
+    const keep = new Set(), now = Date.now();
+    (snap.items || []).forEach(it => {
+      if (!it || typeof it.id !== "string" || !BenchSync.SYNCED_KINDS.includes(it.kind)) return;
+      keep.add(it.id); Store.items[it.id] = Object.assign({}, it, { updatedAt: now }); this.engine && this.engine.markDirty(it.id);
+    });
+    Object.values(Store.items).forEach(it => { if (it && BenchSync.SYNCED_KINDS.includes(it.kind) && !keep.has(it.id)) { delete Store.items[it.id]; this.engine && this.engine.markDeleted(it.id, it.kind); } });
+    Store.saveLocal(); Store.emit(); await this.run(true);
+    return keep.size;
+  },
+  async disconnect() {
+    if (googleMode() === "native") await GoogleNative.signOut();
+    setPref("drive", null); setPref("driveTok", null); this.email = null; this.engine = null; this.state = "off"; this.needsReconnect = false; this.label(); paintSync();
   }
 };
 function cloudError(e) {
   const m = String((e && e.message) || e || "");
-  if (/not authori[sz]ed/i.test(m)) return "Supabase's built-in mailer only sends to members of the Supabase organisation. Add a custom SMTP sender (see README → Cloud sync) to sign in other addresses.";
-  if (/rate limit/i.test(m)) return "Too many sign-in emails for now (Supabase's built-in mailer allows only a few per hour). Wait and try again, or set up custom SMTP.";
+  if (/not authori[sz]ed/i.test(m)) return "Supabase's built-in mailer only sends to members of the Supabase organisation. Use Sign in with Google, or set up custom SMTP.";
+  if (/rate limit/i.test(m)) return "Too many sign-in emails for now. Wait and try again, or use Sign in with Google.";
   if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return "That code is wrong or has expired. Request a new one.";
-  if (/fetch|network/i.test(m)) return "Couldn't reach the sync server. Check your connection.";
+  if (/fetch|network/i.test(m)) return "Couldn't reach the server. Check your connection.";
   return m || "Something went wrong.";
 }
-function paintAccount() {
-  const box = document.getElementById("acctCard"); if (!box) return;
-  const C = Cloud, last = pref("cloudLastSync", 0);
-  if (!C.enabled()) { box.innerHTML = `<h2>Account & sync</h2><p class="small muted" style="margin:0">Sync isn't configured in this build.</p>`; return; }
-  if (C.user) {
-    const n = C.engine ? C.engine.pending() : 0;
-    box.innerHTML = `<h2>Account & sync</h2>
-      <div class="row between"><div><b>${esc(C.user.email || "Signed in")}</b><div class="small muted">${C.state === "syncing" ? "Syncing…" : C.state === "error" ? "Last attempt failed: " + esc(C.error) : last ? "Last synced " + esc(fmtWhen(last)) : "Not synced yet"}${n ? ` · ${n} change${n === 1 ? "" : "s"} waiting` : ""}</div></div></div>
-      <div class="row"><button class="btn sm primary" data-cact="sync">Sync now</button><span class="grow"></span><button class="btn sm ghost" data-cact="out">Sign out</button></div>
-      <p class="small muted" style="margin:0">Protocols, runs, tables, plate maps, notes, counters and equations sync to your account. Your AI key, chat history, timers and settings stay on each device. Signing out keeps everything on this device.</p>`;
-  } else {
-    box.innerHTML = `<h2>Account & sync</h2>
-      <p class="small muted" style="margin:0">Optional. Sign in with your email to use the same protocols and data in the Android app and on the website. Nothing leaves this device until you sign in.</p>
-      ${C.codeSent ? `<label class="f">Code sent to ${esc(C.pendingEmail)}<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code"></label>
-        <div class="row"><button class="btn sm primary" data-cact="verify">Sign in</button><button class="btn sm ghost" data-cact="resend">Send again</button><button class="btn sm ghost" data-cact="change">Different email</button></div>`
-      : `<div class="row" style="flex-wrap:nowrap"><input id="cEmail" class="grow" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(C.pendingEmail)}"><button class="btn sm primary" data-cact="send">Email me a code</button></div>`}
-      <div id="cMsg" class="small" aria-live="polite"></div>
-      <p class="small muted" style="margin:0">On first sign-in, what's already on this device is merged into your account. Data is stored in Benchside's Supabase project; row-level security means only your account can read it.</p>`;
-  }
-  const msg = (t, bad) => { const m = $("#cMsg"); if (m) { m.textContent = t; m.style.color = bad ? "var(--dead)" : ""; } };
-  box.onclick = async e => {
-    const b = e.target.closest("[data-cact]"); if (!b) return;
-    const a = b.dataset.cact; b.disabled = true;
-    try {
-      if (a === "send" || a === "resend") {
-        const email = a === "send" ? ($("#cEmail").value || "").trim() : C.pendingEmail;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("Enter a valid email address.", true); return; }
-        msg("Sending…"); await C.sendCode(email); paintAccount(); msg("Check your inbox (and spam) for the code."); $("#cCode") && $("#cCode").focus();
-      } else if (a === "verify") {
-        const code = ($("#cCode").value || "").replace(/\s+/g, "");
-        if (!/^\d{6,10}$/.test(code)) { msg("Enter the code from the email.", true); return; }
-        msg("Checking…"); await C.verify(code); toast("Signed in. Syncing your data.");
-      } else if (a === "change") { C.codeSent = false; paintAccount(); }
-      else if (a === "sync") { await C.run(); }
-      else if (a === "out") { await C.signOut(); toast("Signed out. Your data stays on this device."); }
-    } catch (err) { msg(err.message || String(err), true); }
-    finally { if (b.isConnected) b.disabled = false; }
-  };
+
+/* ---------- Sync, backup & restore page ---------- */
+const GOOGLE_G = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>`;
+function renderSyncPage() {
+  $("#main").innerHTML = `<div class="stack">
+    <a href="#settings" class="small muted" style="text-decoration:none">← Settings</a>
+    <h1>Sync, backup & restore</h1>
+    <section class="card stack" id="syncDrive"></section>
+    <section class="card stack" id="syncAcct"></section>
+    <section class="card stack" id="syncBk"></section>
+  </div>`;
+  paintSync(); paintBackups(true);
 }
+function paintSync() {
+  if (Drive.label) Drive.label();
+  paintDriveBox(); paintAcctBox(); paintSettingsSyncLink();
+}
+function paintSettingsSyncLink() {
+  const el = document.getElementById("syncLinkSub"); if (!el) return;
+  el.textContent = Drive.connected() ? `Google Drive · ${Drive.email}` : Account.user ? `Signed in as ${Account.user.email} · Drive not connected` : "Off: everything stays on this device";
+}
+function paintSyncStatus() {
+  const s = document.getElementById("syncStatus"); if (!s) return;
+  const last = Drive.email ? pref(Drive.key("last"), null) : null;
+  s.innerHTML = Drive.state === "syncing"
+    ? `<div class="card" style="background:var(--surface-2)"><div class="row between"><span>${esc(Drive.progress || "Connecting to the cloud")}…</span><button class="btn sm" data-sact="cancel">Cancel</button></div></div>`
+    : last ? `<div class="small"><span class="mono">${esc(fmtStamp(last.at))}</span> – <span style="color:${last.ok ? "var(--live)" : "var(--dead)"}">${esc(last.msg)}</span></div>` : `<div class="small muted">Not synced yet.</div>`;
+}
+function paintDriveBox() {
+  const box = document.getElementById("syncDrive"); if (!box) return;
+  const mode = googleMode();
+  if (!mode) {
+    box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside ${HOST === "streamlit" ? "Streamlit's frame" : "this preview"}. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the Benchside website</a>`;
+    return;
+  }
+  if (!Drive.connected()) {
+    box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
+      <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden Benchside folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. AI keys and chat stay on each device.</p>
+      <button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Sign in with Google</button>
+      <div id="sMsg" class="small" aria-live="polite"></div>`;
+    return;
+  }
+  const n = Drive.engine ? Drive.engine.pending() : 0;
+  box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
+    <b>${esc(Drive.email)}</b>
+    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Autostart</b><div class="small muted">Automatically sync protocols, runs, tables, plate maps, notes, counters and equations with Google Drive</div></span><input type="checkbox" class="switch" id="sAuto" ${pref("syncAuto", true) ? "checked" : ""}></label>
+    <div id="syncStatus"></div>
+    ${Drive.needsReconnect && googleMode() === "web" && !(window.google && google.accounts) ? (loadScript("https://accounts.google.com/gsi/client").catch(() => {}), "") : ""}
+    ${Drive.needsReconnect ? `<button class="btn primary" data-sact="reconnect" style="justify-content:center">${GOOGLE_G} Reconnect Google Drive</button><p class="small muted" style="margin:0">On the website Google's permission lasts about an hour; one tap renews it.</p>` : `<button class="btn" data-sact="sync" style="justify-content:center">Synchronize now${n ? ` · ${n} waiting` : ""}</button>`}
+    <div id="sMsg" class="small" aria-live="polite"></div>
+    <button class="btn sm ghost" data-sact="disconnect" style="align-self:flex-start">Disconnect Google Drive</button>`;
+  paintSyncStatus();
+}
+function paintAcctBox() {
+  const box = document.getElementById("syncAcct"); if (!box) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  const A = Account;
+  if (A.user) {
+    box.innerHTML = `<h2>Account</h2><div class="row between"><div><b>${esc(A.user.email || "Signed in")}</b><div class="small muted">Signed in since ${esc(fmtWhen(Date.parse(A.user.last_sign_in_at || A.user.created_at) || Date.now()))}</div></div><button class="btn sm ghost" data-sact="out">Sign out</button></div>
+      <p class="small muted" style="margin:0">Your account keeps only your email and app preferences (alert sound, sort order, calculator tab, sync switches) in step across devices. Research data never goes here.</p>`;
+    return;
+  }
+  box.innerHTML = `<h2>Account</h2><p class="small muted" style="margin:0">${Drive.connected() ? "Optional: Sign in with Google above also signs you in here." : "Optional: syncs app preferences only. For your data, use Sign in with Google above."} Or use an email code:</p>
+    ${A.codeSent ? `<label class="f">Code sent to ${esc(A.pendingEmail)}<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code"></label>
+      <div class="row"><button class="btn sm primary" data-sact="verify">Sign in</button><button class="btn sm ghost" data-sact="resend">Send again</button><button class="btn sm ghost" data-sact="change">Different email</button></div>`
+    : `<div class="row" style="flex-wrap:nowrap"><input id="cEmail" class="grow" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.pendingEmail)}"><button class="btn sm" data-sact="send">Email me a code</button></div>`}
+    <div id="cMsg" class="small" aria-live="polite"></div>`;
+}
+async function paintBackups(reload) {
+  const box = document.getElementById("syncBk"); if (!box) return;
+  const head = `<h2 style="color:var(--accent)">Backup & Restore</h2>
+    <p class="small muted" style="margin:0">Backups hold protocols, runs, tables, plate maps, notes, counters and equations. ${Drive.connected() ? "They're kept in your Google Drive's hidden Benchside folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
+    ${Drive.connected() ? `<label class="row between" style="flex-wrap:nowrap"><b>Auto Backup</b><input type="checkbox" class="switch" id="sAutoBk" ${pref("autoBackup", true) ? "checked" : ""}></label><p class="small muted" style="margin:-6px 0 0">Once a day after a sync; the last 14 are kept.</p>` : ""}
+    <div class="stack" style="gap:0">
+      ${Drive.connected() ? `<button class="bkrow" data-sact="bk-create"><span>Create a backup</span><span aria-hidden="true">⊕</span></button>` : ""}
+      <label class="bkrow"><span>Import file</span><span aria-hidden="true">🔗</span><input type="file" id="bkImport" accept="application/json,.json" hidden></label>
+      <button class="bkrow" data-sact="bk-export"><span>Save a backup to this device</span><span aria-hidden="true">⤓</span></button>
+    </div>`;
+  if (!Drive.connected()) { box.innerHTML = head; return; }
+  if (reload || !Drive._bk) {
+    box.innerHTML = head + `<p class="small muted" id="bkList">Loading backups…</p>`;
+    try { Drive._bk = await Drive.backups().list(); } catch (e) { Drive._bk = null; const l = $("#bkList"); if (l) l.textContent = e.auth ? "Reconnect Google Drive to see backups." : "Couldn't load backups: " + e.message; return; }
+  }
+  const list = Drive._bk || [], open = state.bkOpen;
+  box.innerHTML = head + (list.length ? `<div class="stack" style="gap:0" id="bkList">${list.map(b => { const d = new Date(b.createdAt); return `
+      <button class="bkrow" data-bk="${esc(b.fileId)}"><span class="mono">${d.toISOString().slice(0, 10)}&nbsp;&nbsp;${d.toTimeString().slice(0, 5)}&nbsp;&nbsp;${b.auto ? "auto" : "manual"}</span><b class="mono bkcount">${b.count}</b></button>
+      ${open === b.fileId ? `<div class="row" style="padding:6px 0 12px;gap:6px"><button class="btn sm primary" data-sact="bk-restore" data-id="${esc(b.fileId)}">Restore this backup</button><button class="btn sm" data-sact="bk-save" data-id="${esc(b.fileId)}">Save to device</button><span class="grow"></span><button class="btn sm danger" data-sact="bk-del" data-id="${esc(b.fileId)}">Delete</button></div><div id="bkConfirm"></div>` : ""}`; }).join("")}</div>` : `<p class="small muted" id="bkList">No backups in Drive yet.</p>`);
+}
+document.addEventListener("click", async e => {
+  const bk = e.target.closest("[data-bk]");
+  if (bk) { state.bkOpen = state.bkOpen === bk.dataset.bk ? null : bk.dataset.bk; paintBackups(false); return; }
+  const b = e.target.closest("[data-sact]"); if (!b || !document.getElementById("syncDrive")) return;
+  const a = b.dataset.sact, msg = (t, bad, id = "sMsg") => { const m = document.getElementById(id) || document.getElementById("cMsg"); if (m) { m.textContent = t; m.style.color = bad ? "var(--dead)" : ""; } };
+  b.disabled = true;
+  try {
+    if (a === "google") { msg("Opening Google…"); await Account.googleSignIn(); }
+    else if (a === "sync") await Drive.run(true);
+    else if (a === "cancel") Drive.cancel();
+    else if (a === "reconnect") await Drive.reconnect();
+    else if (a === "disconnect") { await Drive.disconnect(); toast("Google Drive disconnected. Your data stays on this device."); }
+    else if (a === "out") { await Account.signOut(); toast("Signed out of your account."); }
+    else if (a === "send" || a === "resend") {
+      const email = a === "send" ? ($("#cEmail").value || "").trim() : Account.pendingEmail;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("Enter a valid email address.", true, "cMsg"); return; }
+      msg("Sending…", false, "cMsg"); await Account.sendCode(email); paintAcctBox(); msg("Check your inbox (and spam) for the code.", false, "cMsg");
+    }
+    else if (a === "verify") {
+      const code = ($("#cCode").value || "").replace(/\s+/g, "");
+      if (!/^\d{6,10}$/.test(code)) { msg("Enter the code from the email.", true, "cMsg"); return; }
+      msg("Checking…", false, "cMsg"); await Account.verify(code); toast("Signed in.");
+    }
+    else if (a === "change") { Account.codeSent = false; paintAcctBox(); }
+    else if (a === "bk-export") exportBackup();
+    else if (a === "bk-create") { b.textContent = "Creating…"; await Drive.backups().create(Drive.payload(), { auto: false }); toast("Backup saved to Google Drive."); paintBackups(true); }
+    else if (a === "bk-save") { const d = await Drive.backups().read(b.dataset.id); saveFile(`benchside-backup-${(d.exportedAt || new Date().toISOString()).slice(0, 10)}.json`, JSON.stringify(d, null, 2), "application/json"); }
+    else if (a === "bk-del") { await Drive.backups().remove(b.dataset.id); state.bkOpen = null; paintBackups(true); }
+    else if (a === "bk-restore") {
+      const it = (Drive._bk || []).find(x => x.fileId === b.dataset.id);
+      $("#bkConfirm").innerHTML = `<div class="banner stack" style="gap:8px"><span>Restore the backup from ${esc(fmtStamp(it.createdAt))} (${it.count} items)? It replaces your protocols, tables and other data on every synced device. A backup of what you have now is saved first.</span><div class="row"><button class="btn sm" data-sact="bk-no">Keep current data</button><button class="btn sm danger" data-sact="bk-yes" data-id="${esc(it.fileId)}">Restore</button></div></div>`;
+    }
+    else if (a === "bk-no") $("#bkConfirm").innerHTML = "";
+    else if (a === "bk-yes") { b.textContent = "Restoring…"; const n = await Drive.restore(b.dataset.id); toast(`Restored ${n} items.`); state.bkOpen = null; paintBackups(true); }
+  } catch (err) { msg((err && err.message) || String(err), true, ["send", "resend", "verify"].includes(a) ? "cMsg" : "sMsg"); }
+  finally { if (b.isConnected) b.disabled = false; }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "sAuto") { setPref("syncAuto", e.target.checked); if (e.target.checked) Drive.schedule(200); }
+  else if (e.target.id === "sAutoBk") setPref("autoBackup", e.target.checked);
+  else if (e.target.id === "bkImport" && e.target.files[0]) { restoreBackup(e.target.files[0]); e.target.value = ""; }
+});
 
 /* ---------- boot ---------- */
 Store.loadLocal();
@@ -3211,11 +3430,12 @@ if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : 
 render();
 Store.connect();
 autoCheckUpdates();
-if (Cloud.enabled() && pref("cloudOn", false)) Cloud.init().catch(() => setSync("sync unavailable"));
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); Cloud.schedule(500); } });
-window.addEventListener("online", () => Cloud.schedule(300));
-window.addEventListener("offline", () => { if (Cloud.engine) { Cloud.state = "offline"; Cloud.label(); } });
-setInterval(() => { if (!document.hidden && Cloud.engine && Cloud.state !== "syncing") Cloud.run(); }, 90000);
+if (googleMode() && Drive.connected()) { Drive.makeEngine(); Drive.label(); if (pref("syncAuto", true)) Drive.schedule(800); }
+if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
+window.addEventListener("online", () => { if (pref("syncAuto", true)) Drive.schedule(300); });
+window.addEventListener("offline", () => { if (Drive.engine) { Drive.state = "offline"; Drive.label(); } });
+setInterval(() => { if (!document.hidden && Drive.engine && !Drive.needsReconnect && pref("syncAuto", true) && Drive.state !== "syncing") Drive.run(); }, 120000);
 </script>
 </body>
 </html>
