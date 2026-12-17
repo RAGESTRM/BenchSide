@@ -1,3 +1,0 @@
-streamlit>=1.68,<2
-anthropic>=2.0,<3
-pillow>=10
