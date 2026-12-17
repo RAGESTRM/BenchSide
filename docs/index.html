@@ -80,6 +80,9 @@ h2{font-family:var(--f-display);font-weight:600;font-size:18px;margin:0;text-wra
 .btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
 .btn[disabled]{opacity:.5;cursor:default}
 a.btn,a.iconbtn,a.chip{color:inherit;text-decoration:none}
+#updateBar:empty{display:none}
+.updatebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent);font-size:14px}
+.updatebar .grow{min-width:0}
 a.btn.primary{color:var(--accent-ink)}
 .iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:34px;height:34px;display:inline-grid;place-items:center;font-size:16px;line-height:1;flex:0 0 auto}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
@@ -218,7 +221,7 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.0.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.1.0";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 </head>
@@ -230,6 +233,7 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
     <a class="iconbtn" href="#settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   </div>
   <div class="wrap"><div class="runbar" id="runbar"></div></div>
+  <div class="wrap"><div id="updateBar"></div></div>
 </header>
 
 <main class="wrap" id="main"></main>
@@ -451,6 +455,47 @@ function cancelTimerNotif(t) {
   const LN = Native.plugin("LocalNotifications"); if (!LN) return;
   try { LN.cancel({ notifications: [{ id: notifId(t.id) }] }).catch(() => {}); } catch {}
 }
+
+/* ---------- app updates (Android APK) ----------
+ * CI writes docs/build.json ({version, build, repo}) into each APK and publishes every signed build as a
+ * GitHub Release tagged build-N. The app compares its own build with the latest Release. Android requires the
+ * user to confirm any sideloaded install, so "update" = one tap to download, then tap the file to install. */
+const Updates = {
+  info: undefined, latest: null,
+  async local() {
+    if (this.info !== undefined) return this.info;
+    try { const r = await fetch("build.json", { cache: "no-store" }); this.info = r.ok ? await r.json() : null; } catch { this.info = null; }
+    return this.info;
+  },
+  enabled() { return !!Native.cap(); },
+  async check(force = false) {
+    const me = await this.local();
+    if (!this.enabled() || !me || !me.repo || !me.build) return null;
+    const last = pref("updateCheck", null);
+    if (!force && last && last.latest && Date.now() - last.at < 6 * 3600e3) { this.latest = last.latest; return this.status(); }
+    const r = await fetch(`https://api.github.com/repos/${me.repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
+    if (r.status === 404) throw new Error("No releases have been published yet.");
+    if (!r.ok) throw new Error(`GitHub answered ${r.status}. Try again later.`);
+    const rel = await r.json();
+    const m = /build-?(\d+)/i.exec(rel.tag_name || "") || /build (\d+)/i.exec(rel.name || "");
+    const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name) && !/debug/i.test(a.name));
+    this.latest = { build: m ? +m[1] : 0, name: rel.name || rel.tag_name, url: apk ? apk.browser_download_url : rel.html_url, page: rel.html_url, notes: String(rel.body || "").slice(0, 800), published: rel.published_at };
+    setPref("updateCheck", { at: Date.now(), latest: this.latest });
+    return this.status();
+  },
+  status() {
+    const me = this.info;
+    if (!me || !this.latest) return null;
+    return Object.assign({ current: me.build, available: this.latest.build > me.build }, this.latest);
+  }
+};
+function showUpdateBar(st) {
+  const bar = $("#updateBar"); if (!bar) return;
+  if (!st || !st.available || pref("updateDismissed", 0) >= st.build) { bar.innerHTML = ""; return; }
+  bar.innerHTML = `<div class="updatebar" role="status"><span class="grow"><b>Update available:</b> build ${st.build} (you have ${st.current})</span><a class="btn sm primary" href="${esc(st.url)}">Download</a><button class="btn sm ghost" id="updLater">Later</button></div>`;
+  $("#updLater").onclick = () => { setPref("updateDismissed", st.build); bar.innerHTML = ""; };
+}
+function autoCheckUpdates() { Updates.check().then(showUpdateBar).catch(() => {}); }
 
 /* ---------- host ---------- */
 // "streamlit" when embedded by streamlit_app.py, "claude" inside a Claude artifact, otherwise "web" (GitHub Pages, local file).
@@ -1179,6 +1224,11 @@ function renderSettings() {
       <div id="aiStatus" class="small muted" aria-live="polite"></div>
       <p class="note">Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.</p>
     </section>
+    <section class="card stack" id="updCard"><h2>App updates</h2>
+      <div id="updInfo" class="small muted">Checking this build…</div>
+      <div class="row" id="updActions" hidden><button class="btn sm" data-act="upd-check">Check for updates</button><span id="updLink"></span></div>
+      <div id="updStatus" class="small" aria-live="polite"></div>
+    </section>
     <section class="card stack"><h2>Backup</h2>
       <p class="small muted" style="margin:0">Protocols, tables and plate maps live on this device. Export a backup before switching phones or reinstalling the app.</p>
       <div class="row"><button class="btn sm" data-act="export">Export backup</button><label class="btn sm" style="cursor:pointer">Restore backup<input type="file" id="restoreFile2" accept="application/json,.json" hidden></label></div>
@@ -1201,6 +1251,12 @@ function renderSettings() {
     if (a === "save") { setPref("ai", read()); status("Saved on this device."); }
     else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); $("#ai-key").value = ""; status("Key removed from this device."); }
     else if (a === "export") exportBackup();
+    else if (a === "upd-check") {
+      b.disabled = true; $("#updStatus").textContent = "Checking…";
+      try { const st = await Updates.check(true); paintUpdates(st); showUpdateBar(st); }
+      catch (err) { $("#updStatus").textContent = err.message || "Couldn't reach GitHub. Check your connection."; }
+      finally { b.disabled = false; }
+    }
     else if (a === "test") {
       setPref("ai", read()); status("Testing…"); b.disabled = true;
       try {
@@ -1210,6 +1266,18 @@ function renderSettings() {
       finally { b.disabled = false; }
     }
   };
+  const paintUpdates = st => {
+    const me = Updates.info;
+    if (!Updates.enabled()) { $("#updInfo").textContent = "The web versions (GitHub Pages and Streamlit) update themselves whenever the repo changes. Update checks are for the Android app."; return; }
+    if (!me) { $("#updInfo").textContent = "This copy has no build number (a local build), so it can't check for updates."; return; }
+    $("#updInfo").textContent = `Version ${me.version}, build ${me.build}${me.commit ? " (" + me.commit + ")" : ""}. Checks for new builds automatically every few hours.`;
+    $("#updActions").hidden = false;
+    $("#updLink").innerHTML = `<a class="btn sm ghost" href="https://github.com/${esc(me.repo)}/releases">All releases</a>`;
+    if (st) $("#updStatus").innerHTML = st.available
+      ? `<b>Build ${st.build} is available.</b> <a class="btn sm primary" href="${esc(st.url)}">Download</a><br><span class="muted">After it downloads, tap the file and choose Update. Your data is kept.</span>`
+      : `<span class="muted">You have the latest build.</span>`;
+  };
+  Updates.local().then(() => paintUpdates(Updates.status()));
   $("#restoreFile2").onchange = e => { const f = e.target.files && e.target.files[0]; if (f) restoreBackup(f); };
 }
 
@@ -1880,7 +1948,8 @@ applyHostImports();
 if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
 render();
 Store.connect();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) renderRunbar(); });
+autoCheckUpdates();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); } });
 </script>
 </body>
 </html>
