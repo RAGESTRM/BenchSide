@@ -18,12 +18,16 @@ PDF_TYPE = "application/pdf"
 
 SCAN_PROMPT = """You convert a laboratory protocol into structured data for a bench timer app.
 Reply with ONLY this JSON shape:
-{"title": string, "notes": string, "materials": [{"name": string, "amount": string}], "steps": [{"text": string, "timers": [{"label": string, "seconds": number}]}]}
+{"title": string, "notes": string, "materials": [{"name": string, "amount": string}], "steps": [{"title": string, "group": string, "text": string, "todos": [string], "table": {"columns": [string], "rows": [[string]]}, "timers": [{"label": string, "seconds": number}]}]}
 Rules:
 - Keep every step, in order, one main action per step. Keep exact volumes, concentrations, temperatures, speeds (rpm or × g) and times exactly as written. Never invent or "correct" values.
 - notes: one or two sentences on purpose plus any critical safety or timing warnings from the source.
 - materials: reagents, consumables and equipment with the amount or concentration if stated, otherwise "".
 - timers: only for explicit timed waits (incubate, centrifuge, boil, stain, wash, block, digest). label is 1-3 words. seconds is the duration in seconds. For a range like 3-5 min use the lower bound and keep the range in the step text. Overnight or indefinite waits get no timer.
+- title: a 1-4 word name for the step (e.g. "Lyse cells", "Spin down").
+- group: the section heading the step sits under in the source (e.g. "Day 1", "Lysis"), the same string for every step in that section; "" if the source has no sections.
+- todos: only when a step lists several separate checks or sub-actions to tick off (e.g. labelling, pre-warming); otherwise [].
+- table: only when the source has a table that belongs to that step (e.g. a pipetting or master-mix table), copied cell for cell; otherwise leave it out.
 - If text is illegible write [unclear] in place of it.
 - If the input contains no protocol, reply {"error": "short reason"}."""
 
@@ -117,6 +121,17 @@ def _s(value: object, limit: int = 4000) -> str:
     return (value if isinstance(value, str) else str(value)).strip()[:limit]
 
 
+def _table(value: object) -> dict | None:
+    if not isinstance(value, dict) or not isinstance(value.get("columns"), list) or not value["columns"]:
+        return None
+    cols = [_s(c, 60) for c in value["columns"][:8]]
+    rows_in = value.get("rows") if isinstance(value.get("rows"), list) else []
+    rows = [
+        [_s(r[c] if isinstance(r, list) and c < len(r) else "", 120) for c in range(len(cols))] for r in rows_in[:60]
+    ]
+    return {"columns": cols, "rows": rows}
+
+
 def normalize_protocol(data: object) -> dict:
     """Validate and clean a parsed reply into the shape the web app imports."""
     if not isinstance(data, dict):
@@ -135,7 +150,8 @@ def normalize_protocol(data: object) -> dict:
         if not isinstance(raw, dict):
             continue
         text = _s(raw.get("text"))
-        if not text:
+        title = _s(raw.get("title"), 80)
+        if not text and not title:
             continue
         timers = []
         for t in (raw.get("timers") or [])[:6]:
@@ -148,7 +164,24 @@ def normalize_protocol(data: object) -> dict:
             seconds = max(0, min(172_800, seconds))  # cap at 48 h
             if seconds:
                 timers.append({"label": _s(t.get("label"), 40) or "Timer", "seconds": seconds})
-        steps.append({"text": text, "timers": timers})
+        step: dict = {"text": text, "timers": timers}
+        if title:
+            step["title"] = title
+        group = _s(raw.get("group"), 60)
+        if group:
+            step["group"] = group
+        todos = [
+            _s(t.get("text") if isinstance(t, dict) else t, 300)
+            for t in (raw.get("todos") or [])[:20]
+            if isinstance(t, (str, dict))
+        ]
+        todos = [t for t in todos if t]
+        if todos:
+            step["todos"] = todos
+        table = _table(raw.get("table"))
+        if table:
+            step["table"] = table
+        steps.append(step)
 
     if not steps:
         raise ScanError("Claude couldn't find protocol steps in that input.")

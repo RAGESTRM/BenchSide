@@ -124,7 +124,10 @@ if result:
     st.markdown(f"**Steps** ({len(p['steps'])})")
     for i, s in enumerate(p["steps"], 1):
         timers = " · ".join(f"⏱ {t['label']} {fmt_seconds(t['seconds'])}" for t in s["timers"])
-        st.markdown(f"{i}. {s['text']}" + (f"  \n   `{timers}`" if timers else ""))
+        head = f"**{s['title']}** · " if s.get("title") else ""
+        group = f"`{s['group']}` " if s.get("group") else ""
+        todos = "".join(f"  \n   ☐ {t}" for t in s.get("todos", []))
+        st.markdown(f"{i}. {group}{head}{s['text']}" + todos + (f"  \n   `{timers}`" if timers else ""))
 
     c1, c2, c3 = st.columns(3)
     if c1.button("Open in Bench", type="primary", width="stretch"):

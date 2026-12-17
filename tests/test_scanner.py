@@ -122,3 +122,30 @@ def test_scan_protocol_end_to_end():
 def test_scan_protocol_flags_truncation():
     with pytest.raises(ScanError, match="too long"):
         scan_protocol(FakeClient('{"steps": [', stop_reason="max_tokens"), build_content([], "1. a"))
+
+
+def test_normalize_keeps_rich_step_fields():
+    out = normalize_protocol(
+        {
+            "title": "Seed plate",
+            "steps": [
+                {
+                    "title": "Prep",
+                    "group": "Day 1",
+                    "text": "Warm media",
+                    "todos": ["Label plate", "", {"text": "Thaw cells"}],
+                },
+                {
+                    "title": "Mix",
+                    "group": "Day 1",
+                    "text": "",
+                    "table": {"columns": ["Reagent", "µL"], "rows": [["Media", 90], ["Cells"]]},
+                },
+                {"group": "Day 2", "text": "Read plate", "table": {"columns": []}},
+            ],
+        }
+    )
+    a, b, c = out["steps"]
+    assert a["title"] == "Prep" and a["group"] == "Day 1" and a["todos"] == ["Label plate", "Thaw cells"]
+    assert b["text"] == "" and b["table"] == {"columns": ["Reagent", "µL"], "rows": [["Media", "90"], ["Cells", ""]]}
+    assert "title" not in c and "table" not in c and c["group"] == "Day 2"
