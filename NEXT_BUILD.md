@@ -1,13 +1,12 @@
-# Next build: saved, not released
+# Next build
 
-Kept on the local `next` branch (not pushed). Items marked **done** are already in that branch;
-the rest is the to-do for the next build, taken from the Lab Laps screen recording
+The "Done" items shipped in **2.7.1**; everything else is the to-do for the following builds, taken from the Lab Laps screen recording
 (17 Dec 2026, 38 s: Molarity, Dilution, Tools, Protocol edit, Calculator, Custom equation)
 and the side-by-side Molarity screenshots.
 
 Keep BenchSide's own look while borrowing these patterns: no purple, no Lab Laps artwork.
 
-## Done in this branch
+## Done (shipped in 2.7.1)
 
 - **Haptics fixed.**
   - Taps now fire on `click`, not `pointerdown`, so starting a scroll on a button no longer buzzes.
