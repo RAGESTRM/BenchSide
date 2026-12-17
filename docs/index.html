@@ -34,7 +34,7 @@ img{max-width:100%}
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --r:12px; --nav-h:64px;
+  --r:16px; --nav-h:68px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0E1412; --surface:#161F1D; --surface-2:#1E2926; --ink:#E5ECE9; --muted:#93A29C; --line:#2B3936;
@@ -54,6 +54,7 @@ button{cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+header.top .wrap+.wrap{display:block;padding-block:0}
 .brand{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .brand svg{width:22px;height:22px}
 .sync{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
@@ -218,11 +219,123 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
 .composer textarea{min-height:44px;max-height:140px;resize:none}
 .suggest{display:flex;flex-direction:column;gap:8px}
 .suggest button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px}
+/* ===== 2.3 friendlier look: tinted cards, colour-coded tiles. Per-element hue comes from --c (one of --g1..--g8). ===== */
+.card{border-radius:var(--r)}
+.btn{border-radius:12px}
+.tint{background:color-mix(in srgb,var(--c,var(--accent)) 13%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,var(--accent)) 38%,transparent)}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hello h1{font-size:30px}
+.searchbar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted);text-decoration:none;font-size:15px}
+.searchbar svg{width:20px;height:20px;flex:0 0 auto}
+input.searchbar{color:var(--ink);width:100%}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sechead h2{font-size:20px}
+.sechead a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tilerow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-inline:-2px;padding-inline:2px}
+.tilerow .tile{flex:0 0 136px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:108px;padding:14px;border-radius:18px;color:inherit;text-decoration:none;min-width:0;
+  background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.tile:active{transform:scale(.98)}
+.tile svg{width:28px;height:28px;color:var(--c)}
+.tile b{font-family:var(--f-display);font-weight:600;font-size:16px;line-height:1.2}
+.tile .small{color:var(--muted);margin-top:-8px}
+.tip{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;color:inherit;text-decoration:none;background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.tip .ticon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:color-mix(in srgb,var(--c) 22%,var(--surface));color:var(--c)}
+.tip .ticon svg{width:24px;height:24px}
+.tip b{font-family:var(--f-display);font-size:17px}
+/* protocol cards */
+.pcard2{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:14px 16px;border-radius:18px;color:inherit;text-decoration:none;
+  background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.pcard2 .emo{grid-row:span 3;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--c) 24%,var(--surface))}
+.pcard2 h2{font-size:18px}
+.pcard2 .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.prog{height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--surface-2));overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);border-radius:99px}
+/* protocol view */
+.phead{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--c) 18%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.phead .ptitle{display:flex;gap:12px;align-items:center}
+.phead .ptitle .emo{font-size:34px;line-height:1}
+.runline{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:inherit;font-weight:600}
+.runline .prog{flex:1}
+.sgroup{border-radius:20px;padding:12px;border:1.5px dashed var(--line);display:flex;flex-direction:column;gap:10px}
+.sgroup>h3{margin:2px 4px;font-family:var(--f-display);font-size:16px;font-weight:600;color:var(--muted)}
+.scard{border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--c,var(--g8)) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,var(--g8)) 30%,transparent)}
+.scard.done{opacity:.72}
+.shead{display:flex;align-items:center;gap:10px}
+.shead .sicon{font-size:22px;line-height:1}
+.shead b{font-family:var(--f-display);font-size:17px;font-weight:600}
+.scard.done .shead b{text-decoration:line-through;text-decoration-color:var(--muted)}
+.scard .stepnum{flex:0 0 auto}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:14px}
+.todo input{width:20px;height:20px;margin-top:1px;accent-color:var(--live);flex:0 0 auto}
+.todo.done span{color:var(--muted);text-decoration:line-through}
+.minitable{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.minitable table{font-size:13px}
+.minitable td,.minitable th{border-right:1px solid var(--line)}
+.linkchip{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:7px 12px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--c,var(--accent)) 45%,transparent)}
+.linkchip svg{width:16px;height:16px;color:var(--c,var(--accent))}
+/* editor */
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--surface)}
+.swatch.none{background:var(--surface);border:1.5px dashed var(--muted)}
+.emojis{display:flex;gap:4px;flex-wrap:wrap}
+.emojis button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:18px;padding:0}
+.emojis button[aria-pressed="true"]{border-color:var(--ink);background:var(--surface-2)}
+details.more>summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;list-style:none}
+details.more>summary::before{content:"＋ "}
+details.more[open]>summary::before{content:"－ "}
+/* run mode */
+.runtop{display:flex;flex-direction:column;gap:8px}
+.runtop .prog{height:10px}
+.bigstep .scard{padding:18px}
+.bigstep .shead b{font-size:21px}
+.bigstep .stext{font-size:17px}
+.runnav{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 8px);display:grid;grid-template-columns:1fr 2fr;gap:10px;z-index:4}
+.runnav .btn{min-height:54px;justify-content:center;font-size:16px}
+/* timer tab */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2)}
+.seg button{border:0;border-radius:11px;padding:9px 6px;background:transparent;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wheelbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
+.wheel{height:176px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:14px;background:var(--surface-2);text-align:center;font-family:var(--f-mono);font-size:24px;
+  mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:44px;line-height:44px;scroll-snap-align:center}
+.wheel .pad{scroll-snap-align:none}
+.wheelbox::after{content:"";position:absolute;left:0;right:0;top:66px;height:44px;border-radius:12px;border:2px solid var(--accent);pointer-events:none;grid-column:1/-1}
+.wheellab{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px;color:var(--muted);font-weight:600}
+.tcard{display:flex;flex-direction:column;gap:10px;border-radius:18px;padding:14px;background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.tcard .tbig{font-family:var(--f-mono);font-size:40px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tcard.running .tbig{color:var(--c)}
+.tcard.done .tbig{color:var(--live)}
+.swbig{font-family:var(--f-mono);font-size:56px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+/* library */
+.aa{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.aa .one{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:22px;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:var(--c)}
+.codongrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-family:var(--f-mono);font-size:12px}
+.codongrid div{padding:6px 4px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--surface));text-align:center;line-height:1.25}
+.codongrid div b{display:block;font-size:13px}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(30px,1fr));gap:2px;min-width:620px}
+.ptable button{aspect-ratio:1;border:0;border-radius:6px;padding:2px;font-size:9px;line-height:1.1;background:color-mix(in srgb,var(--c) 20%,var(--surface));color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ptable button b{font-size:13px;font-family:var(--f-display)}
+.ptable button[aria-pressed="true"]{outline:2px solid var(--ink)}
+.counter{display:flex;flex-direction:column;gap:10px;border-radius:18px;padding:14px;background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.counter .cbig{font-family:var(--f-display);font-size:56px;font-weight:700;text-align:center;line-height:1}
+.counter .cbtns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.counter .cbtns button{min-height:64px;border-radius:16px;font-size:28px;font-weight:700;border:0}
+.counter .plus{background:var(--c);color:#fff}
+.counter .minus{background:var(--surface-2)}
+mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
+nav.tabs a{position:relative}
+nav.tabs a svg{padding:4px 14px;box-sizing:content-box;border-radius:12px}
+nav.tabs a[aria-current="page"] svg{background:var(--accent-soft)}
 @media (max-width:380px){ .grid3{grid-template-columns:1fr 1fr} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.2.0";</script>
+<script>window.BENCHSIDE_VERSION = "2.3.0";</script>
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 </head>
@@ -240,11 +353,11 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
 <main class="wrap" id="main"></main>
 
 <nav class="tabs" aria-label="Sections"><div class="in">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
   <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Protocols</a>
-  <a href="#calc" data-tab="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>Calculate</a>
   <a href="#data" data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/><circle cx="11" cy="10" r="1" fill="currentColor"/><circle cx="14" cy="13" r="1" fill="currentColor"/></svg>Data</a>
-  <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke-linecap="round"/></svg>Ask</a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>Tools</a>
+  <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke-linecap="round"/></svg>Ask</a>
 </div></nav>
 
 <div id="toastHost"></div>
@@ -512,18 +625,24 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- routing ---------- */
-const state = { editing: null, calcTab: pref("calcTab", "sci"), plateId: null, dataId: null, dataImport: false };
-function route() { return (location.hash || "#protocols").slice(1); }
+const state = { editing: null, calcTab: pref("calcTab", "sci"), plateId: null, dataId: null, dataImport: false, runStep: {}, moreOpen: new Set(), q: "", pFilter: "" };
+function route() { return (location.hash || "#home").slice(1) || "home"; }
 function render() {
   const r = route();
-  const TAB_OF = { scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", settings: "ask" };
-  const tab = r.startsWith("p-") ? "protocols" : (TAB_OF[r] || r);
+  if (r.startsWith("ds-")) { state.dataId = r.slice(3); state.dataImport = false; location.replace("#data"); return; }
+  if (r.startsWith("pl-")) { state.plateId = r.slice(3); location.replace("#plates"); return; }
+  if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
+  const TAB_OF = { scan: "protocols", colonies: "tools", cells: "tools", plates: "tools", calc: "tools", settings: "", search: "home" };
+  const tab = r.startsWith("p-") || r.startsWith("run-") ? "protocols" : r.startsWith("calc-") ? "tools" : (r in TAB_OF ? TAB_OF[r] : r);
   $$("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
   const main = $("#main");
   main.onclick = main.oninput = main.onchange = null;
   if (r.startsWith("p-")) renderProtocol(r.slice(2));
+  else if (r.startsWith("run-")) renderRunMode(r.slice(4));
   else if (r === "scan") renderScan();
-  else if (r === "calc") renderCalc();
+  else if (r === "calc" || r.startsWith("calc-")) renderCalc();
+  else if (r === "protocols") renderProtocols();
+  else if (r === "search") renderSearch();
   else if (r === "colonies") renderColonies();
   else if (r === "cells") renderCells();
   else if (r === "plates") renderPlates();
@@ -531,33 +650,49 @@ function render() {
   else if (r === "ask") renderAsk();
   else if (r === "tools") renderTools();
   else if (r === "settings") renderSettings();
-  else renderProtocols();
+  else renderHome();
   renderRunbar();
 }
 window.addEventListener("hashchange", () => { if (state.editing && route() !== "p-" + state.editing) state.editing = null; render(); window.scrollTo(0, 0); });
 Store.subs.add(() => render());
 
+/* ---------- look: colour hues + emoji (2.3) ---------- */
+const HUES = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"];
+const HUE_NAMES = { g1: "Blue", g2: "Rust", g3: "Green", g4: "Violet", g5: "Mustard", g6: "Pink", g7: "Teal", g8: "Grey" };
+const hashStr = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+const cv = k => (HUES.includes(k) ? `--c:var(--${k})` : "");
+const pHue = p => (HUES.includes(p.color) ? p.color : HUES[hashStr(p.id) % 7]);
+const pEmoji = p => p.emoji || "🧪";
+const P_EMOJI = ["🧪", "🧫", "🧬", "🦠", "🔬", "💉", "🩸", "🧊", "🔥", "⚗️", "🧲", "🌡️", "🫧", "🌱", "🐟", "🐭", "🧠", "💊", "📦", "⭐"];
+const S_ICONS = ["🧪", "🧫", "🧬", "🌀", "🔥", "🧊", "⏱️", "💧", "🧲", "🔬", "⚖️", "🫧", "🌡️", "✋", "🧹", "📸", "📝", "⚠️"];
+const stepName = (s, i) => (s.title || "").trim() || (s.text || "").split("\n")[0].slice(0, 70) || `Step ${i + 1}`;
+const byRecent = (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+function go(h) { if (route() === h) render(); else location.hash = h; }
+
 /* ---------- protocols ---------- */
 function exampleProtocol() {
   const T = (label, seconds) => ({ id: newId(), label, seconds, state: "idle", endAt: null, remaining: null });
-  const S = (text, timers = []) => ({ id: newId(), text, done: false, timers });
+  const S = (group, title, icon, text, timers = [], extra = {}) => ({ id: newId(), group, title, icon, text, done: false, timers, ...extra });
+  const todo = (...xs) => ({ todos: xs.map(text => ({ id: newId(), text, done: false })) });
   return {
-    id: newId(), kind: "protocol", title: "Plasmid miniprep (spin column)", createdAt: Date.now(), source: "example",
+    id: newId(), kind: "protocol", title: "Plasmid miniprep (spin column)", emoji: "🧬", color: "g1", createdAt: Date.now(), source: "example",
     notes: "Example protocol. Adjust buffer volumes and speeds to match your kit's handbook.",
     materials: [
       ["Overnight E. coli culture", "1–5 mL"], ["Resuspension buffer + RNase A", "250 µL"], ["Lysis buffer (NaOH/SDS)", "250 µL"],
       ["Neutralization buffer", "350 µL"], ["Wash buffer (ethanol added)", "750 µL"], ["Elution buffer or water", "50 µL"], ["Spin column + collection tube", "1 per prep"]
     ].map(([name, amount]) => ({ id: newId(), name, amount, done: false })),
     steps: [
-      S("Pellet 1–5 mL culture at ≥8,000 × g for 3 min at room temperature. Discard supernatant.", [T("Pellet spin", 180)]),
-      S("Resuspend pellet in 250 µL resuspension buffer. Vortex until no clumps remain."),
-      S("Add 250 µL lysis buffer. Invert 4–6 times. Do not vortex. Do not exceed 5 min.", [T("Lysis, max", 300)]),
-      S("Add 350 µL neutralization buffer. Invert immediately 4–6 times until uniformly cloudy."),
-      S("Centrifuge 10 min at ~17,900 × g (top speed in most microcentrifuges).", [T("Clarifying spin", 600)]),
-      S("Load supernatant onto the spin column. Centrifuge 1 min. Discard flow-through.", [T("Bind spin", 60)]),
-      S("Wash with 750 µL wash buffer. Centrifuge 1 min. Discard flow-through.", [T("Wash spin", 60)]),
-      S("Centrifuge the empty column 1 min to remove residual ethanol.", [T("Dry spin", 60)]),
-      S("Move column to a clean 1.5 mL tube. Add 50 µL elution buffer to the membrane centre, stand 1 min, then centrifuge 1 min.", [T("Stand", 60), T("Elution spin", 60)])
+      S("Harvest", "Get ready", "📝", "Check the wash buffer has ethanol added and RNase A is in the resuspension buffer.", [], todo("Label 1.5 mL tubes and spin columns", "Ethanol added to wash buffer", "Pre-warm elution buffer to 50 °C (optional)")),
+      S("Harvest", "Pellet cells", "🌀", "Pellet 1–5 mL culture at ≥8,000 × g for 3 min at room temperature. Discard supernatant.", [T("Pellet spin", 180)]),
+      S("Lyse", "Resuspend", "💧", "Resuspend pellet in 250 µL resuspension buffer. Vortex until no clumps remain."),
+      S("Lyse", "Lyse", "⚠️", "Add 250 µL lysis buffer. Invert 4–6 times. Do not vortex. Do not exceed 5 min.", [T("Lysis, max", 300)], { color: "g2" }),
+      S("Lyse", "Neutralize", "🧪", "Add 350 µL neutralization buffer. Invert immediately 4–6 times until uniformly cloudy."),
+      S("Lyse", "Clarify", "🌀", "Centrifuge 10 min at ~17,900 × g (top speed in most microcentrifuges).", [T("Clarifying spin", 600)]),
+      S("Bind, wash, elute", "Bind", "🧲", "Load supernatant onto the spin column. Centrifuge 1 min. Discard flow-through.", [T("Bind spin", 60)]),
+      S("Bind, wash, elute", "Wash", "🫧", "Wash with 750 µL wash buffer. Centrifuge 1 min. Discard flow-through.", [T("Wash spin", 60)]),
+      S("Bind, wash, elute", "Dry", "🌀", "Centrifuge the empty column 1 min to remove residual ethanol.", [T("Dry spin", 60)]),
+      S("Bind, wash, elute", "Elute", "💧", "Move column to a clean 1.5 mL tube. Add 50 µL elution buffer to the membrane centre, stand 1 min, then centrifuge 1 min.", [T("Stand", 60), T("Elution spin", 60)], { color: "g3" }),
+      S("Check", "Measure", "🔬", "Measure A260/A280 on 1–2 µL. Expect ~1.8 for clean DNA.", [], { table: { columns: ["Sample", "ng/µL", "A260/280", "A260/230"], rows: [["Prep 1", "", "", ""], ["Prep 2", "", "", ""]] } })
     ]
   };
 }
@@ -573,38 +708,56 @@ function timerLeft(t, now = Date.now()) {
   if (t.state === "done") return 0;
   return (t.seconds || 0) * 1000;
 }
+function protoStats(p) {
+  const st = p.steps || [];
+  return { done: st.filter(s => s.done).length, total: st.length, timers: st.reduce((a, s) => a + (s.timers || []).length, 0), secs: st.reduce((a, s) => a + (s.timers || []).reduce((b, t) => b + (t.seconds || 0), 0), 0) };
+}
+const SOURCE_TAG = { scan: "AI import", split: "text import", ai: "assistant", example: "example" };
+function protoTags(p, running) {
+  return (running ? `<span class="tag" style="border-color:var(--accent);color:var(--accent)">timer running</span>` : "")
+    + (activeRun(p) ? `<span class="tag" style="border-color:var(--live);color:var(--live)">run open</span>` : "")
+    + (SOURCE_TAG[p.source] ? `<span class="tag">${SOURCE_TAG[p.source]}</span>` : "") + (p.pinned ? `<span class="tag">pinned</span>` : "");
+}
+function protoCardHTML(p, running) {
+  const s = protoStats(p), pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  const hay = [p.title, p.notes, ...(p.steps || []).map(x => `${x.title || ""} ${x.group || ""} ${x.text || ""}`)].join(" ").toLowerCase();
+  return `<a class="pcard2" href="#p-${esc(p.id)}" style="${cv(pHue(p))}" data-hay="${esc(hay.slice(0, 4000))}"><span class="emo">${esc(pEmoji(p))}</span>
+    <div class="row" style="gap:6px"><h2 class="grow">${esc(p.title || "Untitled")}</h2>${protoTags(p, running)}</div>
+    <div class="meta"><span>${s.total} step${s.total === 1 ? "" : "s"}</span><span>${s.timers} timer${s.timers === 1 ? "" : "s"}</span><span>${new Date(p.updatedAt || p.createdAt || Date.now()).toLocaleDateString()}</span></div>
+    ${s.done ? `<div class="prog" title="${s.done} of ${s.total} done"><i style="width:${pct}%"></i></div>` : ""}</a>`;
+}
 function renderProtocols() {
-  const list = Store.list("protocol");
+  const sort = pref("pSort", "recent");
+  const list = Store.list("protocol").sort(sort === "az" ? (a, b) => (a.title || "").localeCompare(b.title || "") : byRecent);
   const running = new Set(allTimers().filter(x => x.t.state === "running").map(x => x.p.id));
   $("#main").innerHTML = `
   <div class="stack">
     <div class="row between"><h1>Protocols</h1>
-      <div class="row"><a class="btn" href="#scan">Import</a><button class="btn primary" data-act="new">New</button></div></div>
-    ${list.length ? `<div class="plist">${list.map(p => {
-      const nt = (p.steps || []).reduce((a, s) => a + (s.timers || []).length, 0);
-      const done = (p.steps || []).filter(s => s.done).length;
-      return `<a class="pcard" href="#p-${esc(p.id)}" style="color:inherit;text-decoration:none">
-        <div class="row between"><h2 class="grow">${esc(p.title || "Untitled")}</h2>${running.has(p.id) ? `<span class="tag" style="border-color:var(--accent);color:var(--accent)">running</span>` : ""}${p.source === "scan" ? `<span class="tag">AI import</span>` : ""}${p.source === "split" ? `<span class="tag">text import</span>` : ""}${p.source === "ai" ? `<span class="tag">assistant</span>` : ""}${p.source === "example" ? `<span class="tag">example</span>` : ""}</div>
-        <div class="meta"><span>${done}/${(p.steps || []).length} steps</span><span>${nt} timer${nt === 1 ? "" : "s"}</span><span>${new Date(p.updatedAt || p.createdAt || Date.now()).toLocaleDateString()}</span></div></a>`;
-    }).join("")}</div>`
-    : `<div class="card empty stack"><h2 style="color:var(--ink)">No protocols yet</h2>
-        <p style="margin:0">Write one step by step, scan a PDF or photo with AI, or start from the example miniprep to see how timers work.</p>
-        <div class="row" style="justify-content:center"><button class="btn primary" data-act="example">Add example miniprep</button></div></div>`}
-    <p class="note">Timers keep counting while you switch tabs. Keep this page open and the screen awake for the alarm to sound; a locked phone may silence it.</p>
-    <section class="card stack">
-      <div class="row between"><h2>Backup</h2><span class="eyebrow">${Object.keys(Store.items).length} items</span></div>
-      <p class="small muted" style="margin:0">${HOST === "claude" ? "Protocols and plate maps sync to your Claude account." : "Protocols and plate maps live in this browser only. Export a backup before clearing site data or switching phones."}</p>
-      <div class="row"><button class="btn sm" data-act="export">Export backup</button><label class="btn sm" style="cursor:pointer">Restore backup<input type="file" id="restoreFile" accept="application/json,.json" hidden></label></div>
-    </section>
+      <div class="row"><a class="btn" href="#scan">Import</a><button class="btn primary" data-act="new">＋ New</button></div></div>
+    ${list.length ? `<div class="row" style="flex-wrap:nowrap"><input id="pFilter" class="grow" type="search" placeholder="Filter ${list.length} protocol${list.length === 1 ? "" : "s"}" value="${esc(state.pFilter || "")}" autocomplete="off">
+        <div class="seg" style="flex:0 0 140px"><button data-sort="recent" aria-pressed="${sort !== "az"}">Recent</button><button data-sort="az" aria-pressed="${sort === "az"}">A–Z</button></div></div>
+      <div class="plist" id="plist">${list.map(p => protoCardHTML(p, running.has(p.id))).join("")}</div>
+      <div id="pNone" class="card empty" hidden>No protocol matches that filter.</div>`
+    : `<div class="tip" style="--c:var(--g3)"><span class="ticon" style="font-size:24px">🧫</span><div class="grow"><b>No protocols yet</b><div class="small muted">Start from the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Add</button></div>
+       <a class="tip" href="#scan" style="--c:var(--g2)"><span class="ticon">${ICON_SCAN}</span><div><b>Import a protocol</b><div class="small muted">From a PDF, a photo of a printed sheet, or pasted text.</div></div></a>
+       <button class="tip" data-act="new" style="--c:var(--g1);font:inherit;text-align:left;width:100%"><span class="ticon" style="font-size:22px">✍️</span><div><b>Write your own</b><div class="small muted">Steps with titles, to-dos, tables, links and timers.</div></div></button>`}
+    <p class="note">Timers keep counting while you switch tabs. Keep the app open and the screen awake for the alarm to sound; on Android the app also posts a notification.</p>
   </div>`;
-  $("#main").onclick = e => {
-    const b = e.target.closest("[data-act]"); if (!b) return;
-    if (b.dataset.act === "new") { const p = blankProtocol(); Store.put(p, true); state.editing = p.id; location.hash = "p-" + p.id; }
-    if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
-    if (b.dataset.act === "export") exportBackup();
+  const filter = () => {
+    const f = $("#pFilter"); if (!f) return;
+    state.pFilter = f.value; const terms = f.value.toLowerCase().split(/\s+/).filter(Boolean); let shown = 0;
+    $$("#plist .pcard2").forEach(c => { const ok = terms.every(t => c.dataset.hay.includes(t)); c.hidden = !ok; shown += ok; });
+    $("#pNone").hidden = shown > 0;
   };
-  $("#restoreFile").onchange = e => { const f = e.target.files && e.target.files[0]; if (f) restoreBackup(f); };
+  if ($("#pFilter")) { $("#pFilter").oninput = filter; filter(); }
+  $("#main").onclick = e => {
+    const s = e.target.closest("[data-sort]"); if (s) { setPref("pSort", s.dataset.sort); renderProtocols(); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "new") newProtocolAndEdit();
+    if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
+  };
 }
+function newProtocolAndEdit() { const p = blankProtocol(); Store.put(p, true); state.editing = p.id; location.hash = "p-" + p.id; }
 function exportBackup() {
   const data = JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: Object.values(Store.items) }, null, 2);
   saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, data, "application/json");
@@ -643,44 +796,111 @@ function runSectionHTML(p) {
       ${runs.slice(0, 20).map(x => `<div class="mat" style="flex-direction:column;gap:2px"><div class="row between" style="width:100%"><b class="small">${esc(fmtWhen(x.startedAt))}</b><span class="mono small muted">${x.endedAt ? fmtMins(x.endedAt - x.startedAt) : ""}</span></div>${x.notes ? `<span class="small">${esc(x.notes)}</span>` : `<span class="small muted">No deviations noted</span>`}</div>`).join("")}</section>` : "";
   return { active, hist };
 }
+/* ---------- protocol view: rich step cards ---------- */
+const ICON_LINK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`;
+const LINK_KINDS = { plate: { hue: "g7", label: "Plate map" }, dataset: { hue: "g1", label: "Table" }, protocol: { hue: "g4", label: "Protocol" }, url: { hue: "g8", label: "Web link" } };
+const safeUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim());
+function linkChipHTML(l, i, j) {
+  if (!l || !LINK_KINDS[l.kind]) return "";
+  const icon = { plate: ICON_PLATES, dataset: ICON_DATA, protocol: ICON_PROTO, url: ICON_LINK }[l.kind];
+  if (l.kind === "url") return safeUrl(l.url) ? `<a class="linkchip" style="${cv("g8")}" href="${esc(l.url.trim())}" target="_blank" rel="noopener noreferrer">${icon}${esc(l.label || l.url.replace(/^https?:\/\/(www\.)?/i, "").slice(0, 40))}</a>` : "";
+  const it = Store.get(l.id);
+  if (!it || it.kind !== l.kind) return `<span class="linkchip" style="opacity:.55">${icon}Deleted ${LINK_KINDS[l.kind].label.toLowerCase()}</span>`;
+  return `<button class="linkchip" style="${cv(LINK_KINDS[l.kind].hue)}" data-act="go-link" data-s="${i}" data-l="${j}">${icon}${esc(it.title || it.name || "Untitled")}</button>`;
+}
+function followLink(l) {
+  if (!l) return;
+  if (l.kind === "plate") { state.plateId = l.id; go("plates"); }
+  else if (l.kind === "dataset") { state.dataId = l.id; state.dataImport = false; go("data"); }
+  else if (l.kind === "protocol") go("p-" + l.id);
+}
+function stepTableHTML(t) {
+  if (!t || !Array.isArray(t.columns) || !t.columns.length) return "";
+  return `<div class="minitable"><table><thead><tr>${t.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${(t.rows || []).map(r => `<tr>${t.columns.map((_, c) => `<td>${esc(r[c] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function stepCardHTML(p, s, i) {
+  const num = `<button class="stepnum" data-act="toggle" data-s="${i}" aria-label="Mark step ${i + 1} ${s.done ? "not done" : "done"}">${s.done ? "✓" : i + 1}</button>`;
+  const icon = s.icon ? `<span class="sicon" aria-hidden="true">${esc(s.icon)}</span>` : "";
+  const head = (s.title || "").trim()
+    ? `<div class="shead">${num}${icon}<b class="grow">${esc(s.title)}</b></div>${s.text ? `<div class="stext">${esc(s.text)}</div>` : ""}`
+    : `<div class="shead" style="align-items:flex-start">${num}${icon}<div class="stext grow" style="padding-top:4px">${esc(s.text) || '<span class="muted">Empty step</span>'}</div></div>`;
+  const todos = s.todos || [], links = (s.links || []).map((l, j) => linkChipHTML(l, i, j)).filter(Boolean);
+  return `<div class="scard ${s.done ? "done" : ""}" style="${cv(s.color)}" id="st-${esc(s.id)}">${head}
+    ${todos.length ? `<div>${todos.map((d, j) => `<label class="todo ${d.done ? "done" : ""}"><input type="checkbox" data-todo="${i}:${j}" ${d.done ? "checked" : ""}><span>${esc(d.text)}</span></label>`).join("")}</div>` : ""}
+    ${stepTableHTML(s.table)}
+    ${links.length ? `<div class="row">${links.join("")}</div>` : ""}
+    ${(s.timers || []).length ? `<div class="timers" style="margin-top:0">${s.timers.map((t, j) => timerHTML(t, i, j)).join("")}</div>` : ""}
+  </div>`;
+}
+function stepsHTML(p) {
+  const steps = p.steps || []; let out = "", i = 0;
+  while (i < steps.length) {
+    const g = (steps[i].group || "").trim();
+    if (!g) { out += stepCardHTML(p, steps[i], i); i++; continue; }
+    let inner = "";
+    while (i < steps.length && (steps[i].group || "").trim() === g) { inner += stepCardHTML(p, steps[i], i); i++; }
+    out += `<div class="sgroup"><h3>${esc(g)}</h3>${inner}</div>`;
+  }
+  return out;
+}
+// Clicks shared by the protocol page and run mode. Returns true when handled.
+function stepClick(p, b) {
+  const steps = p.steps || [], a = b.dataset.act, si = +b.dataset.s, tj = +b.dataset.t;
+  if (a === "toggle") { steps[si].done = !steps[si].done; logRunEvent(p, { type: "step", step: si + 1, done: steps[si].done }); Store.put(p); }
+  else if (a === "t-start") { logRunEvent(p, { type: "timer", label: steps[si].timers[tj].label || "Timer", what: "started" }); startTimer(p, steps[si].timers[tj]); }
+  else if (a === "t-pause") { const t = steps[si].timers[tj]; t.remaining = Math.max(0, t.endAt - Date.now()); t.endAt = null; t.state = "paused"; cancelTimerNotif(t); Store.put(p); }
+  else if (a === "t-reset") { const t = steps[si].timers[tj]; t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); Store.put(p); }
+  else if (a === "go-link") followLink((steps[si].links || [])[+b.dataset.l]);
+  else return false;
+  return true;
+}
+function stepChange(p, el) {
+  if (!el.dataset.todo) return false;
+  const [i, j] = el.dataset.todo.split(":").map(Number), d = p.steps[i] && (p.steps[i].todos || [])[j];
+  if (d) { d.done = el.checked; Store.put(p); }
+  return true;
+}
+function resetProtocol(p) {
+  (p.steps || []).forEach(s => { s.done = false; (s.todos || []).forEach(d => (d.done = false)); (s.timers || []).forEach(t => { t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); }); });
+  (p.materials || []).forEach(m => (m.done = false));
+}
+function startRun(p) {
+  (p.steps || []).forEach(s => { s.done = false; (s.todos || []).forEach(d => (d.done = false)); }); (p.materials || []).forEach(m => (m.done = false));
+  const r = { id: newId(), kind: "run", protocolId: p.id, protocolTitle: p.title, startedAt: Date.now(), status: "running", events: [], notes: "" };
+  Store.put(r, true); p.activeRun = r.id; delete state.runStep[p.id]; Store.put(p, true);
+}
 function renderProtocol(id) {
   const p = Store.get(id);
-  if (!p) { $("#main").innerHTML = `<div class="card empty">This protocol isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
+  if (!p || p.kind !== "protocol") { $("#main").innerHTML = `<div class="card empty">This protocol isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
   if (state.editing === id) return renderEditor(p);
-  const steps = p.steps || [], mats = p.materials || [];
+  const steps = p.steps || [], mats = p.materials || [], st = protoStats(p), run = activeRun(p);
   $("#main").innerHTML = `
   <div class="stack">
     <a href="#protocols" class="small muted" style="text-decoration:none">← Protocols</a>
-    <h1>${esc(p.title || "Untitled")}</h1>
+    <div class="phead" style="${cv(pHue(p))}">
+      <div class="ptitle"><span class="emo" aria-hidden="true">${esc(pEmoji(p))}</span><h1 class="grow">${esc(p.title || "Untitled")}</h1></div>
+      ${p.notes ? `<p class="stext" style="margin:0">${esc(p.notes)}</p>` : ""}
+      <div class="small muted mono">${st.total} step${st.total === 1 ? "" : "s"} · ${st.timers} timer${st.timers === 1 ? "" : "s"}${st.secs ? ` · ${fmtMins(st.secs * 1000)} of timed waits` : ""}</div>
+      ${steps.length ? `<button class="runline" data-act="run-mode" style="font:inherit;font-weight:600;text-align:left;width:100%"><span>${run ? "▶ Continue run" : "▶ Start a run, step by step"}</span><span class="prog"><i style="width:${st.total ? st.done / st.total * 100 : 0}%"></i></span><span class="mono small">${st.done}/${st.total}</span></button>` : ""}
+      <div class="row"><button class="btn sm" data-act="edit">✎ Edit</button><button class="btn sm" data-act="reset">Reset</button><button class="btn sm ghost" data-act="dup">Duplicate</button><button class="btn sm ghost" data-act="pin">${p.pinned ? "Unpin" : "Pin for assistant"}</button><span class="grow"></span><button class="btn danger sm" data-act="del">Delete</button></div>
+    </div>
     ${p.source === "scan" ? `<div class="banner">Imported by AI${p.sourceName ? " from " + esc(p.sourceName) : ""}. Check every volume, speed and time against the original before you run it.</div>` : ""}
     ${p.source === "split" ? `<div class="banner">Split from pasted text without AI. Check the step breaks and timers before you run it.</div>` : ""}
     ${p.source === "ai" ? `<div class="banner">Written by the assistant from general knowledge. Treat every value as a starting point and check it against your kit manual or a validated protocol.</div>` : ""}
-    ${p.notes ? `<p class="stext muted" style="margin:0">${esc(p.notes)}</p>` : ""}
-    <div class="row"><button class="btn" data-act="edit">Edit</button>${activeRun(p) ? "" : `<button class="btn primary" data-act="run-start">Start run</button>`}<button class="btn" data-act="reset">Reset</button><button class="btn ghost" data-act="dup">Duplicate</button><button class="btn ghost" data-act="pin">${p.pinned ? "Unpin from assistant" : "Pin for assistant"}</button><span class="grow"></span><button class="btn danger sm" data-act="del">Delete</button></div>
     ${runSectionHTML(p).active}
     <div id="delConfirm"></div>
     ${mats.length ? `<section class="card"><div class="row between"><h2>Materials</h2><span class="eyebrow">${mats.filter(m => m.done).length}/${mats.length} ready</span></div>
       <div style="margin-top:6px">${mats.map((m, i) => `<label class="mat ${m.done ? "done" : ""}"><input type="checkbox" data-mat="${i}" ${m.done ? "checked" : ""}><span class="grow mn">${esc(m.name)}</span><span class="mono small muted">${esc(m.amount || "")}</span></label>`).join("")}</div></section>` : ""}
-    <section class="card"><div class="row between"><h2>Steps</h2><span class="eyebrow">${steps.filter(s => s.done).length}/${steps.length} done</span></div>
-      <div>${steps.map((s, i) => `
-        <div class="step ${s.done ? "done" : ""}">
-          <button class="stepnum" data-act="toggle" data-s="${i}" aria-label="Mark step ${i + 1} ${s.done ? "not done" : "done"}">${s.done ? "✓" : i + 1}</button>
-          <div style="min-width:0"><div class="stext">${esc(s.text) || '<span class="muted">Empty step</span>'}</div>
-          ${(s.timers || []).length ? `<div class="timers">${s.timers.map((t, j) => timerHTML(t, i, j)).join("")}</div>` : ""}</div>
-        </div>`).join("")}</div></section>
+    <div class="sechead"><h2>Steps</h2><span class="eyebrow">${st.done}/${st.total} done</span></div>
+    <div class="stack" style="gap:10px">${stepsHTML(p) || `<div class="card empty">No steps yet. Tap Edit to add some.</div>`}</div>
     ${runSectionHTML(p).hist}
   </div>`;
   $("#main").onclick = e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
-    const a = b.dataset.act, si = +b.dataset.s, tj = +b.dataset.t;
+    const a = b.dataset.act;
+    if (stepClick(p, b)) return;
     if (a === "edit") { state.editing = id; render(); }
-    else if (a === "toggle") { steps[si].done = !steps[si].done; logRunEvent(p, { type: "step", step: si + 1, done: steps[si].done }); Store.put(p); }
-    else if (a === "t-start") { logRunEvent(p, { type: "timer", label: steps[si].timers[tj].label || "Timer", what: "started" }); startTimer(p, steps[si].timers[tj]); }
-    else if (a === "run-start") {
-      steps.forEach(s => { s.done = false; }); mats.forEach(m => (m.done = false));
-      const r = { id: newId(), kind: "run", protocolId: p.id, protocolTitle: p.title, startedAt: Date.now(), status: "running", events: [], notes: "" };
-      Store.put(r, true); p.activeRun = r.id; Store.put(p);
-    }
+    else if (a === "run-mode") { if (!activeRun(p)) startRun(p); go("run-" + p.id); }
     else if (a === "run-finish" || a === "run-discard") {
       const r = activeRun(p);
       if (r && a === "run-finish") { r.status = "done"; r.endedAt = Date.now(); r.notes = ($("#runNotes") || {}).value || r.notes || ""; Store.put(r, true); toast("Run saved to this protocol's history."); }
@@ -689,16 +909,54 @@ function renderProtocol(id) {
     }
     else if (a === "run-csv") saveFile((p.title || "protocol").replace(/[^\w.-]+/g, "_") + "-runs.csv", runsCSV(p, runsFor(p.id).filter(x => x.status === "done")), "text/csv");
     else if (a === "pin") { p.pinned = !p.pinned; Store.put(p); toast(p.pinned ? "Pinned: the assistant will always see this protocol." : "Unpinned."); }
-    else if (a === "t-pause") { const t = steps[si].timers[tj]; t.remaining = Math.max(0, t.endAt - Date.now()); t.endAt = null; t.state = "paused"; cancelTimerNotif(t); Store.put(p); }
-    else if (a === "t-reset") { const t = steps[si].timers[tj]; t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); Store.put(p); }
-    else if (a === "reset") { steps.forEach(s => { s.done = false; (s.timers || []).forEach(t => { t.state = "idle"; t.endAt = null; t.remaining = null; cancelTimerNotif(t); }); }); mats.forEach(m => (m.done = false)); Store.put(p); }
-    else if (a === "dup") { const c = clone(p); c.id = newId(); c.title = (p.title || "Untitled") + " (copy)"; c.source = undefined; c.createdAt = Date.now(); Store.put(c, true); location.hash = "p-" + c.id; }
+    else if (a === "reset") { resetProtocol(p); Store.put(p); }
+    else if (a === "dup") { const c = clone(p); c.id = newId(); c.title = (p.title || "Untitled") + " (copy)"; c.source = undefined; c.activeRun = null; c.pinned = false; c.createdAt = Date.now(); (c.steps || []).forEach(s => { s.id = newId(); (s.timers || []).forEach(t => { t.id = newId(); t.state = "idle"; t.endAt = null; t.remaining = null; }); (s.todos || []).forEach(d => (d.id = newId())); }); Store.put(c, true); location.hash = "p-" + c.id; }
     else if (a === "del") { $("#delConfirm").innerHTML = `<div class="banner row between"><span>Delete “${esc(p.title)}” for good?</span><span class="row"><button class="btn sm" data-act="del-no">Keep</button><button class="btn sm danger" data-act="del-yes">Delete</button></span></div>`; }
     else if (a === "del-no") { $("#delConfirm").innerHTML = ""; }
     else if (a === "del-yes") { steps.forEach(s => (s.timers || []).forEach(cancelTimerNotif)); Store.remove(p.id); location.hash = "protocols"; }
   };
-  $("#main").onchange = e => { const c = e.target.closest("[data-mat]"); if (c) { mats[+c.dataset.mat].done = c.checked; Store.put(p); } };
+  $("#main").onchange = e => {
+    if (stepChange(p, e.target)) return;
+    const c = e.target.closest("[data-mat]"); if (c) { mats[+c.dataset.mat].done = c.checked; Store.put(p); }
+  };
   $("#main").oninput = e => { if (e.target.id === "runNotes") { const r = activeRun(p); if (r) { r.notes = e.target.value; Store.put(r, true); } } };
+}
+/* ---------- run mode: one big step at a time ---------- */
+function renderRunMode(id) {
+  const p = Store.get(id);
+  if (!p || p.kind !== "protocol") { $("#main").innerHTML = `<div class="card empty">This protocol isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
+  const steps = p.steps || [];
+  if (!steps.length) { location.hash = "p-" + id; return; }
+  let i = state.runStep[id];
+  if (i === undefined) { i = steps.findIndex(s => !s.done); if (i < 0) i = steps.length - 1; }
+  i = Math.max(0, Math.min(steps.length - 1, i)); state.runStep[id] = i;
+  const s = steps[i], st = protoStats(p), last = i === steps.length - 1, next = steps[i + 1];
+  $("#main").innerHTML = `
+  <div class="stack">
+    <div class="runtop" style="${cv(pHue(p))}">
+      <div class="row between"><a href="#p-${esc(id)}" class="small muted" style="text-decoration:none">✕ Exit run mode</a><span class="eyebrow">${st.done}/${st.total} done</span></div>
+      <b style="font-family:var(--f-display);font-size:18px">${esc(pEmoji(p))} ${esc(p.title || "Untitled")}</b>
+      <div class="prog"><i style="width:${(i + 1) / steps.length * 100}%"></i></div>
+      <span class="eyebrow">Step ${i + 1} of ${steps.length}${s.group ? " · " + esc(s.group) : ""}</span>
+    </div>
+    <div class="bigstep">${stepCardHTML(p, s, i)}</div>
+    <div class="small muted">${next ? `Up next: <b style="color:var(--ink)">${esc(stepName(next, i + 1))}</b>${(next.timers || []).length ? ` · ${next.timers.map(t => esc(durText(t.seconds))).join(", ")}` : ""}` : "This is the last step."}</div>
+    <div class="chips" aria-label="Jump to step">${steps.map((x, k) => `<button class="chip" data-act="jump" data-k="${k}" aria-pressed="${k === i}" aria-label="Step ${k + 1}">${x.done ? "✓" : k + 1}</button>`).join("")}</div>
+    <div class="runnav"><button class="btn" data-act="prev" ${i ? "" : "disabled"}>← Back</button><button class="btn primary" data-act="next">${last ? "✓ Done · finish" : s.done ? "Next →" : "✓ Done · next"}</button></div>
+  </div>`;
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act;
+    if (a === "prev") { state.runStep[id] = i - 1; renderRunMode(id); window.scrollTo(0, 0); }
+    else if (a === "jump") { state.runStep[id] = +b.dataset.k; renderRunMode(id); }
+    else if (a === "next") {
+      if (!s.done) { s.done = true; logRunEvent(p, { type: "step", step: i + 1, done: true }); }
+      if (last) { delete state.runStep[id]; Store.put(p, true); location.hash = "p-" + id; toast(activeRun(p) ? "All steps done. Note any deviations, then tap Finish run." : "All steps done."); return; }
+      state.runStep[id] = i + 1; Store.put(p); window.scrollTo(0, 0);
+    }
+    else stepClick(p, b);
+  };
+  $("#main").onchange = e => stepChange(p, e.target);
 }
 function timerHTML(t, i, j) {
   const left = timerLeft(t);
@@ -713,52 +971,126 @@ function startTimer(p, t) {
   t.endAt = Date.now() + ms; t.remaining = null; t.state = "running"; Store.put(p);
   scheduleTimerNotif(p, t);
 }
+function linkOptions(p, l) {
+  const cur = l.kind === "url" ? "url" : l.kind && l.id ? `${l.kind}:${l.id}` : "";
+  const opt = (v, label) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(label)}</option>`;
+  const grp = (label, items) => (items.length ? `<optgroup label="${label}">${items.join("")}</optgroup>` : "");
+  return opt("", "Link to…")
+    + grp("Plate maps", Store.list("plate").map(x => opt("plate:" + x.id, x.name || "Plate")))
+    + grp("Tables", Store.list("dataset").map(x => opt("dataset:" + x.id, x.name || "Table")))
+    + grp("Protocols", Store.list("protocol").filter(x => x.id !== p.id).map(x => opt("protocol:" + x.id, x.title || "Untitled")))
+    + opt("url", "Web link (URL)");
+}
+const newStep = (group = "") => ({ id: newId(), title: "", text: "", done: false, timers: [], ...(group ? { group } : {}) });
+function cleanProtocol(p) {
+  (p.steps || []).forEach(s => {
+    if (s.todos) { s.todos = s.todos.filter(d => (d.text || "").trim()); if (!s.todos.length) delete s.todos; }
+    if (s.links) { s.links = s.links.filter(l => (l.kind === "url" ? safeUrl(l.url) : l.kind && l.id)); if (!s.links.length) delete s.links; }
+    if (s.group !== undefined && !String(s.group).trim()) delete s.group;
+  });
+}
 function renderEditor(p) {
   p.materials = p.materials || []; p.steps = p.steps || [];
+  const more = state.moreOpen;
+  const groups = [...new Set(p.steps.map(s => (s.group || "").trim()).filter(Boolean))];
+  const stepEd = (s, i) => {
+    const t = s.table;
+    return `
+      <div class="editstep scard" style="${cv(s.color)}">
+        <div class="row between"><span class="eyebrow">Step ${i + 1}${s.group ? " · " + esc(s.group) : ""}</span><span class="row" style="gap:4px">
+          <button class="iconbtn" data-act="up" data-i="${i}" aria-label="Move step up" ${i ? "" : "disabled"}>↑</button>
+          <button class="iconbtn" data-act="down" data-i="${i}" aria-label="Move step down" ${i < p.steps.length - 1 ? "" : "disabled"}>↓</button>
+          <button class="iconbtn" data-act="dup-step" data-i="${i}" aria-label="Duplicate step" title="Duplicate step">⧉</button>
+          <button class="iconbtn" data-act="del-step" data-i="${i}" aria-label="Delete step">×</button></span></div>
+        <div class="row" style="flex-wrap:nowrap">${s.icon ? `<span style="font-size:22px" aria-hidden="true">${esc(s.icon)}</span>` : ""}<input class="grow" id="s-t-${s.id}" data-s="${i}" data-sf="title" placeholder="Short title, e.g. Lyse cells (optional)" value="${esc(s.title || "")}"></div>
+        <textarea id="s-${s.id}" data-s="${i}" data-sf="text" placeholder="What to do: volumes, speeds, temperatures">${esc(s.text)}</textarea>
+        ${(s.todos || []).map((d, j) => `<div class="row" style="flex-wrap:nowrap"><span class="muted" aria-hidden="true">☐</span><input class="grow" id="todo-${d.id}" data-s="${i}" data-td="${j}" placeholder="To-do, e.g. Label tubes" value="${esc(d.text)}"><button class="iconbtn" data-act="del-todo" data-i="${i}" data-j="${j}" aria-label="Remove to-do">×</button></div>`).join("")}
+        ${t ? `<div class="minitable"><table><thead><tr>${t.columns.map((c, k) => `<th style="padding:2px"><input id="th-${s.id}-${k}" data-s="${i}" data-th="${k}" value="${esc(c)}" aria-label="Column ${k + 1} name" style="font-weight:600;padding:6px"></th>`).join("")}</tr></thead>
+            <tbody>${t.rows.map((r, ri) => `<tr>${t.columns.map((_, k) => `<td style="padding:2px"><input id="tc-${s.id}-${ri}-${k}" data-s="${i}" data-tr="${ri}" data-tc="${k}" value="${esc(r[k] ?? "")}" aria-label="Row ${ri + 1}, ${esc(t.columns[k])}" style="padding:6px"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+          <div class="row" style="gap:6px"><button class="btn sm ghost" data-act="tbl-row" data-i="${i}">+ Row</button><button class="btn sm ghost" data-act="tbl-col" data-i="${i}" ${t.columns.length >= 8 ? "disabled" : ""}>+ Column</button><button class="btn sm ghost" data-act="tbl-delrow" data-i="${i}" ${t.rows.length > 1 ? "" : "disabled"}>− Row</button><button class="btn sm ghost" data-act="tbl-delcol" data-i="${i}" ${t.columns.length > 1 ? "" : "disabled"}>− Column</button><span class="grow"></span><button class="btn sm danger" data-act="tbl-del" data-i="${i}">Remove table</button></div>` : ""}
+        ${(s.links || []).map((l, j) => `<div class="row" style="flex-wrap:nowrap"><select class="grow" data-s="${i}" data-lk="${j}" aria-label="Link target">${linkOptions(p, l)}</select>${l.kind === "url" ? `<input id="lu-${s.id}-${j}" class="grow" data-s="${i}" data-lu="${j}" placeholder="https://…" inputmode="url" value="${esc(l.url || "")}">` : ""}<button class="iconbtn" data-act="del-link" data-i="${i}" data-j="${j}" aria-label="Remove link">×</button></div>`).join("")}
+        ${(s.timers || []).map((tm, j) => `<div class="etimer"><input id="tl-${tm.id}" data-s="${i}" data-t="${j}" data-tf="label" placeholder="Timer name" value="${esc(tm.label)}"><input id="td-${tm.id}" data-s="${i}" data-t="${j}" data-tf="dur" placeholder="5 min" value="${esc(durText(tm.seconds))}"><button class="iconbtn" data-act="del-timer" data-i="${i}" data-j="${j}" aria-label="Remove timer">×</button></div>`).join("")}
+        <div class="row" style="gap:6px"><button class="btn sm ghost" data-act="add-timer" data-i="${i}">+ Timer</button><button class="btn sm ghost" data-act="add-todo" data-i="${i}">+ To-do</button>${t ? "" : `<button class="btn sm ghost" data-act="add-table" data-i="${i}">+ Table</button>`}<button class="btn sm ghost" data-act="add-link" data-i="${i}">+ Link</button></div>
+        <details class="more" data-more="${s.id}" ${more.has(s.id) ? "open" : ""}><summary>Icon, colour and group</summary>
+          <div class="stack" style="margin-top:8px;gap:8px">
+            <div class="emojis"><button data-act="s-icon" data-i="${i}" data-v="" aria-pressed="${!s.icon}" aria-label="No icon">∅</button>${S_ICONS.map(e => `<button data-act="s-icon" data-i="${i}" data-v="${e}" aria-pressed="${s.icon === e}">${e}</button>`).join("")}</div>
+            <div class="swatches"><button class="swatch none" data-act="s-color" data-i="${i}" data-v="" aria-pressed="${!s.color}" aria-label="No colour"></button>${HUES.map(h => `<button class="swatch" style="${cv(h)}" data-act="s-color" data-i="${i}" data-v="${h}" aria-pressed="${s.color === h}" aria-label="${HUE_NAMES[h]}"></button>`).join("")}</div>
+            <label class="f">Group (steps in a row with the same group are boxed together)<input list="grpList" id="s-g-${s.id}" data-s="${i}" data-sf="group" placeholder="e.g. Day 1, Seeding, Lysis" value="${esc(s.group || "")}"></label>
+          </div></details>
+      </div>`;
+  };
   $("#main").innerHTML = `
   <div class="stack">
-    <div class="row between"><span class="eyebrow">Editing</span><button class="btn primary" data-act="done">Done</button></div>
-    <label class="f">Title<input id="e-title" data-f="title" value="${esc(p.title)}"></label>
-    <label class="f">Notes<textarea id="e-notes" data-f="notes" placeholder="Purpose, safety, critical warnings">${esc(p.notes)}</textarea></label>
+    <div class="row between"><span class="eyebrow">Editing</span><button class="btn primary" data-act="done">✓ Done</button></div>
+    <div class="phead" style="${cv(pHue(p))}">
+      <label class="f">Title<input id="e-title" data-f="title" value="${esc(p.title)}"></label>
+      <div class="f"><span class="small muted">Icon</span><div class="emojis">${P_EMOJI.map(e => `<button data-act="p-emoji" data-v="${e}" aria-pressed="${pEmoji(p) === e}">${e}</button>`).join("")}</div></div>
+      <div class="f"><span class="small muted">Colour</span><div class="swatches">${HUES.map(h => `<button class="swatch" style="${cv(h)}" data-act="p-color" data-v="${h}" aria-pressed="${pHue(p) === h}" aria-label="${HUE_NAMES[h]}"></button>`).join("")}</div></div>
+      <label class="f">Notes<textarea id="e-notes" data-f="notes" placeholder="Purpose, safety, critical warnings">${esc(p.notes)}</textarea></label>
+    </div>
     <section class="stack"><div class="row between"><h2>Materials</h2><button class="btn sm" data-act="add-mat">+ Material</button></div>
       ${p.materials.map((m, i) => `<div class="row" style="flex-wrap:nowrap"><input id="m-n-${m.id}" class="grow" data-m="${i}" data-mf="name" placeholder="Reagent" value="${esc(m.name)}"><input id="m-a-${m.id}" style="width:110px" data-m="${i}" data-mf="amount" placeholder="Amount" value="${esc(m.amount)}"><button class="iconbtn" data-act="del-mat" data-i="${i}" aria-label="Remove material">×</button></div>`).join("") || `<p class="small muted" style="margin:0">No materials listed.</p>`}
     </section>
-    <section class="stack"><div class="row between"><h2>Steps</h2></div>
-      ${p.steps.map((s, i) => `
-      <div class="editstep">
-        <div class="row between"><span class="eyebrow">Step ${i + 1}</span><span class="row">
-          <button class="iconbtn" data-act="up" data-i="${i}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button>
-          <button class="iconbtn" data-act="down" data-i="${i}" aria-label="Move down" ${i < p.steps.length - 1 ? "" : "disabled"}>↓</button>
-          <button class="iconbtn" data-act="del-step" data-i="${i}" aria-label="Delete step">×</button></span></div>
-        <textarea id="s-${s.id}" data-s="${i}" placeholder="What to do">${esc(s.text)}</textarea>
-        ${(s.timers || []).map((t, j) => `<div class="etimer"><input id="tl-${t.id}" data-s="${i}" data-t="${j}" data-tf="label" placeholder="Timer name" value="${esc(t.label)}"><input id="td-${t.id}" data-s="${i}" data-t="${j}" data-tf="dur" placeholder="5 min" value="${esc(durText(t.seconds))}"><button class="iconbtn" data-act="del-timer" data-i="${i}" data-j="${j}" aria-label="Remove timer">×</button></div>`).join("")}
-        <div><button class="btn sm ghost" data-act="add-timer" data-i="${i}">+ Timer</button></div>
-      </div>`).join("")}
+    <section class="stack"><div class="row between"><h2>Steps</h2><span class="eyebrow">${p.steps.length}</span></div>
+      ${p.steps.map(stepEd).join("")}
       <button class="btn" data-act="add-step">+ Step</button>
-      <p class="note">Durations accept “90 s”, “5 min”, “1 h 30 min” or “1:30” (min:s). A bare number means minutes.</p>
+      <p class="note">Durations accept “90 s”, “5 min”, “1 h 30 min” or “1:30” (min:s). A bare number means minutes. Links open a plate map, table or another protocol from the step.</p>
     </section>
+    <datalist id="grpList">${groups.map(g => `<option value="${esc(g)}">`).join("")}</datalist>
   </div>`;
   const save = () => Store.put(p, true);
   $("#main").oninput = e => {
-    const el = e.target;
-    if (el.dataset.f) { p[el.dataset.f] = el.value; save(); }
-    else if (el.dataset.mf) { p.materials[+el.dataset.m][el.dataset.mf] = el.value; save(); }
-    else if (el.dataset.tf === "label") { p.steps[+el.dataset.s].timers[+el.dataset.t].label = el.value; save(); }
-    else if (el.dataset.tf === "dur") { const sec = parseDuration(el.value); el.classList.toggle("bad", !!el.value && sec === null); if (sec !== null) { const t = p.steps[+el.dataset.s].timers[+el.dataset.t]; t.seconds = sec; if (t.state !== "running") { t.state = "idle"; t.remaining = null; } save(); } }
-    else if (el.dataset.s !== undefined && el.tagName === "TEXTAREA") { p.steps[+el.dataset.s].text = el.value; save(); }
+    const el = e.target, S = () => p.steps[+el.dataset.s];
+    if (el.tagName === "SELECT") return;
+    if (el.dataset.f) p[el.dataset.f] = el.value;
+    else if (el.dataset.mf) p.materials[+el.dataset.m][el.dataset.mf] = el.value;
+    else if (el.dataset.tf === "label") S().timers[+el.dataset.t].label = el.value;
+    else if (el.dataset.tf === "dur") { const sec = parseDuration(el.value); el.classList.toggle("bad", !!el.value && sec === null); if (sec === null) return; const t = S().timers[+el.dataset.t]; t.seconds = sec; if (t.state !== "running") { t.state = "idle"; t.remaining = null; } }
+    else if (el.dataset.sf) S()[el.dataset.sf] = el.value;
+    else if (el.dataset.td !== undefined) S().todos[+el.dataset.td].text = el.value;
+    else if (el.dataset.th !== undefined) S().table.columns[+el.dataset.th] = el.value;
+    else if (el.dataset.tc !== undefined) S().table.rows[+el.dataset.tr][+el.dataset.tc] = el.value;
+    else if (el.dataset.lu !== undefined) S().links[+el.dataset.lu].url = el.value.trim();
+    else return;
+    save();
+  };
+  $("#main").onchange = e => {
+    const el = e.target; if (el.dataset.lk === undefined) return;
+    const l = p.steps[+el.dataset.s].links[+el.dataset.lk], v = el.value;
+    if (v === "url") { l.kind = "url"; l.id = ""; l.url = l.url || ""; }
+    else if (v) { const k = v.indexOf(":"); l.kind = v.slice(0, k); l.id = v.slice(k + 1); delete l.url; }
+    else { l.kind = ""; l.id = ""; }
+    save(); renderEditor(p);
   };
   $("#main").onclick = e => {
+    const sm = e.target.closest("summary");
+    if (sm) { const d = sm.parentElement, sid = d.dataset.more; if (sid) { if (d.open) more.delete(sid); else more.add(sid); } return; }
     const b = e.target.closest("[data-act]"); if (!b) return;
-    const a = b.dataset.act, i = +b.dataset.i, j = +b.dataset.j;
-    if (a === "done") { state.editing = null; Store.put(p); return; }
+    const a = b.dataset.act, i = +b.dataset.i, j = +b.dataset.j, s = p.steps[i], v = b.dataset.v;
+    if (a === "done") { cleanProtocol(p); state.editing = null; Store.put(p); return; }
+    if (a === "p-emoji") p.emoji = v;
+    if (a === "p-color") p.color = v;
+    if (a === "s-icon") { if (v) s.icon = v; else delete s.icon; }
+    if (a === "s-color") { if (v) s.color = v; else delete s.color; }
     if (a === "add-mat") p.materials.push({ id: newId(), name: "", amount: "", done: false });
     if (a === "del-mat") p.materials.splice(i, 1);
-    if (a === "add-step") p.steps.push({ id: newId(), text: "", done: false, timers: [] });
-    if (a === "del-step") p.steps.splice(i, 1);
+    if (a === "add-step") { const last = p.steps[p.steps.length - 1]; p.steps.push(newStep(last && last.group)); }
+    if (a === "del-step") { (s.timers || []).forEach(cancelTimerNotif); p.steps.splice(i, 1); }
+    if (a === "dup-step") { const c = clone(s); c.id = newId(); c.done = false; (c.timers || []).forEach(t => { t.id = newId(); t.state = "idle"; t.endAt = null; t.remaining = null; }); (c.todos || []).forEach(d => { d.id = newId(); d.done = false; }); p.steps.splice(i + 1, 0, c); }
     if (a === "up" && i > 0) [p.steps[i - 1], p.steps[i]] = [p.steps[i], p.steps[i - 1]];
     if (a === "down" && i < p.steps.length - 1) [p.steps[i + 1], p.steps[i]] = [p.steps[i], p.steps[i + 1]];
-    if (a === "add-timer") (p.steps[i].timers = p.steps[i].timers || []).push({ id: newId(), label: "", seconds: 0, state: "idle", endAt: null, remaining: null });
-    if (a === "del-timer") p.steps[i].timers.splice(j, 1);
+    if (a === "add-timer") (s.timers = s.timers || []).push({ id: newId(), label: "", seconds: 0, state: "idle", endAt: null, remaining: null });
+    if (a === "del-timer") { cancelTimerNotif(s.timers[j]); s.timers.splice(j, 1); }
+    if (a === "add-todo") (s.todos = s.todos || []).push({ id: newId(), text: "", done: false });
+    if (a === "del-todo") s.todos.splice(j, 1);
+    if (a === "add-table") s.table = { columns: ["Reagent", "Per reaction", "Total"], rows: [["", "", ""], ["", "", ""]] };
+    if (a === "tbl-row" && s.table.rows.length < 60) s.table.rows.push(s.table.columns.map(() => ""));
+    if (a === "tbl-col" && s.table.columns.length < 8) { s.table.columns.push("Column " + (s.table.columns.length + 1)); s.table.rows.forEach(r => r.push("")); }
+    if (a === "tbl-delrow" && s.table.rows.length > 1) s.table.rows.pop();
+    if (a === "tbl-delcol" && s.table.columns.length > 1) { s.table.columns.pop(); s.table.rows.forEach(r => r.splice(s.table.columns.length)); }
+    if (a === "tbl-del") delete s.table;
+    if (a === "add-link") (s.links = s.links || []).push({ kind: "", id: "" });
+    if (a === "del-link") s.links.splice(j, 1);
     Store.put(p, true); renderEditor(p);
   };
 }
@@ -767,7 +1099,7 @@ function renderEditor(p) {
 function renderRunbar() {
   const live = allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
   $("#runbar").innerHTML = live.map(x => `<a class="runchip ${x.t.state}" href="#p-${esc(x.p.id)}" style="color:inherit;text-decoration:none"><span>${esc(x.t.label || "Step " + (x.si + 1))}</span><b data-tid="${x.t.id}">${fmtDur(timerLeft(x.t))}</b></a>`).join("");
-  syncWakeLock(live.some(x => x.t.state === "running"));
+  syncWakeLock(live.some(x => x.t.state === "running") || route().startsWith("run-"));
 }
 let lastLiveKey = "";
 setInterval(() => {
@@ -871,12 +1203,16 @@ function renderScan() {
 }
 const SCAN_PROMPT = `You convert a laboratory protocol into structured data for a bench timer app.
 Reply with ONLY this JSON shape:
-{"title": string, "notes": string, "materials": [{"name": string, "amount": string}], "steps": [{"text": string, "timers": [{"label": string, "seconds": number}]}]}
+{"title": string, "notes": string, "materials": [{"name": string, "amount": string}], "steps": [{"title": string, "group": string, "text": string, "todos": [string], "table": {"columns": [string], "rows": [[string]]}, "timers": [{"label": string, "seconds": number}]}]}
 Rules:
 - Keep every step, in order, one main action per step. Keep exact volumes, concentrations, temperatures, speeds (rpm or × g) and times exactly as written. Never invent or "correct" values.
 - notes: one or two sentences on purpose plus any critical safety or timing warnings from the source.
 - materials: reagents, consumables and equipment with the amount or concentration if stated, otherwise "".
 - timers: only for explicit timed waits (incubate, centrifuge, boil, stain, wash, block, digest). label is 1-3 words. seconds is the duration in seconds. For a range like 3-5 min use the lower bound and keep the range in the step text. Overnight or indefinite waits get no timer.
+- title: a 1-4 word name for the step (e.g. "Lyse cells", "Spin down").
+- group: the section heading the step sits under in the source (e.g. "Day 1", "Lysis"), the same string for every step in that section; "" if the source has no sections.
+- todos: only when a step lists several separate checks or sub-actions to tick off (e.g. labelling, pre-warming); otherwise [].
+- table: only when the source has a table that belongs to that step (e.g. a pipetting or master-mix table), copied cell for cell; otherwise leave it out.
 - If text is illegible write [unclear] in place of it.
 - If the input contains no protocol, reply {"error": "short reason"}.`;
 // Offline fallback: numbered or bulleted lines become steps; durations in each step become timers.
@@ -906,16 +1242,32 @@ function splitProtocol(raw) {
   if (!items.length && notes.length) { items = notes.join(" ").split(/(?<=\.)\s+(?=[A-Z])/); notes = []; }
   return { title: title || "Pasted protocol", notes: notes.join(" "), materials: [], steps: items.map(t => ({ text: t, timers: findTimers(t) })) };
 }
+function normTable(t) {
+  if (!t || typeof t !== "object" || !Array.isArray(t.columns) || !t.columns.length) return undefined;
+  const cols = t.columns.slice(0, 8).map(c => String(c ?? "").slice(0, 60));
+  return { columns: cols, rows: (Array.isArray(t.rows) ? t.rows : []).slice(0, 60).map(r => cols.map((_, c) => String((Array.isArray(r) ? r[c] : "") ?? "").slice(0, 120))) };
+}
 function normalizeScan(d, sourceName, source = "scan") {
   const str = v => (typeof v === "string" ? v : v == null ? "" : String(v)).slice(0, 4000);
   return {
     id: newId(), kind: "protocol", source, sourceName: str(sourceName).slice(0, 120), createdAt: Date.now(),
     title: str(d.title) || "Scanned protocol", notes: str(d.notes),
     materials: (Array.isArray(d.materials) ? d.materials : []).slice(0, 80).map(m => ({ id: newId(), name: str(m && m.name), amount: str(m && m.amount), done: false })).filter(m => m.name),
-    steps: (Array.isArray(d.steps) ? d.steps : []).slice(0, 150).map(s => ({
-      id: newId(), text: str(s && (s.text || s)), done: false,
-      timers: (Array.isArray(s && s.timers) ? s.timers : []).slice(0, 6).map(t => ({ id: newId(), label: str(t && t.label).slice(0, 40), seconds: Math.max(0, Math.min(172800, Math.round(Number(t && t.seconds) || 0))), state: "idle", endAt: null, remaining: null })).filter(t => t.seconds > 0)
-    }))
+    steps: (Array.isArray(d.steps) ? d.steps : []).slice(0, 150).map(s => {
+      const o = typeof s === "object" && s ? s : { text: s };
+      const st = {
+        id: newId(), text: str(o.text), done: false,
+        timers: (Array.isArray(o.timers) ? o.timers : []).slice(0, 6).map(t => ({ id: newId(), label: str(t && t.label).slice(0, 40), seconds: Math.max(0, Math.min(172800, Math.round(Number(t && t.seconds) || 0))), state: "idle", endAt: null, remaining: null })).filter(t => t.seconds > 0)
+      };
+      const title = str(o.title).trim().slice(0, 80), group = str(o.group).trim().slice(0, 60);
+      const todos = (Array.isArray(o.todos) ? o.todos : []).slice(0, 20).map(x => str(typeof x === "object" && x ? x.text : x).trim().slice(0, 300)).filter(Boolean);
+      const table = normTable(o.table);
+      if (title) st.title = title;
+      if (group) st.group = group;
+      if (todos.length) st.todos = todos.map(text => ({ id: newId(), text, done: false }));
+      if (table) st.table = table;
+      return st;
+    }).filter(s => s.text || s.title)
   };
 }
 // Scan with the user's own API key (GitHub Pages, Streamlit, APK).
@@ -1338,10 +1690,10 @@ const ASSISTANT_TOOLS = [
     run: () => Store.list("protocol").slice(0, 50).map(protocolSummary) },
   { name: "get_protocol", description: "Read one saved protocol in full: notes, materials, and steps with timers (seconds).",
     parameters: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
-    run: ({ id }) => { const p = Store.get(String(id)); if (!p || p.kind !== "protocol") throw new Error("No protocol with that id"); return { title: p.title, notes: p.notes, materials: (p.materials || []).map(m => ({ name: m.name, amount: m.amount })), steps: (p.steps || []).map((s, i) => ({ n: i + 1, text: s.text, done: !!s.done, timers: (s.timers || []).map(t => ({ label: t.label, seconds: t.seconds })) })),
+    run: ({ id }) => { const p = Store.get(String(id)); if (!p || p.kind !== "protocol") throw new Error("No protocol with that id"); return { title: p.title, notes: p.notes, materials: (p.materials || []).map(m => ({ name: m.name, amount: m.amount })), steps: (p.steps || []).map((s, i) => ({ n: i + 1, title: s.title || undefined, group: s.group || undefined, text: s.text, done: !!s.done, todos: (s.todos || []).map(d => ({ text: d.text, done: !!d.done })), table: s.table, links: (s.links || []).map(l => l.kind === "url" ? l.url : (Store.get(l.id) || {}).title || (Store.get(l.id) || {}).name).filter(Boolean), timers: (s.timers || []).map(t => ({ label: t.label, seconds: t.seconds })) })),
       recent_runs: runsFor(p.id).filter(r => r.status === "done").slice(0, 5).map(r => ({ started: new Date(r.startedAt).toISOString(), minutes: r.endedAt ? Math.round((r.endedAt - r.startedAt) / 60000) : null, deviations: r.notes || "" })) }; } },
-  { name: "create_protocol", description: "Save a new protocol in the app. One action per step; add timers only for explicit timed waits (seconds). The user will review it before use.",
-    parameters: { type: "object", properties: { title: { type: "string" }, notes: { type: "string" }, materials: { type: "array", items: { type: "object", properties: { name: { type: "string" }, amount: { type: "string" } }, required: ["name"] } }, steps: { type: "array", items: { type: "object", properties: { text: { type: "string" }, timers: { type: "array", items: { type: "object", properties: { label: { type: "string" }, seconds: { type: "number" } }, required: ["seconds"] } } }, required: ["text"] } } }, required: ["title", "steps"] },
+  { name: "create_protocol", description: "Save a new protocol in the app. One action per step with a 1-4 word title. Use group for sections (same string on consecutive steps), todos for checklists inside a step, table for a pipetting or mix table, and timers only for explicit timed waits (seconds). The user will review it before use.",
+    parameters: { type: "object", properties: { title: { type: "string" }, notes: { type: "string" }, materials: { type: "array", items: { type: "object", properties: { name: { type: "string" }, amount: { type: "string" } }, required: ["name"] } }, steps: { type: "array", items: { type: "object", properties: { title: { type: "string" }, group: { type: "string" }, text: { type: "string" }, todos: { type: "array", items: { type: "string" } }, table: { type: "object", properties: { columns: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: { type: "string" } } } } }, timers: { type: "array", items: { type: "object", properties: { label: { type: "string" }, seconds: { type: "number" } }, required: ["seconds"] } } }, required: ["text"] } } }, required: ["title", "steps"] },
     run: a => { if (!Array.isArray(a.steps) || !a.steps.length) throw new Error("steps must be a non-empty list"); const p = normalizeScan(a, "assistant", "ai"); Store.put(p, true); return { id: p.id, title: p.title, steps: p.steps.length, link: "#p-" + p.id }; } },
   { name: "list_tables", description: "List the user's data tables (id, name, columns, row count).", parameters: { type: "object", properties: {} },
     run: () => Store.list("dataset").slice(0, 30).map(d => ({ id: d.id, name: d.name, columns: d.columns, rows: d.rows.length, current: d.id === state.dataId })) },
@@ -1425,7 +1777,7 @@ function pinnedContext(limit = 12000) {
   let out = "\n\nPINNED BY THE USER (always relevant; use it without asking):";
   for (const i of items) {
     let block;
-    if (i.kind === "protocol") block = `\n[Protocol id=${i.id}] ${i.title}\n${(i.notes || "").slice(0, 300)}\nSteps:\n${(i.steps || []).map((s, k) => `${k + 1}. ${s.text}${(s.timers || []).length ? ` [timers: ${s.timers.map(t => `${t.label} ${t.seconds}s`).join(", ")}]` : ""}`).join("\n")}`;
+    if (i.kind === "protocol") block = `\n[Protocol id=${i.id}] ${i.title}\n${(i.notes || "").slice(0, 300)}\nSteps:\n${(i.steps || []).map((s, k) => `${k + 1}. ${s.group ? "[" + s.group + "] " : ""}${s.title ? s.title + ": " : ""}${s.text}${(s.todos || []).length ? ` [to-dos: ${s.todos.map(d => d.text).join("; ")}]` : ""}${(s.timers || []).length ? ` [timers: ${s.timers.map(t => `${t.label} ${t.seconds}s`).join(", ")}]` : ""}`).join("\n")}`;
     else block = `\n[Table id=${i.id}] ${i.name} (${i.rows.length} rows)${i.describe ? `\nUser's description: ${i.describe}` : ""}\n${[i.columns.join("\t"), ...i.rows.slice(0, 25).map(r => r.join("\t"))].join("\n")}`;
     if (out.length + block.length > limit) { out += `\n[${i.kind} ${i.title || i.name} omitted: context limit reached]`; continue; }
     out += block;
@@ -1898,24 +2250,119 @@ function renderData() {
   if (ds) { drawChart(ds); drawCurve(); }
 }
 
-/* ---------- tools hub ---------- */
-function renderTools() {
-  const card = (href, icon, title, text) => `<a class="toolcard" href="#${href}">${icon}<b>${title}</b><span class="small muted">${text}</span></a>`;
-  $("#main").innerHTML = `<div class="stack"><h1>Tools</h1><div class="toolgrid">
-    ${card("colonies", ICON_COLONY, "Colony counter", "Count colonies from a plate photo and get CFU/mL.")}
-    ${card("cells", ICON_CELLS, "Cell counter", "Hemocytometer tally, viability and seeding volumes.")}
-    ${card("plates", ICON_PLATES, "Plate maps", "Lay out 6- to 384-well plates by condition.")}
-    ${card("calc", ICON_CALC, "Calculators", "Scientific, dilutions, molarity, buffers, master mix.")}
-    ${card("data", ICON_DATA, "Data & graphs", "Tables, summary stats and quick charts.")}
-    ${card("settings", ICON_GEAR, "Settings", "AI provider, API key, backups.")}
-  </div></div>`;
-}
 const ICON_COLONY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="13" cy="15" r="1.6" fill="currentColor"/></svg>`;
 const ICON_CELLS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="16.5" r="1.2" fill="currentColor"/></svg>`;
 const ICON_PLATES = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="7" cy="9.5" r="1.4"/><circle cx="12" cy="9.5" r="1.4"/><circle cx="17" cy="9.5" r="1.4"/><circle cx="7" cy="14.5" r="1.4"/><circle cx="12" cy="14.5" r="1.4"/><circle cx="17" cy="14.5" r="1.4"/></svg>`;
 const ICON_CALC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>`;
 const ICON_DATA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>`;
 const ICON_GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`;
+
+/* ---------- tools catalogue: Tools hub, Home and search ---------- */
+const ICON_PROTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>`;
+const ICON_SEARCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
+const ICON_SCAN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>`;
+const ICON_SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>`;
+const ICON_TUBE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></svg>`;
+const ICON_FLASK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>`;
+const ICON_DROP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>`;
+const ICON_SERIAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="4" height="11" rx="1.5"/><rect x="10" y="7" width="4" height="11" rx="1.5"/><rect x="17.5" y="7" width="4" height="11" rx="1.5"/><path d="M3 14h3M10.5 15.5h3M18 17h3"/></svg>`;
+const ICON_SCALE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg>`;
+const ICON_SWAP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>`;
+const ICON_HOME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>`;
+const TOOLS = [
+  { id: "colonies", href: "colonies", sec: "lab", hue: "g3", icon: ICON_COLONY, title: "Colony counter", text: "Tap colonies on a plate photo, get CFU/mL.", kw: "cfu bacteria agar plate count" },
+  { id: "cells", href: "cells", sec: "lab", hue: "g6", icon: ICON_CELLS, title: "Cell counter", text: "Hemocytometer tally, viability, seeding.", kw: "hemocytometer haemocytometer trypan blue viability seeding density neubauer" },
+  { id: "plates", href: "plates", sec: "lab", hue: "g7", icon: ICON_PLATES, title: "Plate maps", text: "Label 6- to 384-well plates.", kw: "96 well layout labelling microplate elisa" },
+  { id: "mix", href: "calc-mix", sec: "calc", hue: "g2", icon: ICON_TUBE, title: "Master mix", text: "PCR and reaction mixes with overage.", kw: "pcr qpcr reaction overage polymerase" },
+  { id: "buffer", href: "calc-buffer", sec: "calc", hue: "g5", icon: ICON_FLASK, title: "Buffer recipe", text: "Weigh-outs for multi-part buffers.", kw: "pbs tris tae tbe recipe stock solution" },
+  { id: "dilution", href: "calc-dilution", sec: "calc", hue: "g1", icon: ICON_DROP, title: "Dilution C₁V₁", text: "Solve C₁V₁ = C₂V₂.", kw: "c1v1 dilute stock working" },
+  { id: "serial", href: "calc-serial", sec: "calc", hue: "g4", icon: ICON_SERIAL, title: "Serial dilution", text: "Fold series and transfer volumes.", kw: "series fold log ten-fold" },
+  { id: "molarity", href: "calc-molarity", sec: "calc", hue: "g3", icon: ICON_SCALE, title: "Molarity", text: "Mass ↔ concentration ↔ volume.", kw: "molar mass weigh grams mw mol" },
+  { id: "convert", href: "calc-convert", sec: "calc", hue: "g8", icon: ICON_SWAP, title: "Unit converter", text: "Concentration, volume and mass units.", kw: "units convert" },
+  { id: "sci", href: "calc-sci", sec: "general", hue: "g1", icon: ICON_CALC, title: "Calculator", text: "Scientific, with lab constants.", kw: "calculator math scientific" },
+  { id: "data", href: "data", sec: "general", hue: "g4", icon: ICON_DATA, title: "Data & graphs", text: "Tables, stats, charts, standard curves.", kw: "plot chart graph csv excel t-test anova standard curve statistics bradford" },
+  { id: "scan", href: "scan", sec: "general", hue: "g2", icon: ICON_SCAN, title: "Import protocol", text: "From a PDF, photo or pasted text.", kw: "scan import pdf photo ai ocr" },
+  { id: "ask", href: "ask", sec: "general", hue: "g6", icon: ICON_SPARK, title: "Assistant", text: "Ask questions, plot, make protocols.", kw: "ai chat llm question gemini claude" },
+  { id: "settings", href: "settings", sec: "general", hue: "g8", icon: ICON_GEAR, title: "Settings", text: "AI key, updates, backup.", kw: "api key backup restore update" }
+];
+const TOOL_SECTIONS = [["lab", "Lab"], ["calc", "Calculators"], ["general", "General"]];
+const tileHTML = t => `<a class="tile" href="#${t.href}" style="${cv(t.hue)}">${t.icon}<b>${esc(t.title)}</b>${t.text ? `<span class="small">${esc(t.text)}</span>` : ""}</a>`;
+function renderTools() {
+  $("#main").innerHTML = `<div class="stack" style="gap:14px"><h1>Tools</h1>
+    <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search tools, protocols, tables…</span></a>
+    ${TOOL_SECTIONS.map(([k, l]) => { const ts = TOOLS.filter(t => t.sec === k); return ts.length ? `<div class="sechead"><h2>${l}</h2></div><div class="tiles">${ts.map(tileHTML).join("")}</div>` : ""; }).join("")}
+  </div>`;
+}
+function renderHome() {
+  const protos = Store.list("protocol").sort(byRecent);
+  const runs = protos.filter(p => activeRun(p));
+  const h = new Date().getHours(), greet = h < 5 ? "Working late?" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  const quick = ["sci", "dilution", "cells", "plates", "mix", "data"].map(id => TOOLS.find(t => t.id === id)).filter(Boolean);
+  const ready = aiReady();
+  $("#main").innerHTML = `<div class="stack" style="gap:16px">
+    <div class="hello"><div><div class="eyebrow">${esc(new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div><h1>${greet}</h1></div></div>
+    <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search protocols, tables, tools…</span></a>
+    ${runs.length ? `<div class="sechead"><h2>In progress</h2></div><div class="stack" style="gap:8px">${runs.map(p => { const s = protoStats(p); return `<a class="runline" href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title || "Untitled")}</span><span class="prog" style="max-width:90px"><i style="width:${s.total ? s.done / s.total * 100 : 0}%"></i></span><span class="mono small">${s.done}/${s.total}</span></a>`; }).join("")}</div>` : ""}
+    <div class="sechead"><h2>Recent protocols</h2>${protos.length ? `<a href="#protocols">All ${protos.length} →</a>` : ""}</div>
+    ${protos.length ? `<div class="tilerow">${protos.slice(0, 8).map(p => `<a class="tile" href="#p-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:30px;line-height:1" aria-hidden="true">${esc(pEmoji(p))}</span><b>${esc(p.title || "Untitled")}</b><span class="small">${protoStats(p).total} steps</span></a>`).join("")}<button class="tile" data-act="new" style="--c:var(--accent);text-align:left;font:inherit;cursor:pointer"><span style="font-size:30px;line-height:1;color:var(--accent)">＋</span><b>New protocol</b></button></div>`
+      : `<div class="tip" style="--c:var(--g3)"><span class="ticon" style="font-size:24px">🧫</span><div class="grow"><b>No protocols yet</b><div class="small muted">Add the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Add</button></div>`}
+    <div class="sechead"><h2>Quick tools</h2><a href="#tools">All tools →</a></div>
+    <div class="tiles">${quick.map(tileHTML).join("")}</div>
+    <a class="tip" href="#scan" style="--c:var(--g2)"><span class="ticon">${ICON_SCAN}</span><div><b>Import a protocol</b><div class="small muted">Turn a PDF or a photo of a printed sheet into steps and timers.</div></div></a>
+    <a class="tip" href="#${ready ? "ask" : "settings"}" style="--c:var(--g4)"><span class="ticon">${ICON_SPARK}</span><div><b>${ready ? "Ask the assistant" : "Set up the assistant"}</b><div class="small muted">${ready ? "Calculations, protocol questions, and plots from your tables." : "Paste an API key in Settings (a free Gemini key works)."}</div></div></a>
+  </div>`;
+  $("#main").onclick = e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "new") newProtocolAndEdit();
+    if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
+  };
+}
+/* ---------- search everything ---------- */
+const SEARCH_EXTRA = []; // other modules push (terms, has) => [{ title, href, hue, icon, sub }]
+function snippet(text, terms) {
+  const s = String(text || "").replace(/\s+/g, " "), k = Math.max(0, s.toLowerCase().indexOf(terms[0]));
+  const a = Math.max(0, k - 40), piece = (a ? "…" : "") + s.slice(a, a + 120) + (s.length > a + 120 ? "…" : "");
+  let h = esc(piece);
+  terms.filter(t => t.length > 1).forEach(t => { const et = esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); h = h.replace(new RegExp(`(${et})(?![^<]*>)(?![^&]*;)`, "gi"), "<mark>$1</mark>"); });
+  return h;
+}
+const resRow = r => `<a class="tip" href="#${esc(r.href)}" style="${cv(r.hue)};padding:10px 14px;gap:12px"><span class="ticon" style="width:38px;height:38px;border-radius:12px">${r.icon}</span><div style="min-width:0"><b style="font-size:15px">${esc(r.title)}</b>${r.sub ? `<div class="small muted" style="overflow-wrap:anywhere">${r.sub}</div>` : ""}</div></a>`;
+function searchResults(q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return null;
+  const has = h => terms.every(t => h.includes(t));
+  const out = [];
+  const protos = Store.list("protocol").sort(byRecent).map(p => {
+    const parts = [p.title, p.notes, ...(p.materials || []).map(m => `${m.name} ${m.amount || ""}`), ...(p.steps || []).flatMap(s => [s.title, s.group, s.text, ...(s.todos || []).map(d => d.text)])].filter(Boolean);
+    if (!has(parts.join(" \n ").toLowerCase())) return null;
+    const inTitle = has((p.title || "").toLowerCase());
+    const sub = inTitle ? `${protoStats(p).total} steps` : snippet(parts.find(x => String(x).toLowerCase().includes(terms[0])) || "", terms);
+    return { title: p.title || "Untitled", href: "p-" + p.id, hue: pHue(p), icon: `<span style="font-size:20px">${esc(pEmoji(p))}</span>`, sub };
+  }).filter(Boolean);
+  out.push(["Protocols", protos]);
+  out.push(["Tables", Store.list("dataset").filter(d => has(`${d.name} ${(d.columns || []).join(" ")} ${d.describe || ""}`.toLowerCase()))
+    .map(d => ({ title: d.name || "Table", href: "ds-" + d.id, hue: "g1", icon: ICON_DATA, sub: esc(`${(d.rows || []).length} rows · ${(d.columns || []).slice(0, 5).join(", ")}`) }))]);
+  out.push(["Plate maps", Store.list("plate").filter(x => has(`${x.name} ${(x.groups || []).map(g => g.name).join(" ")} ${x.notes || ""}`.toLowerCase()))
+    .map(x => ({ title: x.name || "Plate", href: "pl-" + x.id, hue: "g7", icon: ICON_PLATES, sub: esc(`${x.format}-well · ${(x.groups || []).map(g => g.name).join(", ")}`) }))]);
+  out.push(["Tools", TOOLS.filter(t => has(`${t.title} ${t.text || ""} ${t.kw || ""}`.toLowerCase())).map(t => ({ title: t.title, href: t.href, hue: t.hue, icon: t.icon, sub: esc(t.text || "") }))]);
+  SEARCH_EXTRA.forEach(f => { try { out.push(...f(terms, has)); } catch {} });
+  return out.filter(([, rows]) => rows.length);
+}
+function renderSearch() {
+  $("#main").innerHTML = `<div class="stack">
+    <input id="q" class="searchbar" type="search" placeholder="Search protocols, tables, tools…" value="${esc(state.q || "")}" autocomplete="off" enterkeyhint="search" aria-label="Search">
+    <div id="qres" class="stack" aria-live="polite"></div></div>`;
+  const q = $("#q");
+  const paint = () => {
+    state.q = q.value;
+    const res = searchResults(q.value);
+    $("#qres").innerHTML = res === null ? `<p class="small muted" style="margin:0">Searches protocol titles, steps, to-dos and materials; table names and columns; plate maps; and every tool.</p>`
+      : res.length ? res.map(([title, rows]) => `<div class="sechead"><h2>${title}</h2><span class="eyebrow">${rows.length}</span></div><div class="stack" style="gap:8px">${rows.slice(0, 25).map(resRow).join("")}</div>`).join("")
+      : `<div class="card empty">Nothing matches “${esc(q.value)}”.</div>`;
+  };
+  q.oninput = paint; paint();
+  q.focus();
+}
 
 /* ---------- colony counter ---------- */
 const Col = { base: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: false, df: 1e6, vol: 100, info: "" };
