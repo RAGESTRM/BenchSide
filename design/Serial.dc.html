@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Serial dilution</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.col>*{flex-shrink:0}
+.col{scrollbar-width:none}.col::-webkit-scrollbar{display:none}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.key:active{background:#EDE6F5}
+.liq{transition:fill-opacity 500ms ease}
+.wave{animation:wave 2.4s linear infinite}
+@keyframes wave{to{transform:translateX(-24px)}}
+.drop{animation:hop 2.4s cubic-bezier(.4,0,.3,1) infinite}
+@keyframes hop{0%{transform:translate(0,0);opacity:0}10%{opacity:1}50%{transform:translate(26px,-26px)}90%{transform:translate(52px,0);opacity:1}100%{transform:translate(52px,0);opacity:0}}
+.sheet{animation:keyUp 300ms cubic-bezier(.2,1,.3,1) backwards}
+@keyframes keyUp{0%{transform:translateY(100%)}70%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes rollInA{from{opacity:0;transform:translateY(90%)}}
+@keyframes rollInB{from{opacity:0;transform:translateY(90%)}}
+@keyframes rollOutA{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90%)}}
+@keyframes rollOutB{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90%)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}.drop{opacity:0}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+  <header style="background:#E4DFEA;border-bottom:2px solid #8C5BB5;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px">
+    <button class="press" aria-label="Back" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;text-align:center;font-family:'Figtree',sans-serif;font-weight:700;font-size:21px">Dilution</div>
+    <button class="press" aria-label="More options" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <div class="col" style="flex:1;overflow:auto;padding:14px 16px 110px;display:flex;flex-direction:column;gap:12px">
+    <div role="tablist" aria-label="Dilution type" style="position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#E7EBE9;border-radius:18px;padding:5px">
+      <span aria-hidden="true" style="position:absolute;left:{{tL}}px;right:{{tR}}px;top:{{tT}}px;bottom:{{tB}}px;background:#FFFFFF;border:2px solid #16201C;border-radius:13px;transition:left 300ms cubic-bezier(.3,1.3,.5,1) {{tDL}}ms,right 300ms cubic-bezier(.3,1.3,.5,1) {{tDR}}ms,top 300ms cubic-bezier(.3,1.3,.5,1) {{tDT}}ms,bottom 300ms cubic-bezier(.3,1.3,.5,1) {{tDB}}ms"></span>
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+        <button class="press" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="position:relative;height:52px;border:0;border-radius:13px;background:transparent;font:inherit;font-weight:600;color:{{t.color}};transition:color 200ms">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <div style="position:relative;flex:0 0 20px;height:20px;overflow:hidden;font-size:15px;color:#5A6862;text-align:center">
+      <span aria-hidden="true" style="position:absolute;inset:0;opacity:0;animation:{{hOut}} 240ms cubic-bezier(.3,.7,.4,1)">{{prevHint}}</span>
+      <span style="position:absolute;inset:0;animation:{{hIn}} 320ms cubic-bezier(.2,1.25,.4,1) backwards">{{hint}}</span>
+    </div>
+
+    <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:12px 8px 10px">
+      <svg width="358" height="150" viewBox="0 0 358 150" role="img" aria-label="{{rackLabel}}" style="display:block;width:100%">
+        <rect x="6" y="104" width="346" height="14" rx="5" fill="#D9D1E4" stroke="#16201C" stroke-width="1.5"/>
+        <sc-for list="{{tubes}}" as="t" hint-placeholder-count="6">
+          <g style="transform:translateX({{t.x}}px)">
+            <clipPath id="{{t.clip}}"><path d="M10 26 H34 V86 Q34 100 22 100 Q10 100 10 86 Z"/></clipPath>
+            <g clip-path="url(#{{t.clip}})">
+              <rect x="6" y="26" width="32" height="80" fill="#F8F6FB"/>
+              <rect class="liq" x="6" y="52" width="32" height="54" fill="#6B3FA0" fill-opacity="{{t.alpha}}"/>
+              <path class="wave" fill="#6B3FA0" fill-opacity="{{t.alpha}}" d="M2 52 q3 -2.5 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 V56 H2 Z"/>
+            </g>
+            <path d="M10 22 V86 Q10 100 22 100 Q34 100 34 86 V22" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="7" y="16" width="30" height="8" rx="3" fill="#B79BD8" stroke="#16201C" stroke-width="1.5"/>
+            <text x="22" y="134" text-anchor="middle" font-size="11" font-weight="600" font-family="Figtree, sans-serif" fill="#16201C">{{t.conc}}</text>
+            <text x="22" y="147" text-anchor="middle" font-size="10" font-family="Figtree, sans-serif" fill="#5A6862">{{t.dil}}</text>
+          </g>
+        </sc-for>
+        <sc-for list="{{drops}}" as="d" hint-placeholder-count="5">
+          <circle class="drop" cx="{{d.x}}" cy="22" r="4" fill="#8C5BB5" style="animation-delay:{{d.delay}}"/>
+        </sc-for>
+      </svg>
+      <div style="margin:8px 8px 0;padding:12px 14px;border-radius:16px;background:#EFE9F6;border:1.5px solid #C9B4E4">
+        <div style="font-size:14px;font-weight:600;color:#55327A;letter-spacing:0">Each tube</div>
+        <div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:19px;line-height:1.35">{{diluent}} µL diluent<br>+ {{transfer}} µL from the tube before</div>
+      </div>
+    </section>
+
+    <section style="background:#FFFFFF;border:1.5px solid #D2D9D6;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <label style="flex:0 0 96px;font-weight:600;font-size:17px">Start conc.</label>
+        <button class="press" onClick="{{openPad}}" aria-label="Start concentration, {{startText}} cells per mL. Edit" style="flex:1;height:52px;display:flex;align-items:center;border-radius:14px;border:2px solid {{fieldBorder}};background:{{fieldBg}};font:inherit;padding:0 12px;min-width:0">
+          <span style="flex:1;text-align:left;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:17px">{{startText}}<span style="display:inline-block;width:2px;height:20px;background:#8C5BB5;vertical-align:-4px;margin-left:2px;opacity:{{caret}}"></span></span>
+          <span style="font-weight:600;font-size:16px;color:#55327A">cells/mL</span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="flex:0 0 96px;font-weight:600;font-size:17px">Each step</span>
+        <div style="position:relative;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+          <span aria-hidden="true" style="position:absolute;top:0;bottom:0;left:{{fL}}px;right:{{fR}}px;border-radius:12px;background:#EFE9F6;border:1.5px solid #8C5BB5;transition:left 300ms cubic-bezier(.3,1.3,.5,1) {{fDL}}ms,right 300ms cubic-bezier(.3,1.3,.5,1) {{fDR}}ms"></span>
+          <sc-for list="{{folds}}" as="f" hint-placeholder-count="3">
+            <button class="press" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="position:relative;height:48px;border-radius:12px;border:1.5px solid {{f.border}};background:transparent;font:inherit;font-weight:600;font-size:16px;color:#16201C;padding:0">{{f.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="flex:0 0 96px;font-weight:600;font-size:17px">Tubes</span>
+        <div style="flex:1;display:flex;align-items:center;justify-content:space-between;height:52px;border:1.5px solid #C4CDC9;border-radius:14px;overflow:hidden">
+          <button class="press" aria-label="Fewer tubes" onClick="{{lessT}}" style="width:52px;height:52px;border:0;background:#F2F4F3;font-size:22px">‹</button>
+          <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:18px">{{n}}</span>
+          <button class="press" aria-label="More tubes" onClick="{{moreT}}" style="width:52px;height:52px;border:0;background:#F2F4F3;font-size:22px">›</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <sc-if value="{{pad}}" hint-placeholder-val="{{true}}">
+    <div class="sheet" role="dialog" aria-label="Number keypad" style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(22,32,28,.18);padding:10px 12px 16px">
+      <div style="width:44px;height:5px;border-radius:5px;background:#D2D9D6;margin:0 auto 10px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <button class="press" onClick="{{exp}}" style="height:52px;padding:0 14px;border-radius:12px;border:1.5px solid #D2D9D6;background:#F2F4F3;font:inherit;font-weight:600">×10ˣ</button>
+        <div style="flex:1;min-width:0;text-align:center;line-height:1.2"><div style="font-size:14px;color:#5A6862">Last tube</div><div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;color:#55327A;white-space:nowrap">{{lastConc}} cells/mL</div></div>
+        <button class="press" onClick="{{closePad}}" style="height:52px;padding:0 18px;border-radius:12px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-weight:600;display:flex;gap:6px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press key" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:14px;border:0;background:#F2F2F0;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { start: '1000000', fold: 10, foldPrev: 10, n: 6, vol: 1000, pad: true, tab: 1, tabPrev: 1, gen: 0 }; }
+  renderVals() {
+    const s = this.state, start = Number(s.start) || 0, F = s.fold, n = s.n;
+    const sci = v => { if (!v) return '0'; const e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); const sup = String(e).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || (c === '-' ? '⁻' : c)).join(''); return (Math.abs(m - 1) < 1e-9 ? '' : (+m.toFixed(2)) + '×') + '10' + sup; };
+    const gap = 346 / n, transfer = s.vol / F, diluent = s.vol - transfer;
+    const tubes = Array.from({ length: n }, (_, i) => { const c = start / Math.pow(F, i + 1); return { x: (6 + gap * i + gap / 2 - 22).toFixed(1), clip: 'sdc' + i, alpha: Math.max(0.06, 0.9 - i * (0.84 / Math.max(1, n - 1))).toFixed(2), conc: sci(c), dil: (d => `1:${d <= 100 ? d : sci(d)}`)(Math.pow(F, i + 1)) }; });
+    const drops = Array.from({ length: n - 1 }, (_, i) => ({ x: (6 + gap * i + gap / 2 + 2).toFixed(1), delay: `${(i * 0.4).toFixed(1)}s` }));
+    const type = ch => () => { const cur = this.state.start; let v = cur;
+      if (ch === '⌫') v = cur.slice(0, -1) || '0'; else if (ch === '.') v = cur.includes('.') ? cur : cur + '.'; else v = cur === '0' ? ch : cur + ch;
+      this.setState({ start: v }); };
+    const labels = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+    const TABS = [['C₁V₁ dilution', 'One step from a stock'], ['Serial dilution', 'A rack of equal fold steps'], ['Reverse', 'What stock gives this final?'], ['Make solution', 'Weigh out for a target conc.']];
+    const fi = [2, 5, 10].indexOf(F), tc = s.tab % 2, tr = Math.floor(s.tab / 2), pc = s.tabPrev % 2, pr = Math.floor(s.tabPrev / 2);
+    return {
+      tubes, drops, n, diluent: +diluent.toFixed(1), transfer: +transfer.toFixed(1),
+      rackLabel: `${n} tubes, each ${F}-fold, from ${sci(start / F)} to ${sci(start / Math.pow(F, n))} cells per mL`,
+      startText: Number(s.start).toLocaleString('en-US', { maximumFractionDigits: 6 }) + (s.start.endsWith('.') ? '.' : ''),
+      pad: s.pad, caret: s.pad ? 1 : 0, fieldBorder: s.pad ? '#8C5BB5' : '#C4CDC9', fieldBg: s.pad ? '#F6F1FB' : '#FFFFFF',
+      openPad: () => this.setState({ pad: true }), closePad: () => this.setState({ pad: false }),
+      exp: () => this.setState({ start: String(Number(this.state.start || 0) * 10) }),
+      folds: [2, 5, 10].map(f => ({ label: `1 in ${f}`, on: f === F, border: f === F ? 'transparent' : '#D2D9D6', pick: () => { if (f !== F) this.setState({ fold: f, foldPrev: F }); } })),
+      fL: (fi * 76.67).toFixed(1), fR: ((2 - fi) * 76.67).toFixed(1), fDL: F > s.foldPrev ? 80 : 0, fDR: F > s.foldPrev ? 0 : 80,
+      lastConc: sci(start / Math.pow(F, n)),
+      tabs: TABS.map((t, i) => ({ label: t[0], on: i === s.tab, color: i === s.tab ? '#16201C' : '#5A6862', pick: () => { if (i !== s.tab) this.setState({ tab: i, tabPrev: s.tab, gen: s.gen + 1 }); } })),
+      tL: (5 + tc * 177).toFixed(1), tR: (5 + (1 - tc) * 177).toFixed(1), tT: 5 + tr * 50, tB: 5 + (1 - tr) * 50,
+      tDL: tc > pc ? 80 : 0, tDR: tc < pc ? 80 : 0, tDT: tr > pr ? 80 : 0, tDB: tr < pr ? 80 : 0,
+      hint: TABS[s.tab][1], prevHint: TABS[s.tabPrev][1], hIn: s.gen % 2 ? 'rollInB' : 'rollInA', hOut: s.gen === 0 ? 'none' : (s.gen % 2 ? 'rollOutB' : 'rollOutA'),
+      lessT: () => this.setState({ n: Math.max(2, n - 1) }), moreT: () => this.setState({ n: Math.min(8, n + 1) }),
+      keys: labels.map(l => ({ label: l, aria: l === '⌫' ? 'Delete' : l === '.' ? 'Decimal point' : l, press: type(l) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
