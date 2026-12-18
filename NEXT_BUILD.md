@@ -248,3 +248,9 @@ Shipped everything below except: the custom number keypad (the phone keyboard st
   - Timers with draining tubes and colour picker; stopwatch with laps.
   - Cell culture (flask with confluence, growth curve, split time t = Td·log2(target/now)); hemocytometer (4 corner squares, live/dead, cells/mL, viability).
 - **Motion rules:** see the motion spec (selection pill stretch ~300 ms with 80 ms trailing lag; title roll; sheets/keypad overshoot; popovers grow from anchor; everything off under Reduce Motion).
+
+## 2.8.1 (Dec 18): shipped
+
+The app now runs the approved boards as its screens (one runtime, js/boards.js; boards in design/). Fixed the 2.8.0 gripes: one font (Figtree), one flow, glove sizes, no calculator chip row, Lab Laps-style list → preset → page for Buffers and Master mix, tools linked in protocol steps open the tool. Dark mode maps every board colour the way the app's dark theme is built. Icon: flask 70% of the icon height.
+
+Still to draw and build (2.8.x): protocol editor and "Tools for this step" cards wired to real protocols, plate-map list, Home / protocol list / Settings as boards, custom keypad on other calculators.

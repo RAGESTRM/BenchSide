@@ -50,9 +50,10 @@ pytest -q && node --test tests/js/*.test.mjs && python scripts/check_js.py && ru
 - **APK:** every push to `main` that touches the app builds a signed APK with Capacitor in [GitHub Actions](.github/workflows/android.yml) and publishes it as a Release. Signing needs four repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - **Streamlit:** deploy `streamlit_app.py` on Community Cloud. An optional `ANTHROPIC_API_KEY` secret (with `SCAN_PASSCODE`) enables server-side protocol scanning.
 - **Sync setup:** a Google Cloud OAuth client with the `drive.appdata` scope, Google sign-in enabled in Supabase, and [`supabase/schema.sql`](supabase/schema.sql) run once. A [keep-alive workflow](.github/workflows/keepalive.yml) stops the free Supabase project pausing.
+- **Screens:** the approved mockup boards live in [`design/`](design/). `python scripts/port_boards.py` turns them into the app's screens (`docs/js/boards-gen.js`), so a drawn screen in the app is the board itself; a test fails if the two drift apart.
 - **Icons:** `python scripts/make_icons.py` rebuilds every icon from `assets/logo-source.png`.
 - Plans: [ROADMAP.md](ROADMAP.md) and [NEXT_BUILD.md](NEXT_BUILD.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Kristen Cyril. Bundled: Chart.js (MIT), pdf.js (Apache-2.0), jsPDF (MIT), IBM Plex and Bricolage Grotesque (SIL OFL 1.1).
+[MIT](LICENSE) © 2026 Kristen Cyril. Bundled: Chart.js (MIT), pdf.js (Apache-2.0), jsPDF (MIT), Figtree (SIL OFL 1.1).

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cell culture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+input[type=range]{width:100%;height:52px;accent-color:#C24A84;margin:0}
+.sheen{animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(-120px)}100%{transform:translateX(260px)}}
+.slosh{transform-box:view-box;transform-origin:130px 80px;animation:slosh 3.8s ease-in-out infinite alternate}
+@keyframes slosh{from{transform:skewX(-2deg)}to{transform:skewX(2deg)}}
+.cell{transform-box:fill-box;transform-origin:center;animation:cellIn 420ms cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes cellIn{from{transform:scale(0);opacity:0}}
+@keyframes drawA{from{stroke-dashoffset:600}}
+@keyframes drawB{from{stroke-dashoffset:600}}
+@keyframes rollA{from{opacity:0;transform:translateY(60%)}}
+@keyframes rollB{from{opacity:0;transform:translateY(60%)}}
+@keyframes inA{from{opacity:0;transform:translateY(12px)}}
+@keyframes inB{from{opacity:0;transform:translateY(12px)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+  <header style="background:#EEDCE5;border-bottom:2px solid #C24A84;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto">
+    <button class="press" aria-label="Back to cultures" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#8A2F5B;letter-spacing:0">Cell culture</div><div style="font-family:'Figtree',sans-serif;font-weight:700;font-size:21px">HEK293 · P12</div></div>
+    <button class="press" aria-label="More options" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div role="tablist" aria-label="View" style="position:relative;flex:0 0 52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#E7EBE9;border-radius:18px;padding:4px;box-sizing:border-box">
+      <span aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:{{tabL}}px;right:{{tabR}}px;background:#FFFFFF;border:2px solid #16201C;border-radius:14px;transition:left 300ms cubic-bezier(.3,1.3,.5,1) {{tabDL}}ms,right 300ms cubic-bezier(.3,1.3,.5,1) {{tabDR}}ms"></span>
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+        <button class="press" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="position:relative;height:52px;border:0;background:transparent;font:inherit;font-size:17px;font-weight:600;color:{{t.color}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isOverview}}" hint-placeholder-val="{{true}}">
+      <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:12px;animation:{{inAnim}} 360ms cubic-bezier(.2,1,.3,1) backwards">
+        <svg width="334" height="170" viewBox="0 0 334 170" role="img" aria-label="{{flaskLabel}}" style="display:block;width:100%">
+          <defs>
+            <clipPath id="ccBody"><rect x="14" y="22" width="232" height="126" rx="16"/></clipPath>
+            <linearGradient id="ccSheen" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path d="M246 62 L282 52 V118 L246 108 Z" fill="#F7F9FA" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="282" y="48" width="38" height="74" rx="8" fill="#C24A84" stroke="#16201C" stroke-width="2.5"/>
+          <path d="M290 56 V114 M298 56 V114 M306 56 V114 M314 56 V114" stroke="#16201C" stroke-opacity=".25" stroke-width="2"/>
+          <g clip-path="url(#ccBody)">
+            <rect x="0" y="0" width="260" height="170" fill="#F7F9FA"/>
+            <g class="slosh"><rect x="-10" y="30" width="280" height="140" fill="#F3A0B4" fill-opacity=".55"/></g>
+            <sc-for list="{{cells}}" as="c" hint-placeholder-count="20">
+              <ellipse class="cell" cx="{{c.x}}" cy="{{c.y}}" rx="{{c.rx}}" ry="{{c.ry}}" fill="#B23A6E" fill-opacity=".55" stroke="#7E2450" stroke-opacity=".5" stroke-width="1" style="animation-delay:{{c.d}}ms"/>
+            </sc-for>
+            <rect class="sheen" x="0" y="22" width="90" height="126" fill="url(#ccSheen)"/>
+          </g>
+          <rect x="14" y="22" width="232" height="126" rx="16" fill="none" stroke="#16201C" stroke-width="2.5"/>
+          <text x="28" y="160" font-size="11" font-family="Figtree, sans-serif" fill="#5A6862">T25 · 25 cm² · 5 mL medium</text>
+        </svg>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px">
+          <span style="font-weight:600">Confluence now</span>
+          <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:22px">{{conf}}%</span>
+        </div>
+        <label style="display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Confluence now</span><input type="range" min="5" max="100" step="1" value="{{conf}}" onChange="{{onConf}}"></label>
+      </section>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="4">
+          <div style="padding:10px 12px;border-radius:16px;background:#FFFFFF;border:1.5px solid #E1E6E3;animation:{{f.anim}} 360ms cubic-bezier(.2,1,.3,1) {{f.delay}}ms backwards"><div style="font-size:14px;color:#5A6862">{{f.l}}</div><div style="font-weight:600;font-size:17px">{{f.v}}</div></div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isGrowth}}" hint-placeholder-val="{{false}}">
+      <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:12px 12px 8px;animation:{{inAnim}} 360ms cubic-bezier(.2,1,.3,1) backwards">
+        <svg width="334" height="190" viewBox="0 0 334 190" role="img" aria-label="{{chartLabel}}" style="display:block;width:100%">
+          <sc-for list="{{grid}}" as="g" hint-placeholder-count="5">
+            <line x1="36" x2="326" y1="{{g.y}}" y2="{{g.y}}" stroke="#E7EBE9" stroke-width="1"/>
+            <text x="30" y="{{g.ty}}" text-anchor="end" font-size="10" font-family="Figtree, sans-serif" fill="#5A6862">{{g.label}}</text>
+          </sc-for>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="6">
+            <text x="{{d.x}}" y="184" text-anchor="middle" font-size="10" font-family="Figtree, sans-serif" fill="#5A6862">{{d.label}}</text>
+          </sc-for>
+          <line x1="36" x2="326" y1="{{targetY}}" y2="{{targetY}}" stroke="#C24A84" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <path d="{{area}}" fill="#C24A84" fill-opacity=".12"/>
+          <path d="{{curve}}" fill="none" stroke="#C24A84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="600" style="animation:{{draw}} 900ms cubic-bezier(.3,.8,.3,1) backwards"/>
+          <line x1="{{splitX}}" x2="{{splitX}}" y1="{{targetY}}" y2="170" stroke="#16201C" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <circle cx="{{splitX}}" cy="{{targetY}}" r="6" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/>
+          <text x="{{splitLabelX}}" y="{{splitLabelY}}" text-anchor="middle" font-size="11" font-weight="600" font-family="Figtree, sans-serif" fill="#16201C">Split</text>
+        </svg>
+      </section>
+      <section style="background:#FFFFFF;border:1.5px solid #D2D9D6;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between"><span style="font-weight:600">Seeded at</span><span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600">{{seed}}%</span></div>
+        <label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Seeded at</span><input type="range" min="5" max="80" step="1" value="{{seed}}" onChange="{{onSeed}}"></label>
+        <div style="display:flex;justify-content:space-between"><span style="font-weight:600">Split at</span><span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600">{{target}}%</span></div>
+        <label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Split at</span><input type="range" min="50" max="100" step="1" value="{{target}}" onChange="{{onTarget}}"></label>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+          <span style="flex:1;font-weight:600">Doubling time</span>
+          <button class="press" aria-label="Shorter doubling time" onClick="{{tdDown}}" style="width:44px;height:52px;border-radius:12px;border:1.5px solid #C4CDC9;background:#F2F4F3;font-size:20px">−</button>
+          <span style="min-width:56px;text-align:center;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:17px">{{td}} h</span>
+          <button class="press" aria-label="Longer doubling time" onClick="{{tdUp}}" style="width:44px;height:52px;border-radius:12px;border:1.5px solid #C4CDC9;background:#F2F4F3;font-size:20px">+</button>
+        </div>
+      </section>
+      <section style="background:#F6E3EC;border:1.5px solid #E2A9C5;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0;overflow:hidden">
+          <div style="font-size:14px;font-weight:600;color:#8A2F5B;letter-spacing:0">Split in</div>
+          <div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:24px;animation:{{roll}} 300ms cubic-bezier(.2,1.25,.4,1) backwards">{{splitIn}}</div>
+          <div style="font-size:14px;color:#5A6862">t = Td × log₂({{target}} ÷ {{seed}})</div>
+        </div>
+        <button class="press" onClick="{{remind}}" style="height:48px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:#C24A84;color:#FFFFFF;font:inherit;font-weight:600">Remind me</button>
+      </section>
+    </sc-if>
+  </main>
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;z-index:30;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="#" aria-current="{{n.cur}}" style="height:56px;margin:0 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12.5px;font-weight:600;color:{{n.color}};background:{{n.bg}};border:2px solid {{n.line}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}</a>
+    </sc-for>
+  </nav>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:80;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Culture','M4 7h12v10H4zM16 9l3-1v8l-3-1M8 11.5h.01M11 13.5h.01M7 14h.01'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+// fixed pseudo-random cell sites on the flask floor (deterministic, so the same cells stay put)
+const SITES = (() => { const out = []; let seed = 7; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 15; col++) out.push({ x: 26 + col * 14.6 + (r() - .5) * 7, y: 32 + row * 14.6 + (r() - .5) * 7, rx: 6 + r() * 2.2, ry: 4.4 + r() * 2, o: r() });
+  return out.map((p, i) => Object.assign(p, { i })).sort((a, b) => a.o - b.o); })();
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 0, tabPrev: 0, conf: 40, seed: 20, target: 90, td: 28, gen: 0, chartGen: 0, lastConf: 40, toast: null }; }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 2000); }
+  renderVals() {
+    const s = this.state, right = s.tab > s.tabPrev, w = 350 / 2;
+    const n = Math.round(SITES.length * s.conf / 100);
+    const cells = SITES.slice(0, n).map((c, k) => ({ x: c.x.toFixed(1), y: c.y.toFixed(1), rx: c.rx.toFixed(1), ry: c.ry.toFixed(1), d: k >= Math.round(SITES.length * s.lastConf / 100) ? (k - Math.round(SITES.length * s.lastConf / 100)) * 6 : 0 }));
+    // growth chart: C(t) = seed * 2^(t/Td), days 0..5
+    const X0 = 36, X1 = 326, Y0 = 170, Y1 = 10, DAYS = 5, xOf = h => X0 + (h / (DAYS * 24)) * (X1 - X0), yOf = c => Y0 - (Math.min(c, 100) / 100) * (Y0 - Y1);
+    const tSplit = s.td * Math.log2(s.target / s.seed);
+    const pts = []; for (let h = 0; h <= DAYS * 24; h += 2) { const c = Math.min(100, s.seed * Math.pow(2, h / s.td)); pts.push(xOf(h).toFixed(1) + ',' + yOf(c).toFixed(1)); }
+    const curve = 'M' + pts.join(' L'), area = curve + ' L' + X1 + ',' + Y0 + ' L' + X0 + ',' + Y0 + ' Z';
+    const sx = Math.min(X1, xOf(tSplit)), d = Math.floor(tSplit / 24), hh = Math.floor(tSplit % 24), mm = Math.floor((tSplit % 1) * 60);
+    const splitIn = tSplit <= 0 ? 'Ready now' : (d ? d + ' d ' : '') + (hh ? hh + ' h ' : '') + (mm ? mm + ' min' : '');
+    const anim = s.gen % 2 ? 'inB' : 'inA';
+    return {
+      tabs: ['Overview', 'Growth'].map((l, i) => ({ label: l, on: i === s.tab, color: i === s.tab ? '#16201C' : '#5A6862', pick: () => { if (i !== s.tab) this.setState({ tab: i, tabPrev: s.tab, gen: s.gen + 1, chartGen: s.chartGen + 1 }); } })),
+      tabL: (4 + s.tab * w).toFixed(1), tabR: (4 + (1 - s.tab) * w).toFixed(1), tabDL: right ? 80 : 0, tabDR: right ? 0 : 80,
+      isOverview: s.tab === 0, isGrowth: s.tab === 1, inAnim: anim,
+      cells, conf: s.conf, flaskLabel: 'T25 flask, about ' + s.conf + '% confluent',
+      onConf: e => { const v = +e.target.value; this.setState({ conf: v, lastConf: s.conf }); },
+      facts: [['Culture type', 'Adherent'], ['Doubling time', s.td + ' h'], ['Passage', 'P12'], ['Next split', s.conf >= s.target ? 'Now' : (t => (Math.floor(t / 24) ? Math.floor(t / 24) + ' d ' : '') + Math.floor(t % 24) + ' h')(s.td * Math.log2(s.target / s.conf))]].map((f, i) => ({ l: f[0], v: f[1], anim, delay: 80 + i * 50 })),
+      grid: [0, 25, 50, 75, 100].map(v => ({ y: yOf(v).toFixed(1), ty: (yOf(v) + 3.5).toFixed(1), label: v + '%' })),
+      days: Array.from({ length: DAYS + 1 }, (_, i) => ({ x: xOf(i * 24).toFixed(1), label: 'd' + i })),
+      targetY: yOf(s.target).toFixed(1), curve, area, draw: s.chartGen % 2 ? 'drawB' : 'drawA',
+      splitX: sx.toFixed(1), splitLabelX: Math.max(X0 + 14, Math.min(X1 - 14, sx)).toFixed(1), splitLabelY: Math.max(14, yOf(s.target) - 12).toFixed(1),
+      chartLabel: 'Growth curve from ' + s.seed + '% to ' + s.target + '% confluence, split after ' + splitIn,
+      seed: s.seed, target: s.target, td: s.td, splitIn, roll: s.chartGen % 2 ? 'rollB' : 'rollA',
+      onSeed: e => this.setState({ seed: Math.min(+e.target.value, s.target - 1) }), onTarget: e => this.setState({ target: Math.max(+e.target.value, s.seed + 1) }),
+      tdDown: () => this.setState({ td: Math.max(8, s.td - 1), chartGen: s.chartGen + 1 }), tdUp: () => this.setState({ td: Math.min(120, s.td + 1), chartGen: s.chartGen + 1 }),
+      remind: () => { if (window.BSApp && tSplit > 0) BSApp.addTimer('Split cells', Math.round(tSplit * 3600), '#E08AB5'); this.say((window.BSApp ? 'Split timer started: ' : 'Reminder set for ') + splitIn.trim() + (window.BSApp ? '' : ' from now')); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 3 ? 'page' : 'false', color: i === 3 ? '#8A2F5B' : '#5A6862', bg: i === 3 ? '#F6E3EC' : 'transparent', line: i === 3 ? '#16201C' : 'transparent' })),
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@ The source is a flat navy tile with a cream flask, a check mark and the word
 "BenchSide". The artwork is lifted off the navy, redrawn in cream and placed on
 the app's amber accent for each target:
 
-* assets/icon-only.png         legacy launcher icon (full-bleed amber, flask mark only, no wordmark)
+* assets/icon-only.png         legacy launcher icon (full-bleed amber, flask mark only, flask 70% of the height)
 * assets/icon-foreground.png   adaptive icon foreground, flask mark inside the 66 dp safe zone
 * assets/icon-background.png   adaptive icon background (amber)
 * assets/splash.png, splash-dark.png
@@ -61,9 +61,9 @@ def bbox(img: Image.Image, top: int = 0, bottom: int | None = None) -> tuple[int
     return (xs.min() - pad, ys.min() + top - pad, xs.max() + pad + 1, ys.max() + top + pad + 1)
 
 
-def place(art: Image.Image, size: int, frac: float, bg=AMBER, radius: int = 0) -> Image.Image:
-    """Centre `art` so its larger side spans `frac` of a `size` square."""
-    s = frac * size / max(art.size)
+def place(art: Image.Image, size: int, frac: float, bg=AMBER, radius: int = 0, by_height: bool = False) -> Image.Image:
+    """Centre `art` so its larger side (or, with by_height, its height) spans `frac` of a `size` square."""
+    s = frac * size / (art.height if by_height else max(art.size))
     a = art.resize((max(1, round(art.width * s)), max(1, round(art.height * s))), Image.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     if bg is not None:
@@ -84,14 +84,16 @@ def main() -> None:
     assets, icons = ROOT / "assets", ROOT / "docs" / "icons"
 
     # 2.8: the launcher and PWA icons show the flask mark alone (no wordmark); the splash keeps the full logo.
-    place(mark, 1024, 0.62).convert("RGB").save(assets / "icon-only.png")
-    place(mark, 1024, 0.46, bg=None).save(assets / "icon-foreground.png")
+    # The flask is 70% of the visible icon's height. Adaptive icons show only the middle 72 of 108 dp,
+    # so the foreground layer uses 0.70 x 72/108 of its canvas.
+    place(mark, 1024, 0.70, by_height=True).convert("RGB").save(assets / "icon-only.png")
+    place(mark, 1024, 0.70 * 72 / 108, bg=None, by_height=True).save(assets / "icon-foreground.png")
     Image.new("RGB", (1024, 1024), AMBER).save(assets / "icon-background.png")
     splash = place(full, 2732, 0.30).convert("RGB")
     splash.save(assets / "splash.png")
     splash.save(assets / "splash-dark.png")
     for n in (192, 512):
-        place(mark, n, 0.58).save(icons / f"icon-{n}.png")
+        place(mark, n, 0.70, by_height=True).save(icons / f"icon-{n}.png")
     place(mark, 128, 0.70, radius=30).save(icons / "mark.png")
     small = io.BytesIO()
     place(mark, 64, 0.70, radius=15).save(small, "PNG", optimize=True)

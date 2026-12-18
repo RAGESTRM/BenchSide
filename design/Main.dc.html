@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Molarity calculator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.tok{transition:left 460ms cubic-bezier(.34,1.36,.5,1),opacity 200ms ease,transform 260ms ease,background-color 220ms ease,border-color 220ms ease,color 220ms ease}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+@keyframes rowInA{from{opacity:0;transform:translateY(10px)}}
+@keyframes rowInB{from{opacity:0;transform:translateY(10px)}}
+@keyframes rollInA{from{opacity:0;transform:translateY(80%)}}
+@keyframes rollInB{from{opacity:0;transform:translateY(80%)}}
+@keyframes rollOutA{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-80%)}}
+@keyframes rollOutB{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-80%)}}
+@keyframes tickA{from{opacity:.15;transform:translateY(35%)}}
+@keyframes tickB{from{opacity:.15;transform:translateY(35%)}}
+@keyframes popIn{from{opacity:0;transform:scale(.86) translateY(-8px)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+@keyframes keyUp{0%{transform:translateY(100%)}70%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes flashA{from{background-color:#F5E6CC;box-shadow:0 0 0 5px rgba(150,90,11,.28)}}
+@keyframes flashB{from{background-color:#F5E6CC;box-shadow:0 0 0 5px rgba(150,90,11,.28)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes blink{50%{opacity:0}}
+.caret{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="position:relative;height:76px;box-sizing:border-box;background:#D9E8DE;border-bottom:2px solid #3E9B5C;border-radius:0 0 24px 24px;padding:0 14px;display:flex;align-items:center;gap:8px;flex:0 0 auto">
+    <button class="press" aria-label="Back to Tools" style="width:48px;height:48px;border-radius:14px;border:2px solid #A9C7B2;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="press" aria-label="Molarity. Switch tool" aria-expanded="{{switchOpen}}" onClick="{{openSwitch}}" style="flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;font:inherit;font-weight:700;font-size:21px;color:#16201C;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C7547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5 21h14M12 6l-7 3M12 6l7 3M5 9l-2.5 6a3 3 0 0 0 5 0zM19 9l-2.5 6a3 3 0 0 0 5 0z"/></svg>Molarity<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{switchRot}}deg);transition:transform 260ms cubic-bezier(.3,1.4,.5,1)"><path d="M6 9l6 6 6-6"/></svg></button>
+    
+    <button class="press" aria-label="More options" onClick="{{openMenu}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #A9C7B2;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+
+    <sc-if value="{{switchOpen}}" hint-placeholder-val="{{false}}">
+      <div role="menu" aria-label="Switch tool" style="position:absolute;left:50%;margin-left:-130px;top:70px;z-index:50;width:260px;background:#FFFFFF;border-radius:18px;box-shadow:0 14px 36px rgba(22,32,28,.22);padding:6px;transform-origin:top center;animation:popIn 170ms cubic-bezier(.2,1.25,.4,1) backwards">
+        <sc-for list="{{tools}}" as="t" hint-placeholder-count="7">
+          <button class="press" role="menuitem" onClick="{{t.pick}}" style="width:100%;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;border:0;border-radius:14px;background:{{t.bg}};font:inherit;font-size:17px;font-weight:600;color:#16201C;text-align:left">
+            <span style="width:14px;height:14px;border-radius:50%;background:{{t.hue}};flex:0 0 14px"></span><span style="flex:1">{{t.name}}</span>
+            <sc-if value="{{t.on}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#25764A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+      <div role="menu" aria-label="More options" style="position:absolute;right:14px;top:70px;z-index:50;width:262px;overflow:hidden;background:#FFFFFF;border-radius:18px;box-shadow:0 14px 36px rgba(22,32,28,.22);padding:6px;transform-origin:top right;animation:popIn 170ms cubic-bezier(.2,1.25,.4,1) backwards">
+        <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+          <button class="press" role="menuitem" onClick="{{mi.pick}}" style="width:100%;height:56px;display:flex;align-items:center;gap:14px;padding:0 14px;border:0;border-bottom:1px solid #EDEFEE;border-radius:0;background:#FFFFFF;font:inherit;font-size:17px;font-weight:500;color:{{mi.color}};text-align:left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </header>
+
+  <main class="noscroll" style="flex:1;overflow:auto;padding:16px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div role="tablist" aria-label="Calculate" style="position:relative;flex:0 0 58px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#E4E6E5;border-radius:18px;padding:4px;box-sizing:border-box">
+      <span aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:{{segL}}px;right:{{segR}}px;background:#FFFFFF;border:2px solid #16201C;border-radius:14px;transition:left 300ms cubic-bezier(.3,1.3,.5,1) {{segDL}}ms,right 300ms cubic-bezier(.3,1.3,.5,1) {{segDR}}ms"></span>
+      <sc-for list="{{modes}}" as="md" hint-placeholder-count="3">
+        <button class="press" role="tab" aria-selected="{{md.on}}" onClick="{{md.pick}}" style="position:relative;z-index:1;height:50px;border:0;background:transparent;font:inherit;font-size:17px;font-weight:700;color:{{md.color}}">{{md.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="text-align:center;font-size:15px;color:#5A6862">Tap a letter to solve for it</div>
+
+    <div style="position:relative;flex:0 0 64px;height:64px">
+      <sc-for list="{{tokens}}" as="t" hint-placeholder-count="7">
+        <sc-if value="{{t.isVar}}" hint-placeholder-val="{{true}}">
+          <button class="tok" aria-label="{{t.aria}}" onClick="{{t.pick}}" style="position:absolute;top:4px;left:{{t.x}}px;width:{{t.w}}px;height:56px;padding:0;border-radius:16px;border:2px solid {{t.border}};background:{{t.bg}};color:{{t.color}};font-family:'Figtree',sans-serif;font-weight:700;font-size:28px;opacity:{{t.op}};transform:scale({{t.sc}});z-index:{{t.z}};pointer-events:{{t.pe}};cursor:pointer">{{t.text}}</button>
+        </sc-if>
+        <sc-if value="{{t.isOp}}" hint-placeholder-val="{{false}}">
+          <span class="tok" aria-hidden="true" style="position:absolute;top:4px;left:{{t.x}}px;width:{{t.w}}px;height:56px;line-height:56px;text-align:center;font-family:'Figtree',sans-serif;font-weight:600;font-size:24px;color:#5A6862;opacity:{{t.op}};transform:scale({{t.sc}})">{{t.text}}</span>
+        </sc-if>
+      </sc-for>
+    </div>
+
+    <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;flex:0 0 auto">
+      <div style="position:relative;height:52px;border-bottom:1.5px solid #E3E8E6;overflow:hidden">
+        <span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;opacity:0;animation:{{titleOut}} 260ms cubic-bezier(.3,.7,.4,1)">{{prevTitle}}</span>
+        <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;animation:{{titleIn}} 340ms cubic-bezier(.2,1.25,.4,1) backwards">{{title}}</span>
+      </div>
+      <div style="height:{{rowsH}}px;transition:height 340ms cubic-bezier(.3,1.2,.5,1);padding:2px 14px 0">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <div style="height:96px;display:flex;flex-direction:column;justify-content:center;gap:6px;animation:{{r.anim}} 360ms cubic-bezier(.2,.9,.3,1) {{r.delay}}ms backwards">
+            <div style="font-size:15px;font-weight:500;color:#5A6862;white-space:nowrap">{{r.label}} <span style="color:#8A9590">· {{r.sym}}</span></div>
+            <div style="display:flex;gap:8px;align-items:center">
+            <div style="position:relative;flex:1;min-width:0;height:56px;display:flex;align-items:center;border:{{r.bw}} solid {{r.border}};background:{{r.bg}};border-radius:14px;box-sizing:border-box;animation:{{r.flash}} 1100ms ease-out backwards">
+              <button aria-label="{{r.editLabel}}" onClick="{{r.focus}}" style="flex:1;min-width:0;height:52px;border:0;background:transparent;padding:0 14px;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:21px;color:#16201C;cursor:text;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;white-space:nowrap"><span style="background:{{r.sel}};border-radius:4px;padding:0 2px">{{r.display}}</span><sc-if value="{{r.focused}}" hint-placeholder-val="{{false}}"><span class="caret" style="width:2px;height:24px;background:#965A0B;margin-left:1px"></span></sc-if></button>
+              <button class="press" aria-label="{{r.unitLabel}}" onClick="{{r.openUnit}}" style="flex:0 0 auto;min-width:78px;height:52px;border:0;border-left:1.5px solid #E3E5E4;border-radius:0 12px 12px 0;background:#F3F8F4;padding:0 10px;font:inherit;font-size:17px;font-weight:700;color:#1F4D30;display:flex;align-items:center;justify-content:center;gap:4px">{{r.unit}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{r.unitOpen}}" hint-placeholder-val="{{false}}">
+                <div role="menu" aria-label="Units" style="position:absolute;right:0;top:62px;z-index:50;min-width:150px;background:#FFFFFF;border-radius:16px;box-shadow:0 14px 36px rgba(22,32,28,.22);padding:6px;transform-origin:top right;animation:popIn 160ms cubic-bezier(.2,1.25,.4,1) backwards">
+                  <sc-for list="{{r.units}}" as="u" hint-placeholder-count="4">
+                    <button class="press" role="menuitemradio" aria-checked="{{u.on}}" onClick="{{u.pick}}" style="width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border:0;border-radius:12px;background:{{u.bg}};font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:17px;font-weight:600;color:#16201C">{{u.label}}<sc-if value="{{u.on}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25764A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></sc-if></button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{r.lib}}" hint-placeholder-val="{{false}}">
+              <button class="press" aria-label="Open the molar mass library" onClick="{{openLib}}" style="flex:0 0 56px;height:56px;border-radius:16px;border:2px solid #965A0B;background:#F5E6CC;display:grid;place-items:center;color:#6E4208;padding:0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13zM7 8h1.5M7 11h1.5M16 8h1.5M16 11h1.5"/></svg></button>
+            </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="position:relative;margin:6px 14px 14px;background:#E6F2E9;border:1.5px solid #9CCBA9;border-radius:18px;padding:12px 8px 14px 16px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:16px;font-weight:600;color:#25603B">{{resLabel}}</span>
+          <button class="press" aria-label="Answer settings" onClick="{{openSettings}}" style="width:48px;height:48px;border:0;border-radius:14px;background:transparent;display:grid;place-items:center;color:#25603B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:8px;overflow:hidden">
+          <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:40px;line-height:1.15;animation:{{resAnim}} 240ms cubic-bezier(.2,1.2,.4,1) backwards">{{resVal}}</span>
+          <button class="press" aria-label="{{resUnitLabel}}" onClick="{{openResUnit}}" style="height:44px;padding:0 12px;border-radius:12px;border:1.5px solid #9CCBA9;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#25603B;display:flex;align-items:center;gap:3px">{{resUnit}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div style="display:grid;grid-template-rows:{{calcRows}};transition:grid-template-rows 320ms cubic-bezier(.3,1,.4,1)">
+          <div style="overflow:hidden"><div style="padding-top:8px;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.45;color:#25603B">{{calcLine}}</div></div>
+        </div>
+        <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{false}}">
+          <div role="dialog" aria-label="Answer settings" style="position:absolute;right:6px;top:44px;z-index:50;width:250px;background:#FFFFFF;border-radius:20px;box-shadow:0 14px 36px rgba(22,32,28,.22);padding:14px 16px;transform-origin:top right;animation:popIn 170ms cubic-bezier(.2,1.25,.4,1) backwards;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:16px;font-weight:600;text-align:center">Decimal places</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:14px">
+              <button class="press" aria-label="Fewer decimal places" onClick="{{dpDown}}" style="width:52px;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:24px;color:#16201C">−</button>
+              <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;min-width:24px;text-align:center">{{dp}}</span>
+              <button class="press" aria-label="More decimal places" onClick="{{dpUp}}" style="width:52px;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:24px;color:#16201C">+</button>
+            </div>
+            <button class="press" role="switch" aria-checked="{{showCalc}}" onClick="{{toggleCalc}}" style="height:52px;display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;padding:0;font:inherit;font-size:16px;font-weight:500;color:#16201C">Show calculation
+              <span style="width:44px;height:26px;border-radius:13px;background:{{swBg}};position:relative;transition:background-color 200ms"><span style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX({{swX}}px);transition:transform 240ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+            </button>
+          </div>
+        </sc-if>
+        <sc-if value="{{resUnitOpen}}" hint-placeholder-val="{{false}}">
+          <div role="menu" aria-label="Answer unit" style="position:absolute;left:120px;top:84px;z-index:50;min-width:132px;background:#FFFFFF;border-radius:16px;box-shadow:0 14px 36px rgba(22,32,28,.22);padding:6px;transform-origin:top left;animation:popIn 160ms cubic-bezier(.2,1.25,.4,1) backwards">
+            <sc-for list="{{resUnits}}" as="u" hint-placeholder-count="4">
+              <button class="press" role="menuitemradio" aria-checked="{{u.on}}" onClick="{{u.pick}}" style="width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border:0;border-radius:12px;background:{{u.bg}};font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:17px;font-weight:600;color:#16201C">{{u.label}}<sc-if value="{{u.on}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25764A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></sc-if></button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+    <a href="#" style="align-self:center;font-size:16px;color:#5A6862;padding:14px 8px">What can we improve here?</a>
+  </main>
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <span aria-hidden="true" style="position:absolute;top:8px;bottom:8px;left:{{navL}}px;right:{{navR}}px;background:#DCEDE1;border:2px solid #16201C;border-radius:16px;transition:left 300ms cubic-bezier(.3,1.3,.5,1) {{navDL}}ms,right 300ms cubic-bezier(.3,1.3,.5,1) {{navDR}}ms"></span>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{scrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeAll}}" style="position:absolute;inset:0;z-index:40;border:0;padding:0;background:rgba(22,32,28,.16);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{keypad}}" hint-placeholder-val="{{false}}">
+    <div role="group" aria-label="Number pad" style="position:absolute;left:0;right:0;bottom:0;z-index:60;background:#FFFFFF;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(22,32,28,.18);padding:12px 14px 20px;animation:keyUp 300ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <button class="press" aria-label="Times ten to the power" onClick="{{kExp}}" style="height:52px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700">×10ˣ</button>
+        <div style="flex:1;min-width:0;text-align:center;line-height:1.2;overflow:hidden"><div style="font-size:14px;color:#5A6862">{{focusLabel}}</div><div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;color:#25603B;white-space:nowrap">= {{resVal}} {{resUnit}}</div></div>
+        <button class="press" onClick="{{closeKeypad}}" style="height:52px;padding:0 18px;border-radius:14px;font-size:17px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-weight:600;display:flex;gap:6px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:62px;border-radius:16px;border:0;background:#F2F2F0;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:26px;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{libOpen}}" hint-placeholder-val="{{false}}">
+    <div role="dialog" aria-label="Molar mass library" style="position:absolute;left:0;right:0;top:44px;bottom:0;z-index:70;background:#F7F8F7;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);display:flex;flex-direction:column;animation:sheetUp 380ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="width:44px;height:5px;border-radius:5px;background:#C4CDC9;margin:10px auto 6px"></div>
+      <div style="padding:4px 16px 10px;display:flex;align-items:center;gap:10px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#965A0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg>
+        <div style="flex:1;font-family:'Figtree',sans-serif;font-weight:700;font-size:22px">Molar mass library</div>
+        <button class="press" aria-label="Close library" onClick="{{closeAll}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div style="padding:0 16px">
+        <label style="display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-radius:16px;border:1.5px solid #B9BDBB;background:#FFFFFF">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search by name or formula</span>
+          <input value="{{libQuery}}" onChange="{{onQuery}}" placeholder="Search name or formula, e.g. NaCl" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:17px;color:#16201C">
+        </label>
+      </div>
+      <div class="noscroll" role="tablist" aria-label="Categories" style="display:flex;gap:8px;overflow-x:auto;padding:12px 16px;flex:0 0 auto">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+          <button class="press" role="tab" aria-selected="{{c.on}}" aria-label="{{c.name}}" onClick="{{c.pick}}" style="flex:0 0 auto;height:48px;padding:0 16px;border-radius:24px;border:2px solid {{c.border}};background:{{c.bg}};font:inherit;font-size:16px;font-weight:600;color:{{c.color}};display:flex;align-items:center;gap:6px;white-space:nowrap">
+            <sc-if value="{{c.isRecent}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></sc-if>
+            <sc-if value="{{c.showName}}" hint-placeholder-val="{{true}}"><span>{{c.name}}</span></sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <div class="noscroll" style="flex:1;overflow:auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:8px">
+        <sc-if value="{{showPresetBtn}}" hint-placeholder-val="{{false}}">
+          <button class="press" onClick="{{savePreset}}" style="height:56px;border-radius:16px;border:2px dashed #965A0B;background:#FBF6EC;font:inherit;font-size:16px;font-weight:600;color:#6E4208;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) backwards">+ Save current molar mass ({{curMW}} g/mol) as a preset</button>
+        </sc-if>
+        <sc-for list="{{lib}}" as="it" hint-placeholder-count="6">
+          <button class="press" onClick="{{it.pick}}" style="min-height:68px;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;text-align:left;color:#16201C;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) {{it.delay}}ms backwards">
+            <span style="flex:0 0 14px;height:14px;border-radius:50%;background:{{it.hue}}"></span>
+            <span style="flex:1;min-width:0;line-height:1.25"><span style="display:block;font-weight:700;font-size:17px">{{it.name}}</span><span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;color:#5A6862">{{it.formula}}</span></span>
+            <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;white-space:nowrap">{{it.mw}}<span style="font-size:13px;color:#5A6862"> g/mol</span></span>
+          </button>
+        </sc-for>
+        <sc-if value="{{libEmpty}}" hint-placeholder-val="{{false}}">
+          <div style="text-align:center;color:#5A6862;font-size:14px;padding:28px 12px;line-height:1.5">{{libEmptyText}}</div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{guideOpen}}" hint-placeholder-val="{{false}}">
+    <div role="dialog" aria-label="Molarity guide" style="position:absolute;left:0;right:0;top:120px;bottom:0;z-index:70;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);display:flex;flex-direction:column;animation:sheetUp 380ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="width:44px;height:5px;border-radius:5px;background:#C4CDC9;margin:10px auto 6px"></div>
+      <div style="padding:4px 16px 8px;display:flex;align-items:center;gap:10px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C7547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg>
+        <div style="flex:1;font-family:'Figtree',sans-serif;font-weight:700;font-size:22px">Molarity guide</div>
+        <button class="press" aria-label="Close guide" onClick="{{closeAll}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p style="margin:0 16px 12px;padding:14px 16px;border-radius:16px;background:#E6F2E9;font-size:16px;line-height:1.5;color:#1F4D30">Work out the mass to weigh, the molarity you'll get, or the volume to make up, from any of the other values.</p>
+      <div class="noscroll" style="flex:1;overflow:auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{faq}}" as="q" hint-placeholder-count="4">
+          <div style="border:2px solid #16201C;border-radius:16px;background:#FFFFFF">
+            <button class="press" aria-expanded="{{q.open}}" onClick="{{q.toggle}}" style="width:100%;min-height:60px;display:flex;align-items:center;gap:10px;padding:8px 16px;border:0;background:transparent;font:inherit;font-size:17px;font-weight:600;color:#16201C;text-align:left">
+              <span style="flex:1">{{q.q}}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="transform:rotate({{q.rot}}deg);transition:transform 280ms cubic-bezier(.3,1.3,.5,1)"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div style="display:grid;grid-template-rows:{{q.rows}};transition:grid-template-rows 320ms cubic-bezier(.3,1,.4,1)">
+              <div style="overflow:hidden"><p style="margin:0;padding:0 16px 16px;font-size:16px;line-height:1.55;color:#3D4944">{{q.a}}</p></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetScrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeAll}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:80;background:#16201C;color:#FFFFFF;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:500;white-space:nowrap;box-shadow:0 10px 24px rgba(22,32,28,.25);animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null},"$preview":{"width":390,"height":844}}'>
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const UNITS = {
+  m: [['g',1],['mg',1e-3],['µg',1e-6],['ng',1e-9]],
+  M: [['M',1],['mM',1e-3],['µM',1e-6],['nM',1e-9]],
+  V: [['L',1],['mL',1e-3],['µL',1e-6]],
+  n: [['mol',1],['mmol',1e-3],['µmol',1e-6],['nmol',1e-9]],
+  c: [['mg/mL',1],['µg/mL',1e-3],['ng/mL',1e-6]],
+  MW: [['g/mol',1],['kDa',1000]]
+};
+const VARS = { m:['Mass','m','Weigh out'], M:['Molarity','M','Molarity'], MW:['Molar mass','MW','Molar mass'], V:['Volume','V','Final volume'], n:['Amount','n','Amount'], c:['Mass conc.','c','Mass concentration'] };
+const MODES = [ { id:'mass', name:'Mass' }, { id:'molarity', name:'Molarity' }, { id:'conc', name:'Conc.' } ];
+const F = {
+  mass: { m:[['m','eq','M','x1','MW','x2','V'], v => v.M*v.MW*v.V], M:[['M','eq','m','dv','lp','MW','x1','V','rp'], v => v.m/(v.MW*v.V)], MW:[['MW','eq','m','dv','lp','M','x1','V','rp'], v => v.m/(v.M*v.V)], V:[['V','eq','m','dv','lp','M','x1','MW','rp'], v => v.m/(v.M*v.MW)] },
+  molarity: { M:[['M','eq','n','dv','V'], v => v.n/v.V], n:[['n','eq','M','x1','V'], v => v.M*v.V], V:[['V','eq','n','dv','M'], v => v.n/v.M] },
+  conc: { c:[['c','eq','M','x1','MW'], v => v.M*v.MW], M:[['M','eq','c','dv','MW'], v => v.c/v.MW], MW:[['MW','eq','c','dv','M'], v => v.c/v.M] }
+};
+const TOK = { m:['m',46], M:['M',48], MW:['MW',70], V:['V',44], n:['n',44], c:['c',44], eq:['=',22], x1:['×',22], x2:['×',22], dv:['/',16], lp:['(',12], rp:[')',12] };
+const TOK_IDS = Object.keys(TOK);
+const CATS = [
+  ['recent','Recent',''], ['presets','My presets',''], ['buffers','Buffers & pH','#2F7FB0'], ['salts','Salts','#3A9C9A'], ['acids','Acids & bases','#C1532C'],
+  ['sugars','Sugars & polyols','#C99A1E'], ['amino','Amino acids','#3E9B5C'], ['proteins','Proteins','#965A0B'], ['antibiotics','Antibiotics','#8C5BB5'],
+  ['molbio','Molecular biology','#C24A84'], ['solvents','Solvents & denaturants','#6B7280'], ['elements','Elements','#16201C']
+];
+const LIB = [
+  ['Tris base','C4H11NO3',121.14,'buffers'],['Tris-HCl','C4H11NO3·HCl',157.60,'buffers'],['HEPES','C8H18N2O4S',238.30,'buffers'],['MOPS','C7H15NO4S',209.26,'buffers'],['MES (anhydrous)','C6H13NO4S',195.24,'buffers'],['PIPES','C8H18N2O6S2',302.37,'buffers'],['Bis-Tris','C8H19NO5',209.24,'buffers'],['Tricine','C6H13NO5',179.17,'buffers'],['Bicine','C6H13NO4',163.17,'buffers'],
+  ['Sodium chloride','NaCl',58.44,'salts'],['Potassium chloride','KCl',74.55,'salts'],['Magnesium chloride','MgCl2',95.21,'salts'],['Magnesium chloride hexahydrate','MgCl2·6H2O',203.30,'salts'],['Calcium chloride dihydrate','CaCl2·2H2O',147.01,'salts'],['Magnesium sulfate heptahydrate','MgSO4·7H2O',246.47,'salts'],['Disodium phosphate','Na2HPO4',141.96,'salts'],['Monosodium phosphate','NaH2PO4',119.98,'salts'],['Potassium dihydrogen phosphate','KH2PO4',136.09,'salts'],['Sodium bicarbonate','NaHCO3',84.01,'salts'],['Ammonium sulfate','(NH4)2SO4',132.14,'salts'],['Sodium acetate','C2H3NaO2',82.03,'salts'],
+  ['Sodium hydroxide','NaOH',40.00,'acids'],['Potassium hydroxide','KOH',56.11,'acids'],['Hydrochloric acid','HCl',36.46,'acids'],['Acetic acid','C2H4O2',60.05,'acids'],['Citric acid','C6H8O7',192.12,'acids'],['Boric acid','H3BO3',61.83,'acids'],
+  ['Glucose','C6H12O6',180.16,'sugars'],['Sucrose','C12H22O11',342.30,'sugars'],['Trehalose (anhydrous)','C12H22O11',342.30,'sugars'],['Glycerol','C3H8O3',92.09,'sugars'],['Mannitol','C6H14O6',182.17,'sugars'],['Sorbitol','C6H14O6',182.17,'sugars'],
+  ['Glycine','C2H5NO2',75.07,'amino'],['Alanine','C3H7NO2',89.09,'amino'],['Serine','C3H7NO3',105.09,'amino'],['Proline','C5H9NO2',115.13,'amino'],['Valine','C5H11NO2',117.15,'amino'],['Cysteine','C3H7NO2S',121.16,'amino'],['Leucine','C6H13NO2',131.17,'amino'],['Glutamine','C5H10N2O3',146.15,'amino'],['Lysine','C6H14N2O2',146.19,'amino'],['Glutamic acid','C5H9NO4',147.13,'amino'],['Histidine','C6H9N3O2',155.15,'amino'],['Arginine','C6H14N4O2',174.20,'amino'],['Tryptophan','C11H12N2O2',204.23,'amino'],
+  ['Lysozyme (hen egg white)','~14.3 kDa',14307,'proteins'],['Bovine serum albumin','~66.4 kDa',66430,'proteins'],['Insulin (human)','~5.8 kDa',5808,'proteins'],
+  ['Ampicillin sodium','C16H18N3NaO4S',371.39,'antibiotics'],['Carbenicillin disodium','C17H16N2Na2O6S',422.36,'antibiotics'],['Kanamycin sulfate','C18H36N4O11·H2SO4',582.58,'antibiotics'],['Chloramphenicol','C11H12Cl2N2O5',323.13,'antibiotics'],['Tetracycline HCl','C22H24N2O8·HCl',480.90,'antibiotics'],['Hygromycin B','C20H37N3O13',527.52,'antibiotics'],
+  ['EDTA (free acid)','C10H16N2O8',292.24,'molbio'],['EDTA disodium dihydrate','C10H14N2Na2O8·2H2O',372.24,'molbio'],['EGTA','C14H24N2O10',380.35,'molbio'],['DTT','C4H10O2S2',154.25,'molbio'],['IPTG','C9H18O5S',238.30,'molbio'],['SDS','C12H25NaO4S',288.38,'molbio'],['Ammonium persulfate','(NH4)2S2O8',228.20,'molbio'],['Imidazole','C3H4N2',68.08,'molbio'],['PMSF','C7H7FO2S',174.19,'molbio'],
+  ['Urea','CH4N2O',60.06,'solvents'],['Guanidine hydrochloride','CH5N3·HCl',95.53,'solvents'],['DMSO','C2H6OS',78.13,'solvents'],['Ethanol','C2H6O',46.07,'solvents'],['Methanol','CH4O',32.04,'solvents'],['Isopropanol','C3H8O',60.10,'solvents'],
+  ['Hydrogen','H',1.008,'elements'],['Carbon','C',12.011,'elements'],['Nitrogen','N',14.007,'elements'],['Oxygen','O',15.999,'elements'],['Sodium','Na',22.990,'elements'],['Magnesium','Mg',24.305,'elements'],['Phosphorus','P',30.974,'elements'],['Sulfur','S',32.06,'elements'],['Chlorine','Cl',35.45,'elements'],['Potassium','K',39.098,'elements'],['Calcium','Ca',40.078,'elements']
+];
+const HUE = {}; CATS.forEach(c => { HUE[c[0]] = c[2]; });
+const fmtFormula = f => f.replace(/([A-Za-z\)])(\d+)/g, (m, a, d) => a + d.split('').map(x => SUB[+x]).join(''));
+const showNum = s => { const i = s.indexOf('e'); if (i < 0) return s === '' ? ' ' : s; const ex = s.slice(i + 1); return s.slice(0, i) + '×10' + (ex ? ex.split('').map(c => SUP[c] || c).join('') : 'ˣ'); };
+const clean = x => parseFloat(x.toPrecision(6)).toString();
+const DEFAULTS = { m:'4.383', M:'150', MW:'58.44', V:'500', n:'75', c:'8.766' };
+const DEF_UNITS = { m:'g', M:'mM', MW:'g/mol', V:'mL', n:'mmol', c:'mg/mL' };
+const NAV = [
+  ['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'], ['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'], ['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+  ['Molarity','M12 3v3M5 21h14M12 6l-7 3M12 6l7 3M5 9l-2.5 6a3 3 0 0 0 5 0zM19 9l-2.5 6a3 3 0 0 0 5 0z'], ['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']
+];
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const st = p.start || null;
+    this.state = {
+      mode: 'mass', unknown: { mass:'m', molarity:'M', conc:'c' },
+      vals: Object.assign({}, DEFAULTS), units: Object.assign({}, DEF_UNITS),
+      seg: 0, segPrev: 0, nav: 3, navPrev: 3, gen: 0, prevTitle: '', resGen: 0,
+      focus: st === 'keypad' ? 'V' : null, fresh: false,
+      pop: st === 'unit' ? 'unit:M' : st === 'settings' ? 'settings' : st === 'menu' ? 'menu' : null,
+      sheet: st === 'library' ? 'library' : st === 'guide' ? 'guide' : null,
+      cat: st === 'library' ? 'buffers' : 'recent', query: '', listGen: 0,
+      recent: ['Sodium chloride','Tris base','EDTA (free acid)','Glucose','Sodium hydroxide'], presets: [],
+      dp: 3, showCalc: true, faqOpen: st === 'guide' ? 0 : -1,
+      flash: null, flashGen: 0, toast: null
+    };
+    this.lastX = {};
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: null }), 1900); }
+  factor(k, u) { const row = UNITS[k].find(r => r[0] === u); return row ? row[1] : 1; }
+  base() { const s = this.state, b = {}; Object.keys(s.vals).forEach(k => { b[k] = Number(s.vals[k]) * this.factor(k, s.units[k]); }); return b; }
+  solve(mode, unk) {
+    const s = this.state, f = F[mode][unk], b = this.base();
+    const ins = f[0].filter(id => VARS[id] && id !== unk);
+    if (ins.some(k => !(b[k] > 0) || !isFinite(b[k]))) return NaN;
+    return f[1](b) / this.factor(unk, s.units[unk]);
+  }
+  fmt(x) {
+    if (!isFinite(x) || x <= 0) return '—';
+    const dp = this.state.dp, ax = Math.abs(x);
+    if (ax >= 1e6 || ax < Math.pow(10, -dp)) { const parts = x.toExponential(Math.max(dp - 1, 1)).split('e'); return parts[0] + '×10' + String(+parts[1]).split('').map(c => SUP[c] || c).join(''); }
+    return x.toFixed(dp);
+  }
+  title(mode, unk) { const v = VARS[unk]; return 'Solving for ' + v[0] + ' (' + v[1] + ')'; }
+  setMode(i) {
+    const s = this.state; if (i === s.seg) return;
+    const mode = MODES[i].id;
+    this.setState({ mode, seg: i, segPrev: s.seg, gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, s.unknown[s.mode]), focus: null, pop: null });
+  }
+  setUnknown(k) {
+    const s = this.state, cur = s.unknown[s.mode]; if (k === cur) return;
+    const x = this.solve(s.mode, cur), vals = Object.assign({}, s.vals);
+    if (isFinite(x) && x > 0) vals[cur] = clean(x);
+    this.setState({ vals, unknown: Object.assign({}, s.unknown, { [s.mode]: k }), gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, cur), focus: null, pop: null });
+  }
+  setVal(k, v) { this.setState({ vals: Object.assign({}, this.state.vals, { [k]: v }), resGen: this.state.resGen + 1 }); }
+  step(k, dir) {
+    const v = Number(this.state.vals[k]) || 0;
+    const mag = v > 0 ? Math.pow(10, Math.floor(Math.log10(v)) - 1) : 1;
+    const nv = Math.max(mag, v + dir * mag);
+    this.setVal(k, clean(nv)); this.setState({ fresh: true });
+  }
+  key(ch) {
+    const s = this.state, k = s.focus; if (!k) return;
+    let v = s.fresh && ch !== '⌫' && ch !== 'exp' ? '' : s.vals[k];
+    if (ch === '⌫') v = s.fresh ? '' : v.slice(0, -1);
+    else if (ch === 'exp') { if (!v.includes('e')) v = (v || '1') + 'e'; else if (v.endsWith('e')) v += '-'; }
+    else if (ch === '.') { if (!v.includes('.') && !v.includes('e')) v = (v || '0') + '.'; }
+    else v = v === '0' ? ch : v + ch;
+    this.setState({ fresh: false }); this.setVal(k, v);
+  }
+  pickLib(item) {
+    const s = this.state, mwBase = item[2];
+    const recent = [item[0]].concat(s.recent.filter(n => n !== item[0])).slice(0, 8);
+    this.setState({ vals: Object.assign({}, s.vals, { MW: clean(mwBase / this.factor('MW', s.units.MW)) }), recent, sheet: null, flash: 'MW', flashGen: s.flashGen + 1, resGen: s.resGen + 1 });
+    this.say(item[0] + ' · ' + item[2] + ' g/mol');
+  }
+  renderVals() {
+    const s = this.state, mode = s.mode, unk = s.unknown[mode];
+    const f = F[mode][unk], ids = f[0];
+    // formula tokens: union of all ids, absent ones fade at their last position
+    const gap = 6; let total = 0; ids.forEach((id, i) => { total += TOK[id][1] + (i ? gap : 0); });
+    let x = (358 - total) / 2; const pos = {};
+    ids.forEach(id => { pos[id] = x; x += TOK[id][1] + gap; });
+    const tokens = TOK_IDS.map(id => {
+      const on = id in pos; if (on) this.lastX[id] = pos[id];
+      const isVar = !!VARS[id], isUnk = id === unk;
+      return {
+        isVar, isOp: !isVar, text: TOK[id][0], w: TOK[id][1], x: (on ? pos[id] : (this.lastX[id] != null ? this.lastX[id] : 179)).toFixed(1),
+        op: on ? 1 : 0, sc: on ? 1 : 0.5, z: isUnk ? 3 : 1, pe: on && !isUnk ? 'auto' : 'none',
+        bg: isUnk ? '#F5E6CC' : '#FFFFFF', border: isUnk ? '#965A0B' : '#D2D9D6', color: isUnk ? '#6E4208' : '#16201C',
+        aria: isUnk ? 'Solving for ' + (VARS[id] ? VARS[id][0] : '') : 'Solve for ' + (VARS[id] ? VARS[id][0] : ''),
+        pick: () => this.setUnknown(id)
+      };
+    });
+    const inputs = ids.filter(id => VARS[id] && id !== unk && id !== ids[0]);
+    const order = ['m','M','n','c','MW','V'].filter(k => inputs.includes(k));
+    const anim = s.gen % 2 ? 'rowInB' : 'rowInA';
+    const rows = order.map((k, i) => {
+      const focused = s.focus === k, flashing = s.flash === k;
+      return {
+        label: VARS[k][0], sym: VARS[k][1], unit: s.units[k], lib: k === 'MW', focused,
+        display: showNum(s.vals[k]), sel: focused && s.fresh ? '#F5E6CC' : 'transparent',
+        border: focused ? '#965A0B' : '#B9BDBB', bw: focused ? '2.5px' : '1.5px', bg: focused ? '#FFFDF8' : '#FFFFFF',
+        anim, delay: i * 45, flash: flashing ? (s.flashGen % 2 ? 'flashB' : 'flashA') : 'none',
+        decLabel: 'Decrease ' + VARS[k][0], incLabel: 'Increase ' + VARS[k][0], editLabel: VARS[k][0] + ', ' + s.vals[k] + ' ' + s.units[k] + '. Edit', unitLabel: 'Unit, ' + s.units[k],
+        dec: () => this.step(k, -1), inc: () => this.step(k, 1),
+        focus: () => this.setState({ focus: k, fresh: true, pop: null }),
+        openUnit: () => this.setState({ pop: s.pop === 'unit:' + k ? null : 'unit:' + k, focus: null }),
+        unitOpen: s.pop === 'unit:' + k,
+        units: UNITS[k].map(r => ({ label: r[0], on: r[0] === s.units[k], bg: r[0] === s.units[k] ? '#EEF6F0' : '#FFFFFF', pick: () => this.setState({ units: Object.assign({}, s.units, { [k]: r[0] }), pop: null, resGen: s.resGen + 1 }) }))
+      };
+    });
+    const res = this.solve(mode, unk), resVal = this.fmt(res);
+    const calcParts = ids.slice(2).map(id => VARS[id] ? showNum(s.vals[id]) + ' ' + s.units[id] : TOK[id][0]);
+    const calcLine = VARS[unk][1] + ' = ' + calcParts.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')') + ' = ' + resVal + ' ' + s.units[unk];
+    const segW = 350 / 3, navW = 354 / 5;
+    const segRight = s.seg > s.segPrev, navRight = s.nav > s.navPrev;
+    const query = s.query.trim().toLowerCase();
+    let list;
+    if (query) list = LIB.filter(it => it[0].toLowerCase().includes(query) || it[1].toLowerCase().replace(/[·()]/g, '').includes(query.replace(/[·()]/g, '')));
+    else if (s.cat === 'recent') list = s.recent.map(n => LIB.find(it => it[0] === n) || s.presets.find(it => it[0] === n)).filter(Boolean);
+    else if (s.cat === 'presets') list = s.presets;
+    else list = LIB.filter(it => it[3] === s.cat);
+    const curMWg = Number(s.vals.MW) * this.factor('MW', s.units.MW);
+    const listAnim = s.listGen % 2 ? 'rowInB' : 'rowInA';
+    const tools = [['Molarity','#3E9B5C','calc-molarity'],['Dilution','#2F7FB0','calc-dilution'],['Serial dilution','#8C5BB5','calc-serial'],['Master mix','#C1532C','calc-mix'],['Buffers & media','#C99A1E','calc-buffer'],['Unit converter','#3A9C9A','calc-convert'],['Timer','#6B7280','timer']];
+    const FAQ = [
+      ['How do I solve for a different value?', 'Tap any letter in the formula. It moves to the left of the equals sign and its field becomes the answer; the value it had stays as an input elsewhere.'],
+      ['Where do the molar masses come from?', 'The library lists common lab reagents with their formula weights. Check the bottle: hydrates such as MgCl₂·6H₂O weigh more than the anhydrous salt, and proteins vary by construct.'],
+      ['How are units handled?', 'Each field keeps its own unit. Change one from its chip and the answer updates; change the answer’s unit and it converts in place.'],
+      ['Can I see the working?', 'Open the settings on the answer and turn on Show calculation. Decimal places are set there too.']
+    ];
+    return {
+      openSwitch: () => this.setState({ pop: s.pop === 'switch' ? null : 'switch', focus: null }),
+      openMenu: () => this.setState({ pop: s.pop === 'menu' ? null : 'menu', focus: null }),
+      switchOpen: s.pop === 'switch', switchRot: s.pop === 'switch' ? 180 : 0, menuOpen: s.pop === 'menu',
+      tools: tools.map(t => ({ name: t[0], hue: t[1], on: t[0] === 'Molarity', bg: t[0] === 'Molarity' ? '#EEF6F0' : '#FFFFFF', pick: () => { this.setState({ pop: null }); if (t[0] === 'Molarity') return; if (window.BSApp) BSApp.go(t[2]); else this.say('Opens ' + t[0] + ' (see the navigation board)'); } })),
+      menu: [
+        ['Ask BenchSide','M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', () => { this.setState({ pop: null }); if (window.BSApp) BSApp.go('ask'); else this.say('Opens the assistant with this tool'); }],
+        ['Tool guide','M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z', () => this.setState({ pop: null, sheet: 'guide', faqOpen: 0 })],
+        ['Copy answer','M9 9h10v12H9zM5 15V3h10', () => { this.setState({ pop: null }); this.say('Copied ' + resVal + ' ' + s.units[unk]); }],
+        ['Reset values','M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', () => { this.setState({ pop: null, vals: Object.assign({}, DEFAULTS), units: Object.assign({}, DEF_UNITS), resGen: s.resGen + 1 }); this.say('Values reset'); }],
+        ['Remove from quick tab','M6 6l12 12M18 6L6 18', () => { this.setState({ pop: null }); this.say('Removed from the quick tab'); }]
+      ].map((m, i) => ({ label: m[0], icon: m[1], pick: m[2], color: i === 4 ? '#AE3434' : '#16201C' })),
+      modes: MODES.map((m, i) => ({ name: m.name, on: i === s.seg, color: i === s.seg ? '#16201C' : '#5A6862', pick: () => this.setMode(i) })),
+      segL: (4 + s.seg * segW).toFixed(1), segR: (4 + (2 - s.seg) * segW).toFixed(1), segDL: segRight ? 80 : 0, segDR: segRight ? 0 : 80,
+      tokens,
+      title: this.title(mode, unk), prevTitle: s.prevTitle,
+      titleIn: s.gen % 2 ? 'rollInB' : 'rollInA', titleOut: s.gen === 0 ? 'none' : (s.gen % 2 ? 'rollOutB' : 'rollOutA'),
+      rows, rowsH: rows.length * 96,
+      resLabel: VARS[unk][2], resVal, resUnit: s.units[unk], resUnitLabel: 'Answer unit, ' + s.units[unk],
+      resAnim: s.resGen % 2 ? 'tickB' : 'tickA',
+      openResUnit: () => this.setState({ pop: s.pop === 'unit:res' ? null : 'unit:res', focus: null }),
+      resUnitOpen: s.pop === 'unit:res',
+      resUnits: UNITS[unk].map(r => ({ label: r[0], on: r[0] === s.units[unk], bg: r[0] === s.units[unk] ? '#EEF6F0' : '#FFFFFF', pick: () => this.setState({ units: Object.assign({}, s.units, { [unk]: r[0] }), pop: null, resGen: s.resGen + 1 }) })),
+      calcRows: s.showCalc ? '1fr' : '0fr', calcLine,
+      openSettings: () => this.setState({ pop: s.pop === 'settings' ? null : 'settings', focus: null }), settingsOpen: s.pop === 'settings',
+      dp: s.dp, dpDown: () => this.setState({ dp: Math.max(0, s.dp - 1), resGen: s.resGen + 1 }), dpUp: () => this.setState({ dp: Math.min(8, s.dp + 1), resGen: s.resGen + 1 }),
+      showCalc: s.showCalc, toggleCalc: () => this.setState({ showCalc: !s.showCalc }), swBg: s.showCalc ? '#3E9B5C' : '#AEB8B4', swX: s.showCalc ? 18 : 0,
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === s.nav ? 'page' : 'false', color: i === s.nav ? '#16201C' : '#5A6862', pick: () => { if (i !== s.nav) this.setState({ nav: i, navPrev: s.nav }); } })),
+      navL: (6 + s.nav * navW).toFixed(1), navR: (6 + (4 - s.nav) * navW).toFixed(1), navDL: navRight ? 80 : 0, navDR: navRight ? 0 : 80,
+      scrim: !!s.pop, sheetScrim: !!s.sheet, closeAll: () => this.setState({ pop: null, sheet: null }),
+      keypad: !!s.focus, focusLabel: s.focus ? VARS[s.focus][0] + ' (' + s.units[s.focus] + ')' : '', closeKeypad: () => this.setState({ focus: null }),
+      kExp: () => this.key('exp'),
+      keys: ['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(l => ({ label: l, aria: l === '⌫' ? 'Delete' : l === '.' ? 'Decimal point' : l, press: () => this.key(l) })),
+      libOpen: s.sheet === 'library', openLib: () => this.setState({ sheet: 'library', pop: null, focus: null, query: '', listGen: s.listGen + 1 }),
+      libQuery: s.query, onQuery: e => this.setState({ query: e.target.value, listGen: s.listGen + 1 }),
+      cats: CATS.map(c => { const on = !query && c[0] === s.cat; return { name: c[1], isRecent: c[0] === 'recent', showName: c[0] !== 'recent', on, bg: on ? '#F5E6CC' : '#FFFFFF', border: on ? '#965A0B' : '#D2D9D6', color: on ? '#6E4208' : '#3D4944', pick: () => this.setState({ cat: c[0], query: '', listGen: s.listGen + 1 }) }; }),
+      lib: list.map((it, i) => ({ name: it[0], formula: it[1] ? fmtFormula(it[1]) : 'Custom preset', mw: it[2] >= 1000 ? Math.round(it[2]).toLocaleString('en-US') : it[2].toFixed(it[2] < 10 ? 3 : 2), hue: HUE[it[3]] || '#965A0B', delay: Math.min(i, 8) * 28, pick: () => this.pickLib(it) })),
+      listAnim, showPresetBtn: !query && s.cat === 'presets', curMW: isFinite(curMWg) ? clean(curMWg) : '—',
+      savePreset: () => { if (!(curMWg > 0)) return; const name = 'My preset ' + (s.presets.length + 1); this.setState({ presets: s.presets.concat([[name, '', curMWg, 'presets']]), listGen: s.listGen + 1 }); this.say('Saved ' + name); },
+      libEmpty: list.length === 0, libEmptyText: query ? 'Nothing matches “' + s.query + '”. Type the molar mass in the field instead, then save it as a preset.' : s.cat === 'presets' ? 'No presets yet. Save the molar mass you use most, e.g. your own construct.' : 'Nothing here yet.',
+      guideOpen: s.sheet === 'guide',
+      faq: FAQ.map((q, i) => ({ q: q[0], a: q[1], open: i === s.faqOpen, rot: i === s.faqOpen ? 180 : 0, rows: i === s.faqOpen ? '1fr' : '0fr', toggle: () => this.setState({ faqOpen: i === s.faqOpen ? -1 : i }) })),
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

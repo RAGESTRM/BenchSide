@@ -1,0 +1,305 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-17T18:32:17Z"
+ },
+ "title": "BenchSide UI redesign",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity — live (tap anything)",
+   "is_interactive": true
+  },
+  "MolLibrary.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity › molar mass library",
+   "is_interactive": true
+  },
+  "MolUnits.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity › unit picker",
+   "is_interactive": true
+  },
+  "MolAnswer.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity › answer settings",
+   "is_interactive": true
+  },
+  "MolMenu.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity › ⋮ more options",
+   "is_interactive": true
+  },
+  "MolGuide.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity › tool guide",
+   "is_interactive": true
+  },
+  "NextKeypad.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Molarity › number keypad, live answer",
+   "is_interactive": true
+  },
+  "Switcher.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Tool switcher — tap the tool name",
+   "is_interactive": true
+  },
+  "Nav.dc.html": {
+   "x": 0,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Tools → tool: push, back, title roll",
+   "is_interactive": true
+  },
+  "FlowBuffer.dc.html": {
+   "x": 470,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Buffers — saved recipes (tap one, or + New recipe)",
+   "is_interactive": true
+  },
+  "FlowBufferSheet.dc.html": {
+   "x": 940,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Buffers — “Which preset?” sheet",
+   "is_interactive": true
+  },
+  "FlowBufferPage.dc.html": {
+   "x": 1410,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Buffers — recipe page, bottle fills, swirl to mix",
+   "is_interactive": true
+  },
+  "FlowMix.dc.html": {
+   "x": 1880,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Master mix — saved mixes (tap one, or + New mix)",
+   "is_interactive": true
+  },
+  "FlowMixSheet.dc.html": {
+   "x": 2350,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Master mix — “Which preset?” sheet",
+   "is_interactive": true
+  },
+  "FlowMixPage.dc.html": {
+   "x": 2820,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Master mix — mix page, tube fills as you tick",
+   "is_interactive": true
+  },
+  "Serial.dc.html": {
+   "x": 3290,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Serial dilution — tube rack + keypad",
+   "is_interactive": true
+  },
+  "Run.dc.html": {
+   "x": 0,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Protocol run → finish",
+   "is_interactive": true
+  },
+  "NextSamples.dc.html": {
+   "x": 470,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Run — one timer per sample",
+   "is_interactive": true
+  },
+  "FlowProtoTools.dc.html": {
+   "x": 940,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Protocol step — linked tools open in place",
+   "is_interactive": true
+  },
+  "Editor.dc.html": {
+   "x": 1410,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Protocol editor — add blocks",
+   "is_interactive": true
+  },
+  "NextUndo.dc.html": {
+   "x": 1880,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Editor — undo a removed block",
+   "is_interactive": true
+  },
+  "Timers.dc.html": {
+   "x": 0,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Timers — tubes that drain",
+   "is_interactive": true
+  },
+  "NextColour.dc.html": {
+   "x": 470,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Timers — pick a colour per timer",
+   "is_interactive": true
+  },
+  "FlowPlate.dc.html": {
+   "x": 940,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Plate map — glove-sized wells, scroll sideways",
+   "is_interactive": true
+  },
+  "Culture.dc.html": {
+   "x": 1410,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Cell culture — flask + growth curve",
+   "is_interactive": true
+  },
+  "Hemo.dc.html": {
+   "x": 1880,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Hemocytometer — tap to count",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "MolLibrary.dc.html",
+  "MolUnits.dc.html",
+  "MolAnswer.dc.html",
+  "MolMenu.dc.html",
+  "MolGuide.dc.html",
+  "NextKeypad.dc.html",
+  "Switcher.dc.html",
+  "Nav.dc.html",
+  "FlowBuffer.dc.html",
+  "FlowBufferSheet.dc.html",
+  "FlowBufferPage.dc.html",
+  "FlowMix.dc.html",
+  "FlowMixSheet.dc.html",
+  "FlowMixPage.dc.html",
+  "Serial.dc.html",
+  "Run.dc.html",
+  "NextSamples.dc.html",
+  "FlowProtoTools.dc.html",
+  "Editor.dc.html",
+  "NextUndo.dc.html",
+  "Timers.dc.html",
+  "NextColour.dc.html",
+  "FlowPlate.dc.html",
+  "Culture.dc.html",
+  "Hemo.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "BenchSide 2.8.1 mockup — every screen in one style (Figtree, glove sizes, Lab Laps flow)",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "title2": {
+   "x": 0,
+   "y": 1000,
+   "text": "Tools, buffers, master mix, dilution",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "title3": {
+   "x": 0,
+   "y": 2300,
+   "text": "Protocols",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "title4": {
+   "x": 0,
+   "y": 3600,
+   "text": "Timers, plates and cell work",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "flowrules": {
+   "x": 3760,
+   "y": 0,
+   "w": 480,
+   "size": "s",
+   "fill": "orange",
+   "text": "Layout rules, measured from the Lab Laps screenshots\n\nFont: Figtree only. Section titles 22 px bold · values 20 px · body 17 px · grey labels 14 px above each field. No monospace, no spaced capitals.\n\nSizes (glove-first): header buttons 48 px · primary buttons and fields 52–58 px · chips 52 px · plate wells 52 px with the label inside, 6 columns on screen, scroll for the rest · nav pill 58 px with a dark outline.\n\nHeader on every screen: back ‹ · icon + title (tap the title to switch tools) · ⋮ (Ask BenchSide lives here).\n\nFlow per tool: saved items (2-up cards with a picture) → + New opens “Which preset?” sheet → item page: picture → tinted setup card → divider → items → dashed + Add → divider → green results.\n\nPress effect: squash to 95% in 80 ms, spring back in 220 ms, slight darken. Sheets rise with a small overshoot; pages push in from the right.\n\nHaptics: light tick on taps, firmer on tick/paint/create, none while scrolling (BenchHaptics plugin in the app; navigator.vibrate on this canvas, Android only).\n\nKept ours: amber colours, our own bottle/tube drawings. Not copied: their purple, mascot or images."
+  },
+  "spec": {
+   "x": 3760,
+   "y": 900,
+   "w": 460,
+   "size": "s",
+   "fill": "orange",
+   "text": "Motion, measured from the Lab Laps recordings\n\n• Selection pill stretches: leading edge first, trailing edge ~80 ms later (tabs, nav)\n• Formula letters glide to new spots; the letter you tap swaps with the one left of “=”\n• Field rows fade up in a stagger; card height eases\n• Titles roll: old slides up and out, new rises in\n• Sheets and keypad rise with a small overshoot\n• Popovers grow out of the button you tapped, over a light scrim\n• Liquids: slow wave + slosh, a splash on every pour\n\nWhere Lab Laps is instant (chip filters, Q&A, ticks) BenchSide animates. Everything stops with Reduce Motion on."
+  },
+  "gripes": {
+   "x": 3760,
+   "y": 1300,
+   "w": 420,
+   "size": "s",
+   "fill": "yellow",
+   "text": "Gripes with 2.8.0 (Dec 18), all fixed on this canvas\n\n1. Visual chaos, no flow\n2. Three fonts → Figtree only\n3. Elements too small for gloves\n4. Follow the Lab Laps layout, sizes, press effects and haptics\n5. No calculator chip row on top\n6. Tools linked inside protocols\n7. The build must match these boards exactly: each screen will be checked side by side against its board before it ships."
+  }
+ },
+ "designSystems": []
+}

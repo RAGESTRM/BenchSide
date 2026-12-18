@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tools and tool navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+@keyframes rollInA{from{opacity:0;transform:translateY(90%)}}
+@keyframes rollInB{from{opacity:0;transform:translateY(90%)}}
+@keyframes rollOutA{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90%)}}
+@keyframes rollOutB{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90%)}}
+@keyframes riseA{from{opacity:0;transform:translateY(14px)}}
+@keyframes riseB{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden">
+
+  <header style="position:absolute;left:0;right:0;top:0;height:78px;z-index:20;background:{{hdrBg}};border-bottom:2px solid {{hdrLine}};border-radius:0 0 24px 24px;transition:background-color 260ms ease,border-color 260ms ease;display:flex;align-items:center;gap:8px;padding:0 16px;box-sizing:border-box">
+    <button class="press" aria-label="{{leftLabel}}" onClick="{{leftAct}}" style="position:relative;width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;color:#16201C;padding:0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:12px;top:12px;opacity:{{searchOp}};transform:rotate({{searchRot}}deg) scale({{searchSc}});transition:opacity 200ms,transform 300ms cubic-bezier(.3,1.3,.5,1)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:12px;top:12px;opacity:{{backOp}};transform:translateX({{backX}}px);transition:opacity 200ms,transform 300ms cubic-bezier(.3,1.3,.5,1)"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div style="position:relative;flex:1;height:30px;overflow:hidden">
+      <span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Figtree',sans-serif;font-weight:700;font-size:21px;opacity:0;animation:{{tOut}} 240ms cubic-bezier(.3,.7,.4,1)">{{prevTitle}}</span>
+      <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Figtree',sans-serif;font-weight:700;font-size:20px;animation:{{tIn}} 340ms cubic-bezier(.2,1.25,.4,1) backwards"><span style="width:12px;height:12px;border-radius:4px;background:{{titleDot}};display:{{dotShow}}"></span>{{title}}</span>
+    </div>
+    <button class="press" aria-label="More options" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <div style="position:absolute;left:0;right:0;top:0;bottom:0;transform:translateX({{toolsX}}%);transition:transform 380ms cubic-bezier(.2,.9,.25,1)">
+    <div class="noscroll" style="position:absolute;inset:0;overflow:auto;padding:94px 16px 110px;box-sizing:border-box">
+      <sc-for list="{{sections}}" as="sec" hint-placeholder-count="2">
+        <div style="margin-bottom:16px">
+          <div style="font-size:14px;font-weight:600;color:#5A6862;letter-spacing:0;margin:0 4px 8px">{{sec.name}}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <sc-for list="{{sec.tools}}" as="t" hint-placeholder-count="4">
+              <button class="press" onClick="{{t.open}}" style="position:relative;height:86px;border-radius:18px;border:2px solid {{t.hue}};background:{{t.tint}};padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;text-align:left;color:#16201C">
+                <span style="width:30px;height:30px;border-radius:10px;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"/></svg></span>
+                <span style="font-weight:600;font-size:17px">{{t.name}}</span>
+                <sc-if value="{{t.badge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:3px 8px;border-radius:8px;background:#FFFFFF;color:{{t.ink}}">{{t.badge}}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:#16201C;opacity:{{dim}};transition:opacity 380ms ease;pointer-events:none"></div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;top:0;bottom:0;background:#F2F4F3;transform:translateX({{toolX}}%);transition:transform 380ms cubic-bezier(.2,.9,.25,1);box-shadow:-12px 0 30px rgba(22,32,28,{{toolShadow}})">
+    <div class="noscroll" style="position:absolute;inset:0;overflow:auto;padding:94px 16px 110px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+      <div style="border-radius:20px;background:{{tool.tint}};border:2px solid {{tool.hue}};padding:16px;display:flex;gap:14px;align-items:center;animation:{{rise}} 420ms cubic-bezier(.2,1,.3,1) 120ms backwards">
+        <span style="flex:0 0 52px;height:52px;border-radius:16px;background:#FFFFFF;display:grid;place-items:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{tool.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tool.icon}}"/></svg></span>
+        <span style="line-height:1.4;font-size:16px;color:#2F3A35">{{tool.blurb}}</span>
+      </div>
+      <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:4px 12px 12px;animation:{{rise}} 420ms cubic-bezier(.2,1,.3,1) 180ms backwards">
+        <sc-for list="{{tool.rows}}" as="r" hint-placeholder-count="3">
+          <div style="height:62px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #EEF1F0;animation:{{rise}} 420ms cubic-bezier(.2,1,.3,1) {{r.delay}}ms backwards">
+            <span style="flex:1;font-weight:600;font-size:17px">{{r.label}}</span>
+            <span style="height:52px;min-width:150px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px solid #C4CDC9;border-radius:14px;padding:0 12px;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:17px">{{r.value}}<span style="font-family:'Figtree',sans-serif;font-size:15px;color:#6E4208">{{r.unit}}</span></span>
+          </div>
+        </sc-for>
+        <div style="margin-top:12px;border-radius:16px;background:#E3F1E7;border:1.5px solid #9CCBA9;padding:12px 14px;animation:{{rise}} 420ms cubic-bezier(.2,1,.3,1) 360ms backwards">
+          <div style="font-size:14px;font-weight:600;color:#25603B;letter-spacing:0">{{tool.resLabel}}</div>
+          <div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:30px">{{tool.res}}</div>
+        </div>
+      </section>
+      <p style="margin:4px 4px 0;font-size:15px;color:#5A6862;line-height:1.5;animation:{{rise}} 420ms cubic-bezier(.2,1,.3,1) 420ms backwards">Tap the back arrow, or Tools in the bar below, to slide back. The tab next to Tools always holds the last tool you opened.</p>
+    </div>
+  </div>
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;z-index:30;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px">
+    <span aria-hidden="true" style="position:absolute;top:8px;bottom:8px;left:{{navL}}px;right:{{navR}}px;background:{{pillBg}};border:2px solid #16201C;border-radius:16px;transition:left 300ms cubic-bezier(.3,1.3,.5,1) {{navDL}}ms,right 300ms cubic-bezier(.3,1.3,.5,1) {{navDR}}ms,background-color 260ms,border-color 260ms"></span>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12.5px;font-weight:600;color:{{n.color}};padding:0;overflow:hidden">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>
+        <span style="display:block;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:{{n.anim}} 320ms cubic-bezier(.2,1.25,.4,1) backwards">{{n.label}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const I = {
+  molarity: 'M12 3v3M5 21h14M12 6l-7 3M12 6l7 3M5 9l-2.5 6a3 3 0 0 0 5 0zM19 9l-2.5 6a3 3 0 0 0 5 0z',
+  dilution: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9',
+  serial: 'M5 4v13a2 2 0 0 0 4 0V4M15 4v13a2 2 0 0 0 4 0V4M4 4h6M14 4h6M5 12h4M15 14h4',
+  mix: 'M8 3h8M9 3v4l-4 6v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6l-4-6V3M5 14h14',
+  medium: 'M9 3h6v4l3 3v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l3-3zM6 13h12',
+  units: 'M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8',
+  timer: 'M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
+  ladder: 'M6 3v18M18 3v18M6 7h12M6 11h12M6 15h12M6 19h12'
+};
+const TOOLS = [
+  { id:'molarity', name:'Molarity', sec:'Calculators', hue:'#3E9B5C', tint:'#E5F1E9', ink:'#2C7547', hdr:'#D9E8DE', blurb:'Mass to weigh, molarity or volume from the other values.', rows:[['Molarity','150','mM'],['Molar mass','58.44','g/mol'],['Volume','500','mL']], resLabel:'Weigh out', res:'4.383 g' },
+  { id:'dilution', name:'Dilution', sec:'Calculators', hue:'#2F7FB0', tint:'#E2EEF6', ink:'#1F5F86', hdr:'#D6E6F1', blurb:'C₁V₁ = C₂V₂ for one-step dilutions.', rows:[['Stock','1','M'],['Target','50','mM'],['Final volume','200','mL']], resLabel:'Take from stock', res:'10 mL' },
+  { id:'serial', name:'Serial dilution', sec:'Calculators', hue:'#8C5BB5', tint:'#EFE8F6', ink:'#5E3A80', hdr:'#E4DFEA', blurb:'A rack of fixed-fold steps with transfer volumes.', rows:[['Start','1×10⁶','cells/mL'],['Each step','1 in 10',''],['Tubes','6','']], resLabel:'Each tube', res:'900 + 100 µL' },
+  { id:'mix', name:'Master mix', sec:'Planning', hue:'#C1532C', tint:'#F6E5DE', ink:'#8E3A1C', hdr:'#EBDDD7', blurb:'Scale a reaction with overage and tick reagents off.', rows:[['Reactions','10',''],['Overage','10','%'],['Per reaction','20','µL']], resLabel:'Master mix', res:'208 µL' },
+  { id:'medium', name:'Medium builder', sec:'Planning', hue:'#C99A1E', tint:'#F6EED8', ink:'#6E520C', hdr:'#ECE7D5', blurb:'Supplements and the solvent to fill up to volume.', rows:[['Final volume','500','mL'],['FBS','10','%'],['Pen-Strep','1','X']], resLabel:'DMEM to add', res:'440 mL' },
+  { id:'units', name:'Unit converter', sec:'Planning', hue:'#3A9C9A', tint:'#E0F1F0', ink:'#236E6C', hdr:'#D7EAE9', blurb:'Mass, volume, concentration and more.', rows:[['Value','250',''],['From','mg',''],['To','g','']], resLabel:'Converted', res:'0.25 g' },
+  { id:'timer', name:'Timer', sec:'Bench', hue:'#6B7280', tint:'#ECEDEF', ink:'#4B5160', hdr:'#E3E5E8', blurb:'Several timers at once, with alarms that keep going.', rows:[['Incubation','30','min'],['Spin','5','min'],['Wash','10','min']], resLabel:'Next alarm', res:'04:59' },
+  { id:'ladder', name:'Ladders & gels', sec:'Bench', hue:'#C24A84', tint:'#F6E3EC', ink:'#8A2F5B', hdr:'#EEDCE5', blurb:'Band sizes for common DNA and protein ladders.', rows:[['Ladder','1 kb',''],['Gel','1','%'],['Bands','13','']], resLabel:'Range', res:'0.25–10 kb' }
+];
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['quick',''],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+
+class Component extends DCLogic {
+  constructor(p) { super(p); if (window.BSApp) { TOOLS.length = 0; BSApp.tools().forEach(t => TOOLS.push(t)); Object.assign(I, BSApp.toolIcons()); } this.state = { open: false, tool: 'molarity', gen: 0, prevTitle: '', nav: 2, navPrev: 2, quickGen: 0 }; }
+  go(open, id) {
+    const s = this.state, t = TOOLS.find(x => x.id === (id || s.tool));
+    const curTitle = s.open ? TOOLS.find(x => x.id === s.tool).name : 'Tools';
+    const nextTitle = open ? t.name : 'Tools';
+    if (open === s.open && (!open || t.id === s.tool)) return;
+    this.setState({ open, tool: t.id, gen: curTitle === nextTitle ? s.gen : s.gen + 1, prevTitle: curTitle, nav: open ? 3 : 2, navPrev: s.nav, quickGen: t.id !== s.tool ? s.quickGen + 1 : s.quickGen });
+  }
+  renderVals() {
+    const s = this.state, t = TOOLS.find(x => x.id === s.tool), navW = 354 / 5, right = s.nav > s.navPrev;
+    const secs = window.BSApp ? BSApp.toolSections() : ['Calculators','Planning','Bench'];
+    return {
+      hdrBg: s.open ? t.hdr : '#FFFFFF', hdrLine: s.open ? t.hue : '#D2D9D6',
+      leftLabel: s.open ? 'Back to Tools' : 'Search tools', leftAct: () => { if (s.open) this.go(false); else if (window.BSApp) BSApp.go('search'); },
+      searchOp: s.open ? 0 : 1, searchRot: s.open ? -90 : 0, searchSc: s.open ? 0.5 : 1, backOp: s.open ? 1 : 0, backX: s.open ? 0 : 8,
+      title: s.open ? t.name : 'Tools', prevTitle: s.prevTitle, titleDot: t.hue, dotShow: s.open ? 'inline-block' : 'none',
+      tIn: s.gen % 2 ? 'rollInB' : 'rollInA', tOut: s.gen === 0 ? 'none' : (s.gen % 2 ? 'rollOutB' : 'rollOutA'),
+      toolsX: s.open ? -28 : 0, dim: s.open ? 0.18 : 0, toolX: s.open ? 0 : 104, toolShadow: s.open ? 0.12 : 0,
+      sections: secs.map(name => ({ name, tools: TOOLS.filter(x => x.sec === name).map(x => ({ name: x.name, hue: x.hue, tint: x.tint, ink: x.ink, icon: I[x.id], badge: x.id === 'medium' ? 'New' : '', open: () => { if (window.BSApp && x.href) BSApp.go(x.href); else this.go(true, x.id); } })) })),
+      tool: { name: t.name, hue: t.hue, tint: t.tint, ink: t.ink, icon: I[t.id], blurb: t.blurb, resLabel: t.resLabel, res: t.res, rows: t.rows.map((r, i) => ({ label: r[0], value: r[1], unit: r[2], delay: 220 + i * 50 })) },
+      rise: s.gen % 2 ? 'riseB' : 'riseA',
+      pillBg: s.nav === 3 ? t.tint : '#F5E6CC', pillLine: s.nav === 3 ? t.hue : '#965A0B',
+      navL: (6 + s.nav * navW).toFixed(1), navR: (6 + (4 - s.nav) * navW).toFixed(1), navDL: right ? 80 : 0, navDR: right ? 0 : 80,
+      nav: NAV.map((n, i) => ({
+        label: n[0] === 'quick' ? t.name : n[0], icon: n[0] === 'quick' ? I[t.id] : n[1], cur: i === s.nav ? 'page' : 'false',
+        color: i === s.nav ? '#16201C' : '#5A6862', anim: n[0] === 'quick' ? (s.quickGen % 2 ? 'rollInB' : 'rollInA') : 'none',
+        pick: () => { if (i === 2) this.go(false); else if (i === 3) this.go(true, s.tool); else this.setState({ nav: i, navPrev: s.nav }); }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
