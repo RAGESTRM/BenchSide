@@ -234,3 +234,17 @@ Each item is tagged with the release it belongs in. Skipped on purpose: Pro payw
 
 - **Account sheet:** display name, sign out everywhere, delete account. Deleting an account needs a Supabase Edge Function.
 - **Runs:** named samples and staggered timer starts.
+
+## 2.8.0 (from the Dec 18 mockup review): shipped
+
+Shipped everything below except: the custom number keypad (the phone keyboard stays for now), the ⇄ tool switcher as a popover (still a bottom sheet), per-sample timers and undo in the editor and the timer colour picker. Those move to 2.8.x.
+
+- **App icon:** logo only, no "BenchSide" wordmark in the launcher icon or adaptive icon. Regenerate with `scripts/make_icons.py`.
+- **Build from the approved mockup** (Design canvas "BenchSide UI redesign"):
+  - Molarity: tap-a-letter solve, formula token morph, stretchy tabs, unit picker per field, molar-mass library sheet (search, categories, presets), answer settings (decimals, show calculation), ⋮ menu with tool guide, ⇄ tool switcher, custom keypad with live answer.
+  - Navigation: push/back slide with parallax, header tint + title roll, quick tab label roll.
+  - Liquids: master-mix tube (pipette tip, drop, splash, idle slosh), medium bottle (pour stream, splash, swirl to mix, 1 L scale), serial rack.
+  - Protocol run (sample count sheet, step pager, per-sample timers, finish dialog, completion burst), protocol editor (add-block menu, undo).
+  - Timers with draining tubes and colour picker; stopwatch with laps.
+  - Cell culture (flask with confluence, growth curve, split time t = Td·log2(target/now)); hemocytometer (4 corner squares, live/dead, cells/mL, viability).
+- **Motion rules:** see the motion spec (selection pill stretch ~300 ms with 80 ms trailing lag; title roll; sheets/keypad overshoot; popovers grow from anchor; everything off under Reduce Motion).

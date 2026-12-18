@@ -18,8 +18,8 @@ All three run the same app from [`docs/`](docs/). Only the APK can sound timer a
 ## What it does
 
 - **Protocols:** steps with timers, to-dos, tables, groups and links; materials that scale with the sample count; step-by-step run mode; run records exported as PDF or CSV; import from a PDF or photo with AI.
-- **Calculators:** scientific, C₁V₁, serial dilution, molarity, buffers (PBS, TAE, LB), PCR master mix, rpm ↔ × g, A260, unit conversion.
-- **Lab tools:** timers, stopwatch and alarms; colony counter (CFU/mL); hemocytometer (viability, seeding); 6–384-well plate maps; tally counters; saved equations; notes.
+- **Calculators:** scientific, C₁V₁, serial dilution (with a tube rack), molarity (tap a letter to solve; molar-mass library), buffers and media (PBS, TAE, LB, Complete DMEM) with a bottle that fills as you tick, PCR master mix with a filling tube, rpm ↔ × g, A260, unit conversion.
+- **Lab tools:** timers (draining tubes), stopwatch and alarms; colony counter (CFU/mL); hemocytometer (tap squares, viability, seeding); cell culture (confluence, growth curve, when to split); 6–384-well plate maps; tally counters; saved equations; notes.
 - **Data:** paste or import CSV/Excel, get a first chart, then t-tests, ANOVA and standard curves (p-values checked against SciPy).
 - **Library:** amino acids, codon table, DNA/protein ladders with band sizing, periodic table with molar mass from a formula, primer Tm and protein MW/pI (checked against Biopython and ProtParam).
 - **Assistant:** chat with Anthropic, OpenAI, Gemini, Groq, OpenRouter or any OpenAI-compatible API. It uses tools for exact maths and can read and write your protocols and tables.

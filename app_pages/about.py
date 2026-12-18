@@ -17,7 +17,7 @@ BenchSide is a phone-first lab companion for the bench.
 | **Scan protocol** | Claude reads a PDF, photo or pasted text and turns it into steps, materials and timers. |
 | **Calculators** | Scientific calculator, C₁V₁, serial dilutions, molarity, buffers, master mix, rpm ↔ × g, A260 and units. |
 | **Data** | Paste or upload CSV/Excel: editable table, summary stats, automatic first chart, error bars, t-tests, ANOVA and standard curves. |
-| **Tools** | Timers and alarms, colony and cell counters, 6- to 384-well plate maps, tally counters, custom equations and notes. |
+| **Tools** | Timers and alarms, colony and cell counters, cell culture split planner, 6- to 384-well plate maps, tally counters, custom equations and notes. |
 | **Library** | Amino acids, codon table, ladders and gel sizing, periodic table and molar mass, primer and protein tools. |
 | **Ask** | An AI assistant (your own API key) that calculates exactly, reads your protocols and tables, and can create new ones. |
 
