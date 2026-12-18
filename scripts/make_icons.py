@@ -6,11 +6,11 @@ The source is a flat navy tile with a cream flask, a check mark and the word
 "BenchSide". The artwork is lifted off the navy, redrawn in cream and placed on
 the app's amber accent for each target:
 
-* assets/icon-only.png         legacy launcher icon (full-bleed amber, artwork inset)
-* assets/icon-foreground.png   adaptive icon foreground, artwork inside the 66 dp safe zone
+* assets/icon-only.png         legacy launcher icon (full-bleed amber, flask mark only, no wordmark)
+* assets/icon-foreground.png   adaptive icon foreground, flask mark inside the 66 dp safe zone
 * assets/icon-background.png   adaptive icon background (amber)
 * assets/splash.png, splash-dark.png
-* docs/icons/icon-192.png, icon-512.png, icon.svg (PWA + favicon)
+* docs/icons/icon-192.png, icon-512.png (PWA, flask mark only), icon.svg (favicon)
 * docs/icons/mark.png          the flask mark alone on a rounded amber tile (favicon)
 * docs/js/brand.js             the same mark as a 64 px data URI for the in-app header
 
@@ -83,14 +83,15 @@ def main() -> None:
     mark = lift(src, bbox(src, 0, 840))
     assets, icons = ROOT / "assets", ROOT / "docs" / "icons"
 
-    place(full, 1024, 0.68).convert("RGB").save(assets / "icon-only.png")
-    place(full, 1024, 0.50, bg=None).save(assets / "icon-foreground.png")
+    # 2.8: the launcher and PWA icons show the flask mark alone (no wordmark); the splash keeps the full logo.
+    place(mark, 1024, 0.62).convert("RGB").save(assets / "icon-only.png")
+    place(mark, 1024, 0.46, bg=None).save(assets / "icon-foreground.png")
     Image.new("RGB", (1024, 1024), AMBER).save(assets / "icon-background.png")
     splash = place(full, 2732, 0.30).convert("RGB")
     splash.save(assets / "splash.png")
     splash.save(assets / "splash-dark.png")
     for n in (192, 512):
-        place(full, n, 0.62).save(icons / f"icon-{n}.png")
+        place(mark, n, 0.58).save(icons / f"icon-{n}.png")
     place(mark, 128, 0.70, radius=30).save(icons / "mark.png")
     small = io.BytesIO()
     place(mark, 64, 0.70, radius=15).save(small, "PNG", optimize=True)

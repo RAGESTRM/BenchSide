@@ -478,10 +478,192 @@ input[type=file]::file-selector-button{min-height:52px;padding:0 18px;margin-rig
 .runfinish .stat b{font-size:20px}
 .toast .undo{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
 .toast button{min-height:44px;padding:8px 14px}
+
+/* ===== 2.8 motion (see NEXT_BUILD.md, motion spec). Everything below stops under Reduce Motion. ===== */
+#main.pg-push{animation:pgPush 340ms cubic-bezier(.2,.9,.25,1)}
+#main.pg-pop{animation:pgPop 340ms cubic-bezier(.2,.9,.25,1)}
+#main.pg-fade{animation:fadein 220ms ease-out}
+@keyframes pgPush{from{opacity:0;transform:translateX(42px)}}
+@keyframes pgPop{from{opacity:0;transform:translateX(-42px)}}
+.hdrtitle{position:relative}
+.hdrtitle.roll > span:last-child,.hdrtitle.roll > .hic{animation:hdrRoll 320ms cubic-bezier(.2,1.25,.4,1) backwards}
+@keyframes hdrRoll{from{opacity:0;transform:translateY(75%)}}
+header.top.tinted{transition:background-color 260ms ease,border-color 260ms ease}
+.sheet{animation:sheetUp .34s cubic-bezier(.2,1,.3,1)}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:none}}
+/* segmented control with a stretchy pill (BSMotion.seg) */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--surface-2);border-radius:18px;padding:4px}
+.seg.wrap2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg > button,.seg > a{position:relative;z-index:1;min-height:44px;border:0;background:transparent;border-radius:14px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;text-decoration:none;transition:color 200ms}
+.seg > [aria-pressed="true"],.seg > [aria-selected="true"]{color:var(--ink)}
+.seg-pill{position:absolute;z-index:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 2px var(--ink);pointer-events:none}
+nav.tabs .in{position:relative}
+nav.tabs .in > .seg-pill{background:var(--accent-soft);box-shadow:none;border-radius:12px}
+nav.tabs .in[data-seg] a[aria-current="page"] svg{background:transparent}
+nav.tabs a{z-index:1}
+/* popover menus (BSMotion.popMenu) */
+.pm-scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.16);animation:fadein .16s}
+.pm{position:fixed;z-index:71;min-width:200px;max-width:min(92vw,360px);background:var(--surface);color:var(--ink);border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.28);padding:6px;animation:pmIn 170ms cubic-bezier(.2,1.25,.4,1)}
+@keyframes pmIn{from{opacity:0;transform:scale(.86)}}
+.pm > button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:transparent;text-align:left;font-size:15px;font-weight:500}
+.pm > button:hover,.pm > button:focus-visible{background:var(--surface-2)}
+.pm > button[aria-checked="true"]{background:color-mix(in srgb,var(--live) 12%,var(--surface))}
+.pm > button.danger{color:var(--dead)}
+.pm .pm-ic{width:22px;display:grid;place-items:center;color:var(--muted)}
+.pm .pm-ic svg{width:20px;height:20px}
+.pm .pm-tick{color:var(--live);font-weight:700}
+.pm .pm-title{font-size:13px;font-weight:600;color:var(--muted);padding:6px 8px 8px}
+.pm.pm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;width:min(92vw,380px)}
+.pm.pm-grid .pm-title{grid-column:1 / -1}
+.pm.pm-grid > button{flex-direction:column;justify-content:center;gap:6px;min-height:74px;padding:4px;border:1.5px solid var(--line);font-size:12px;font-weight:600;text-align:center;animation:pmTile 260ms cubic-bezier(.2,1.3,.4,1) var(--d,0ms) backwards}
+@keyframes pmTile{from{opacity:0;transform:scale(.7)}}
+.pm.pm-grid .pm-ic{width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--surface));color:var(--c,var(--accent))}
+/* confetti burst */
+.burst{position:absolute;left:50%;top:50%;border-radius:2px;opacity:0;pointer-events:none;animation:burst 1300ms cubic-bezier(.15,.7,.3,1)}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.popin{animation:popin 620ms cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes popin{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.rise{animation:rise 420ms cubic-bezier(.2,1,.3,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.flash{animation:flash 1100ms ease-out}
+@keyframes flash{from{background-color:var(--accent-soft);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}}
+.bump{animation:bump 260ms ease-out}
+@keyframes bump{40%{transform:scale(1.25)}}
+.tickup{animation:tickup 240ms cubic-bezier(.2,1.2,.4,1)}
+@keyframes tickup{from{opacity:.15;transform:translateY(35%)}}
+/* liquids (BSVis) */
+.lq{display:block;overflow:visible}
+.lq-glass{fill:color-mix(in srgb,var(--surface) 94%,var(--g1) 6%)}
+.lq-cap{fill:#F0B9A3}.lq-rim{fill:#F7D4C6}.lq-bcap{fill:var(--g1);transition:fill 300ms}
+.lq-layer{transition:y 700ms cubic-bezier(.3,1.25,.5,1),height 700ms cubic-bezier(.3,1.25,.5,1),fill 900ms ease,opacity 300ms}
+.lq-surf{transition:transform 700ms cubic-bezier(.3,1.25,.5,1)}
+.lq-wave{animation:lqWave 2.6s linear infinite}
+@keyframes lqWave{to{transform:translateX(var(--wp,-40px))}}
+.lq-idle{transform-box:view-box;animation:lqIdle 3.4s ease-in-out infinite alternate}
+@keyframes lqIdle{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+.lq-splash{transform-box:view-box}
+.lq-splashing{animation:lqSplash 1300ms ease-out}
+@keyframes lqSplash{0%,38%{transform:rotate(0)}50%{transform:rotate(5deg)}62%{transform:rotate(-3.5deg)}75%{transform:rotate(2deg)}88%{transform:rotate(-.8deg)}100%{transform:rotate(0)}}
+.lq-swirling{animation:lqSwirl 1700ms ease-in-out}
+@keyframes lqSwirl{12%{transform:rotate(8deg)}26%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}54%{transform:rotate(-6deg)}68%{transform:rotate(4deg)}82%{transform:rotate(-2deg)}}
+.lq-pouring .lq-tip{animation:lqTip 1300ms cubic-bezier(.3,.8,.3,1) both}
+.lq-pouring .lq-drop{animation:lqDrop 1300ms ease-in both}
+@keyframes lqTip{0%{transform:translateY(-150px)}28%,72%{transform:translateY(0)}100%{transform:translateY(-150px)}}
+@keyframes lqDrop{0%,30%{opacity:0;transform:none}34%{opacity:1;transform:none}50%{opacity:1;transform:translateY(var(--fall))}53%,100%{opacity:0;transform:translateY(var(--fall))}}
+.lq-stream{transform-box:fill-box;transform-origin:top}
+.lq-streaming{animation:lqStream 950ms ease-out}
+@keyframes lqStream{0%{transform:scaleY(0);opacity:1}35%,80%{transform:scaleY(1);opacity:1}100%{opacity:0}}
+.rk-drop{animation:rkHop 2.4s cubic-bezier(.4,0,.3,1) infinite;opacity:0}
+@keyframes rkHop{0%{transform:translate(0,0);opacity:0}10%{opacity:1}50%{transform:translate(calc(var(--hop) / 2),-24px)}90%{transform:translate(var(--hop),0);opacity:1}100%{transform:translate(var(--hop),0);opacity:0}}
+.lq-wave.rk{--wp:-12px;animation-duration:2.2s}.lq-wave.tt{--wp:-16px;animation-duration:1.6s}
+.tt-liq{transition:y 400ms linear,height 400ms linear}.tt-surf{transition:transform 400ms linear}
+.fl-cell{fill:#B23A6E;fill-opacity:.55;stroke:#7E2450;stroke-opacity:.5;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:cellIn 420ms cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes cellIn{from{transform:scale(0);opacity:0}}
+.fl-sheen{animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{from{transform:translateX(-120px)}to{transform:translateX(260px)}}
+.fl-slosh{transform-box:view-box;transform-origin:130px 80px;animation:flSlosh 3.8s ease-in-out infinite alternate}
+@keyframes flSlosh{from{transform:skewX(-2deg)}to{transform:skewX(2deg)}}
+/* checklists that tick with a pop */
+.ticklist{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
+.ticklist .tlh{display:flex;justify-content:space-between;padding:10px 14px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+.ticklist button{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px;border:0;border-bottom:1px solid var(--line);background:var(--surface);text-align:left;width:100%}
+.ticklist button:last-child{border-bottom:0}
+.ticklist button[aria-pressed="true"]{background:color-mix(in srgb,var(--live) 6%,var(--surface))}
+.ticklist button[aria-pressed="true"] .tln{text-decoration:line-through;color:var(--muted)}
+.tbx{flex:0 0 28px;height:28px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;transform:scale(.92);transition:background-color 200ms,border-color 200ms,transform 220ms cubic-bezier(.3,1.6,.5,1)}
+.tbx svg{width:16px;height:16px;opacity:0;transition:opacity 150ms}
+[aria-pressed="true"] > .tbx{background:var(--live);border-color:var(--live);transform:scale(1)}
+[aria-pressed="true"] > .tbx svg{opacity:1}
+.tdot{flex:0 0 12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.2)}
+.tln{flex:1;min-width:0;font-weight:600;font-size:15px}
+.tlv{font-family:var(--f-mono);font-weight:600;font-size:15px;white-space:nowrap}
+.viz{display:flex;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--ink);border-radius:22px;padding:12px 14px}
+.viz .vizside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.viz .vbig{font-family:var(--f-mono);font-weight:600;font-size:28px;line-height:1}
+.nextcard{background:var(--warn-soft);border:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:10px 12px;font-weight:600;line-height:1.3}
+.nextcard .eyebrow{color:var(--accent)}
+
+/* Molarity 2.8 */
+.mform{position:relative;height:56px}
+.tok{position:absolute;top:4px;height:48px;display:grid;place-items:center;font-family:var(--f-display);transition:left 460ms cubic-bezier(.34,1.36,.5,1),opacity 200ms,transform 260ms,background-color 220ms,border-color 220ms,color 220ms}
+.tok.var{border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:26px;padding:0}
+.tok.op{font-weight:600;font-size:24px;color:var(--muted)}
+.tok.unk{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);z-index:2}
+.tok.off{opacity:0;transform:scale(.5);pointer-events:none}
+.mcard{background:var(--surface);border:2px solid var(--ink);border-radius:22px;overflow:visible}
+.mtitle{height:44px;display:grid;place-items:center;border-bottom:1px solid var(--line);font-weight:600;overflow:hidden}
+.mtitle .roll1{animation:hdrRoll 340ms cubic-bezier(.2,1.25,.4,1) backwards}
+.mrows{padding:0 12px;transition:height 340ms cubic-bezier(.3,1.2,.5,1)}
+.mrow{height:64px;display:flex;align-items:center;gap:8px}
+.mlab{flex:0 0 82px;line-height:1.2;display:flex;flex-direction:column}
+.mlab b{font-size:14px;white-space:nowrap}.mlab span{font-size:12px;color:var(--muted)}
+.mrow .mcap{flex:1;min-width:0;margin:0}
+.mrow .mcap input{min-height:48px}
+.uchip{flex:0 0 auto;min-width:58px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--accent-soft) 60%,var(--surface));color:var(--accent);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 8px}
+.uchip span{font-size:10px}
+.libbtn{border:2px solid var(--accent)!important;background:var(--accent-soft)!important;color:var(--accent)}
+.libbtn svg{width:22px;height:22px}
+.ans{margin:4px 12px 12px;background:color-mix(in srgb,var(--live) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--live) 45%,transparent);border-radius:16px;padding:8px 6px 12px 14px}
+.ans .eyebrow{color:var(--live)}
+.ans .abig{font-family:var(--f-mono);font-weight:600;font-size:34px;line-height:1.15;display:inline-block}
+.uchip.ans{min-height:36px;margin:0;border-color:color-mix(in srgb,var(--live) 45%,transparent);background:var(--surface);color:var(--live)}
+.ghosticon{border:0!important;background:transparent!important;color:var(--live)}
+.ghosticon svg{width:20px;height:20px}
+.calcwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows 320ms cubic-bezier(.3,1,.4,1)}
+.calcwrap.open{grid-template-rows:1fr}
+.calcwrap > div{overflow:hidden}
+.calcline{padding-top:6px;font-family:var(--f-mono);font-size:12.5px;line-height:1.45;color:var(--live)}
+.mwitem{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);text-align:left}
+.mwitem .grow{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.pm-panel{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.swrow{display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:transparent;padding:0;text-align:left;font-size:15px}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:0 0 auto;transition:background-color 200ms}
+.sw > span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform 240ms cubic-bezier(.3,1.4,.5,1)}
+[aria-checked="true"] > .sw{background:var(--live)}
+[aria-checked="true"] > .sw > span{transform:translateX(18px)}
+
+.progress{height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.progress > div{height:8px;border-radius:8px;background:var(--g2);width:0;transition:width 600ms ease}
+
+.tcard .trow{display:flex;gap:12px;align-items:center}
+.tcard .tmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tcard .ttwrap{flex:0 0 40px}
+.tcard.done{animation:tring 900ms ease-in-out 2}
+@keyframes tring{15%{transform:rotate(-1.5deg)}30%{transform:rotate(1.5deg)}45%{transform:rotate(-1deg)}60%{transform:rotate(.6deg)}}
+
+.celebrate{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 8px 6px}
+.cel-badge{position:relative;width:112px;height:112px;margin-bottom:6px}
+.cel-tick{position:absolute;inset:6px;border-radius:50%;background:var(--live);border:3px solid var(--ink);display:grid;place-items:center}
+.cel-tick svg{width:52px;height:52px}
+.cel-ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--accent);opacity:0;animation:celRing 900ms ease-out 200ms}
+@keyframes celRing{from{transform:scale(.6);opacity:.9}to{transform:scale(1.9);opacity:0}}
+
+.cdot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.cdot.live{background:var(--surface)}.cdot.dead{background:#2F5FA8;border-color:#1D3F75}
+.hemo{display:grid;border:2px solid var(--ink);border-radius:10px;overflow:hidden;gap:0}
+.hsq{position:relative;aspect-ratio:1/1;max-height:180px;border:0;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:color-mix(in srgb,var(--g7) 6%,var(--surface));padding:0;overflow:hidden}
+.hsq[aria-pressed="true"]{background:color-mix(in srgb,var(--g7) 16%,var(--surface))}
+.hsq svg{position:absolute;inset:0;width:100%;height:100%}
+.hgrid{stroke:color-mix(in srgb,var(--g7) 45%,transparent);stroke-width:.8;fill:none}
+.hc.live{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}.hc.dead{fill:#2F5FA8;stroke:#1D3F75;stroke-width:1.3}
+.hc.new{transform-box:fill-box;transform-origin:center;animation:hcIn 360ms cubic-bezier(.2,1.4,.4,1)}
+@keyframes hcIn{0%{transform:scale(0)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
+.hcount{position:absolute;left:6px;top:6px;min-width:34px;height:28px;padding:0 7px;border-radius:9px;background:var(--ink);color:var(--bg);font-family:var(--f-mono);font-weight:600;font-size:15px;display:grid;place-items:center;grid-auto-flow:column}
+.hcount small{opacity:.7;font-size:11px}
+.hname{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:7px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--g7) 45%,transparent);font-size:11px;font-weight:600;color:var(--g7)}
+
+.cu-range{width:100%;height:44px;accent-color:var(--g6);padding:0;border:0;background:transparent}
+.cu-curve{stroke-dasharray:700;animation:cuDraw 900ms cubic-bezier(.3,.8,.3,1)}
+@keyframes cuDraw{from{stroke-dashoffset:700}}
+
+.addblock{width:100%;justify-content:center;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent-soft) 40%,var(--surface));color:var(--accent)}
+.pm.pm-grid.pm-g3{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.7.2";
+<script>window.BENCHSIDE_VERSION = "2.8.0";
 /* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
 (function () {
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -499,6 +681,8 @@ input[type=file]::file-selector-button{min-height:52px;padding:0 18px;margin-rig
 <script src="js/ai.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/drive.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/visuals.js"></script>
 </head>
 <body>
 <header class="top" id="top">
@@ -514,7 +698,7 @@ input[type=file]::file-selector-button{min-height:52px;padding:0 18px;margin-rig
 
 <main class="wrap" id="main"></main>
 
-<nav class="tabs" aria-label="Sections"><div class="in">
+<nav class="tabs" aria-label="Sections"><div class="in" data-seg="nav" data-seg-target="svg">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span class="lbl">Home</span></a>
   <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="lbl">Protocols</span></a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span class="lbl">Tools</span></a>
@@ -836,6 +1020,7 @@ function render() {
   else if (r.startsWith("note-")) renderNote(r.slice(5));
   else if (r === "colonies") renderColonies();
   else if (r === "cells") renderCells();
+  else if (r === "culture") renderCulture();
   else if (r === "plates") renderPlates();
   else if (r === "data") renderData();
   else if (r === "ask") renderAsk();
@@ -847,8 +1032,32 @@ function render() {
   else renderHome();
   paintHeader(r, tool);
   renderRunbar();
+  if (window.BSMotion) BSMotion.seg(document);
 }
-window.addEventListener("hashchange", () => { if (state.editing && route() !== "p-" + state.editing) state.editing = null; render(); window.scrollTo(0, 0); });
+// 2.8: pages slide in from the right when you go deeper, from the left when you come back,
+// and fade between tabs. Calculator tabs slide in the direction of the tab you picked.
+const TAB_ROUTES = new Set(["home", "protocols", "tools", "settings"]);
+function routeDepth(r) {
+  if (TAB_ROUTES.has(r)) return 0;
+  if (r.startsWith("run-") || r.startsWith("rec-") || r.startsWith("note-")) return 2;
+  return 1;
+}
+let prevRoute = route();
+function routeMotion(from, to) {
+  if (from === to) return "";
+  if (from.startsWith("calc-") && to.startsWith("calc-")) {
+    const i = CALCS.findIndex(c => "calc-" + c[0] === from), j = CALCS.findIndex(c => "calc-" + c[0] === to);
+    return j > i ? "push" : "pop";
+  }
+  const a = routeDepth(from), b = routeDepth(to);
+  return b > a ? "push" : b < a ? "pop" : "fade";
+}
+window.addEventListener("hashchange", () => {
+  if (state.editing && route() !== "p-" + state.editing) state.editing = null;
+  const to = route(), dir = routeMotion(prevRoute, to); prevRoute = to;
+  render(); window.scrollTo(0, 0);
+  if (dir && window.BSMotion) BSMotion.page(dir);
+});
 Store.subs.add(() => render());
 
 /* ---------- look: colour hues + emoji (2.3) ---------- */
@@ -1178,7 +1387,7 @@ function runSummary(p, r) {
 function finishRun(p, r, notes) {
   r.status = "done"; r.endedAt = Date.now(); r.notes = notes || ""; r.summary = runSummary(p, r);
   Store.put(r, true); p.activeRun = null; delete state.runStep[p.id]; delete state.runFinish;
-  Store.put(p, true); location.hash = "rec-" + r.id; toast("Run saved to this protocol's history.");
+  Store.put(p, true); state.justFinished = r.id; location.hash = "rec-" + r.id; toast("Run saved to this protocol's history.");
 }
 function runRecordStats(r) {
   const sm = r.summary || { steps: [], timers: [] }, todos = sm.steps.flatMap(s => s.todos || []);
@@ -1189,7 +1398,12 @@ function renderRunRecord(id) {
   if (!r || r.kind !== "run") { $("#main").innerHTML = `<div class="card empty">This run record isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
   const p = Store.get(r.protocolId), st = runRecordStats(r), sm = r.summary;
   const tl = (r.events || []).map(e => `<div class="binrow" style="padding:8px 0"><span class="mono small muted" style="flex:0 0 64px">${esc(new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span><span class="small grow">${e.type === "step" ? `Step ${e.step} ${e.done ? "done" : "un-ticked"}` : `Timer “${esc(e.label)}” ${esc(e.what)}`}</span></div>`).join("");
+  const celebrate = state.justFinished === id; state.justFinished = null;
+  if (celebrate) requestAnimationFrame(() => { const h = document.getElementById("celHost"); if (h && window.BSMotion) BSMotion.burst(h); haptic("success"); });
   $("#main").innerHTML = `<div class="stack">
+    ${celebrate ? `<div class="celebrate"><div class="cel-badge" id="celHost"><span class="cel-ring" aria-hidden="true"></span><span class="cel-tick popin">${ICON_TICK}</span></div>
+      <h2 class="rise" style="animation-delay:250ms;margin:0">Run complete</h2>
+      <p class="small muted rise" style="animation-delay:320ms;margin:0">${st.stepsDone} of ${st.steps} steps · ${r.endedAt ? fmtMins(r.endedAt - r.startedAt) + " · " : ""}saved to this protocol's history</p></div>` : ""}
     <div class="phead" style="${p ? cv(pHue(p)) : ""}">
       <span class="eyebrow">Run record${r.status === "running" ? " · in progress" : ""}</span>
       <h1 style="overflow-wrap:anywhere">${esc(r.protocolTitle || (p && p.title) || "Protocol")}</h1>
@@ -1432,7 +1646,7 @@ function renderEditor(p) {
           <div class="row" style="gap:6px"><button class="btn sm ghost" data-act="tbl-row" data-i="${i}">+ Row</button><button class="btn sm ghost" data-act="tbl-col" data-i="${i}" ${t.columns.length >= 8 ? "disabled" : ""}>+ Column</button><button class="btn sm ghost" data-act="tbl-delrow" data-i="${i}" ${t.rows.length > 1 ? "" : "disabled"}>− Row</button><button class="btn sm ghost" data-act="tbl-delcol" data-i="${i}" ${t.columns.length > 1 ? "" : "disabled"}>− Column</button><span class="grow"></span><button class="btn sm danger" data-act="tbl-del" data-i="${i}">Remove table</button></div>` : ""}
         ${(s.links || []).map((l, j) => `<div class="row" style="flex-wrap:nowrap"><select class="grow" data-s="${i}" data-lk="${j}" aria-label="Link target">${linkOptions(p, l)}</select>${l.kind === "url" ? `<input id="lu-${s.id}-${j}" class="grow" data-s="${i}" data-lu="${j}" placeholder="https://…" inputmode="url" value="${esc(l.url || "")}">` : ""}<button class="iconbtn" data-act="del-link" data-i="${i}" data-j="${j}" aria-label="Remove link">×</button></div>`).join("")}
         ${(s.timers || []).map((tm, j) => `<div class="etimer"><input id="tl-${tm.id}" data-s="${i}" data-t="${j}" data-tf="label" placeholder="Timer name" value="${esc(tm.label)}"><input id="td-${tm.id}" data-s="${i}" data-t="${j}" data-tf="dur" placeholder="5 min" value="${esc(durText(tm.seconds))}"><button class="iconbtn" data-act="del-timer" data-i="${i}" data-j="${j}" aria-label="Remove timer">×</button></div><div class="chips" style="margin-top:-2px">${TIMER_QUICK.map(([sec, l]) => `<button class="chip" data-act="t-quick" data-i="${i}" data-j="${j}" data-v="${sec}" aria-pressed="${tm.seconds === sec}">${l}</button>`).join("")}</div>`).join("")}
-        <div class="row" style="gap:6px"><button class="btn sm ghost" data-act="add-timer" data-i="${i}">+ Timer</button><button class="btn sm ghost" data-act="add-todo" data-i="${i}">+ To-do</button>${t ? "" : `<button class="btn sm ghost" data-act="add-table" data-i="${i}">+ Table</button>`}<button class="btn sm ghost" data-act="add-link" data-i="${i}">+ Link</button></div>
+        <button type="button" class="btn sm addblock" data-act="add-menu" data-i="${i}" data-hastable="${t ? 1 : 0}">+ Add to this step</button>
         <details class="more" data-more="${s.id}" ${more.has(s.id) ? "open" : ""}><summary>Icon, colour and group</summary>
           <div class="stack" style="margin-top:8px;gap:8px">
             <div class="emojis"><button data-act="s-icon" data-i="${i}" data-v="" aria-pressed="${!s.icon}" aria-label="No icon">∅</button>${S_ICONS.map(e => `<button data-act="s-icon" data-i="${i}" data-v="${e}" aria-pressed="${s.icon === e}">${e}</button>`).join("")}</div>
@@ -1506,6 +1720,13 @@ function renderEditor(p) {
     if (a === "dup-step") { const c = clone(s); c.id = newId(); c.done = false; (c.timers || []).forEach(t => { t.id = newId(); t.state = "idle"; t.endAt = null; t.remaining = null; }); (c.todos || []).forEach(d => { d.id = newId(); d.done = false; }); p.steps.splice(i + 1, 0, c); }
     if (a === "up" && i > 0) [p.steps[i - 1], p.steps[i]] = [p.steps[i], p.steps[i - 1]];
     if (a === "down" && i < p.steps.length - 1) [p.steps[i + 1], p.steps[i]] = [p.steps[i], p.steps[i + 1]];
+    if (a === "add-menu") {
+      const kinds = [["add-timer", "Timer", ICON_TIMER, "var(--g1)"], ["add-todo", "To-do", ICON_TICKLIST, "var(--g3)"], ["add-table", "Table", ICON_TABLE, "var(--g4)"], ["add-link", "Link", ICON_LINK, "var(--g7)"]].filter(k => !(k[0] === "add-table" && b.dataset.hastable === "1"));
+      BSMotion.popMenu(b, kinds.map(([act, label, icon, tint]) => ({ label, icon, tint, onPick: () => {
+        const tmp = document.createElement("button"); tmp.dataset.act = act; tmp.dataset.i = String(i); tmp.hidden = true; $("#main").appendChild(tmp); state.justAdded = i; tmp.click(); tmp.remove();
+      } })), { grid: true, title: "Add to " + esc(stepName(s, i)), label: "Add a block" });
+      return;
+    }
     if (a === "add-timer") (s.timers = s.timers || []).push({ id: newId(), label: "", seconds: 0, state: "idle", endAt: null, remaining: null });
     if (a === "del-timer") { cancelTimerNotif(s.timers[j]); s.timers.splice(j, 1); }
     if (a === "t-quick") { const t = s.timers[j]; t.seconds = +v; if (t.state !== "running") { t.state = "idle"; t.remaining = null; } }
@@ -1544,7 +1765,7 @@ setInterval(() => {
   }
   const liveKey = all.filter(x => x.t.state === "running" || x.t.state === "paused").map(x => x.t.id + x.t.state).join();
   if (liveKey !== lastLiveKey) { lastLiveKey = liveKey; renderRunbar(); paintQuickTab(); }
-  all.forEach(x => { if (x.t.state === "running") $$(`[data-tid="${x.t.id}"]`).forEach(el => (el.textContent = fmtDur(x.t.endAt - now))); });
+  all.forEach(x => { if (x.t.state === "running") { $$(`[data-tid="${x.t.id}"]`).forEach(el => (el.textContent = fmtDur(x.t.endAt - now))); if (window.BSVis) BSVis.setTimerTube(x.t.id, (x.t.endAt - now) / Math.max(1, (x.t.total || x.t.seconds || 0) * 1000)); } });
 }, 250);
 
 /* ---------- AI protocol scanner ---------- */
@@ -1868,11 +2089,15 @@ function calcSerial(root) {
     <div class="grid2"><label class="f">Starting concentration<input type="number" id="s-c0" value="1000000"></label><label class="f">Unit<input id="s-u" value="cells/mL"></label></div>
     <div class="grid3"><label class="f">Fold per step<input type="number" id="s-f" value="10"></label><label class="f">Tubes<input type="number" id="s-n" value="6"></label>
     <label class="f">Volume left in each<div class="inunit"><input type="number" id="s-v" value="900"><select id="s-vu">${opts(VOL, "µL")}</select></div></label></div></div>
+    <div class="viz" id="s-rack" style="display:block;padding:10px 6px 4px"></div>
     <div class="out" id="s-out"></div>`;
   live(root, () => {
     const c0 = num($("#s-c0").value), F = num($("#s-f").value), n = Math.min(30, Math.round(num($("#s-n").value))), V = num($("#s-v").value) * VOL[$("#s-vu").value], u = $("#s-u").value;
     const out = $("#s-out");
-    if (!(c0 > 0 && F > 1 && n >= 1 && V > 0)) { out.innerHTML = `<span class="muted">Fold must be above 1; other values above zero.</span>`; return; }
+    if (!(c0 > 0 && F > 1 && n >= 1 && V > 0)) { out.innerHTML = `<span class="muted">Fold must be above 1; other values above zero.</span>`; $("#s-rack").innerHTML = ""; return; }
+    const shown = Math.min(n, 10), short = x => sci(x, 2).replace(/ /g, "");
+    const key = [c0, F, shown].join("|"), rack = $("#s-rack");
+    if (rack.dataset.key !== key) { rack.dataset.key = key; rack.innerHTML = BSVis.rackSVG(shown, Array.from({ length: shown }, (_, i) => short(c0 / Math.pow(F, i + 1))), Array.from({ length: shown }, (_, i) => "1:" + (Math.pow(F, i + 1) <= 1000 ? fmt(Math.pow(F, i + 1), 4) : short(Math.pow(F, i + 1))))) + (n > shown ? `<div class="small muted" style="text-align:center">First ${shown} of ${n} tubes</div>` : ""); }
     const tr = V / (F - 1);
     let rows = ""; for (let i = 1; i <= n; i++) rows += `<tr><td class="n">${i}</td><td class="n">${fmt(c0 / Math.pow(F, i))}</td><td class="n">1:${fmt(Math.pow(F, i))}</td></tr>`;
     out.innerHTML = `<div class="eyebrow">Each tube</div><div class="big">${fmtVol(V)} diluent</div><div>then transfer <b class="mono">${fmtVol(tr)}</b> from the previous tube, mix, and move ${fmtVol(tr)} on.</div>
@@ -1880,36 +2105,202 @@ function calcSerial(root) {
       <div class="tablewrap"><table><thead><tr><th class="n">Tube</th><th class="n">${esc(u)}</th><th class="n">Dilution</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   });
 }
+/* ---------- Molarity (2.8): modes, tap-a-letter solve, unit pickers, molar mass library ---------- */
+const MOL_UNITS = {
+  m: [["g", 1], ["mg", 1e-3], ["µg", 1e-6], ["ng", 1e-9]],
+  M: [["M", 1], ["mM", 1e-3], ["µM", 1e-6], ["nM", 1e-9]],
+  V: [["L", 1], ["mL", 1e-3], ["µL", 1e-6]],
+  n: [["mol", 1], ["mmol", 1e-3], ["µmol", 1e-6], ["nmol", 1e-9]],
+  c: [["mg/mL", 1], ["µg/mL", 1e-3], ["ng/mL", 1e-6]],
+  MW: [["g/mol", 1], ["kDa", 1000]]
+};
+const MOL_VARS = { m: ["Mass", "m", "Weigh out"], M: ["Molarity", "M", "Molarity"], MW: ["Molar mass", "MW", "Molar mass"], V: ["Volume", "V", "Final volume"], n: ["Amount", "n", "Amount"], c: ["Mass conc.", "c", "Mass concentration"] };
+const MOL_MODES = [["mass", "Mass"], ["molarity", "Molarity"], ["conc", "Conc."]];
+const MOL_F = {
+  mass: { m: [["m", "eq", "M", "x1", "MW", "x2", "V"], v => v.M * v.MW * v.V], M: [["M", "eq", "m", "dv", "lp", "MW", "x1", "V", "rp"], v => v.m / (v.MW * v.V)], MW: [["MW", "eq", "m", "dv", "lp", "M", "x1", "V", "rp"], v => v.m / (v.M * v.V)], V: [["V", "eq", "m", "dv", "lp", "M", "x1", "MW", "rp"], v => v.m / (v.M * v.MW)] },
+  molarity: { M: [["M", "eq", "n", "dv", "V"], v => v.n / v.V], n: [["n", "eq", "M", "x1", "V"], v => v.M * v.V], V: [["V", "eq", "n", "dv", "M"], v => v.n / v.M] },
+  conc: { c: [["c", "eq", "M", "x1", "MW"], v => v.M * v.MW], M: [["M", "eq", "c", "dv", "MW"], v => v.c / v.MW], MW: [["MW", "eq", "c", "dv", "M"], v => v.c / v.M] }
+};
+const MOL_TOK = { m: ["m", 46], M: ["M", 48], MW: ["MW", 70], V: ["V", 44], n: ["n", 44], c: ["c", 44], eq: ["=", 22], x1: ["×", 22], x2: ["×", 22], dv: ["/", 16], lp: ["(", 12], rp: [")", 12] };
+const MW_CATS = [["recent", "Recent", ""], ["presets", "My presets", ""], ["buffers", "Buffers & pH", "g1"], ["salts", "Salts", "g7"], ["acids", "Acids & bases", "g2"], ["sugars", "Sugars & polyols", "g5"], ["amino", "Amino acids", "g3"], ["proteins", "Proteins", "g8"], ["antibiotics", "Antibiotics", "g4"], ["molbio", "Molecular biology", "g6"], ["solvents", "Solvents & denaturants", "g8"], ["elements", "Elements", "g8"]];
+const MW_LIB = [
+  ["Tris base", "C4H11NO3", 121.14, "buffers"], ["Tris-HCl", "C4H11NO3·HCl", 157.60, "buffers"], ["HEPES", "C8H18N2O4S", 238.30, "buffers"], ["MOPS", "C7H15NO4S", 209.26, "buffers"], ["MES (anhydrous)", "C6H13NO4S", 195.24, "buffers"], ["PIPES", "C8H18N2O6S2", 302.37, "buffers"], ["Bis-Tris", "C8H19NO5", 209.24, "buffers"], ["Tricine", "C6H13NO5", 179.17, "buffers"], ["Bicine", "C6H13NO4", 163.17, "buffers"],
+  ["Sodium chloride", "NaCl", 58.44, "salts"], ["Potassium chloride", "KCl", 74.55, "salts"], ["Magnesium chloride", "MgCl2", 95.21, "salts"], ["Magnesium chloride hexahydrate", "MgCl2·6H2O", 203.30, "salts"], ["Calcium chloride dihydrate", "CaCl2·2H2O", 147.01, "salts"], ["Magnesium sulfate heptahydrate", "MgSO4·7H2O", 246.47, "salts"], ["Disodium phosphate", "Na2HPO4", 141.96, "salts"], ["Monosodium phosphate", "NaH2PO4", 119.98, "salts"], ["Potassium dihydrogen phosphate", "KH2PO4", 136.09, "salts"], ["Sodium bicarbonate", "NaHCO3", 84.01, "salts"], ["Ammonium sulfate", "(NH4)2SO4", 132.14, "salts"], ["Sodium acetate", "C2H3NaO2", 82.03, "salts"],
+  ["Sodium hydroxide", "NaOH", 40.00, "acids"], ["Potassium hydroxide", "KOH", 56.11, "acids"], ["Hydrochloric acid", "HCl", 36.46, "acids"], ["Acetic acid", "C2H4O2", 60.05, "acids"], ["Citric acid", "C6H8O7", 192.12, "acids"], ["Boric acid", "H3BO3", 61.83, "acids"],
+  ["Glucose", "C6H12O6", 180.16, "sugars"], ["Sucrose", "C12H22O11", 342.30, "sugars"], ["Trehalose (anhydrous)", "C12H22O11", 342.30, "sugars"], ["Glycerol", "C3H8O3", 92.09, "sugars"], ["Mannitol", "C6H14O6", 182.17, "sugars"], ["Sorbitol", "C6H14O6", 182.17, "sugars"],
+  ["Glycine", "C2H5NO2", 75.07, "amino"], ["Alanine", "C3H7NO2", 89.09, "amino"], ["Serine", "C3H7NO3", 105.09, "amino"], ["Proline", "C5H9NO2", 115.13, "amino"], ["Valine", "C5H11NO2", 117.15, "amino"], ["Cysteine", "C3H7NO2S", 121.16, "amino"], ["Leucine", "C6H13NO2", 131.17, "amino"], ["Glutamine", "C5H10N2O3", 146.15, "amino"], ["Lysine", "C6H14N2O2", 146.19, "amino"], ["Glutamic acid", "C5H9NO4", 147.13, "amino"], ["Histidine", "C6H9N3O2", 155.15, "amino"], ["Arginine", "C6H14N4O2", 174.20, "amino"], ["Tryptophan", "C11H12N2O2", 204.23, "amino"],
+  ["Lysozyme (hen egg white)", "~14.3 kDa", 14307, "proteins"], ["Bovine serum albumin", "~66.4 kDa", 66430, "proteins"], ["Insulin (human)", "~5.8 kDa", 5808, "proteins"],
+  ["Ampicillin sodium", "C16H18N3NaO4S", 371.39, "antibiotics"], ["Carbenicillin disodium", "C17H16N2Na2O6S", 422.36, "antibiotics"], ["Kanamycin sulfate", "C18H36N4O11·H2SO4", 582.58, "antibiotics"], ["Chloramphenicol", "C11H12Cl2N2O5", 323.13, "antibiotics"], ["Tetracycline HCl", "C22H24N2O8·HCl", 480.90, "antibiotics"], ["Hygromycin B", "C20H37N3O13", 527.52, "antibiotics"],
+  ["EDTA (free acid)", "C10H16N2O8", 292.24, "molbio"], ["EDTA disodium dihydrate", "C10H14N2Na2O8·2H2O", 372.24, "molbio"], ["EGTA", "C14H24N2O10", 380.35, "molbio"], ["DTT", "C4H10O2S2", 154.25, "molbio"], ["IPTG", "C9H18O5S", 238.30, "molbio"], ["SDS", "C12H25NaO4S", 288.38, "molbio"], ["Ammonium persulfate", "(NH4)2S2O8", 228.20, "molbio"], ["Imidazole", "C3H4N2", 68.08, "molbio"], ["PMSF", "C7H7FO2S", 174.19, "molbio"],
+  ["Urea", "CH4N2O", 60.06, "solvents"], ["Guanidine hydrochloride", "CH5N3·HCl", 95.53, "solvents"], ["DMSO", "C2H6OS", 78.13, "solvents"], ["Ethanol", "C2H6O", 46.07, "solvents"], ["Methanol", "CH4O", 32.04, "solvents"], ["Isopropanol", "C3H8O", 60.10, "solvents"],
+  ["Hydrogen", "H", 1.008, "elements"], ["Carbon", "C", 12.011, "elements"], ["Nitrogen", "N", 14.007, "elements"], ["Oxygen", "O", 15.999, "elements"], ["Sodium", "Na", 22.990, "elements"], ["Magnesium", "Mg", 24.305, "elements"], ["Phosphorus", "P", 30.974, "elements"], ["Sulfur", "S", 32.06, "elements"], ["Chlorine", "Cl", 35.45, "elements"], ["Potassium", "K", 39.098, "elements"], ["Calcium", "Ca", 40.078, "elements"]
+];
+const subDigits = f => String(f).replace(/([A-Za-z)])(\d+)/g, (m, a, d) => a + d.replace(/\d/g, x => "₀₁₂₃₄₅₆₇₈₉"[+x]));
+const ICON_TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+const ICON_TICKLIST = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3M4 14l2 2 3-3M12 7h8M12 15h8"/></svg>`;
+const ICON_TABLE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg>`;
+const ICON_BOOK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg>`;
+const ICON_COG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>`;
+function molState() {
+  const d = { mode: "mass", unk: { mass: "m", molarity: "M", conc: "c" }, vals: { m: "", M: "150", MW: "58.44", V: "500", n: "75", c: "8.766" }, units: { m: "g", M: "mM", MW: "g/mol", V: "mL", n: "mmol", c: "mg/mL" }, dp: 3, showCalc: true, recent: ["Sodium chloride", "Tris base", "EDTA (free acid)", "Glucose", "Sodium hydroxide"], presets: [] };
+  const s = Object.assign(d, pref("mol2", {}) || {});
+  const mw = pref("molarityMW", null); if (mw) { s.vals.MW = String(+(+mw).toFixed(3)); s.units.MW = "g/mol"; setPref("molarityMW", null); }
+  return s;
+}
 function calcMolarity(root) {
-  root.innerHTML = `<div class="card stack"><p class="small muted" style="margin:0">Mass = concentration × volume × molecular weight. Leave one of mass, concentration or volume empty.</p>
-    <label class="f">Molecular weight (g/mol)<input type="number" id="m-mw" value="${(() => { const v = pref("molarityMW", null); setPref("molarityMW", null); return v ? +v.toFixed(3) : 58.44; })()}"></label>
-    <div class="grid2"><label class="f">Concentration<div class="inunit"><input type="number" id="m-c" value="150"><select id="m-cu">${opts(MOLAR, "mM")}</select></div></label>
-    <label class="f">Volume<div class="inunit"><input type="number" id="m-v" value="500"><select id="m-vu">${opts(VOL, "mL")}</select></div></label></div>
-    <label class="f">Mass<div class="inunit"><input type="number" id="m-m" placeholder="?"><select id="m-mu">${opts(MASS, "g")}</select></div></label></div>
-    <div class="out" id="m-out"></div>`;
-  live(root, () => {
-    const mw = num($("#m-mw").value); let c = num($("#m-c").value) * MOLAR[$("#m-cu").value], v = num($("#m-v").value) * VOL[$("#m-vu").value], m = num($("#m-m").value) * MASS[$("#m-mu").value];
-    const out = $("#m-out");
-    if (!(mw > 0)) { out.innerHTML = `<span class="muted">Enter the molecular weight.</span>`; return; }
-    const blanks = [c, v, m].filter(isNaN).length;
-    if (blanks !== 1) { out.innerHTML = `<span class="muted">Leave exactly one of mass, concentration or volume empty.</span>`; return; }
-    if (isNaN(m)) { m = c * v * mw; out.innerHTML = `<div class="eyebrow">Weigh</div><div class="big">${fmtMass(m)}</div><div class="small muted">${fmt(c * v * 1e3)} mmol in ${fmtVol(v)}</div>`; }
-    else if (isNaN(c)) { c = m / mw / v; out.innerHTML = `<div class="eyebrow">Concentration</div><div class="big">${c >= 1 ? fmt(c) + " M" : c >= 1e-3 ? fmt(c * 1e3) + " mM" : c >= 1e-6 ? fmt(c * 1e6) + " µM" : fmt(c * 1e9) + " nM"}</div>`; }
-    else { v = m / mw / c; out.innerHTML = `<div class="eyebrow">Dissolve to</div><div class="big">${fmtVol(v)}</div>`; }
-  });
+  const S = molState(), save = () => setPref("mol2", S);
+  const fac = (k, u) => { const r = MOL_UNITS[k].find(x => x[0] === u); return r ? r[1] : 1; };
+  const lastX = {};
+  const solve = () => {
+    const f = MOL_F[S.mode][S.unk[S.mode]], b = {};
+    for (const k of f[0]) if (MOL_VARS[k] && k !== S.unk[S.mode]) { b[k] = num(S.vals[k]) * fac(k, S.units[k]); if (!(b[k] > 0)) return NaN; }
+    return f[1](b) / fac(S.unk[S.mode], S.units[S.unk[S.mode]]);
+  };
+  const fmtAns = x => {
+    if (!isFinite(x) || x <= 0) return "—";
+    const ax = Math.abs(x);
+    if (ax >= 1e6 || ax < Math.pow(10, -S.dp)) return sci(x, Math.max(2, S.dp));
+    return x.toFixed(S.dp);
+  };
+  const title = () => { const v = MOL_VARS[S.unk[S.mode]]; return `Solving for ${v[0]} (${v[1]})`; };
+  root.innerHTML = `
+    <div class="seg" data-seg="molmode" role="tablist" aria-label="Calculate">${MOL_MODES.map(([k, l]) => `<button type="button" role="tab" data-mmode="${k}" aria-selected="${k === S.mode}">${l}</button>`).join("")}</div>
+    <div class="small muted" style="text-align:center">Tap a letter to solve for it</div>
+    <div class="mform" id="m-form" aria-label="Formula">${Object.keys(MOL_TOK).map(id => MOL_VARS[id]
+      ? `<button type="button" class="tok var" data-tok="${id}">${MOL_TOK[id][0]}</button>`
+      : `<span class="tok op" data-tok="${id}" aria-hidden="true">${MOL_TOK[id][0]}</span>`).join("")}</div>
+    <section class="mcard">
+      <div class="mtitle"><span id="m-title"></span></div>
+      <div class="mrows" id="m-rows"></div>
+      <div class="ans" id="m-ans">
+        <div class="row between" style="flex-wrap:nowrap"><span class="eyebrow" id="m-alabel"></span><button type="button" class="iconbtn ghosticon" id="m-set" aria-label="Answer settings">${ICON_COG}</button></div>
+        <div class="row" style="flex-wrap:nowrap;align-items:baseline;gap:8px;overflow:hidden"><span class="abig" id="m-val"></span><button type="button" class="uchip ans" id="m-aunit"></button></div>
+        <div class="calcwrap" id="m-calcwrap"><div><div class="calcline" id="m-calc"></div></div></div>
+      </div>
+    </section>`;
+  const form = $("#m-form", root), rows = $("#m-rows", root);
+  const paintForm = () => {
+    const ids = MOL_F[S.mode][S.unk[S.mode]][0], W = form.clientWidth || 358, gap = 6;
+    let total = 0; ids.forEach((id, i) => { total += MOL_TOK[id][1] + (i ? gap : 0); });
+    let x = Math.max(0, (W - total) / 2); const pos = {};
+    ids.forEach(id => { pos[id] = x; x += MOL_TOK[id][1] + gap; });
+    $$("[data-tok]", form).forEach(el => {
+      const id = el.dataset.tok, on = id in pos;
+      if (on) lastX[id] = pos[id];
+      el.style.left = (on ? pos[id] : (lastX[id] ?? W / 2)) + "px";
+      el.style.width = MOL_TOK[id][1] + "px";
+      el.classList.toggle("off", !on);
+      el.classList.toggle("unk", id === S.unk[S.mode]);
+      if (el.tagName === "BUTTON") { el.tabIndex = on && id !== S.unk[S.mode] ? 0 : -1; el.setAttribute("aria-label", id === S.unk[S.mode] ? `Solving for ${MOL_VARS[id][0]}` : `Solve for ${MOL_VARS[id][0]}`); }
+    });
+  };
+  const paintRows = animate => {
+    const ids = MOL_F[S.mode][S.unk[S.mode]][0], ins = ["m", "M", "n", "c", "MW", "V"].filter(k => ids.includes(k) && k !== S.unk[S.mode]);
+    rows.innerHTML = ins.map((k, i) => `<div class="mrow${animate ? " rise" : ""}" style="animation-delay:${i * 45}ms">
+      <div class="mlab"><b>${MOL_VARS[k][0]}</b><span>${MOL_VARS[k][1]}</span></div>
+      <label class="f mcap"><span class="sr">${MOL_VARS[k][0]} in ${esc(S.units[k])}</span><input type="number" inputmode="decimal" id="${k === "MW" ? "m-mw" : "m-" + k}" data-mv="${k}" value="${esc(S.vals[k])}" placeholder="e.g. ${{ m: "0.5", M: "1", MW: "58.44", V: "500", n: "0.01", c: "10" }[k]}"></label>
+      <button type="button" class="uchip" data-unit="${k}" aria-label="${MOL_VARS[k][0]} unit, ${esc(S.units[k])}">${esc(S.units[k])}<span aria-hidden="true">▾</span></button>
+      ${k === "MW" ? `<button type="button" class="iconbtn libbtn" id="m-lib" aria-label="Molar mass library">${ICON_BOOK}</button>` : ""}
+    </div>`).join("");
+    rows.style.height = ins.length * 64 + "px";
+  };
+  const paintAns = bump => {
+    const u = S.unk[S.mode], x = solve(), ids = MOL_F[S.mode][u][0];
+    $("#m-alabel", root).textContent = MOL_VARS[u][2];
+    const v = $("#m-val", root); v.textContent = fmtAns(x); if (bump && window.BSMotion) BSMotion.replay(v, "tickup");
+    const au = $("#m-aunit", root); au.innerHTML = `${esc(S.units[u])}<span aria-hidden="true">▾</span>`; au.setAttribute("aria-label", `Answer unit, ${S.units[u]}`);
+    const parts = ids.slice(2).map(id => MOL_VARS[id] ? `${S.vals[id] || "?"} ${S.units[id]}` : MOL_TOK[id][0]).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")");
+    $("#m-calc", root).textContent = `${MOL_VARS[u][1]} = ${parts} = ${fmtAns(x)} ${S.units[u]}`;
+    $("#m-calcwrap", root).classList.toggle("open", !!S.showCalc);
+  };
+  const paintTitle = roll => { const t = $("#m-title", root); t.textContent = title(); if (roll && window.BSMotion) BSMotion.replay(t, "roll1"); };
+  const all = (anim) => { paintForm(); paintRows(anim); paintAns(anim); paintTitle(anim); };
+  all(false);
+  requestAnimationFrame(paintForm); // first layout pass knows the real width
+  const setUnknown = k => {
+    const cur = S.unk[S.mode]; if (k === cur) return;
+    const x = solve(); if (isFinite(x) && x > 0) S.vals[cur] = String(+x.toPrecision(6));
+    S.unk[S.mode] = k; save(); haptic("tap"); all(true);
+  };
+  root.onclick = e => {
+    const t = e.target.closest("[data-tok]"); if (t && t.tagName === "BUTTON") { setUnknown(t.dataset.tok); return; }
+    const md = e.target.closest("[data-mmode]"); if (md) { if (md.dataset.mmode !== S.mode) { S.mode = md.dataset.mmode; save(); $$("[data-mmode]", root).forEach(b => b.setAttribute("aria-selected", String(b === md))); all(true); } return; }
+    const uc = e.target.closest("[data-unit], #m-aunit");
+    if (uc) {
+      const k = uc.dataset.unit || S.unk[S.mode];
+      BSMotion.popMenu(uc, MOL_UNITS[k].map(([u]) => ({ label: esc(u), checked: u === S.units[k], onPick: () => { S.units[k] = u; save(); uc.innerHTML = `${esc(u)}<span aria-hidden="true">▾</span>`; paintAns(true); } })), { label: "Units" });
+      return;
+    }
+    if (e.target.closest("#m-set")) { openAnsSettings(e.target.closest("#m-set")); return; }
+    if (e.target.closest("#m-lib")) { openMwLibrary(); return; }
+  };
+  root.oninput = e => { const k = e.target.dataset && e.target.dataset.mv; if (!k) return; S.vals[k] = e.target.value; save(); paintAns(true); };
+  root.onchange = null;
+  function openAnsSettings(anchor) {
+    const html = () => `<div class="pm-title" style="text-align:center">Decimal places</div>
+      <div class="row" style="justify-content:center;gap:14px;flex-wrap:nowrap"><button type="button" class="iconbtn" data-dp="-1" aria-label="Fewer decimal places">−</button><b class="mono" style="font-size:22px;min-width:24px;text-align:center" id="m-dp">${S.dp}</b><button type="button" class="iconbtn" data-dp="1" aria-label="More decimal places">+</button></div>
+      <button type="button" class="swrow" role="switch" aria-checked="${!!S.showCalc}" data-calc="1"><span class="grow">Show calculation</span><span class="sw"><span></span></span></button>`;
+    const panel = BSMotion.popPanel(anchor, html(), e => {
+      const d = e.target.closest("[data-dp]"); if (d) { S.dp = Math.max(0, Math.min(8, S.dp + +d.dataset.dp)); save(); $("#m-dp").textContent = S.dp; paintAns(true); return; }
+      const c = e.target.closest("[data-calc]"); if (c) { S.showCalc = !S.showCalc; save(); c.setAttribute("aria-checked", String(S.showCalc)); paintAns(false); }
+    }, { label: "Answer settings" });
+    panel.style.width = "236px";
+  }
+  function openMwLibrary() {
+    let cat = "recent", q = "";
+    const sheet = openSheet(sheetHead("Molar mass library", "Tap a compound to use its molar mass.") + `
+      <label class="f"><span class="sr">Search by name or formula</span><input id="mwq" type="search" placeholder="Search name or formula, e.g. NaCl" autocomplete="off"></label>
+      <div class="chips mwcats" role="tablist" aria-label="Categories" style="margin:10px 0"></div>
+      <div class="stack mwlist" id="mwlist" style="gap:8px"></div>`, { label: "Molar mass library" });
+    const list = $("#mwlist", sheet), cats = $(".mwcats", sheet);
+    const paintCats = () => { cats.innerHTML = MW_CATS.map(([k, l]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${!q && k === cat}">${k === "recent" ? "Recent" : esc(l)}</button>`).join(""); };
+    const paintList = () => {
+      const ql = q.trim().toLowerCase(), plain = s => s.toLowerCase().replace(/[·()\s]/g, "");
+      let items = ql ? MW_LIB.concat(S.presets).filter(it => it[0].toLowerCase().includes(ql) || plain(it[1]).includes(plain(ql)))
+        : cat === "recent" ? S.recent.map(n => MW_LIB.concat(S.presets).find(it => it[0] === n)).filter(Boolean)
+        : cat === "presets" ? S.presets : MW_LIB.filter(it => it[3] === cat);
+      let extra = "";
+      if (ql) { try { const fm = BenchCore.formulaMass(q.trim()); if (fm && fm.mass > 0) extra = `<button type="button" class="mwitem rise" data-fm="${fm.mass}"><span class="tdot" style="background:var(--accent)"></span><span class="grow"><b>From formula</b><span class="mono small muted">${esc(subDigits(q.trim()))}</span></span><span class="mono"><b>${fmt(fm.mass, 6)}</b> <small class="muted">g/mol</small></span></button>`; } catch (err) { /* not a formula */ } }
+      const presetBtn = !ql && cat === "presets" ? `<button type="button" class="btn rise" id="mwsave" style="border-style:dashed">+ Save the current molar mass (${esc(S.vals.MW || "—")} ${esc(S.units.MW)}) as a preset</button>` : "";
+      list.innerHTML = presetBtn + extra + items.map((it, i) => `<button type="button" class="mwitem rise" style="animation-delay:${Math.min(i, 8) * 28}ms" data-pick="${esc(it[0])}"><span class="tdot" style="background:${MW_CATS.find(c => c[0] === it[3]) && MW_CATS.find(c => c[0] === it[3])[2] ? `var(--${MW_CATS.find(c => c[0] === it[3])[2]})` : "var(--accent)"}"></span><span class="grow"><b>${esc(it[0])}</b><span class="mono small muted">${it[1] ? esc(subDigits(it[1])) : "Your preset"}</span></span><span class="mono"><b>${it[2] >= 1000 ? Math.round(it[2]).toLocaleString("en-US") : (+it[2]).toFixed(it[2] < 10 ? 3 : 2)}</b> <small class="muted">g/mol</small></span></button>`).join("")
+        + (!items.length && !extra ? `<p class="small muted" style="text-align:center;padding:20px 8px">${ql ? `Nothing matches “${esc(q)}”. Type the molar mass in the field, then save it as a preset.` : cat === "presets" ? "No presets yet. Save the molar mass you use most, e.g. your own construct." : "Nothing here yet."}</p>` : "");
+    };
+    paintCats(); paintList();
+    $("#mwq", sheet).oninput = e => { q = e.target.value; paintCats(); paintList(); };
+    sheet.addEventListener("click", e => {
+      const c = e.target.closest("[data-cat]"); if (c) { cat = c.dataset.cat; q = ""; $("#mwq", sheet).value = ""; paintCats(); paintList(); return; }
+      const use = (name, mw) => {
+        S.vals.MW = String(+(mw / fac("MW", S.units.MW)).toPrecision(6)); if (name) S.recent = [name].concat(S.recent.filter(n => n !== name)).slice(0, 8);
+        save(); closeSheet();
+        if (S.unk[S.mode] === "MW") { S.unk[S.mode] = S.mode === "conc" ? "c" : "m"; all(true); } else { const inp = $("#m-mw", root); if (inp) { inp.value = S.vals.MW; BSMotion.replay(inp.closest(".mrow"), "flash"); } paintAns(true); }
+        toast(`${name || "Formula"} · ${fmt(mw, 6)} g/mol`);
+      };
+      const p = e.target.closest("[data-pick]"); if (p) { const it = MW_LIB.concat(S.presets).find(x => x[0] === p.dataset.pick); if (it) use(it[0], it[2]); return; }
+      const f = e.target.closest("[data-fm]"); if (f) { use("", +f.dataset.fm); return; }
+      if (e.target.closest("#mwsave")) {
+        const g = num(S.vals.MW) * fac("MW", S.units.MW); if (!(g > 0)) { toast("Enter a molar mass first."); return; }
+        const name = `My preset ${S.presets.length + 1}`; S.presets.push([name, "", +g.toPrecision(6), "presets"]); save(); paintList(); toast(`Saved ${name}.`);
+      }
+    });
+  }
 }
 const BUF_UNITS = ["M", "mM", "µM", "g/L", "mg/mL", "% w/v", "% v/v", "X"];
 const BUF_PRESETS = {
   "1X PBS, pH 7.4": { vol: 1, vu: "L", comps: [["NaCl", 137, "mM", 58.44, ""], ["KCl", 2.7, "mM", 74.55, ""], ["Na₂HPO₄ (anhydrous)", 10, "mM", 141.96, ""], ["KH₂PO₄", 1.8, "mM", 136.09, ""]] },
   "50X TAE": { vol: 1, vu: "L", comps: [["Tris base", 2, "M", 121.14, ""], ["Glacial acetic acid", 5.71, "% v/v", "", ""], ["EDTA (0.5 M, pH 8 stock)", 50, "mM", "", 500]] },
   "LB broth (Miller)": { vol: 1, vu: "L", comps: [["Tryptone", 10, "g/L", "", ""], ["Yeast extract", 5, "g/L", "", ""], ["NaCl", 10, "g/L", "", ""]] },
+  "Complete DMEM (10% FBS, 1X Pen-Strep)": { vol: 500, vu: "mL", solvent: "DMEM", comps: [["FBS", 10, "% v/v", "", ""], ["L-glutamine (200 mM stock)", 2, "mM", "", 200], ["Pen-Strep (100X)", 1, "X", "", 100]] },
   "Custom": { vol: 100, vu: "mL", comps: [["", "", "mM", "", ""]] }
 };
 function calcBuffer(root) {
   let b = pref("buffer", null);
   if (!b) b = { preset: "1X PBS, pH 7.4", ...clone(BUF_PRESETS["1X PBS, pH 7.4"]) };
   const draw = () => {
-    root.innerHTML = `<div class="card stack">
+    root.innerHTML = `<div class="viz"><div id="b-bottle" style="flex:0 0 150px"></div><div class="vizside">
+        <div class="eyebrow">In the bottle</div><div class="vbig" id="b-in">0</div><div class="small muted" id="b-status"></div>
+        <button type="button" class="btn sm" id="b-swirl" style="justify-content:center">Swirl to mix</button></div></div>
+      <div class="ticklist" id="b-tick"></div>
+      <div class="card stack">
       <div class="grid2"><label class="f">Recipe<select id="b-pre">${Object.keys(BUF_PRESETS).map(k => `<option ${k === b.preset ? "selected" : ""}>${k}</option>`).join("")}</select></label>
       <label class="f">Final volume<div class="inunit"><input type="number" id="b-vol" value="${b.vol}"><select id="b-vu">${opts(VOL, b.vu)}</select></div></label></div>
       <p class="small muted" style="margin:0">Molar units need a molecular weight to give a mass. Fill “Stock” (same unit as target) to pipette from a stock solution instead.</p>
@@ -1921,8 +2312,17 @@ function calcBuffer(root) {
         <label class="f">Stock (optional)<input type="number" id="bc-s-${i}" data-c="${i}" data-k="4" placeholder="—" value="${esc(c[4])}"></label>
         <div class="res"><span class="muted" id="br-l-${i}"></span><b id="br-${i}"></b></div>
         <div class="full row between"><span></span><button class="btn sm ghost" data-del="${i}">Remove</button></div></div>`).join("")}</div>
+      <label class="f">Fill to volume with<input id="b-solv" value="${esc(b.solvent || "water")}" placeholder="water"></label>
       <button class="btn" id="b-add">+ Component</button></div>
       <div class="out" id="b-out"></div>`;
+    const bottle = BSVis.mountBottle($("#b-bottle", root));
+    b.done = b.done || {};
+    root.onclick = e => {
+      const t = e.target.closest("[data-btick]");
+      if (t) { const k = t.dataset.btick, on = !b.done[k]; b.done[k] = on; b.mixed = false; setPref("buffer", b); haptic(on ? "tap" : "tick"); paintBottle(on ? t.dataset.color : null); return; }
+      if (e.target.closest("#b-swirl")) { b.mixed = true; setPref("buffer", b); bottle.swirl(); paintBottle(); haptic("tap"); }
+    };
+    let paintBottle = () => {};
     $("#b-pre").onchange = e => { b = { preset: e.target.value, ...clone(BUF_PRESETS[e.target.value]) }; setPref("buffer", b); draw(); };
     $("#b-add").onclick = () => { b.comps.push(["", "", "mM", "", ""]); setPref("buffer", b); draw(); };
     $$("[data-del]", root).forEach(x => (x.onclick = () => { b.comps.splice(+x.dataset.del, 1); setPref("buffer", b); draw(); }));
@@ -1935,9 +2335,27 @@ function calcBuffer(root) {
         const r = bufferLine(c, V); $("#br-" + i).textContent = r.text; $("#br-l-" + i).textContent = r.label;
         if (r.vol) liquids += r.vol; if (r.ok) lines.push(`${r.label} ${r.text} ${c[0] || "component " + (i + 1)}`);
       });
-      $("#b-out").innerHTML = V > 0 ? `<div class="eyebrow">Then</div><div>Dissolve in ~80% of the volume, adjust pH if needed, and bring to <b class="mono">${fmtVol(V)}</b> with water.${liquids ? ` Liquids added: ${fmtVol(liquids)}.` : ""}</div>
+      if (e && e.target && e.target.id === "b-solv") b.solvent = e.target.value;
+      const solv = (b.solvent || "water").trim() || "water";
+      const BC = ["#F2C36B", "#D9ECF5", "#BFE3C9", "#C8B2EA", "#F29C8B", "#A7C7F2", "#F7B58C", "#E7B6D9"];
+      const items = [];
+      b.comps.forEach((c, i) => { const r = bufferLine(c, V); if (r.ok) items.push({ k: "c" + i, name: c[0] || "Component " + (i + 1), how: r.label, amt: r.text, v: r.vol || V * 0.015, color: BC[i % BC.length] }); });
+      const used = items.reduce((a, x) => a + x.v, 0);
+      if (V > 0) items.unshift({ k: "solv", name: solv, how: "Fill to " + fmtVol(V), amt: fmtVol(Math.max(0, V - liquids)), v: Math.max(0, V - used), color: /dmem|rpmi|medium|mem/i.test(solv) ? "#EE8FA6" : "#BFE1F6" });
+      paintBottle = pourColor => {
+        const unitMl = V < 1, k = unitMl ? 1000 : 1, done = items.filter(x => b.done[x.k]), inB = done.reduce((a, x) => a + x.v, 0);
+        bottle.update({ layers: done.map(x => ({ v: x.v * k, color: x.color })), total: V * k, unit: unitMl ? "mL" : "L", mixed: !!b.mixed && done.length === items.length });
+        if (pourColor) bottle.pour(pourColor);
+        const el = $("#b-in", root); el.innerHTML = `${fmt(inB * k, 3)}<span class="small muted"> / ${fmt(V * k, 3)} ${unitMl ? "mL" : "L"}</span>`; if (pourColor) BSMotion.replay(el, "tickup");
+        const left = items.filter(x => !b.done[x.k]);
+        $("#b-status", root).textContent = left.length ? `${left.length} to add: ${left.map(x => x.name.split(" (")[0]).join(", ")}` : b.mixed ? "Mixed. Label, date and store." : "All in. Swirl gently to mix.";
+        $("#b-swirl", root).textContent = b.mixed && !left.length ? "Mixed" : "Swirl to mix";
+        $("#b-tick", root).innerHTML = items.length ? `<div class="tlh"><span>Tick as you add</span><span>amount</span></div>` + items.map(x => `<button type="button" data-btick="${x.k}" data-color="${x.color}" aria-pressed="${!!b.done[x.k]}"><span class="tbx">${ICON_TICK}</span><span class="tdot" style="background:${x.color}"></span><span class="tln">${esc(x.name)}<br><span class="small muted" style="font-weight:400">${esc(x.how)}</span></span><span class="tlv">${esc(x.amt)}</span></button>`).join("") : "";
+      };
+      paintBottle();
+      $("#b-out").innerHTML = V > 0 ? `<div class="eyebrow">Then</div><div>Dissolve in ~80% of the volume, adjust pH if needed, and bring to <b class="mono">${fmtVol(V)}</b> with ${esc(solv)}.${liquids ? ` Liquids added: ${fmtVol(liquids)}.` : ""}</div>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="b-copy">Copy recipe</button></div>` : `<span class="muted">Enter a final volume.</span>`;
-      const cb = $("#b-copy"); if (cb) cb.onclick = () => copyText(`${b.preset}, ${fmtVol(V)}\n` + lines.join("\n") + `\nBring to ${fmtVol(V)} with water.`, cb);
+      const cb = $("#b-copy"); if (cb) cb.onclick = () => copyText(`${b.preset}, ${fmtVol(V)}\n` + lines.join("\n") + `\nBring to ${fmtVol(V)} with ${solv}.`, cb);
     });
   };
   draw();
@@ -1963,13 +2381,25 @@ const MIX_PRESETS = {
 function calcMix(root) {
   let m = pref("mix", null) || { preset: "PCR, Taq, 25 µL", n: 8, over: 10, ...clone(MIX_PRESETS["PCR, Taq, 25 µL"]) };
   const draw = () => {
-    root.innerHTML = `<div class="card stack">
+    root.innerHTML = `<div class="viz"><div id="x-tube" style="flex:0 0 118px"></div><div class="vizside">
+        <div class="eyebrow">In the tube</div><div class="vbig" id="x-in">0</div>
+        <div class="progress"><div id="x-prog"></div></div><div class="small muted" id="x-eff"></div><div id="x-next"></div></div></div>
+      <div class="ticklist" id="x-tick"></div>
+      <div class="card stack">
       <label class="f">Recipe<select id="x-pre">${Object.keys(MIX_PRESETS).map(k => `<option ${k === m.preset ? "selected" : ""}>${k}</option>`).join("")}</select></label>
       <div class="grid2"><label class="f">Reactions<input type="number" id="x-n" value="${m.n}"></label><label class="f">Extra (%)<input type="number" id="x-o" value="${m.over}"></label></div>
       <div class="grid2"><label class="f">Reaction volume (µL)<input type="number" id="x-r" value="${m.rxn}"></label><label class="f">Template per tube (µL)<input type="number" id="x-t" value="${m.tpl}"></label></div>
       <div class="stack">${m.comps.map((c, i) => `<div class="row" style="flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)"><input class="grow" style="min-width:min(100%,210px)" id="xc-n-${i}" data-c="${i}" data-k="0" placeholder="e.g. Taq polymerase" value="${esc(c[0])}"><input type="number" style="flex:0 0 96px;width:96px" id="xc-v-${i}" data-c="${i}" data-k="1" value="${esc(c[1])}" aria-label="µL per reaction"><button class="iconbtn" data-del="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
       <button class="btn" id="x-add">+ Component</button></div>
       <div class="out" id="x-out"></div>`;
+    const tube = BSVis.mountTube($("#x-tube", root));
+    m.done = m.done || {};
+    root.onclick = e => {
+      const b = e.target.closest("[data-tick]"); if (!b) return;
+      const k = b.dataset.tick, on = !m.done[k]; m.done[k] = on; setPref("mix", m); haptic(on ? "tap" : "tick");
+      paintMix(on ? b.dataset.color : null);
+    };
+    let paintMix = () => {};
     $("#x-pre").onchange = e => { m = { preset: e.target.value, n: m.n, over: m.over, ...clone(MIX_PRESETS[e.target.value]) }; setPref("mix", m); draw(); };
     $("#x-add").onclick = () => { m.comps.push(["", 0]); setPref("mix", m); draw(); };
     $$("[data-del]", root).forEach(x => (x.onclick = () => { m.comps.splice(+x.dataset.del, 1); setPref("mix", m); draw(); }));
@@ -1982,6 +2412,22 @@ function calcMix(root) {
       if (!(m.n > 0 && m.rxn > 0)) { out.innerHTML = `<span class="muted">Enter reactions and reaction volume.</span>`; return; }
       if (water < -1e-9) { out.innerHTML = `<span style="color:var(--dead)">Components plus template exceed the reaction volume by ${fmt(-water)} µL.</span>`; return; }
       const rows = m.comps.filter(c => num(c[1]) > 0).map(c => [c[0] || "Component", num(c[1])]).concat([["Nuclease-free water", water]]);
+      const MIXC = ["#F3CF7A", "#9ED9B3", "#C8B2EA", "#E7B6D9", "#F29C8B", "#A7C7F2", "#F7B58C", "#B9E3A8"];
+      const order = [["Nuclease-free water", water, "#BFE1F6"]].concat(rows.slice(0, -1).map((r, i) => [r[0], r[1], MIXC[i % MIXC.length]])).filter(r => r[1] > 0);
+      paintMix = pourColor => {
+        const totalMix = (m.rxn - m.tpl) * k, cap = totalMix > 500 ? 1500 : 500;
+        const done = order.filter(r => m.done[r[0]]), inTube = done.reduce((a, r) => a + r[1] * k, 0);
+        tube.update({ layers: done.map(r => ({ v: r[1] * k, color: r[2] })), target: totalMix, cap });
+        if (pourColor) tube.pour(pourColor);
+        const inEl = $("#x-in", root); inEl.innerHTML = `${fmt(inTube, 3)}<span class="small muted"> / ${fmt(totalMix, 3)} µL</span>`; if (pourColor) BSMotion.replay(inEl, "tickup");
+        $("#x-prog", root).style.width = Math.min(100, totalMix ? inTube / totalMix * 100 : 0) + "%";
+        $("#x-eff", root).textContent = `${fmt(m.n, 3)} reactions + ${fmt(m.over, 3)}% = ${fmt(k, 3)} reactions' worth`;
+        const nx = order.find(r => !m.done[r[0]]);
+        $("#x-next", root).innerHTML = nx ? `<div class="nextcard"><div class="eyebrow">Next</div>Add ${fmt(nx[1] * k, 3)} µL ${esc(nx[0])}</div>` : `<div class="nextcard" style="background:color-mix(in srgb,var(--live) 12%,var(--surface));border-color:color-mix(in srgb,var(--live) 45%,transparent)">Mix complete. Flick, spin down, then dispense ${fmt(m.rxn - m.tpl)} µL per tube.</div>`;
+        $("#x-tick", root).innerHTML = `<div class="tlh"><span>Tap as you pipette</span><span>total</span></div>` + order.map(r => `<button type="button" data-tick="${esc(r[0])}" data-color="${r[2]}" aria-pressed="${!!m.done[r[0]]}"><span class="tbx">${ICON_TICK}</span><span class="tdot" style="background:${r[2]}"></span><span class="tln">${esc(r[0])}</span><span class="tlv">${fmt(r[1] * k, 3)} µL</span></button>`).join("")
+          + (totalMix > 500 && cap === 1500 ? `<div class="small" style="padding:8px 14px;color:var(--dead)">Over 0.5 mL: shown in a 1.5 mL tube.</div>` : "");
+      };
+      paintMix();
       out.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Component</th><th class="n">1 rxn</th><th class="n">×${fmt(k, 3)}</th></tr></thead><tbody>
         ${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[1] * k)}</td></tr>`).join("")}
         <tr><td><b>Mix total</b></td><td class="n">${fmt(m.rxn - m.tpl)}</td><td class="n"><b>${fmt((m.rxn - m.tpl) * k)} µL</b></td></tr></tbody></table></div>
@@ -2734,6 +3180,7 @@ function renderData() {
 
 const ICON_COLONY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="13" cy="15" r="1.6" fill="currentColor"/></svg>`;
 const ICON_CELLS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="16.5" r="1.2" fill="currentColor"/></svg>`;
+const ICON_CULTURE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="13" height="10" rx="2"/><path d="M15.5 9.5l3-1v7l-3-1"/><path d="M18.5 9h2.5v6h-2.5"/><circle cx="7" cy="11" r=".9" fill="currentColor"/><circle cx="10" cy="13.5" r=".9" fill="currentColor"/><circle cx="6.5" cy="14" r=".9" fill="currentColor"/></svg>`;
 const ICON_PLATES = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="7" cy="9.5" r="1.4"/><circle cx="12" cy="9.5" r="1.4"/><circle cx="17" cy="9.5" r="1.4"/><circle cx="7" cy="14.5" r="1.4"/><circle cx="12" cy="14.5" r="1.4"/><circle cx="17" cy="14.5" r="1.4"/></svg>`;
 const ICON_CALC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>`;
 const ICON_DATA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>`;
@@ -2764,6 +3211,7 @@ const ICON_HOME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const TOOLS = [
   { id: "colonies", href: "colonies", sec: "lab", hue: "g3", icon: ICON_COLONY, title: "Colony counter", text: "Tap colonies on a plate photo, get CFU/mL.", kw: "cfu bacteria agar plate count" },
   { id: "cells", href: "cells", sec: "lab", hue: "g6", icon: ICON_CELLS, title: "Cell counter", text: "Hemocytometer tally, viability, seeding.", kw: "hemocytometer haemocytometer trypan blue viability seeding density neubauer" },
+  { id: "culture", href: "culture", sec: "lab", hue: "g6", icon: ICON_CULTURE, title: "Cell culture", text: "Confluence, growth curve, when to split.", kw: "cell culture passage confluence split doubling time growth flask" },
   { id: "plates", href: "plates", sec: "lab", hue: "g7", icon: ICON_PLATES, title: "Plate maps", text: "Label 6- to 384-well plates.", kw: "96 well layout labelling microplate elisa" },
   { id: "mix", href: "calc-mix", sec: "calc", hue: "g2", icon: ICON_TUBE, title: "Master mix", text: "PCR and reaction mixes with overage.", kw: "pcr qpcr reaction overage polymerase" },
   { id: "buffer", href: "calc-buffer", sec: "calc", hue: "g5", icon: ICON_FLASK, title: "Buffer recipe", text: "Weigh-outs for multi-part buffers.", kw: "pbs tris tae tbe recipe stock solution" },
@@ -2854,7 +3302,7 @@ function renderHome() {
   };
 }
 /* ---------- 2.7 chrome: quick tab, header, sheets, tool switcher, ⋮ menus, tool guides ---------- */
-const QUICK_SHORT = { colonies: "Colonies", cells: "Cells", plates: "Plates", mix: "Master mix", buffer: "Buffer", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
+const QUICK_SHORT = { colonies: "Colonies", cells: "Cells", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Buffer", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
 const NOT_QUICK = new Set(["ask", "settings", "scan"]);
 // The Tools-page tool a route belongs to (null for Home, Protocols, Settings, Ask…).
 function toolForRoute(r) {
@@ -2904,6 +3352,13 @@ const BRAND_SVG = `<img src="${window.BENCHSIDE_MARK || "icons/mark.png"}" alt="
 const PAGE_TITLES = { scan: "Import protocol", search: "Search", sync: "Sync & backup", ask: "Assistant", bin: "Bin" };
 const PAGE_BACK = { scan: "protocols", search: "home", sync: "settings", ask: "tools", bin: "protocols" };
 function paintHeader(r, tool) {
+  paintHeaderInner(r, tool);
+  // 2.8: roll the title when it changes (old slides up and out, new rises in)
+  const t = $("#hdrLeft .hdrtitle"), txt = t ? t.textContent.trim() : "";
+  if (t && state.hdrTitle !== undefined && state.hdrTitle !== txt && window.BSMotion) BSMotion.replay(t, "roll");
+  state.hdrTitle = txt;
+}
+function paintHeaderInner(r, tool) {
   const top = $("#top"), left = $("#hdrLeft"), menu = $("#hdrMenu"); if (!top || !left) return;
   top.classList.remove("tinted"); top.removeAttribute("style"); top.classList.remove("sub");
   menu.hidden = true; state.menuFor = null;
@@ -2967,12 +3422,13 @@ function openSwitcher() {
 const TOOL_GUIDES = {
   colonies: [["How do I count?", "Take or pick a photo of the plate, then tap each colony. Tap a mark again to remove it. Pinch to zoom on crowded plates."], ["How is CFU/mL worked out?", "CFU/mL = colonies ÷ (volume plated in mL × dilution). A 10⁻⁵ dilution with 100 µL plated and 123 colonies gives 123 ÷ (0.1 × 10⁻⁵) = 1.23 × 10⁸ CFU/mL."], ["Which plates should I count?", "Plates with roughly 30–300 colonies. Below 30 the count is noisy; above 300 colonies merge and are undercounted."]],
   cells: [["How do I use it?", "Count each large square of the haemocytometer, enter the counts (or tap to tally), and set the dilution, including trypan blue."], ["What's the maths?", "Cells/mL = mean count per large square × dilution factor × 10⁴, because one large square of a Neubauer chamber holds 0.1 µL."], ["Viability?", "Count live (clear) and dead (blue) cells separately. Viability = live ÷ (live + dead) × 100%."]],
+  culture: [["What does it estimate?", "How confluent your flask is now and when it will reach your split point, assuming exponential growth with a constant doubling time."], ["The maths", "Time to split = doubling time × log₂(split confluence ÷ current confluence). From 40% to 78% with a 28 h doubling time: 28 × log₂(1.95) ≈ 27 h."], ["Caveats", "Growth slows near confluence and after a split (lag phase). Use your own line's doubling time and treat the result as a reminder, not a rule."]],
   plates: [["How do I label wells?", "Pick a label and colour, then tap wells, or drag across a row. Tap a row or column header to fill it."], ["Plate sizes?", "6, 12, 24, 48, 96 and 384 wells. The map is saved and syncs with your other devices."], ["Sharing a map", "Use ⋮ > Share for a link to the tool, or export the map from its page."]],
   mix: [["What is overage?", "Extra volume so the last tube isn't short. 10% (or one extra reaction per ten) is common for pipetting losses."], ["How is it worked out?", "Each component's volume per reaction × (reactions × (1 + overage)). Water makes up the remainder to the final volume."]],
   buffer: [["How do I use it?", "Add each component with its final concentration and molar mass, set the final volume, and read off what to weigh."], ["Stocks or powders?", "For a solid, mass = C × V × molar mass. For a liquid stock, volume = C_final × V ÷ C_stock."]],
   dilution: [["C₁V₁ = C₂V₂", "Fill in any three of stock concentration, stock volume, final concentration and final volume; the fourth is solved. Units are converted for you."], ["Common mistake", "Final volume is the total, not the volume of diluent you add. Diluent = V₂ − V₁."]],
   serial: [["How do I use it?", "Set the fold per step, the number of tubes and the volume in each tube. The tool gives the transfer volume and each tube's concentration."], ["Transfer volume", "With a final volume V in every tube and an n-fold step, move V ÷ n into V × (n − 1) ÷ n of diluent. A 10-fold series with 1 mL per tube: 100 µL into 900 µL."]],
-  molarity: [["What can I solve?", "Mass, concentration or volume from the other two, given the molar mass."], ["Formula", "mass (g) = concentration (mol/L) × volume (L) × molar mass (g/mol)."]],
+  molarity: [["How do I solve for a different value?", "Tap any letter in the formula. It moves to the left of the equals sign and its field becomes the answer; the value it had stays as an input."], ["Mass, Molarity, Conc.", "Mass: m = M × MW × V. Molarity: M = n ÷ V. Conc.: mass concentration c = M × MW."], ["Where do the molar masses come from?", "The library (book button next to molar mass) lists common lab reagents. You can also type a formula such as CuSO4·5H2O into its search. Check your bottle: hydrates weigh more than the anhydrous salt."], ["Units and the working", "Each field keeps its own unit; tap the unit to change it. The gear on the answer sets decimal places and shows the calculation."]],
   convert: [["What converts?", "Volume, mass, molar and mass concentration units. Molar ↔ mass concentration needs the molar mass."], ["Percent solutions", "w/v % is g per 100 mL. Converting % to ppm assumes the solution's density; the tool says when it assumes water."]],
   aa: [["What's here?", "One- and three-letter codes, residue masses, side-chain pKa, pI and hydropathy for the 20 standard amino acids."], ["pI caveat", "Free amino acid pI values are not the pI of a protein. Use Sequence tools for a whole protein."]],
   codon: [["Which code?", "The standard genetic code (NCBI table 1). Switch between DNA and RNA letters."], ["Start and stop", "ATG/AUG is the usual start; TAA, TAG and TGA are stops."]],
@@ -3272,11 +3728,12 @@ function nextAlarmTime(hhmm) {
 }
 function timerCardHTML(t) {
   const left = timerLeft(t), act = t.state === "running" ? `<button class="btn primary" data-act="tm-pause" data-id="${t.id}">Pause</button>` : `<button class="btn primary" data-act="tm-start" data-id="${t.id}">${t.state === "paused" ? "Resume" : t.state === "done" ? "Again" : "Start"}</button>`;
-  return `<div class="tcard ${t.state}" style="${cv(t.color || "g1")}">
+  const total = Math.max(1, (t.total || t.seconds || 0) * 1000), frac = t.state === "idle" ? 1 : Math.max(0, Math.min(1, left / total));
+  return `<div class="tcard ${t.state}" style="${cv(t.color || "g1")}"><div class="trow">${t.alarmAt ? "" : `<span class="ttwrap">${BSVis.timerTubeSVG(t.id, frac, t.state === "running")}</span>`}<div class="tmain">
     <div class="row between"><b>${t.alarmAt ? "⏰ " : ""}${esc(t.label || (t.alarmAt ? "Alarm" : "Timer"))}</b><span class="small muted mono">${t.alarmAt ? esc(t.alarmAt) + (t.state === "running" ? " · " + new Date(t.endAt).toLocaleDateString([], { weekday: "short" }) : "") : esc(durText(t.seconds))}</span></div>
     <div class="tbig" data-tid="${t.id}">${t.state === "done" ? "Done" : fmtDur(left)}</div>
     <div class="row">${t.alarmAt ? (t.state === "running" ? `<button class="btn" data-act="tm-reset" data-id="${t.id}">Turn off</button>` : `<button class="btn primary" data-act="al-on" data-id="${t.id}">Turn on</button>`) : `${act}<button class="btn" data-act="tm-plus" data-id="${t.id}">+1:00</button>${t.state !== "idle" ? `<button class="btn ghost" data-act="tm-reset" data-id="${t.id}">Reset</button>` : ""}`}<span class="grow"></span><button class="iconbtn" data-act="tm-del" data-id="${t.id}" aria-label="Delete">×</button></div>
-  </div>`;
+  </div></div></div>`;
 }
 function swState() { return Object.assign({ start: null, acc: 0, laps: [] }, pref("sw", {}) || {}); }
 const swTotal = sw => sw.acc + (sw.start ? Date.now() - sw.start : 0);
@@ -3760,6 +4217,96 @@ function autoCount() {
 
 /* ---------- cell counter ---------- */
 function cellsState() { const s = pref("cells", null); return s && Array.isArray(s.live) ? s : { squares: 4, cur: 0, live: [0, 0, 0, 0], dead: [0, 0, 0, 0], hist: [], df: 2, susp: 10, target: 100000, wells: 24, wellVol: 1 }; }
+/* ---------- Cell culture (2.8): flask, growth curve and when to split ---------- */
+// Exponential growth: confluence(t) = seeded × 2^(t / Td); time to split = Td × log2(target / now).
+function cultureState() { return Object.assign({ tab: "overview", conf: 40, seed: 20, target: 90, td: 28 }, pref("culture", {}) || {}); }
+const splitHours = (from, to, td) => to > from && from > 0 && td > 0 ? td * Math.log2(to / from) : 0;
+function fmtHours(h) {
+  if (!(h > 0)) return "Now";
+  const d = Math.floor(h / 24), hh = Math.floor(h % 24), mm = Math.floor((h % 1) * 60);
+  return [d ? d + " d" : "", hh ? hh + " h" : "", mm && d < 2 ? mm + " min" : ""].filter(Boolean).join(" ") || "< 1 min";
+}
+function renderCulture() {
+  const c = cultureState(), save = () => setPref("culture", c);
+  const main = $("#main");
+  main.innerHTML = `<div class="stack">
+    <div class="seg" data-seg="culture" role="tablist" aria-label="View"><button type="button" role="tab" data-ctab="overview" aria-selected="${c.tab === "overview"}">Overview</button><button type="button" role="tab" data-ctab="growth" aria-selected="${c.tab === "growth"}">Growth</button></div>
+    <div id="cuBody" class="stack"></div></div>`;
+  const body = $("#cuBody");
+  const facts = () => {
+    const h = splitHours(c.conf, c.target, c.td);
+    $("#cuFacts").innerHTML = [["Confluence now", c.conf + "%"], ["Split at", c.target + "%"], ["Doubling time", c.td + " h"], ["Next split", c.conf >= c.target ? "Now" : "in " + fmtHours(h)]]
+      .map(([l, v]) => `<div class="card stat" style="padding:10px 12px"><span class="eyebrow">${l}</span><b>${v}</b></div>`).join("");
+  };
+  const drawOverview = () => {
+    body.innerHTML = `<div class="viz" style="display:block;padding:12px"><div id="cuFlask"></div>
+        <div class="row between" style="margin-top:6px"><b>Confluence now</b><b class="mono" id="cuConfV" style="font-size:20px">${c.conf}%</b></div>
+        <label class="f"><span class="sr">Confluence now</span><input type="range" id="cuConf" min="5" max="100" step="1" value="${c.conf}" class="cu-range"></label></div>
+      <div class="grid2" id="cuFacts"></div>
+      <p class="small muted" style="margin:0">Estimate by eye under the microscope. Most adherent lines are split at 80–90% confluence.</p>`;
+    const fl = BSVis.mountFlask($("#cuFlask")); fl.update(c.conf); facts();
+    $("#cuConf").oninput = e => { c.conf = +e.target.value; save(); fl.update(c.conf); $("#cuConfV").textContent = c.conf + "%"; facts(); };
+  };
+  const drawGrowth = () => {
+    const X0 = 36, X1 = 326, Y0 = 170, Y1 = 10, DAYS = 5, xOf = h => X0 + h / (DAYS * 24) * (X1 - X0), yOf = v => Y0 - Math.min(v, 100) / 100 * (Y0 - Y1);
+    const chart = (anim = true) => {
+      const pts = []; for (let h = 0; h <= DAYS * 24; h += 2) pts.push(xOf(h).toFixed(1) + "," + yOf(c.seed * Math.pow(2, h / c.td)).toFixed(1));
+      const h = splitHours(c.seed, c.target, c.td), sx = Math.min(X1, xOf(h)), ty = yOf(c.target);
+      return `<svg class="lq" viewBox="0 0 334 190" role="img" aria-label="Growth from ${c.seed}% to ${c.target}%, split after ${fmtHours(h)}">
+        ${[0, 25, 50, 75, 100].map(v => `<line x1="36" x2="326" y1="${yOf(v)}" y2="${yOf(v)}" stroke="var(--line)"/><text x="30" y="${yOf(v) + 3.5}" text-anchor="end" font-size="10" font-family="IBM Plex Mono, monospace" fill="var(--muted)">${v}%</text>`).join("")}
+        ${Array.from({ length: DAYS + 1 }, (_, i) => `<text x="${xOf(i * 24)}" y="184" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="var(--muted)">d${i}</text>`).join("")}
+        <line x1="36" x2="326" y1="${ty}" y2="${ty}" stroke="var(--g6)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <path d="M${pts.join(" L")} L${X1},${Y0} L${X0},${Y0} Z" fill="var(--g6)" fill-opacity=".12"/>
+        <path class="${anim ? "cu-curve" : ""}" d="M${pts.join(" L")}" fill="none" stroke="var(--g6)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="${sx}" x2="${sx}" y1="${ty}" y2="170" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="${sx}" cy="${ty}" r="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>
+        <text x="${Math.max(50, Math.min(312, sx))}" y="${Math.max(14, ty - 12)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Split</text></svg>`;
+    };
+    body.innerHTML = `<div class="viz" style="display:block;padding:12px 10px 6px" id="cuChart">${chart()}</div>
+      <div class="card stack" style="gap:4px">
+        <div class="row between"><b>Seeded at</b><b class="mono" id="cuSeedV">${c.seed}%</b></div>
+        <label class="f"><span class="sr">Seeded at</span><input type="range" id="cuSeed" class="cu-range" min="5" max="80" value="${c.seed}"></label>
+        <div class="row between"><b>Split at</b><b class="mono" id="cuTgtV">${c.target}%</b></div>
+        <label class="f"><span class="sr">Split at</span><input type="range" id="cuTgt" class="cu-range" min="50" max="100" value="${c.target}"></label>
+        <label class="f">Doubling time (h)<input type="number" id="cuTd" min="4" max="240" value="${c.td}"></label>
+      </div>
+      <div class="ans" style="margin:0;display:flex;align-items:center;gap:12px"><div class="grow" style="min-width:0;overflow:hidden">
+        <div class="eyebrow">Split in</div><div class="abig" id="cuSplit" style="font-size:26px">${fmtHours(splitHours(c.seed, c.target, c.td))}</div>
+        <div class="small muted">t = Td × log₂(split ÷ seeded)</div></div>
+        <button type="button" class="btn primary" id="cuTimer">Set a timer</button></div>`;
+    const upd = () => {
+      $("#cuChart").innerHTML = chart(false);
+      $("#cuSeedV").textContent = c.seed + "%"; $("#cuTgtV").textContent = c.target + "%";
+      const el = $("#cuSplit"); el.textContent = fmtHours(splitHours(c.seed, c.target, c.td)); BSMotion.replay(el, "tickup"); save();
+    };
+    $("#cuSeed").oninput = e => { c.seed = Math.min(+e.target.value, c.target - 1); upd(); };
+    $("#cuTgt").oninput = e => { c.target = Math.max(+e.target.value, c.seed + 1); upd(); };
+    $("#cuTd").oninput = e => { const v = num(e.target.value); if (v > 0) { c.td = v; upd(); } };
+    $("#cuTimer").onclick = () => {
+      const sec = Math.round(splitHours(c.seed, c.target, c.td) * 3600); if (!(sec > 0)) { toast("Already at the split point."); return; }
+      const nt = { id: newId(), kind: "timer", label: "Split cells", seconds: sec, state: "idle", endAt: null, remaining: null, color: "g6", createdAt: Date.now() };
+      startTimer(nt, nt); toast(`Timer set: split in ${fmtHours(sec / 3600)}.`, "Open", () => { location.hash = "timer"; });
+    };
+  };
+  (c.tab === "growth" ? drawGrowth : drawOverview)();
+  main.onclick = e => {
+    const t = e.target.closest("[data-ctab]"); if (!t || t.dataset.ctab === c.tab) return;
+    c.tab = t.dataset.ctab; save(); $$("[data-ctab]").forEach(b => b.setAttribute("aria-selected", String(b === t)));
+    (c.tab === "growth" ? drawGrowth : drawOverview)(); BSMotion.replay(body, "rise");
+  };
+}
+
+// one hemocytometer square: dots for every cell counted (clear = live, blue = dead), newest one pops in
+function cellSquareHTML(i, c) {
+  const spot = (q, k) => { let h = (q * 7919 + k * 104729) % 1000003; const r = () => (h = (h * 48271) % 2147483647) / 2147483647; r(); return [6 + r() * 88, 6 + r() * 88]; };
+  const nl = Math.min(c.live[i], 70), nd = Math.min(c.dead[i], 25), last = c.lastAdd && c.lastAdd[1] === i ? c.lastAdd[0] : null;
+  let dots = "";
+  for (let k = 0; k < nl; k++) { const [x, y] = spot(i, k); dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" class="hc live${last === "live" && k === nl - 1 ? " new" : ""}"/>`; }
+  for (let k = 0; k < nd; k++) { const [x, y] = spot(i + 50, k); dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" class="hc dead${last === "dead" && k === nd - 1 ? " new" : ""}"/>`; }
+  return `<button type="button" class="hsq" data-sq="${i}" aria-pressed="${i === c.cur}" aria-label="Square ${i + 1}: ${c.live[i]} live, ${c.dead[i]} dead. Tap to add one">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100" class="hgrid"/>${dots}</svg>
+    <span class="hcount${last ? " bump" : ""}">${c.live[i]}<small>/${c.dead[i]}</small></span><span class="hname">Sq ${i + 1}</span></button>`;
+}
 function renderCells() {
   const c = cellsState();
   const save = () => setPref("cells", c);
@@ -3772,7 +4319,9 @@ function renderCells() {
       <h1>Cell counter</h1>
       <div class="card stack">
         <div class="row between"><span class="eyebrow">Hemocytometer square</span><span class="small muted">Count cells touching the top and left lines only</span></div>
-        <div class="chips">${Array.from({ length: n }, (_, i) => `<button class="chip" data-sq="${i}" aria-pressed="${i === c.cur}">Sq ${i + 1} · ${c.live[i]}/${c.dead[i]}</button>`).join("")}</div>
+        <div class="seg" data-seg="cellmode" role="tablist" aria-label="Count"><button type="button" role="tab" data-cmode="live" aria-selected="${c.mode !== "dead"}"><span class="cdot live"></span>Live</button><button type="button" role="tab" data-cmode="dead" aria-selected="${c.mode === "dead"}"><span class="cdot dead"></span>Dead</button></div>
+        <div class="small muted" style="text-align:center">Tap a square for every ${c.mode === "dead" ? "blue (dead)" : "clear (live)"} cell you see</div>
+        <div class="hemo" style="grid-template-columns:repeat(${n === 4 ? 2 : Math.min(3, n)},minmax(0,1fr))">${Array.from({ length: n }, (_, i) => cellSquareHTML(i, c)).join("")}</div>
         <div class="tally"><button class="tallybtn live" data-add="live">Live +1<span class="mono">${c.live[c.cur]}</span></button><button class="tallybtn dead" data-add="dead">Dead +1<span class="mono">${c.dead[c.cur]}</span></button></div>
         <div class="row"><button class="btn sm" data-act="undo" ${c.hist.length ? "" : "disabled"}>Undo</button><button class="btn sm" data-act="next">Next square</button><span class="grow"></span><button class="btn sm danger" data-act="clear">Clear counts</button></div>
       </div>
@@ -3793,8 +4342,10 @@ function renderCells() {
   const main = $("#main");
   main.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.sq !== undefined) c.cur = +b.dataset.sq;
-    else if (b.dataset.add) { c[b.dataset.add][c.cur]++; c.hist.push([b.dataset.add, c.cur]); if (c.hist.length > 500) c.hist.shift(); }
+    c.lastAdd = null;
+    if (b.dataset.cmode) { c.mode = b.dataset.cmode; save(); draw(); return; }
+    if (b.dataset.sq !== undefined) { c.cur = +b.dataset.sq; const k = c.mode === "dead" ? "dead" : "live"; c[k][c.cur]++; c.hist.push([k, c.cur]); if (c.hist.length > 500) c.hist.shift(); c.lastAdd = [k, c.cur]; haptic("tap"); }
+    else if (b.dataset.add) { c[b.dataset.add][c.cur]++; c.hist.push([b.dataset.add, c.cur]); if (c.hist.length > 500) c.hist.shift(); c.lastAdd = [b.dataset.add, c.cur]; }
     else if (b.dataset.act === "undo") { const h = c.hist.pop(); if (h) c[h[0]][h[1]] = Math.max(0, c[h[0]][h[1]] - 1); }
     else if (b.dataset.act === "next") c.cur = (c.cur + 1) % c.squares;
     else if (b.dataset.act === "clear") { c.live = c.live.map(() => 0); c.dead = c.dead.map(() => 0); c.hist = []; c.cur = 0; }
