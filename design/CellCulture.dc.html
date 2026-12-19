@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cell Culture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+.rng input[type=range]{position:absolute;left:0;right:0;top:0;width:100%;height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;outline:none}
+.rng input[type=range]::-webkit-slider-runnable-track{height:100%;background:transparent}
+.rng input[type=range]::-moz-range-track{height:100%;background:transparent}
+.rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:2px;width:28px;height:40px;border-radius:10px;background:linear-gradient(90deg,transparent 10px,#16201C 10px 12px,transparent 12px 16px,#16201C 16px 18px,transparent 18px),#FFFFFF;border:2.5px solid #16201C;box-sizing:border-box;cursor:grab}
+.rng input[type=range]::-moz-range-thumb{width:28px;height:40px;border-radius:10px;background:linear-gradient(90deg,transparent 10px,#16201C 10px 12px,transparent 12px 16px,#16201C 16px 18px,transparent 18px),#FFFFFF;border:2.5px solid #16201C;box-sizing:border-box;cursor:grab}
+.dual input[type=range]{pointer-events:none}
+.dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;margin-top:4px}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto}
+.rng input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid #965A0B;outline-offset:2px}
+@keyframes figRock{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+@keyframes figLevel{0%,100%{transform:rotate(2.6deg)}50%{transform:rotate(-2.6deg)}}
+@keyframes figWob{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes figWobL{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
+@keyframes figSlosh{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes figShine{0%,100%{transform:translateX(-2.5px)}50%{transform:translateX(2.5px)}}
+@keyframes figBob{0%,100%{transform:translateY(0) rotate(-1.8deg)}50%{transform:translateY(-3px) rotate(1.8deg)}}
+@keyframes figWave{0%{transform:translate(-14px,4px)}100%{transform:translate(14px,-4px)}}
+.figA{animation-duration:5.6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;transform-box:view-box}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="culture" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#FCE8E2;border-bottom:2px solid #C9502F;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9502F" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-4 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l-4-8V3M8 15h8"/></svg>
+        <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Cell Culture</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+      <button class="press" aria-label="Rename this cell line" onClick="{{openRename}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E3219" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+      </button>
+    </sc-if>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <!-- ===================== LIST ===================== -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;gap:10px;flex:0 0 auto">
+          <button class="press" onClick="{{openNew}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New cell line</button>
+          <button class="press" aria-label="New folder" onClick="{{openFolder}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+          <sc-if value="{{hasTrash}}" hint-placeholder-val="{{true}}">
+            <button class="press" aria-label="{{trashLabel}}" onClick="{{openTrash}}" style="position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto;animation:popIn 240ms cubic-bezier(.2,1.4,.4,1) backwards"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#C8323C;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{trashCount}}</span></button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;animation:rise 220ms ease backwards">
+          <span style="font-size:15px;font-weight:600;color:#5A6862">{{selCountLabel}}</span>
+          <div style="display:flex;gap:8px">
+            <button class="press" onClick="{{cancelSelect}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+            <button class="press" onClick="{{moveSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;opacity:{{selOpacity}}">Move</button>
+            <button class="press" onClick="{{deleteSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF;opacity:{{selOpacity}}">Delete</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{inFolder}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;flex:0 0 auto">
+          <button class="press" onClick="{{goHome}}" style="height:40px;border-radius:12px;border:0;background:transparent;font:inherit;color:#8E3219;display:flex;align-items:center;gap:6px;padding:0 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5"/></svg>Home</button>
+          <span style="color:#8A958F">›</span><span>{{folderName}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasFolders}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto">
+          <sc-for list="{{folders}}" as="f" hint-placeholder-count="1">
+            <button class="press" onClick="{{f.open}}" aria-label="{{f.aria}}" style="border:0;background:transparent;padding:0;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 22h88" stroke="#16201C" stroke-width="2" opacity=".35"/></svg>
+              <span style="font-size:15px;font-weight:600;max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{f.name}}</span>
+              <span style="font-size:13px;color:#5A6862;margin-top:-4px">{{f.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <div style="flex:0 0 auto;width:{{it.mapW}}px;display:flex;justify-content:center">
+                <svg width="74" height="54" viewBox="0 0 74 54" aria-hidden="true" style="overflow:visible">
+          <defs>
+            <linearGradient id="ccardGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(255,255,255)" stop-opacity=".95"/><stop offset=".5" stop-color="rgb(238,244,248)" stop-opacity=".7"/><stop offset="1" stop-color="rgb(207,220,230)" stop-opacity=".75"/></linearGradient>
+            <linearGradient id="ccardSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(228,236,242)" stop-opacity=".5"/><stop offset="1" stop-color="rgb(185,200,212)" stop-opacity=".6"/></linearGradient>
+            <linearGradient id="ccardCyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".45"/><stop offset=".45" stop-color="#FFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+            <clipPath id="ccardMed"><path d="M19.2 44.6L57.2 37.1L64.9 26.3L26.9 33.9Z"/></clipPath>
+          </defs>
+          <ellipse cx="42.1" cy="39.4" rx="26.4" ry="2.7" fill="#16201C" opacity=".09"/>
+          <g>
+            <path d="M19.2 47.0L57.2 39.5L64.9 28.7L64.9 22.1L26.9 29.7L19.2 40.4Z" fill="rgb(244,247,250)"/>
+            <path d="M57.2 39.5L64.9 28.7L64.9 26.3L57.2 37.1Z" fill="{{it.cap}}"/><path d="M57.2 39.5L64.9 28.7L64.9 26.3L57.2 37.1Z" fill="#000" opacity=".22"/>
+            <path d="M19.2 47.0L57.2 39.5L57.2 37.1L19.2 44.6Z" fill="{{it.cap}}"/><path d="M19.2 47.0L57.2 39.5L57.2 37.1L19.2 44.6Z" fill="#000" opacity=".12"/>
+            <path d="M19.2 44.6L57.2 37.1L64.9 26.3L26.9 33.9Z" fill="{{it.cap}}"/>
+            <g clip-path="url(#ccardMed)"><g><path d="M4.0 46.9L13.3 37.3M11.5 45.4L20.8 35.8M19.0 44.0L28.3 34.3M26.4 42.5L35.8 32.8M33.9 41.0L43.3 31.3M41.4 39.5L50.8 29.9M48.9 38.0L58.3 28.4M56.4 36.5L65.8 26.9M63.9 35.1L73.2 25.4M71.4 33.6L80.7 23.9" stroke="rgb(255,255,255)" stroke-width="1.1" stroke-linecap="round" opacity=".22"/></g></g>
+            <path d="M18.0 48.0L57.7 40.1L57.7 32.9L18.0 40.8Z" fill="url(#ccardSide)"/>
+            <path d="M57.7 40.1L66.1 28.4L66.1 21.2L57.7 32.9Z" fill="url(#ccardSide)"/>
+            <path d="M18.0 40.8L57.7 32.9L66.1 21.2L26.4 29.0Z" fill="url(#ccardGlass)"/>
+            <g><path d="M25.5 37.9L39.4 35.1L38.0 34.2L24.2 37.0ZM41.7 34.7L45.7 33.9L44.4 33.0L40.3 33.8Z" fill="rgb(255,255,255)" opacity=".85"/></g>
+            <path d="M18.0 40.8L57.7 32.9L66.1 21.2M57.7 32.9L57.7 40.1" fill="none" stroke="#16201C" stroke-width="1.2" stroke-linejoin="round" opacity=".55"/>
+            <path d="M18.0 48.0L57.7 40.1L66.1 28.4L66.1 21.2L26.4 29.0L18.0 40.8Z" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22.2 36.2L15.2 34.9L14.0 41.4L20.9 42.7Z" fill="rgb(233,240,245)"/><path d="M22.2 36.2L15.2 34.9L14.0 41.4L20.9 42.7Z" fill="url(#ccardCyl)"/>
+            <path d="M22.2 36.2L15.2 34.9L14.0 41.4L20.9 42.7Z" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M15.4 34.2L9.0 33.0L7.5 41.0L13.8 42.1Z" fill="rgb(127,176,224)"/><path d="M15.4 34.2L9.0 33.0L7.5 41.0L13.8 42.1Z" fill="url(#ccardCyl)"/>
+            <path d="M14.1 40.8L7.8 39.6M14.4 39.5L8.0 38.3M14.6 38.1L8.3 37.0M14.9 36.8L8.5 35.7M15.1 35.5L8.8 34.3" stroke="#16201C" stroke-width="0.4" opacity=".3"/>
+            <path d="M15.4 34.2L9.0 33.0L7.5 41.0L13.8 42.1Z" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="8.3" cy="37.0" rx="4.0" ry="1.7" transform="rotate(-79.1 8.3 37.0)" fill="rgb(127,176,224)" stroke="#16201C" stroke-width="2"/>
+            <ellipse cx="8.3" cy="37.0" rx="4.0" ry="1.7" transform="rotate(-79.1 8.3 37.0)" fill="rgb(255,255,255)" opacity=".3"/>
+          </g>
+        </svg>
+              </div>
+              <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
+                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{it.name}}</div>
+                <div style="font-size:14px;color:#5A6862;font-variant-numeric:tabular-nums">{{it.sub}}</div>
+              </div>
+              <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
+                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+              </sc-if>
+              <sc-if value="{{it.showCheck}}" hint-placeholder-val="{{false}}">
+                <span aria-hidden="true" style="position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
+          <svg width="170" height="102" viewBox="0 0 170 102" aria-hidden="true" style="overflow:visible">
+          <defs>
+            <linearGradient id="cfEGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(255,255,255)" stop-opacity=".95"/><stop offset=".5" stop-color="rgb(238,244,248)" stop-opacity=".7"/><stop offset="1" stop-color="rgb(207,220,230)" stop-opacity=".75"/></linearGradient>
+            <linearGradient id="cfESide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(228,236,242)" stop-opacity=".5"/><stop offset="1" stop-color="rgb(185,200,212)" stop-opacity=".6"/></linearGradient>
+            <linearGradient id="cfECyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".45"/><stop offset=".45" stop-color="#FFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+            <clipPath id="cfEMed"><path d="M43.8 78.3L129.9 61.3L147.4 36.9L61.2 54.0Z"/></clipPath>
+          </defs>
+          <ellipse cx="95.6" cy="66.5" rx="59.8" ry="6.1" fill="#16201C" opacity=".09"/>
+          <g class="figA" style="animation-name:figBob;transform-origin:95.5632px 55.5972px">
+            <path d="M43.8 83.8L129.9 66.7L147.4 42.4L147.4 27.4L61.2 44.5L43.8 68.8Z" fill="rgb(244,247,250)"/>
+            <path d="M129.9 66.7L147.4 42.4L147.4 36.9L129.9 61.3Z" fill="rgb(226,87,76)"/><path d="M129.9 66.7L147.4 42.4L147.4 36.9L129.9 61.3Z" fill="#000" opacity=".22"/>
+            <path d="M43.8 83.8L129.9 66.7L129.9 61.3L43.8 78.3Z" fill="rgb(226,87,76)"/><path d="M43.8 83.8L129.9 66.7L129.9 61.3L43.8 78.3Z" fill="#000" opacity=".12"/>
+            <path d="M43.8 78.3L129.9 61.3L147.4 36.9L61.2 54.0Z" fill="rgb(226,87,76)"/>
+            <g clip-path="url(#cfEMed)"><g class="figA" style="animation-name:figWave;animation-direction:alternate;animation-duration:3.4s"><path d="M9.2 83.6L30.4 61.7M26.2 80.2L47.4 58.3M43.2 76.8L64.4 55.0M60.1 73.5L81.4 51.6M77.1 70.1L98.3 48.3M94.1 66.8L115.3 44.9M111.1 63.4L132.3 41.5M128.0 60.0L149.3 38.2M145.0 56.7L166.2 34.8M162.0 53.3L183.2 31.5" stroke="rgb(255,255,255)" stroke-width="2.4" stroke-linecap="round" opacity=".22"/></g></g>
+            <path d="M41.0 86.0L131.1 68.2L131.1 51.9L41.0 69.7Z" fill="url(#cfESide)"/>
+            <path d="M131.1 68.2L150.1 41.5L150.1 25.2L131.1 51.9Z" fill="url(#cfESide)"/>
+            <path d="M41.0 69.7L131.1 51.9L150.1 25.2L60.0 43.0Z" fill="url(#cfEGlass)"/>
+            <g class="figA" style="animation-name:figShine;"><path d="M58.1 63.0L89.4 56.8L86.4 54.8L55.0 61.0ZM94.6 55.8L103.8 54.0L100.7 52.0L91.6 53.8Z" fill="rgb(255,255,255)" opacity=".85"/></g>
+            <path d="M41.0 69.7L131.1 51.9L150.1 25.2M131.1 51.9L131.1 68.2" fill="none" stroke="#16201C" stroke-width="1.2" stroke-linejoin="round" opacity=".55"/>
+            <path d="M41.0 86.0L131.1 68.2L150.1 41.5L150.1 25.2L60.0 43.0L41.0 69.7Z" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M50.4 59.3L34.7 56.3L31.9 71.0L47.6 74.0Z" fill="rgb(233,240,245)"/><path d="M50.4 59.3L34.7 56.3L31.9 71.0L47.6 74.0Z" fill="url(#cfECyl)"/>
+            <path d="M50.4 59.3L34.7 56.3L31.9 71.0L47.6 74.0Z" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M35.1 54.6L20.7 52.0L17.2 70.0L31.6 72.6Z" fill="rgb(127,176,224)"/><path d="M35.1 54.6L20.7 52.0L17.2 70.0L31.6 72.6Z" fill="url(#cfECyl)"/>
+            <path d="M32.2 69.6L17.8 67.0M32.8 66.6L18.4 64.0M33.3 63.6L19.0 61.0M33.9 60.6L19.5 58.0M34.5 57.6L20.1 55.0" stroke="#16201C" stroke-width="0.8" opacity=".3"/>
+            <path d="M35.1 54.6L20.7 52.0L17.2 70.0L31.6 72.6Z" fill="none" stroke="#16201C" stroke-width="2" stroke-linejoin="round"/>
+            <ellipse cx="19.0" cy="61.0" rx="9.2" ry="3.9" transform="rotate(-79.1 19.0 61.0)" fill="rgb(127,176,224)" stroke="#16201C" stroke-width="2"/>
+            <ellipse cx="19.0" cy="61.0" rx="9.2" ry="3.9" transform="rotate(-79.1 19.0 61.0)" fill="rgb(255,255,255)" opacity=".3"/>
+          </g>
+        </svg>
+          <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
+          <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Keep each cell line’s profile, seeding maths, split timers and passage history in one place.</div>
+          <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #C9502F;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example cell line<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#FCE8E2;border:1.5px solid #C9502F;font-size:12px;font-weight:700;color:#8E3219;display:grid;place-items:center">Recommended</span></button>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+
+  <!-- ===================== CULTURE PAGE ===================== -->
+  <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:12px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+
+      <div role="tablist" aria-label="Cell line sections" style="flex:0 0 auto;display:grid;grid-template-columns:1.25fr 1fr 1.05fr .9fr 1.25fr;gap:2px;padding:3px;border-radius:17px;background:#E2E6E4">
+        <sc-for list="{{ctabs}}" as="tb" hint-placeholder-count="5">
+          <button class="press" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="min-height:44px;border-radius:13px;border:2px solid {{tb.line}};background:{{tb.bg}};font:inherit;font-size:12px;font-weight:700;letter-spacing:-.01em;color:{{tb.ink}};padding:0 1px;white-space:nowrap;overflow:hidden;text-overflow:clip">{{tb.label}}</button>
+        </sc-for>
+      </div>
+
+      <!-- ========== OVERVIEW ========== -->
+      <sc-if value="{{isOv}}" hint-placeholder-val="{{true}}">
+        <div style="flex:0 0 auto;display:flex;justify-content:center;padding:4px 0 0;animation:rise 260ms ease backwards">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="{{flaskAria}}" style="overflow:visible">
+          <defs>
+            <linearGradient id="cfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(255,255,255)" stop-opacity=".95"/><stop offset=".5" stop-color="rgb(238,244,248)" stop-opacity=".7"/><stop offset="1" stop-color="rgb(207,220,230)" stop-opacity=".75"/></linearGradient>
+            <linearGradient id="cfSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(228,236,242)" stop-opacity=".5"/><stop offset="1" stop-color="rgb(185,200,212)" stop-opacity=".6"/></linearGradient>
+            <linearGradient id="cfCyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".45"/><stop offset=".45" stop-color="#FFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+            <clipPath id="cfMed"><path d="M64.1 114.8L190.8 89.7L216.4 53.8L89.7 78.9Z"/></clipPath>
+          </defs>
+          <ellipse cx="140.2" cy="97.3" rx="88.0" ry="9.0" fill="#16201C" opacity=".09"/>
+          <g class="figA" style="animation-name:figBob;transform-origin:140.24px 81.29px">
+            <path d="M64.1 122.8L190.8 97.7L216.4 61.8L216.4 39.8L89.7 64.9L64.1 100.8Z" fill="rgb(244,247,250)"/>
+            <path d="M190.8 97.7L216.4 61.8L216.4 53.8L190.8 89.7Z" fill="{{flaskFill}}"/><path d="M190.8 97.7L216.4 61.8L216.4 53.8L190.8 89.7Z" fill="#000" opacity=".22"/>
+            <path d="M64.1 122.8L190.8 97.7L190.8 89.7L64.1 114.8Z" fill="{{flaskFill}}"/><path d="M64.1 122.8L190.8 97.7L190.8 89.7L64.1 114.8Z" fill="#000" opacity=".12"/>
+            <path d="M64.1 114.8L190.8 89.7L216.4 53.8L89.7 78.9Z" fill="{{flaskFill}}"/>
+            <g clip-path="url(#cfMed)"><g class="figA" style="animation-name:figWave;animation-direction:alternate;animation-duration:3.4s"><path d="M13.3 122.4L44.5 90.3M38.2 117.5L69.4 85.3M63.2 112.5L94.4 80.4M88.2 107.6L119.4 75.4M113.1 102.6L144.3 70.5M138.1 97.7L169.3 65.6M163.0 92.8L194.2 60.6M188.0 87.8L219.2 55.7M213.0 82.9L244.2 50.7M237.9 77.9L269.1 45.8" stroke="rgb(255,255,255)" stroke-width="3.5" stroke-linecap="round" opacity=".22"/></g></g>
+            <path d="M60.0 126.0L192.5 99.8L192.5 75.8L60.0 102.0Z" fill="url(#cfSide)"/>
+            <path d="M192.5 99.8L220.5 60.6L220.5 36.6L192.5 75.8Z" fill="url(#cfSide)"/>
+            <path d="M60.0 102.0L192.5 75.8L220.5 36.6L88.0 62.8Z" fill="url(#cfGlass)"/>
+            <g class="figA" style="animation-name:figShine;"><path d="M85.1 92.2L131.2 83.1L126.7 80.1L80.6 89.3ZM138.9 81.6L152.3 78.9L147.8 76.0L134.4 78.6Z" fill="rgb(255,255,255)" opacity=".85"/></g>
+            <path d="M60.0 102.0L192.5 75.8L220.5 36.6M192.5 75.8L192.5 99.8" fill="none" stroke="#16201C" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/>
+            <path d="M60.0 126.0L192.5 99.8L220.5 60.6L220.5 36.6L88.0 62.8L60.0 102.0Z" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M73.8 86.7L50.8 82.3L46.6 103.9L69.7 108.3Z" fill="rgb(233,240,245)"/><path d="M73.8 86.7L50.8 82.3L46.6 103.9L69.7 108.3Z" fill="url(#cfCyl)"/>
+            <path d="M73.8 86.7L50.8 82.3L46.6 103.9L69.7 108.3Z" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M51.3 79.8L30.2 76.0L25.0 102.5L46.2 106.4Z" fill="rgb(127,176,224)"/><path d="M51.3 79.8L30.2 76.0L25.0 102.5L46.2 106.4Z" fill="url(#cfCyl)"/>
+            <path d="M47.0 101.9L25.9 98.1M47.9 97.5L26.7 93.7M48.7 93.1L27.6 89.3M49.6 88.7L28.5 84.9M50.4 84.3L29.3 80.4" stroke="#16201C" stroke-width="1.2" opacity=".3"/>
+            <path d="M51.3 79.8L30.2 76.0L25.0 102.5L46.2 106.4Z" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="27.6" cy="89.3" rx="13.5" ry="5.7" transform="rotate(-79.1 27.6 89.3)" fill="rgb(127,176,224)" stroke="#16201C" stroke-width="2.6"/>
+            <ellipse cx="27.6" cy="89.3" rx="13.5" ry="5.7" transform="rotate(-79.1 27.6 89.3)" fill="rgb(255,255,255)" opacity=".3"/>
+          </g>
+        </svg>
+        </div>
+        <div style="flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <sc-for list="{{tiles}}" as="tl" hint-placeholder-count="6">
+            <button class="press" onClick="{{tl.go}}" aria-label="{{tl.aria}}" style="min-height:78px;border-radius:18px;border:2px solid #16201C;background:{{tl.bg}};font:inherit;color:#16201C;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0">
+              <span style="font-size:13px;font-weight:600;color:#5A6862">{{tl.label}}</span>
+              <span style="font-size:20px;font-weight:700;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2;max-width:100%">{{tl.value}}</span>
+              <span style="font-size:12px;color:{{tl.subInk}};white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2;max-width:100%">{{tl.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <button class="press" onClick="{{goDetails}}" style="flex:0 0 auto;min-height:60px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;font:inherit;color:#16201C;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:5px">
+          <span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"/></svg>Details</span>
+          <span style="font-size:15px;line-height:1.45;color:{{detailsInk}}">{{detailsText}}</span>
+        </button>
+      </sc-if>
+
+      <!-- ========== PROFILE ========== -->
+      <sc-if value="{{isPro}}" hint-placeholder-val="{{false}}">
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;animation:rise 240ms ease backwards">
+          <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18H7zM10 7h4M10 11h4"/></svg>Cell line profile</span>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:15px;font-weight:600;color:#5A6862">Culture type</span>
+            <div role="radiogroup" aria-label="Culture type" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+              <sc-for list="{{types}}" as="ty" hint-placeholder-count="2">
+                <button class="press" role="radio" aria-checked="{{ty.on}}" onClick="{{ty.pick}}" style="min-height:46px;border-radius:12px;border:2px solid {{ty.line}};background:{{ty.bg}};font:inherit;font-size:15px;font-weight:700;color:{{ty.ink}}">{{ty.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:15px;font-weight:600;color:#5A6862">Start from a known cell line</span>
+            <button class="press" onClick="{{openLines}}" style="min-height:50px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;padding:0 12px;text-align:left"><span style="flex:1">{{lineName}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <span style="font-size:13px;color:#5A6862;line-height:1.45">Reference values vary between labs. Check them against your own cells.</span>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Cell line name" value="{{curName}}" onChange="{{setName}}"></label>
+          <sc-for list="{{proFields}}" as="f" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:15px;font-weight:600;color:#5A6862">{{f.label}}</span>
+              <div style="display:flex;align-items:center;height:52px;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;overflow:hidden">
+                <button class="press" onClick="{{f.dec}}" aria-label="{{f.decAria}}" style="flex:0 0 46px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <button class="press" onClick="{{f.edit}}" aria-label="{{f.aria}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:700;color:{{f.ink}};font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.show}} <span style="font-size:14px;font-weight:600;color:#5A6862">{{f.unit}}</span></button>
+                <button class="press" onClick="{{f.inc}}" aria-label="{{f.incAria}}" style="flex:0 0 46px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+              <sc-if value="{{f.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5A6862;line-height:1.45">{{f.hint}}</span></sc-if>
+            </div>
+          </sc-for>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Details</span><textarea class="fld" aria-label="Details" rows="{{descRows}}" style="height:auto;padding:10px 12px;line-height:1.45;resize:none" placeholder="Media, antibiotics, incubator, storage, anything a colleague needs to carry on." value="{{desc}}" onChange="{{setDesc}}">{{desc}}</textarea></label>
+        </section>
+
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>Growth preview</span>
+          <sc-if value="{{hasGrowth}}" hint-placeholder-val="{{true}}">
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:15px;font-weight:600;color:#5A6862">Seeded at</span><span style="font-size:17px;font-weight:700">{{seedPctLabel}}</span></div>
+            <div class="rng" style="position:relative;height:44px">
+              <div aria-hidden="true" style="position:absolute;left:0;right:0;top:12px;height:20px;border-radius:10px;border:2px solid #16201C;background:#E2E6E4;overflow:hidden"><div style="height:100%;width:{{seedPctPos}}%;background:{{accentSoft}}"></div></div>
+              <input type="range" min="1" max="60" step="1" aria-label="Seeded at, percent confluent" value="{{seedPct}}" onChange="{{setSeedPct}}">
+            </div>
+            <svg width="100%" viewBox="0 0 320 190" role="img" aria-label="{{chartAria}}" style="display:block">
+              <sc-for list="{{gridY}}" as="gy" hint-placeholder-count="5">
+                <line x1="40" x2="310" y1="{{gy.y}}" y2="{{gy.y}}" stroke="#E1E6E3" stroke-width="1"/>
+                <text x="34" y="{{gy.ty}}" text-anchor="end" font-size="10" fill="#5A6862">{{gy.t}}</text>
+              </sc-for>
+              <sc-for list="{{gridX}}" as="gx" hint-placeholder-count="4">
+                <text x="{{gx.x}}" y="184" text-anchor="middle" font-size="10" fill="#5A6862">{{gx.t}}</text>
+              </sc-for>
+              <line x1="40" x2="310" y1="{{splitY}}" y2="{{splitY}}" stroke="#C8323C" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="308" y="{{splitTy}}" text-anchor="end" font-size="11" font-weight="700" fill="#C8323C">Split</text>
+              <polyline points="{{curve}}" fill="none" stroke="{{accent}}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+              <sc-if value="{{hasSplitX}}" hint-placeholder-val="{{true}}">
+                <line x1="{{splitX}}" x2="{{splitX}}" y1="{{splitY}}" y2="170" stroke="#C8323C" stroke-width="1.6" stroke-dasharray="5 4"/>
+                <circle cx="{{splitX}}" cy="{{splitY}}" r="5" fill="#C8323C" stroke="#FFFFFF" stroke-width="2"/>
+                <text x="{{splitTx}}" y="164" text-anchor="{{splitAnchor}}" font-size="11" font-weight="700" fill="#C8323C">{{splitLabel}}</text>
+              </sc-if>
+            </svg>
+            <span style="font-size:14px;color:#5A6862;line-height:1.45">{{growthCaption}}</span>
+          </sc-if>
+          <sc-if value="{{noGrowth}}" hint-placeholder-val="{{false}}">
+            <div style="border:2px dashed #C4CDC9;border-radius:14px;padding:14px;font-size:14px;color:#5A6862;line-height:1.45">{{noGrowthText}}</div>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <!-- ========== SEEDING ========== -->
+      <sc-if value="{{isSeed}}" hint-placeholder-val="{{false}}">
+        <sc-for list="{{steps}}" as="sp" hint-placeholder-count="3">
+          <section class="col" style="flex:0 0 auto;background:{{sp.bg}};border:2px solid #16201C;border-radius:20px;overflow:hidden;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;min-height:56px;border-bottom:{{sp.rule}}">
+              <span style="flex:0 0 34px;height:34px;border-radius:11px;background:#FFFFFF;border:2px solid #16201C;display:grid;place-items:center;font-size:15px;font-weight:700">{{sp.no}}</span>
+              <button class="press" onClick="{{sp.toggle}}" aria-expanded="{{sp.open}}" style="flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:inherit;color:#16201C;display:flex;align-items:center;gap:8px;text-align:left;padding:0">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{sp.icon}}"/></svg>
+                <span style="font-size:16px;font-weight:700;white-space:nowrap">{{sp.title}}</span>
+                <span style="flex:1;min-width:0;text-align:right;font-size:13px;color:#5A6862;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{sp.summary}}</span>
+              </button>
+              <sc-if value="{{sp.hasNext}}" hint-placeholder-val="{{false}}">
+                <button class="press" onClick="{{sp.next}}" style="flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C">Next</button>
+              </sc-if>
+              <button class="press" onClick="{{sp.toggle}}" aria-label="{{sp.foldAria}}" style="flex:0 0 40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{sp.rot}}deg);transition:transform 200ms ease" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+
+            <sc-if value="{{sp.is1}}" hint-placeholder-val="{{false}}">
+              <div class="col" style="padding:12px;display:flex;flex-direction:column;gap:12px;animation:rise 200ms ease backwards">
+                <sc-for list="{{seedFields}}" as="f" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:15px;font-weight:600;color:#5A6862">{{f.label}}</span>
+              <div style="display:flex;align-items:center;height:52px;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;overflow:hidden">
+                <button class="press" onClick="{{f.dec}}" aria-label="{{f.decAria}}" style="flex:0 0 46px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <button class="press" onClick="{{f.edit}}" aria-label="{{f.aria}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:700;color:{{f.ink}};font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.show}} <span style="font-size:14px;font-weight:600;color:#5A6862">{{f.unit}}</span></button>
+                <button class="press" onClick="{{f.inc}}" aria-label="{{f.incAria}}" style="flex:0 0 46px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+              <sc-if value="{{f.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5A6862;line-height:1.45">{{f.hint}}</span></sc-if>
+            </div>
+          </sc-for>
+                <span style="font-size:13px;color:#5A6862">Viable cells per mL, straight from your cell count.</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sp.is2}}" hint-placeholder-val="{{false}}">
+              <div class="col" style="padding:12px;display:flex;flex-direction:column;gap:12px;animation:rise 200ms ease backwards">
+                <sc-if value="{{hasUse}}" hint-placeholder-val="{{true}}">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div style="display:flex;height:30px;border-radius:10px;border:2px solid #16201C;overflow:hidden;background:#FFFFFF;font-size:12px;font-weight:700">
+                      <span style="flex:0 0 {{useW}}%;background:{{useBg}};display:grid;place-items:center;white-space:nowrap;overflow:hidden">{{useA}}</span>
+                      <span style="flex:1;display:grid;place-items:center;color:#5A6862;white-space:nowrap;overflow:hidden">{{useB}}</span>
+                    </div>
+                    <span style="font-size:13px;color:{{useInk}};font-weight:{{useFw}}">{{useText}}</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{needCells}}" hint-placeholder-val="{{false}}">
+                  <span style="font-size:14px;color:#8A5A00;background:#FBF3E3;border:2px solid #E7C98F;border-radius:12px;padding:9px 11px">Enter your cell count in step 1 to see how much you need.</span>
+                </sc-if>
+                <sc-for list="{{vessels}}" as="vs" hint-placeholder-count="1">
+                  <div class="col" style="border:2px solid #16201C;border-radius:16px;background:#FFFFFF;display:flex;flex-direction:column">
+                    <div style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;min-height:48px">
+                      <span style="flex:1;font-size:16px;font-weight:700">{{vs.title}}</span>
+                      <button class="press" onClick="{{vs.del}}" aria-label="{{vs.delAria}}" style="flex:0 0 40px;height:40px;border-radius:12px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+                      <button class="press" onClick="{{vs.toggle}}" aria-label="{{vs.foldAria}}" style="flex:0 0 40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{vs.rot}}deg);transition:transform 200ms ease" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                    </div>
+                    <sc-if value="{{vs.open}}" hint-placeholder-val="{{true}}">
+                      <div class="col" style="padding:0 12px 12px;display:flex;flex-direction:column;gap:10px">
+                        <span style="font-size:14px;font-weight:600;color:#5A6862">Vessel</span>
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <button class="press" onClick="{{vs.pickVes}}" style="flex:1;min-width:0;min-height:48px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;padding:0 10px"><span style="flex:1;text-align:left;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{vs.vesLabel}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                          <span style="font-size:16px;color:#5A6862">×</span>
+                          <button class="press" onClick="{{vs.dec}}" aria-label="{{vs.decAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{vs.decOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                          <button class="press" onClick="{{vs.editN}}" aria-label="{{vs.nAria}}" style="flex:0 0 40px;height:44px;border:0;background:transparent;font:inherit;font-size:19px;font-weight:700;color:#16201C">{{vs.n}}</button>
+                          <button class="press" onClick="{{vs.inc}}" aria-label="{{vs.incAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                        </div>
+                        <div style="display:flex;gap:8px">
+                          <button class="press" onClick="{{vs.editVol}}" aria-label="{{vs.volAria}}" style="flex:1;min-height:42px;border-radius:12px;border:2px solid #C4CDC9;background:{{accentSoftBg}};font:inherit;font-size:14px;font-weight:600;color:#16201C">{{vs.volLabel}}</button>
+                          <button class="press" onClick="{{vs.editArea}}" aria-label="{{vs.areaAria}}" style="flex:1;min-height:42px;border-radius:12px;border:2px solid #C4CDC9;background:{{accentSoftBg}};font:inherit;font-size:14px;font-weight:600;color:#16201C">{{vs.areaLabel}}</button>
+                        </div>
+                        <span style="font-size:14px;font-weight:600;color:#5A6862">{{vs.modeTitle}}</span>
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <div style="flex:1;min-width:0;display:flex;align-items:center;height:50px;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;overflow:hidden">
+                            <button class="press" onClick="{{vs.valDec}}" aria-label="{{vs.valDecAria}}" style="flex:0 0 40px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                            <button class="press" onClick="{{vs.editVal}}" aria-label="{{vs.valAria}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:700;color:{{vs.valInk}};font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{vs.valShow}}</button>
+                            <button class="press" onClick="{{vs.valInc}}" aria-label="{{vs.valIncAria}}" style="flex:0 0 40px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                          </div>
+                          <button class="press" onClick="{{vs.pickMode}}" style="flex:0 0 auto;min-height:50px;padding:0 10px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:4px">{{vs.modeLabel}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        </div>
+                        <span style="font-size:13px;color:{{vs.hintInk}};line-height:1.4">{{vs.hint}}</span>
+                        <sc-if value="{{vs.hasOut}}" hint-placeholder-val="{{true}}">
+                          <div style="border-radius:14px;background:#F2F2F0;border:2px solid #E1E6E3;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px">
+                            <div style="display:flex;align-items:flex-end;gap:12px;width:100%;justify-content:center">
+                              <span style="text-align:center"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#5A6862">CELLS</span><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{vs.cellsVol}}</span></span>
+                              <span style="font-size:20px;color:#5A6862;padding-bottom:3px">+</span>
+                              <span style="text-align:center"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#5A6862">CULTURE MEDIUM</span><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:{{vs.medInk}}">{{vs.medVol}}</span></span>
+                            </div>
+                            <span style="font-size:13px;color:#3D4944;text-align:center">{{vs.line}}</span>
+                            <sc-if value="{{vs.hasConf}}" hint-placeholder-val="{{true}}">
+                              <div style="display:flex;align-items:center;gap:8px;width:100%"><div style="flex:1;height:8px;border-radius:5px;background:#E1E6E3;overflow:hidden"><div style="height:100%;width:{{vs.confW}}%;background:{{vs.confBg}}"></div></div><span style="font-size:13px;font-weight:700;color:{{vs.confInk}}">{{vs.confLabel}}</span></div>
+                            </sc-if>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{vs.hasErr}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;font-weight:600;color:#C8323C">{{vs.err}}</span></sc-if>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <button class="press" onClick="{{addVessel}}" style="min-height:48px;border-radius:15px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add vessel</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sp.is3}}" hint-placeholder-val="{{false}}">
+              <div class="col" style="padding:12px;display:flex;flex-direction:column;gap:9px;animation:rise 200ms ease backwards">
+                <sc-if value="{{noPip}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;color:#5A6862;line-height:1.45">Finish steps 1 and 2 to see what to pipette.</span></sc-if>
+                <sc-for list="{{pip}}" as="pp" hint-placeholder-count="2">
+                  <button class="press" onClick="{{pp.toggle}}" aria-pressed="{{pp.done}}" style="min-height:58px;border-radius:14px;border:2px solid #16201C;background:{{pp.bg}};font:inherit;color:#16201C;display:flex;align-items:flex-start;gap:10px;padding:10px;text-align:left">
+                    <span style="flex:0 0 26px;height:26px;border-radius:8px;border:2px solid {{pp.border}};background:{{pp.box}};display:grid;place-items:center;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{pp.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+                    <span style="flex:1;min-width:0;text-decoration:{{pp.strike}}"><span style="display:block;font-size:15px;font-weight:700">{{pp.title}}</span><span style="display:block;font-size:14px;line-height:1.45;color:#3D4944">{{pp.text}}</span></span>
+                  </button>
+                </sc-for>
+                <sc-if value="{{hasPip}}" hint-placeholder-val="{{true}}"><span style="font-size:14px;font-weight:700;color:{{pipTotalInk}}">{{pipTotal}}</span></sc-if>
+              </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </sc-if>
+
+      <!-- ========== TIMER ========== -->
+      <sc-if value="{{isTim}}" hint-placeholder-val="{{false}}">
+        <div role="tablist" aria-label="Timer type" style="flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+          <sc-for list="{{tmodes}}" as="tm" hint-placeholder-count="2">
+            <button class="press" role="tab" aria-selected="{{tm.on}}" onClick="{{tm.pick}}" style="min-height:46px;border-radius:12px;border:2px solid {{tm.line}};background:{{tm.bg}};font:inherit;font-size:15px;font-weight:700;color:{{tm.ink}}">{{tm.label}}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{isCalc}}" hint-placeholder-val="{{true}}">
+          <div style="flex:0 0 auto;display:flex;flex-direction:column;gap:6px">
+            <div class="rng dual" style="position:relative;height:48px">
+              <div aria-hidden="true" style="position:absolute;left:0;right:0;top:13px;height:22px;border-radius:11px;border:2px solid #16201C;background:#E2E6E4;overflow:hidden">
+                <div style="position:absolute;left:0;top:0;bottom:0;width:{{tStartPos}}%;background:{{accentSoft}}"></div>
+                <div style="position:absolute;left:{{tStartPos}}%;top:0;bottom:0;width:{{tSpanPos}}%;background:repeating-linear-gradient(135deg,{{accentSoft}} 0 6px,#FFFFFF 6px 11px)"></div>
+              </div>
+              <input type="range" min="1" max="99" step="1" aria-label="Confluence now, percent" value="{{tStart}}" onChange="{{setTStart}}">
+              <input type="range" min="2" max="100" step="1" aria-label="Target confluence, percent" value="{{tTarget}}" onChange="{{setTTarget}}">
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <span style="min-height:30px;padding:0 10px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap"><span>Now: {{tStart}}%</span></span>
+              <span style="min-height:30px;padding:0 10px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap"><span>Target: {{tTarget}}%</span></span>
+            </div>
+          </div>
+        </sc-if>
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px">
+          <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg>Splitting timer</span>
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">{{timerIntro}}</span>
+          <sc-if value="{{isCalc}}" hint-placeholder-val="{{true}}">
+            <span style="font-size:13px;color:#5A6862">Time until splitting: t = Td × log₂(C<sub>target</sub> / C<sub>now</sub>)</span>
+            <sc-for list="{{tdFields}}" as="f" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:15px;font-weight:600;color:#5A6862">{{f.label}}</span>
+              <div style="display:flex;align-items:center;height:52px;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;overflow:hidden">
+                <button class="press" onClick="{{f.dec}}" aria-label="{{f.decAria}}" style="flex:0 0 46px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <button class="press" onClick="{{f.edit}}" aria-label="{{f.aria}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:700;color:{{f.ink}};font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.show}} <span style="font-size:14px;font-weight:600;color:#5A6862">{{f.unit}}</span></button>
+                <button class="press" onClick="{{f.inc}}" aria-label="{{f.incAria}}" style="flex:0 0 46px;height:100%;border:0;background:transparent;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              </div>
+              <sc-if value="{{f.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5A6862;line-height:1.45">{{f.hint}}</span></sc-if>
+            </div>
+          </sc-for>
+            <div style="min-height:56px;border-radius:14px;border:2px solid #16201C;background:{{accentSoftBg}};display:flex;align-items:center;gap:8px;padding:0 14px">
+              <span style="flex:1;font-size:14px;font-weight:600;color:#3D4944">Time until splitting</span>
+              <span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{tUntil}}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{isDate}}" hint-placeholder-val="{{false}}">
+            <label style="display:flex;align-items:center;gap:10px;min-height:52px"><span style="flex:1;font-size:15px;font-weight:600;color:#5A6862">Remind me on</span><input class="fld" type="datetime-local" aria-label="Remind me on" style="flex:0 0 auto;width:auto;font-size:15px;border-color:#16201C" value="{{remindAt}}" onChange="{{setRemindAt}}"></label>
+          </sc-if>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Timer name</span><input class="fld" aria-label="Timer name" placeholder="Name (optional), e.g. Stock culture" value="{{tName}}" onChange="{{setTName}}"></label>
+          <button class="press" onClick="{{startTimer}}" style="min-height:56px;border-radius:18px;border:2px solid #16201C;background:{{accent}};font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{startOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="{{startIcon}}"/></svg>{{startLabel}}</button>
+        </section>
+        <sc-for list="{{runTimers}}" as="rt" hint-placeholder-count="1">
+          <div style="flex:0 0 auto;border-radius:18px;border:2px solid #16201C;background:{{rt.bg}};padding:12px 8px 12px 14px;display:flex;align-items:center;gap:10px;animation:{{rt.anim}}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="{{rt.icon}}"/></svg>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:700">{{rt.name}}</span><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:{{rt.ink}}">{{rt.left}}</span></div>
+              <div style="font-size:13px;color:#3D4944">{{rt.sub}}</div>
+            </div>
+            <button class="press" onClick="{{rt.del}}" aria-label="{{rt.delAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="{{rt.delIcon}}"/></svg></button>
+          </div>
+        </sc-for>
+      </sc-if>
+
+      <!-- ========== PASSAGES ========== -->
+      <sc-if value="{{isPas}}" hint-placeholder-val="{{false}}">
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;animation:rise 240ms ease backwards">
+          <div style="display:flex;align-items:center;gap:8px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-4 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l-4-8V3"/></svg>
+            <span style="flex:1;font-size:17px;font-weight:700">Passages</span>
+            <sc-if value="{{hasPassages}}" hint-placeholder-val="{{true}}">
+              <button class="press" onClick="{{foldAll}}" aria-label="{{foldAllAria}}" style="flex:0 0 40px;height:40px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{foldAllIcon}}"/></svg></button>
+            </sc-if>
+          </div>
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">Record each split with its conditions, so the history of the cell line stays in one place.</span>
+          <button class="press" onClick="{{addPassage}}" style="align-self:flex-start;min-height:46px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:{{accentSoftBg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{addPassageLabel}}</button>
+          <sc-if value="{{noPassages}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;color:#5A6862">No passages yet. The first one is recorded as {{firstP}}.</span></sc-if>
+          <div style="display:flex;flex-direction:column;gap:12px;position:relative;padding-left:22px">
+            <sc-if value="{{hasPassages}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="position:absolute;left:6px;top:12px;bottom:12px;width:3px;border-radius:2px;background:#C4CDC9"></span></sc-if>
+            <sc-for list="{{passages}}" as="pg" hint-placeholder-count="2">
+              <div class="col" style="position:relative;border:2px solid {{pg.line}};border-radius:16px;background:{{pg.bg}};display:flex;flex-direction:column">
+                <span aria-hidden="true" style="position:absolute;left:-23px;top:15px;width:14px;height:14px;border-radius:50%;border:3px solid #16201C;background:{{pg.dot}};box-sizing:border-box"></span>
+                <button class="press" onClick="{{pg.toggle}}" aria-expanded="{{pg.open}}" style="min-height:50px;border:0;background:transparent;font:inherit;color:#16201C;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;text-align:left">
+                  <span style="font-size:17px;font-weight:700">{{pg.label}}</span>
+                  <span style="flex:1;font-size:13px;color:#5A6862">{{pg.when}}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{pg.rot}}deg);transition:transform 200ms ease" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <sc-if value="{{pg.open}}" hint-placeholder-val="{{true}}">
+                  <div class="col" style="padding:0 12px 12px;display:flex;flex-direction:column;gap:9px">
+                    <sc-if value="{{pg.canEdit}}" hint-placeholder-val="{{true}}">
+                      <label style="display:flex;align-items:center;gap:10px;min-height:48px"><span style="flex:1;font-size:15px;font-weight:600;color:#5A6862">Seeding date</span><input class="fld" type="date" aria-label="{{pg.dateAria}}" style="flex:0 0 auto;width:auto;font-size:15px;border-color:#16201C" value="{{pg.date}}" onChange="{{pg.setDate}}"></label>
+                      <sc-for list="{{pg.fields}}" as="pf" hint-placeholder-count="4">
+                        <label style="display:flex;flex-direction:column;gap:5px"><span style="font-size:14px;font-weight:600;color:#5A6862">{{pf.label}}</span><input class="fld" aria-label="{{pf.aria}}" placeholder="{{pf.ph}}" value="{{pf.v}}" onChange="{{pf.set}}"></label>
+                      </sc-for>
+                      <label style="display:flex;flex-direction:column;gap:5px"><span style="font-size:14px;font-weight:600;color:#5A6862">Notes</span><textarea class="fld" aria-label="{{pg.notesAria}}" rows="{{pg.notesRows}}" style="height:auto;padding:10px 12px;line-height:1.45;resize:none" placeholder="Split ratio, morphology, anything unusual." value="{{pg.notes}}" onChange="{{pg.setNotes}}">{{pg.notes}}</textarea></label>
+                      <sc-if value="{{pg.editingPast}}" hint-placeholder-val="{{false}}">
+                        <button class="press" onClick="{{pg.lock}}" style="min-height:48px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF">Done editing</button>
+                      </sc-if>
+                    </sc-if>
+                    <sc-if value="{{pg.readOnly}}" hint-placeholder-val="{{false}}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><span style="font-size:15px;font-weight:600;color:#5A6862">Seeding date</span><span style="font-size:15px;font-weight:700">{{pg.dateText}}</span></div>
+                      <sc-for list="{{pg.fields}}" as="pf" hint-placeholder-count="4">
+                        <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;color:#5A6862">{{pf.label}}</span><span style="min-height:40px;border-radius:12px;border:2px solid #E1E6E3;background:#F2F2F0;padding:9px 12px;box-sizing:border-box;font-size:15px;color:#3D4944">{{pf.show}}</span></div>
+                      </sc-for>
+                      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600;color:#5A6862">Notes</span><span style="min-height:40px;border-radius:12px;border:2px solid #E1E6E3;background:#F2F2F0;padding:9px 12px;box-sizing:border-box;font-size:15px;line-height:1.45;color:#3D4944">{{pg.notesShow}}</span></div>
+                      <span style="font-size:13px;color:#5A6862;line-height:1.45">This is a past passage, so it is locked to keep the record safe.</span>
+                      <button class="press" onClick="{{pg.unlock}}" style="min-height:48px;border-radius:14px;border:2px solid #16201C;background:{{accentSoftBg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit past passage</button>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+    </main>
+  </sc-if>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+
+  <!-- ===================== POPUPS ===================== -->
+  <sc-if value="{{popScrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closePops}}" style="position:absolute;inset:0;z-index:40;border:0;padding:0;background:transparent;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isNewSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Cell line name" placeholder="{{newPh}}" value="{{newName}}" onChange="{{setNewName}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Start from a known cell line</span>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+            <sc-for list="{{newLines}}" as="ln" hint-placeholder-count="8">
+              <button class="press" role="radio" aria-checked="{{ln.on}}" onClick="{{ln.pick}}" style="min-height:58px;border-radius:15px;border:2px solid {{ln.line}};background:{{ln.bg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px"><span style="font-size:15px;font-weight:700">{{ln.name}}</span><span style="font-size:12px;color:#5A6862">{{ln.sub}}</span></button>
+            </sc-for>
+          </div>
+          <span style="font-size:13px;color:#5A6862;line-height:1.45">Starting values only. You can change everything on the Profile tab.</span>
+          <button class="press" onClick="{{createNew}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;margin-top:4px">Create cell line</button>
+        </sc-if>
+
+
+        <sc-if value="{{isRenameSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{renameLabel}}</span><input class="fld" aria-label="{{renameLabel}}" value="{{renameVal}}" onChange="{{setRename}}"></label>
+          <button class="press" onClick="{{saveRename}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Save</button>
+        </sc-if>
+
+        <sc-if value="{{isFolderSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Folder name</span><input class="fld" aria-label="Folder name" value="{{folderTxt}}" onChange="{{setFolderTxt}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="6">
+              <button class="press" aria-label="{{sw.name}}" aria-pressed="{{sw.on}}" onClick="{{sw.pick}}" style="width:48px;height:48px;border-radius:14px;border:{{sw.ring}};background:{{sw.hex}};box-sizing:border-box"></button>
+            </sc-for>
+          </div>
+          <button class="press" onClick="{{createFolder}}" style="height:58px;margin-top:4px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;opacity:{{folderOk}}">Create folder</button>
+        </sc-if>
+
+        <sc-if value="{{isMoveSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{moveTargets}}" as="mt" hint-placeholder-count="2">
+            <button class="press" onClick="{{mt.go}}" style="min-height:56px;border-radius:16px;border:2px solid {{mt.line}};background:{{mt.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:12px;padding:0 14px"><span style="width:26px;height:20px;border-radius:5px;background:{{mt.color}};border:2px solid #16201C;box-sizing:border-box"></span><span style="flex:1;text-align:left">{{mt.name}}</span><span style="color:#8E3219;opacity:{{mt.tick}}">✓</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isTrashSheet}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{trashFull}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:14px;color:#5A6862;line-height:1.4">Deleted cell lines stay here until you empty the trash.</div>
+            <button class="press" onClick="{{askEmpty}}" style="height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Empty trash</button>
+            <sc-for list="{{trash}}" as="tr" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:60px;border-radius:16px;border:2px solid #16201C;padding:6px 8px 6px 14px">
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{tr.name}}</span><span style="font-size:13px;color:#5A6862">{{tr.when}}</span></span>
+                <button class="press" aria-label="{{tr.restoreAria}}" onClick="{{tr.restore}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+                <button class="press" aria-label="{{tr.killAria}}" onClick="{{tr.kill}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#C8323C;display:grid;place-items:center;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{trashEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding:20px 0 10px;text-align:center;font-size:16px;color:#5A6862">Nothing here. Deleted cell lines show up in this list.</div>
+          </sc-if>
+        </sc-if>
+
+                <sc-if value="{{isLinesSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">Fills in the culture type, doubling time and density. Reference values vary between labs: check them against your own cells.</span>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px">
+            <sc-for list="{{lines}}" as="ln" hint-placeholder-count="8">
+              <button class="press" role="radio" aria-checked="{{ln.on}}" onClick="{{ln.pick}}" style="min-height:62px;border-radius:15px;border:2px solid {{ln.line}};background:{{ln.bg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px"><span style="font-size:16px;font-weight:700">{{ln.name}}</span><span style="font-size:12px;color:#5A6862">{{ln.sub}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{isVesSheet}}" hint-placeholder-val="{{false}}">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{vesOpts}}" as="vo" hint-placeholder-count="12">
+              <button class="press" role="radio" aria-checked="{{vo.on}}" onClick="{{vo.pick}}" style="min-height:60px;border-radius:14px;border:2px solid {{vo.line}};background:{{vo.bg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px"><span style="font-size:14px;font-weight:700;text-align:center">{{vo.label}}</span><span style="font-size:11px;color:#5A6862">{{vo.sub}}</span></button>
+            </sc-for>
+          </div>
+          <span style="font-size:13px;color:#5A6862;line-height:1.45">Growth areas and volumes are typical values. Tap the volume or area on the vessel card to match yours.</span>
+        </sc-if>
+        <sc-if value="{{isModeSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{modeOpts}}" as="mo" hint-placeholder-count="5">
+            <button class="press" role="radio" aria-checked="{{mo.on}}" onClick="{{mo.pick}}" style="min-height:56px;border-radius:15px;border:2px solid {{mo.line}};background:{{mo.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left">
+              <span style="flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#16201C;opacity:{{mo.dot}}"></span></span>
+              <span style="flex:1"><span style="display:block;font-size:16px;font-weight:700">{{mo.label}}</span><span style="display:block;font-size:13px;color:#5A6862">{{mo.sub}}</span></span>
+            </button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#FCE8E2;border:2px solid #C9502F;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>One page per cell line.</b> Its profile, the maths for seeding new vessels, timers for the next split and the passage history, so handovers and routine maintenance stay consistent.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <!-- shared number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#965A0B;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Culture','M9 3h6M10 3v6l-4 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l-4-8V3M8 15h8'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+// ---------- cell culture ----------
+// Starting values only: every lab's cells differ, and the Profile says so under the picker.
+const LINES = [
+  { id: 'custom', name: 'Custom', type: 'adherent', td: null, dens: null },
+  { id: 'hela', name: 'HeLa', type: 'adherent', td: 24, dens: 1.0e5 },
+  { id: 'hek293t', name: 'HEK293T', type: 'adherent', td: 22, dens: 1.5e5 },
+  { id: 'chok1', name: 'CHO-K1', type: 'adherent', td: 16, dens: 1.5e5 },
+  { id: 'a549', name: 'A549', type: 'adherent', td: 22, dens: 1.2e5 },
+  { id: 'mcf7', name: 'MCF-7', type: 'adherent', td: 36, dens: 1.5e5 },
+  { id: 'jurkat', name: 'Jurkat (E6-1)', type: 'suspension', td: 30, dens: 3.0e6 },
+  { id: 'thp1', name: 'THP-1', type: 'suspension', td: 35, dens: 1.0e6 }
+];
+// [id, label, growth area cm², working volume mL, word]
+const VESSELS = [
+  ['w96', '96-well', 0.32, 0.2, 'well'], ['w48', '48-well', 0.95, 0.4, 'well'], ['w24', '24-well', 1.9, 1, 'well'], ['w12', '12-well', 3.8, 2, 'well'], ['w6', '6-well', 9.6, 2, 'well'],
+  ['d35', '35 mm dish', 8, 2, 'dish'], ['d60', '60 mm dish', 21, 5, 'dish'], ['d100', '100 mm dish', 55, 10, 'dish'], ['d150', '150 mm dish', 145, 20, 'dish'],
+  ['t25', 'T25 flask', 25, 5, 'flask'], ['t75', 'T75 flask', 75, 15, 'flask'], ['t175', 'T175 flask', 175, 30, 'flask'], ['other', 'Other', 10, 3, 'vessel']
+];
+const VES = id => { const v = VESSELS.find(x => x[0] === id) || VESSELS[9]; return { id: v[0], label: v[1], area: v[2], vol: v[3], word: v[4] }; };
+// final concentration modes: how each vessel's share of cells is set
+const MODES = [['split', 'split 1:N'], ['perml', 'cells/mL'], ['perves', 'cells/vessel'], ['percm', 'cells/cm²'], ['pct', '% confluent']];
+const CTABS = ['Overview', 'Profile', 'Seeding', 'Timer', 'Passages'];
+const sci = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= -1 && e < 4) return String(+x.toFixed(e < 1 ? 2 : e < 2 ? 1 : 0)); const m = x / Math.pow(10, e); return (+m.toFixed(d == null ? 1 : d)) + '×10' + sup(e); };
+const mL = x => x == null || !isFinite(x) ? '—' : (Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2)) + ' mL';
+const dur = h => { if (!(h >= 0) || !isFinite(h)) return '—'; const m = Math.round(h * 60), d = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60;
+  return [d ? d + ' d' : '', hh ? hh + ' h' : '', (!d && mm) || (!d && !hh) ? mm + ' min' : ''].filter(Boolean).join(' '); };
+const durS = ms => { const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return [d ? d + ' d' : '', d || h ? h + ' h' : '', m + ' min', d ? '' : s + ' s'].filter(Boolean).join(' '); };
+const dayWord = ts => { const a = new Date(ts), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const k = Math.round((a - b) / 864e5);
+  return k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : k === -1 ? 'Yesterday' : k < 0 ? -k + ' days ago' : 'In ' + k + ' days'; };
+const hm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const dmy = iso => { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear(); };
+const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const isoAdd = (iso, days) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// logistic growth in % of confluence (or of maximum density): hours to go from c0 to c1
+const hoursTo = (c0, c1, td) => { if (!(td > 0) || !(c0 > 0) || !(c1 > c0) || c1 >= 100) return null; const r = Math.LN2 / td; return Math.log((c1 * (100 - c0)) / (c0 * (100 - c1))) / r; };
+const confAt = (c0, td, h) => { const r = Math.LN2 / td; return 100 / (1 + ((100 - c0) / c0) * Math.exp(-r * h)); };
+const mkVessel = (ves, n, mode, val) => ({ id: nid('v'), ves, n, mode, val, vol: null, area: null, open: true });
+const mkPassage = (n, date, from) => ({ id: nid('ps'), n, date, medium: from ? from.medium : '', anti: from ? from.anti : '', incub: from ? from.incub : '', notes: from ? from.notes : '', locked: false, editing: false, open: true });
+const blank = (name, lineId) => { const L = LINES.find(x => x.id === lineId) || LINES[0];
+  return { id: nid('cc'), kind: 'culture', name, folder: null, line: L.id, type: L.type, td: L.td, dens: L.dens, maxP: 20, startP: 1, seedPct: 20, desc: '',
+    seed: { conc: null, vol: null, vessels: [mkVessel('t25', 1, 'split', 4)], ticks: {} }, tStart: 30, tTarget: 90, timers: [], passages: [], edited: Date.now() }; };
+const example = () => { const c = blank('HEK293', 'custom'); c.td = 28; c.dens = 1.3e5; c.maxP = 30; c.startP = 12; c.desc = 'Mycoplasma-tested clean. Keep below passage 30.';
+  const t = todayIso(), p1 = mkPassage(12, isoAdd(t, -4)); Object.assign(p1, { medium: 'DMEM + 10% FBS', anti: 'Pen/Strep', incub: '37 °C, 5% CO₂', notes: 'Thawed from the P11 stock vial.', locked: true, open: false });
+  const p2 = mkPassage(13, t, p1); p2.notes = 'Split 1:6 when confluence reaches target.';
+  c.passages = [p1, p2]; c.seed = { conc: 1.2e6, vol: 6, vessels: [mkVessel('t25', 4, 'pct', 20), mkVessel('w6', 1, 'perves', 3e5)], ticks: {} }; return c; };
+// what each vessel row needs, from the cells you have
+const calcVessel = (c, v, conc) => {
+  const V = VES(v.ves), vol = v.vol || V.vol, area = v.area || V.area, n = v.n || 1, val = v.val;
+  const full = c.type === 'adherent' ? (c.dens || 0) * area : (c.dens || 0) * vol;
+  let per = null;
+  if (val != null && val > 0) per = v.mode === 'split' ? null : v.mode === 'perml' ? val * vol : v.mode === 'perves' ? val : v.mode === 'percm' ? val * area : full ? val / 100 * full : null;
+  return { V, vol, area, n, full, per, perCalc: per };
+};
+const GUIDE = [
+  ['What should I record for each cell line?', 'Culture type, doubling time, how dense it gets at 100%, how many passages you use it for, and the passage of the vial you started from. Put media, antibiotics, incubator settings and anything a colleague needs to carry on in Details.'],
+  ['How should I use the split timer?', 'On the Timer tab, slide Start to how confluent the cells are now and Target to when you want to split. BenchSide works out the time from the doubling time and counts it down. Or pick a date and time to be reminded.'],
+  ['How does seeding work?', 'Enter the cell concentration from your count and the volume you have. Add each kind of vessel you are seeding and choose how full each should be: a 1:N split, cells per mL, per vessel, per cm² or % confluent. BenchSide tells you how much cell suspension and medium go in each, and whether you have enough cells.'],
+  ['Why is passage history important?', 'It keeps the story of the culture across days and people: when it was split, in what medium, and how many passages old it is. The passage number turns amber once you reach your limit, so you know to thaw a fresh vial.'],
+  ['Do I get reminders automatically?', 'Only for timers you start. In the app a running split timer or reminder notifies you when it is due, even with BenchSide closed.']
+];
+// what Export as PDF and Share put out (the app only; the canvas has no files to make)
+const cultReport = c => {
+  const pas = (c.passages || []).slice().sort((a, b) => a.n - b.n), now = Date.now();
+  const sum = [['Culture type', c.type === 'suspension' ? 'Suspension' : 'Adherent'], ['Doubling time', c.td ? c.td + ' h' : '—'],
+    [c.type === 'suspension' ? 'Cells/mL at maximum' : 'Cells/cm² at 100%', c.dens ? sci(c.dens) : '—'],
+    ['Passages used up to', c.maxP != null ? 'P' + c.maxP : '—'], ['Started from', c.startP != null ? 'P' + c.startP : '—']];
+  const rows = pas.map(p => ['P' + p.n, p.date || '', p.medium || '', p.anti || '', p.incub || '', p.notes || '']);
+  const tms = (c.timers || []).filter(t => t.endAt > now).map(t => [t.name || 'Split', new Date(t.endAt).toLocaleString()]);
+  const text = [c.name, c.desc || ''].concat(sum.map(r => r[0] + ': ' + r[1]), rows.length ? ['', 'Passages'] : [], rows.map(r => r.filter(Boolean).join(' · ')),
+    tms.length ? ['', 'Split timers'] : [], tms.map(r => r.join(': '))).filter((x, i) => i < 2 ? x : true).join('\n').trim();
+  return { title: c.name, intro: c.desc || '', sections: [{ head: 'Profile', table: { cols: ['', ''], rows: sum, fr: [0.45, 0.55] } },
+    { head: 'Passages', table: rows.length ? { cols: ['Passage', 'Date', 'Medium', 'Antibiotics', 'Incubator', 'Notes'], rows, fr: [0.1, 0.14, 0.2, 0.16, 0.16, 0.24] } : null, empty: 'No passages recorded.' },
+    { head: 'Split timers', table: tms.length ? { cols: ['Timer', 'Due'], rows: tms, fr: [0.5, 0.5] } : null, empty: 'No split timer running.' }], text };
+};
+
+// liquid and cap colours stay true in dark mode (the app's dark mode recolours hex values only)
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const items = APP() ? APP().list('culture') : [];
+    this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
+      ctab: 0, seedOpen: 1, tMode: 'calc', tName: '', remindAt: (() => { const d = new Date(Date.now() + 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T09:00'; })(), sheetFor: null, now: 0, fresh: null, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', toast: null, last: null, lastGen: 0,
+      newName: '', newLine: 'custom', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearInterval(this.iv); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
+  save(it, extra) { it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  bsOpen(o) { const s = this.state; if (!o) return;
+    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
+    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' cell lines moved to trash'); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null, padTitle: title, expOn: false, expTxt: '' }); }
+  componentDidMount() {
+    // split timers count down every second; one that comes due buzzes and says so once
+    this.boardKey = 'culture'; this.fired = {};
+    this.iv = setInterval(() => {
+      const s = this.state; if (s.screen !== 'count') return;
+      const it = s.items.find(i => i.id === s.cur); if (!it || !it.timers.length) return;
+      const now = Date.now(), due = it.timers.find(t => t.endAt <= now && !this.fired[t.id]);
+      if (due) { this.fired[due.id] = true; hap([400, 120, 400]); this.say(it.name + ': ' + (due.kind === 'split' ? 'time to split' : due.name)); }
+      if (s.ctab === 3 || s.ctab === 0 || due) this.setState({ now });
+    }, 1000);
+  }
+  grab(e) { try { const r = e && e.target && e.target.closest && e.target.closest('[data-bs-root]'); if (r) this.rootEl = r; } catch (er) { /* no DOM event */ } }
+  toTop(e) { this.grab(e); const r = this.rootEl; setTimeout(() => { try { r.querySelectorAll('main').forEach(m => { m.scrollTop = 0; }); } catch (er) { /* nothing to scroll */ } }, 30); }
+  padWrite(key, val) {
+    const close = { pad: null };
+    if (['td', 'dens', 'maxP', 'startP'].includes(key)) {
+      if (val != null && (key === 'maxP' || key === 'startP')) val = Math.max(key === 'startP' ? 0 : 1, Math.round(val));
+      if (val != null && val <= 0 && (key === 'td' || key === 'dens')) val = null;
+      this.edit(n => { n[key] = val; }, close); return; }
+    if (key === 'conc' || key === 'vol') { this.edit(n => { n.seed[key] = val != null && val > 0 ? val : null; }, close); return; }
+    const m = key.match(/^(vn|vv|va|vx):(.+)$/);
+    if (m) { this.edit(n => { const v = n.seed.vessels.find(x => x.id === m[2]); if (!v) return;
+      if (m[1] === 'vn') v.n = Math.max(1, Math.round(val || 1));
+      if (m[1] === 'vv') v.vol = val > 0 ? val : null;
+      if (m[1] === 'va') v.area = val > 0 ? val : null;
+      if (m[1] === 'vx') v.val = val > 0 ? (v.mode === 'split' ? Math.max(1, Math.round(val)) : v.mode === 'pct' ? Math.min(100, val) : val) : null; }, close); return; }
+    this.setState(close);
+  }
+  renderVals() {
+    const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
+    const anim = (s.dir > 0 ? 'inR' : 'inL') + (s.gen % 2 ? 'B' : 'A');
+    const W = 350;
+    const v = { isList, isCount: isCount, pageAnim: anim, titleAnim: s.gen ? 'rise' : 'none', noop: () => {}, toast: s.toast, toastPos: s.sheet || s.focus ? 'top:88px' : 'bottom:100px',
+      goBack: e => { this.grab(e); hap(8); if (s.focus) return; if (isCount) { this.go('list'); return; } if (s.selecting) { this.setState({ selecting: false, sel: {} }); return; } if (s.folder) { this.setState({ folder: null, gen: s.gen + 1, dir: -1 }); return; } if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 3 ? 'page' : 'false', color: i === 3 ? '#16201C' : '#5A6862', bg: i === 3 ? '#FCE8E2' : 'transparent', line: i === 3 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'culture', 'settings'][i]); else this.say(n[0]); } }))
+    };
+
+    // ---------- list ----------
+    const inFolder = !!s.folder, fold = s.folders.find(f => f.id === s.folder);
+    let list = s.items.filter(i => (i.folder || null) === (s.folder || null));
+    list = list.slice().sort((a, b) => s.sort === 'name' ? a.name.localeCompare(b.name) : b.edited - a.edited);
+    const grid = s.view === 'grid';
+    v.selecting = s.selecting; v.notSelecting = !s.selecting;
+    const selN = Object.keys(s.sel).filter(k => s.sel[k]).length;
+    v.selCountLabel = selN === 0 ? 'Tap cell lines to select them' : selN + ' selected'; v.selOpacity = selN ? 1 : .45;
+    v.cancelSelect = () => this.setState({ selecting: false, sel: {} });
+    v.moveSelected = () => { if (!selN) return; this.setState({ sheet: 'move', moveIds: Object.keys(s.sel).filter(k => s.sel[k]) }); };
+    v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this cell line' : ids.length + ' cell lines') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
+    v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
+    v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
+    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newLine: 'custom' }); };
+    v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    const folders = inFolder ? [] : s.folders;
+    v.hasFolders = folders.length > 0;
+    v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' cell line' : ' cell lines'), aria: 'Folder ' + f.name + ', ' + n + ' cell lines', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
+    v.hasItems = list.length > 0; v.isEmpty = !list.length && !folders.length;
+    v.emptyTitle = inFolder ? 'This folder is empty' : 'No cell lines yet';
+    v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
+    v.items = list.map((x, k) => {
+      const on = !!s.sel[x.id], ps = x.passages || [], top = ps.reduce((a, p) => Math.max(a, p.n), -1), pn = top >= 0 ? top : x.startP;
+      return { name: x.name, sub: 'P' + pn + ' · ' + (x.type === 'adherent' ? 'Adherent' : 'Suspension'), delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 74, cap: KC(x.type === 'adherent' ? '#E2574C' : '#F08A7E'),
+        bg: on ? '#FCE8E2' : '#FFFFFF', border: on ? '#C9502F' : '#16201C',
+        aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
+        showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#C9502F' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, ctab: 0, seedOpen: 1 }); },
+        more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
+    });
+    v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, ctab: 0, seedOpen: 2 }); this.say('Example cell line added'); };
+
+    // ---------- menus ----------
+    let menu = [], menuTop = 84;
+    if (s.menuFor) {
+      const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
+      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
+      if (x) menu = [
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('cc'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
+        { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this cell line?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
+      ];
+    } else if (s.kebab) {
+      menuTop = 84;
+      menu = isCount ? [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('cc'); d.name = it.name + ' (copy)'; d.timers = []; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
+      ].concat(APP() && APP().exportPDF ? [
+        { label: 'Export as PDF', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9 14l3 3 3-3', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().exportPDF(cultReport(it)); } },
+        { label: 'Share', icon: 'M12 15V3M7 8l5-5 5 5M5 13v7h14v-7', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().shareText(it.name, cultReport(it).text); } }
+      ] : [], [
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this cell line?', '“' + it.name + '” goes to the trash with its passages and timers. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
+      ]) : [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: s.sort === 'edited' ? 'Sort by name' : 'Sort by last edited', icon: IC.sort, color: '#16201C', go: () => this.setState({ kebab: false, sort: s.sort === 'edited' ? 'name' : 'edited' }) },
+        { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
+      ].concat(inFolder ? [
+        { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The cell lines inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+      ] : []);
+    }
+    v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+
+    // ---------- sheets ----------
+    const sh = s.sheet;
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = { new: 'New cell line', rename: 'Rename cell line', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Cell culture guide', lines: 'Known cell lines', ves: 'Vessel', mode: 'Final concentration' }[sh] || '';
+    v.sheetMax = sh === 'guide' || sh === 'new' || sh === 'lines' || sh === 'ves' ? 760 : 620;
+    v.isNewSheet = sh === 'new'; v.newName = s.newName; v.setNewName = e => this.setState({ newName: e.target.value });
+    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; v.setRename = e => this.setState({ renameVal: e.target.value });
+    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; }, { sheet: null }); hap(10); this.say('Renamed'); };
+    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '' }); };
+    v.isFolderSheet = sh === 'folder'; v.folderTxt = s.folderTxt; v.setFolderTxt = e => this.setState({ folderTxt: e.target.value }); v.folderOk = s.folderTxt.trim() ? 1 : .45;
+    v.swatches = FCOL.map((c, i) => ({ name: c[0], hex: c[1], on: s.folderCol === i, ring: s.folderCol === i ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => this.setState({ folderCol: i }) }));
+    v.createFolder = () => { const t = s.folderTxt.trim(); if (!t) return; const f = { id: nid('f'), name: t, color: FCOL[s.folderCol][1] }; hap(14); this.setState({ folders: s.folders.concat([f]), sheet: null }); this.say('Folder created'); };
+    v.isMoveSheet = sh === 'move';
+    const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
+    v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#FCE8E2' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
+      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+    v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
+    v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
+    v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted cell lines will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+
+    // ---------- dialog ----------
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+
+    // ---------- shared number pad ----------
+    v.padOpen = !!s.pad;
+    if (s.pad) {
+      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
+      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
+      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > 12) return; this.setState({ [f]: nv, padFresh: false }); };
+      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
+        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
+        if (val != null) val = +val.toPrecision(12);
+        this.padWrite(s.pad, val); };
+    }
+
+    // ---------- new cell line ----------
+    v.newPh = 'Cell line ' + (s.items.length + s.trash.length + 1);
+    v.newLines = LINES.map(L => { const on = s.newLine === L.id; return { name: L.name, sub: L.id === 'custom' ? 'Fill in your own' : (L.type === 'adherent' ? 'Adherent' : 'Suspension') + ' · ' + L.td + ' h', on, bg: on ? '#FCE8E2' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', pick: () => { hap(8); this.setState({ newLine: L.id }); } }; });
+    v.createNew = () => { const L = LINES.find(x => x.id === s.newLine) || LINES[0], c = blank(s.newName.trim() || (L.id === 'custom' ? v.newPh : L.name), L.id); c.folder = s.folder;
+      if (APP()) APP().put(c); hap(14); this.go('count', { items: [c].concat(s.items), cur: c.id, sheet: null, ctab: 1, seedOpen: 1 }); };
+    if (!isCount) return v;
+
+    // ---------- cell line page ----------
+    const c = it, now = Date.now(), adh = c.type === 'adherent', tab = s.ctab || 0, ACC = '#C9502F', SOFT = '#F6D2C6', TINT = '#FCE8E2';
+    v.curName = c.name; v.accent = ACC; v.accentSoft = SOFT; v.accentSoftBg = TINT;
+    v.ctabs = CTABS.map((t, i) => ({ label: t, on: i === tab, bg: i === tab ? TINT : 'transparent', line: i === tab ? '#16201C' : 'transparent', ink: i === tab ? '#16201C' : '#5A6862',
+      pick: e => { if (i === tab) return; hap(8); this.toTop(e); this.setState({ ctab: i }); } }));
+    v.isOv = tab === 0; v.isPro = tab === 1; v.isSeed = tab === 2; v.isTim = tab === 3; v.isPas = tab === 4;
+    const setF = (k, val) => this.edit(n => { n[k] = val; });
+    const r2 = x => +x.toPrecision(2);
+    // one ‹ value › row; key is what padWrite understands
+    const fld = (key, label, val, unit, step, min, hint, show) => ({ label, unit: val == null ? '' : unit, hasHint: !!hint, hint,
+      show: val == null ? 'Tap to enter' : (show ? show(val) : String(val)), ink: val == null ? '#9AA4A0' : '#16201C', aria: label + ', ' + (val == null ? 'empty' : val + ' ' + unit) + '. Edit',
+      edit: () => this.openPad(key, val, label), decAria: 'Less ' + label.toLowerCase(), incAria: 'More ' + label.toLowerCase(),
+      dec: () => { hap(6); this.padWrite(key, val == null ? min : val >= 1000 ? r2(val / 1.1) : Math.max(min, +(val - step).toFixed(2))); },
+      inc: () => { hap(6); this.padWrite(key, val == null ? Math.max(min, step) : val >= 1000 ? r2(val * 1.1) : +(val + step).toFixed(2)); } });
+
+    // ---------- overview ----------
+    const pas = c.passages.slice().sort((a, b) => b.n - a.n), latest = pas[0] || null;
+    const runs = c.timers.filter(t => t.endAt > now).sort((a, b) => a.endAt - b.endAt), nextT = runs[0];
+    const pN = latest ? latest.n : c.startP, atLimit = !!latest && c.maxP != null && latest.n >= c.maxP;
+    v.flaskTop = 76; v.flaskH = 22; v.flaskFill = KC('#E2574C'); v.flaskAria = c.name + ', ' + (adh ? 'adherent' : 'suspension') + ' culture';
+    const goTab = i => e => { hap(8); this.toTop(e); this.setState({ ctab: i }); };
+    v.tiles = [
+      { label: 'Culture type', value: adh ? 'Adherent' : 'Suspension', sub: 'Profile', go: goTab(1) },
+      { label: 'Doubling time', value: c.td ? c.td + ' h' : '—', sub: c.td ? 'Profile' : 'Not set yet', go: goTab(1) },
+      { label: 'Passage number', value: 'P' + pN, sub: atLimit ? 'Limit P' + c.maxP + ': thaw a fresh vial' : pas.length ? pas.length + (pas.length === 1 ? ' passage recorded' : ' passages recorded') : 'No passages recorded', go: goTab(4), warn: atLimit },
+      { label: 'Last seeding', value: latest ? dmy(latest.date) : '—', sub: latest ? dayWord(new Date(latest.date + 'T12:00:00').getTime()) : 'No passages yet', go: goTab(4) },
+      { label: 'Next split', value: nextT ? dur((nextT.endAt - now) / 3.6e6) : 'None set', sub: nextT ? dayWord(nextT.endAt) + ' at ' + hm(nextT.endAt) : 'Set one on the Timer tab', go: goTab(3) },
+      { label: adh ? 'Cells at 100% confluency' : 'Maximum density', value: sci(c.dens), sub: adh ? 'cells/cm²' : 'cells/mL', go: goTab(1) }
+    ].map(t => Object.assign(t, { bg: t.warn ? '#FBF3E3' : '#FFFFFF', subInk: t.warn ? '#8A5A00' : '#5A6862', aria: t.label + ': ' + t.value + '. ' + t.sub }));
+    v.detailsText = c.desc || 'Nothing yet. Tap to add notes on media, storage and handling.'; v.detailsInk = c.desc ? '#16201C' : '#5A6862';
+    v.goDetails = goTab(1);
+
+    // ---------- profile ----------
+    v.types = [['adherent', 'Adherent'], ['suspension', 'Suspension']].map(t => { const on = c.type === t[0];
+      return { label: t[1], on, bg: on ? TINT : 'transparent', line: on ? '#16201C' : 'transparent', ink: on ? '#16201C' : '#5A6862', pick: () => { if (on) return; hap(8); setF('type', t[0]); } }; });
+    const L = LINES.find(x => x.id === c.line) || LINES[0];
+    v.lineName = L.name; v.openLines = () => { hap(8); this.setState({ sheet: 'lines' }); };
+    v.setName = e => this.edit(n => { n.name = e.target.value; });
+    v.proFields = [
+      fld('td', 'Doubling time (h)', c.td, 'h', 1, 1),
+      fld('dens', adh ? 'Cell density at 100% confluency' : 'Maximum density', c.dens, adh ? 'cells/cm²' : 'cells/mL', 1, 1, '', sci),
+      fld('maxP', 'Maximum passages', c.maxP, '', 1, 1, 'How many passages you use this line for before thawing a fresh vial. Cells drift at high passage numbers. The passage number on the Overview turns amber once you reach it.'),
+      fld('startP', 'Starting passage', c.startP, '', 1, 0, 'The passage of the vial you started from, e.g. 25 for cells thawed at P25. New passages count up from here.')
+    ];
+    v.desc = c.desc; v.setDesc = e => this.edit(n => { n.desc = e.target.value; });
+    v.descRows = Math.max(2, (c.desc || '').split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 33)), 0));
+    v.hasGrowth = !!(c.td > 0 && c.dens > 0); v.noGrowth = !v.hasGrowth;
+    v.noGrowthText = !(c.td > 0) ? 'Enter the doubling time to see the growth preview.' : adh ? 'Enter the cell density at 100% confluency to see the growth preview.' : 'Enter the maximum density to see the growth preview.';
+    if (v.hasGrowth) {
+      const c0 = c.seedPct || 20, tgt = c.tTarget || 90, tS = hoursTo(c0, tgt, c.td), D = Math.max(2, Math.ceil(Math.max(tS || 48, 24) * 1.35 / 24)), Hm = D * 24;
+      const X = h => 40 + h / Hm * 270, Y = p => 170 - p * 1.6;
+      v.seedPct = c0; v.seedPctPos = (c0 - 1) / 59 * 100;
+      v.seedPctLabel = adh ? c0 + '% confluent' : c0 + '% of max (' + sci(c.dens * c0 / 100) + '/mL)';
+      v.setSeedPct = e => this.edit(n => { n.seedPct = +e.target.value; });
+      v.gridY = [0, 25, 50, 75, 100].map(p => ({ y: Y(p), ty: Y(p) + 3, t: p + '%' }));
+      const st = D <= 4 ? 1 : Math.ceil(D / 4);
+      v.gridX = Array.from({ length: Math.floor(D / st) + 1 }, (_, k) => ({ x: X(k * st * 24), t: k * st + ' d' }));
+      v.curve = Array.from({ length: 61 }, (_, k) => { const h = k / 60 * Hm; return X(h).toFixed(1) + ',' + Y(confAt(c0, c.td, h)).toFixed(1); }).join(' ');
+      v.splitY = Y(tgt); v.splitTy = Y(tgt) - 5;
+      v.hasSplitX = tS != null; if (tS != null) { v.splitX = X(tS); const right = v.splitX > 250; v.splitTx = right ? v.splitX - 6 : v.splitX + 6; v.splitAnchor = right ? 'end' : 'start'; v.splitLabel = (tS / 24).toFixed(1) + ' d'; }
+      v.chartAria = (adh ? 'Confluence' : 'Density') + ' over ' + D + ' days, from ' + c0 + '% to the ' + tgt + '% split point in ' + (tS != null ? dur(tS) : 'more than the chart shows');
+      v.growthCaption = (adh ? 'Confluence over time.' : 'Cell density over time, levelling off at the maximum density.') + ' The red line is your split point at ' + tgt + '% (set on the Timer tab)' + (tS != null ? ', about ' + dur(tS) + ' after seeding.' : '.');
+    }
+
+    // ---------- seeding ----------
+    const sd = c.seed, conc = sd.conc, vol = sd.vol, total = conc && vol ? conc * vol : null, open = s.seedOpen;
+    const rows = sd.vessels.map(vv => { const k = calcVessel(c, vv, conc), Ves = k.V, per = vv.mode === 'split' ? (total && vv.val > 0 ? total / vv.val : null) : k.per;
+      const cvPer = per != null && conc ? per / conc : null, cv = cvPer != null ? cvPer * k.n : null, tv = k.n * k.vol, med = cv != null ? tv - cv : null;
+      const conf = per != null && k.full ? per / k.full * 100 : null;
+      let err = '';
+      if (vv.mode === 'pct' && !k.full) err = adh ? 'Set the cell density at 100% confluency on the Profile tab first.' : 'Set the maximum density on the Profile tab first.';
+      else if (cvPer != null && cvPer > k.vol) err = 'Each ' + Ves.word + ' would need ' + mL(cvPer) + ' of cell suspension, more than its ' + mL(k.vol) + '. Concentrate the cells or seed fewer.';
+      return { vv, k, Ves, per, cvPer, cv, tv, med, conf, err }; });
+    const used = rows.reduce((a, r) => a + (r.cv || 0), 0), okRows = rows.filter(r => r.cv != null && !r.err);
+    const stepDefs = [
+      [1, 'Your cells', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0', total ? sci(total) + ' cells in total' : 'Not filled in yet'],
+      [2, 'Split into', 'M6 3v5a6 6 0 0 0 12 0V3M12 14v7M9 18l3 3 3-3', rows.map(r => r.Ves.label + ' × ' + r.k.n).join(', ') || 'Nothing yet'],
+      [3, 'What to pipette', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', okRows.length ? okRows.length + (okRows.length === 1 ? ' vessel type' : ' vessel types') : 'Fill in steps 1 and 2']
+    ];
+    v.steps = stepDefs.map(d => { const op = open === d[0];
+      return { no: d[0], title: d[1], icon: d[2], summary: op ? '' : d[3], open: op, rot: op ? 180 : 0, foldAria: (op ? 'Close ' : 'Open ') + d[1], hasNext: op && d[0] < 3, is1: op && d[0] === 1, is2: op && d[0] === 2, is3: op && d[0] === 3,
+        bg: d[0] === 3 ? '#E3F2E8' : '#FFFFFF', rule: op ? '2px solid #E1E6E3' : '0',
+        toggle: () => { hap(8); this.setState({ seedOpen: op ? 0 : d[0] }); }, next: () => { hap(8); this.setState({ seedOpen: d[0] + 1 }); } }; });
+    v.seedFields = [fld('conc', 'Cell concentration (cells/mL)', conc, 'cells/mL', 1, 1, '', sci), fld('vol', 'Volume you have (mL)', vol, 'mL', 0.5, 0.1)];
+    v.needCells = !total; v.hasUse = !!total && used > 0;
+    if (v.hasUse) { const over = used > vol;
+      v.useW = Math.min(100, used / vol * 100); v.useA = mL(used); v.useB = over ? '' : mL(vol - used) + ' left'; v.useBg = over ? '#F5C9CC' : SOFT;
+      v.useText = over ? 'You need ' + mL(used) + ' but have ' + mL(vol) + '. Seed fewer vessels or use a lower concentration.' : 'Uses ' + mL(used) + ' of ' + mL(vol) + ' · ' + mL(vol - used) + ' left';
+      v.useInk = over ? '#C8323C' : '#3D4944'; v.useFw = over ? 700 : 500; }
+    const word = r => r.Ves.word;
+    v.vessels = rows.map(r => { const vv = r.vv, md = vv.mode, w = word(r), id = vv.id;
+      const hint = { split: 'Each ' + w + ' gets 1/' + (vv.val || 'N') + ' of all the cells you harvested.', perml: 'Cells per mL of medium in each ' + w + '.', perves: 'Cells in each ' + w + '.', percm: 'Cells per cm² of growth area.', pct: 'How full each ' + w + ' is when you seed it, from your 100% density.' }[md];
+      const stepV = dir => { const x = vv.val; let nx;
+        if (md === 'split') nx = Math.max(1, (x || 1) + dir); else if (md === 'pct') nx = Math.min(100, Math.max(1, (x || 0) + dir * 5)); else nx = x ? r2(dir > 0 ? x * 1.1 : x / 1.1) : 1e5;
+        hap(6); this.padWrite('vx:' + id, nx); };
+      return { title: r.Ves.label + ' × ' + r.k.n, open: vv.open !== false, rot: vv.open !== false ? 180 : 0, foldAria: (vv.open !== false ? 'Close ' : 'Open ') + r.Ves.label,
+        toggle: () => { hap(6); this.edit(n => { const x = n.seed.vessels.find(y => y.id === id); x.open = !(x.open !== false); }); },
+        del: () => { hap(12); this.edit(n => { n.seed.vessels = n.seed.vessels.filter(y => y.id !== id); }); this.say(r.Ves.label + ' removed'); }, delAria: 'Remove ' + r.Ves.label,
+        vesLabel: r.Ves.label, pickVes: () => { hap(8); this.setState({ sheet: 'ves', sheetFor: id }); },
+        n: r.k.n, nAria: r.k.n + ' ' + w + 's. Edit', editN: () => this.openPad('vn:' + id, r.k.n, 'How many ' + w + 's'),
+        dec: () => { if (r.k.n <= 1) { hap(20); this.say('At least 1'); return; } hap(6); this.padWrite('vn:' + id, r.k.n - 1); }, inc: () => { hap(6); this.padWrite('vn:' + id, r.k.n + 1); },
+        decOp: r.k.n > 1 ? 1 : .35, decAria: 'One fewer ' + w, incAria: 'One more ' + w,
+        volLabel: mL(r.k.vol) + ' / ' + w, areaLabel: r.k.area + ' cm² / ' + w, volAria: 'Volume per ' + w + ', ' + mL(r.k.vol) + '. Edit', areaAria: 'Growth area per ' + w + ', ' + r.k.area + ' square centimetres. Edit',
+        editVol: () => this.openPad('vv:' + id, r.k.vol, 'Medium per ' + w + ' (mL)'), editArea: () => this.openPad('va:' + id, r.k.area, 'Growth area per ' + w + ' (cm²)'),
+        modeTitle: md === 'split' ? 'Final concentration (1:N)' : 'Final concentration', modeLabel: (MODES.find(m => m[0] === md) || MODES[0])[1].replace('vessel', w),
+        pickMode: () => { hap(8); this.setState({ sheet: 'mode', sheetFor: id }); },
+        valShow: vv.val == null ? 'Tap to enter' : md === 'split' ? '1:' + vv.val : md === 'pct' ? vv.val + '%' : sci(vv.val), valInk: vv.val == null ? '#9AA4A0' : '#16201C',
+        valAria: 'Final concentration, ' + (vv.val == null ? 'empty' : vv.val) + '. Edit', editVal: () => this.openPad('vx:' + id, vv.val, md === 'split' ? 'Split 1:N, N =' : md === 'pct' ? '% confluent' : (MODES.find(m => m[0] === md) || MODES[0])[1].replace('vessel', w)),
+        valDec: () => stepV(-1), valInc: () => stepV(1), valDecAria: 'Lower', valIncAria: 'Higher',
+        hint, hintInk: '#5A6862', hasErr: !!r.err, err: r.err,
+        hasOut: r.cv != null && !r.err, cellsVol: mL(r.cv), medVol: mL(r.med), medInk: r.med != null && r.med < 0 ? '#C8323C' : '#16201C',
+        line: r.per != null ? sci(r.per) + ' cells/' + w + ' · ' + r.k.n + ' × ' + mL(r.k.vol) + ' = ' + mL(r.tv) : '',
+        hasConf: r.conf != null, confW: Math.min(100, r.conf || 0), confBg: r.conf > 100 || r.conf < 5 ? '#D9A12B' : '#3E9B5C', confInk: r.conf > 100 || r.conf < 5 ? '#8A5A00' : '#2C7547',
+        confLabel: r.conf == null ? '' : '≈ ' + (r.conf >= 10 ? Math.round(r.conf) : r.conf.toFixed(1)) + '% ' + (adh ? 'confluent' : 'of max density') };
+    });
+    v.addVessel = () => { hap(10); this.edit(n => { n.seed.vessels.forEach(x => { x.open = false; }); n.seed.vessels.push(mkVessel('t75', 1, 'split', 3)); }); };
+    v.pip = okRows.map(r => { const d = !!sd.ticks[r.vv.id], w = word(r);
+      return { title: r.Ves.label + ' × ' + r.k.n, done: d, bg: d ? '#F2F2F0' : '#FFFFFF', box: d ? ACC : '#FFFFFF', border: d ? '#8E3219' : '#16201C', op: d ? 1 : 0, strike: d ? 'line-through' : 'none',
+        text: r.k.n > 1 ? 'Mix ' + mL(r.cv) + ' cells + ' + mL(r.med) + ' medium (' + mL(r.tv) + ' total). Then add ' + mL(r.k.vol) + ' per ' + w + ' · ' + sci(r.per) + ' cells/' + w + '.'
+          : 'Add ' + mL(r.cv) + ' cells + ' + mL(r.med) + ' medium (' + mL(r.tv) + ') · ' + sci(r.per) + ' cells.',
+        toggle: () => { hap(d ? 8 : 12); this.edit(n => { n.seed.ticks[r.vv.id] = !d; }); } }; });
+    v.hasPip = okRows.length > 0; v.noPip = !okRows.length;
+    v.pipTotal = 'Total: ' + mL(okRows.reduce((a, r) => a + r.cv, 0)) + ' of your ' + mL(vol) + ' cell suspension'; v.pipTotalInk = used > (vol || 0) ? '#C8323C' : '#16201C';
+
+    // ---------- timer ----------
+    const tm = s.tMode || 'calc', t0 = c.tStart || 30, t1 = c.tTarget || 90;
+    v.tmodes = [['calc', 'Calculate'], ['date', 'Pick a date']].map(m => { const on = tm === m[0]; return { label: m[1], on, bg: on ? TINT : 'transparent', line: on ? '#16201C' : 'transparent', ink: on ? '#16201C' : '#5A6862', pick: () => { if (on) return; hap(8); this.setState({ tMode: m[0] }); } }; });
+    v.isCalc = tm === 'calc'; v.isDate = tm === 'date';
+    v.tStart = t0; v.tTarget = t1; v.tStartPos = t0; v.tSpanPos = Math.max(0, t1 - t0);
+    v.setTStart = e => { const x = Math.max(1, Math.min(+e.target.value, t1 - 1)); if (x !== t0) this.edit(n => { n.tStart = x; }); };
+    v.setTTarget = e => { const x = Math.min(100, Math.max(+e.target.value, t0 + 1)); if (x !== t1) this.edit(n => { n.tTarget = x; }); };
+    v.timerIntro = v.isCalc ? 'Slide Now to how confluent the cells are, and Target to when you want to split. BenchSide counts down to it.' : 'Pick when you want to be reminded to split.';
+    v.tdFields = [fld('td', 'Doubling time (Td)', c.td, 'h', 1, 1)];
+    const tH = c.td > 0 ? c.td * Math.log2(t1 / t0) : null;
+    v.tUntil = tH == null ? 'Enter Td' : dur(tH);
+    v.tName = s.tName; v.setTName = e => this.setState({ tName: e.target.value });
+    v.remindAt = s.remindAt; v.setRemindAt = e => this.setState({ remindAt: e.target.value });
+    const remTs = s.remindAt ? new Date(s.remindAt).getTime() : NaN;
+    v.startLabel = v.isCalc ? 'Start splitting timer' : 'Set reminder'; v.startIcon = v.isCalc ? 'M8 5l11 7-11 7z' : 'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8zM10 20h4';
+    v.startOp = (v.isCalc ? tH != null : remTs > now) ? 1 : .45;
+    v.startTimer = () => {
+      if (v.isCalc && tH == null) { hap(20); this.say('Enter the doubling time first'); return; }
+      if (v.isDate && !(remTs > now)) { hap(20); this.say('Pick a time in the future'); return; }
+      const t = v.isCalc ? { id: nid('tm'), kind: 'split', name: s.tName.trim() || 'Splitting timer', start: now, endAt: now + tH * 3.6e6, c0: t0, target: t1 }
+        : { id: nid('tm'), kind: 'reminder', name: s.tName.trim() || 'Reminder', start: now, endAt: remTs };
+      hap(14); this.edit(n => { n.timers.push(t); }, { tName: '', fresh: t.id });
+      if (APP() && APP().notifyAt) { try { APP().notifyAt(t.id, c.name + ': ' + t.name, t.endAt); } catch (er) { /* no notifications */ } }
+      this.say(t.kind === 'split' ? 'Splitting timer started' : 'Reminder set'); };
+    v.runTimers = c.timers.slice().sort((a, b) => a.endAt - b.endAt).map(t => { const due = now >= t.endAt;
+      const cur = t.kind === 'split' && c.td ? Math.min(100, Math.round(t.c0 * Math.pow(2, (now - t.start) / 3.6e6 / c.td))) : null;
+      return { name: t.name, left: due ? 'Due now' : durS(t.endAt - now), ink: due ? '#C8323C' : '#16201C', bg: due ? '#F3E3A6' : '#FFFFFF', anim: t.id === s.fresh ? 'rise 320ms cubic-bezier(.2,1,.3,1) backwards' : 'none',
+        sub: (due ? 'Time to split · ' : dayWord(t.endAt) + ' at ' + hm(t.endAt)) + (cur != null ? ' · now ≈ ' + cur + '%' : ''),
+        icon: t.kind === 'split' ? 'M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z' : 'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8zM10 20h4',
+        delIcon: due ? 'M5 12.5l4.5 4.5L19 7' : 'M6 6l12 12M18 6L6 18', delAria: (due ? 'Done with ' : 'Cancel ') + t.name,
+        del: () => { const go = () => { hap(14); this.edit(n => { n.timers = n.timers.filter(x => x.id !== t.id); }); if (APP() && APP().notifyAt) { try { APP().notifyAt(t.id, '', 0); } catch (er) { /* none */ } } this.say(due ? 'Done' : 'Timer cancelled'); };
+          if (due) go(); else this.ask('Cancel this timer?', '“' + t.name + '” is removed and its reminder cancelled.', 'Remove timer', go); } }; });
+
+    // ---------- passages ----------
+    v.hasPassages = pas.length > 0; v.noPassages = !pas.length; v.firstP = 'P' + c.startP;
+    v.addPassageLabel = pas.length ? 'Passage' : 'First passage';
+    v.addPassage = () => {
+      if (!latest) { hap(14); this.edit(n => { n.passages.push(mkPassage(n.startP, todayIso())); }); this.say('P' + c.startP + ' recorded'); return; }
+      this.ask('Is this passage complete?', 'Check that the medium, antibiotic, incubation and notes for P' + latest.n + ' are right. They stay saved, and P' + (latest.n + 1) + ' starts as a copy so you only change what is different.', 'Create next passage',
+        () => { hap(14); this.edit(n => { n.passages.forEach(p => { p.locked = true; p.editing = false; p.open = false; }); const from = n.passages.find(p => p.id === latest.id); n.passages.push(mkPassage(latest.n + 1, todayIso(), from)); }); this.say('P' + (latest.n + 1) + ' started'); }, false); };
+    const anyOpen = pas.some(p => p.open);
+    v.foldAllAria = anyOpen ? 'Collapse all passages' : 'Expand all passages'; v.foldAllIcon = anyOpen ? 'M7 4l5 5 5-5M7 20l5-5 5 5' : 'M7 9l5-5 5 5M7 15l5 5 5-5';
+    v.foldAll = () => { hap(8); this.edit(n => { n.passages.forEach(p => { p.open = !anyOpen; }); }); };
+    const pEdit = (id, f) => this.edit(n => { f(n.passages.find(p => p.id === id)); });
+    v.passages = pas.map((p, i) => { const cur = i === 0, canEdit = !p.locked || p.editing;
+      return { label: 'P' + p.n, when: dmy(p.date) + (cur ? ' · current' : ''), line: cur ? '#16201C' : '#C4CDC9', bg: cur ? '#FFFFFF' : '#F7F8F7', dot: cur ? ACC : '#FFFFFF',
+        open: !!p.open, rot: p.open ? 180 : 0, toggle: () => { hap(6); pEdit(p.id, x => { x.open = !x.open; }); },
+        canEdit, readOnly: !canEdit, editingPast: p.locked && p.editing,
+        date: p.date, dateText: dmy(p.date), dateAria: 'Seeding date of P' + p.n, setDate: e => { const d = e.target.value; if (d) pEdit(p.id, x => { x.date = d; }); },
+        fields: [['medium', 'Culture medium', 'e.g. DMEM + 10% FBS'], ['anti', 'Antibiotic', 'e.g. Pen/Strep'], ['incub', 'Incubation conditions', 'e.g. 37 °C, 5% CO₂']].map(f => ({ label: f[1], ph: f[2], v: p[f[0]], show: p[f[0]] || '—', aria: f[1] + ', P' + p.n,
+          set: e => { const val = e.target.value; pEdit(p.id, x => { x[f[0]] = val; }); } })),
+        notes: p.notes, notesShow: p.notes || '—', notesAria: 'Notes, P' + p.n, notesRows: Math.max(2, Math.ceil((p.notes || '').length / 33)),
+        setNotes: e => { const val = e.target.value; pEdit(p.id, x => { x.notes = val; }); },
+        unlock: () => { hap(10); pEdit(p.id, x => { x.editing = true; }); }, lock: () => { hap(14); pEdit(p.id, x => { x.editing = false; }); this.say('P' + p.n + ' saved'); } }; });
+
+    // ---------- sheets on this page ----------
+    v.isLinesSheet = sh === 'lines';
+    v.lines = LINES.map(Lx => { const on = c.line === Lx.id;
+      return { name: Lx.name, sub: Lx.id === 'custom' ? 'Your own values' : (Lx.type === 'adherent' ? 'Adherent' : 'Suspension') + ' · ' + Lx.td + ' h', on, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
+        pick: () => { hap(10); this.edit(n => { n.line = Lx.id; if (Lx.id !== 'custom') { n.type = Lx.type; n.td = Lx.td; n.dens = Lx.dens; } }, { sheet: null }); this.say(Lx.id === 'custom' ? 'Custom values' : Lx.name + ' values filled in'); } }; });
+    const fv = s.sheetFor ? sd.vessels.find(x => x.id === s.sheetFor) : null;
+    v.isVesSheet = sh === 'ves';
+    v.vesOpts = VESSELS.map(x => { const on = fv && fv.ves === x[0];
+      return { label: x[1], sub: x[0] === 'other' ? 'Set your own' : x[2] + ' cm² · ' + x[3] + ' mL', on, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
+        pick: () => { hap(10); this.edit(n => { const y = n.seed.vessels.find(z => z.id === s.sheetFor); if (y) { y.ves = x[0]; y.vol = null; y.area = null; } }, { sheet: null }); } }; });
+    v.isModeSheet = sh === 'mode';
+    const MSUB = { split: 'Each vessel gets 1/N of all your cells', perml: 'A set density in the medium', perves: 'A set number of cells per vessel', percm: 'A set number per cm² of surface', pct: 'How full it is at seeding' };
+    v.modeOpts = MODES.map(m => { const on = fv && fv.mode === m[0];
+      return { label: m[1], sub: MSUB[m[0]], on, dot: on ? 1 : 0, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
+        pick: () => { hap(10); this.edit(n => { const y = n.seed.vessels.find(z => z.id === s.sheetFor); if (y && y.mode !== m[0]) { y.mode = m[0]; y.val = { split: 4, perml: 2e5, perves: 1e6, percm: 4e4, pct: 20 }[m[0]]; } }, { sheet: null }); } }; });
+    return v;
+
+  }
+}
+</script>
+</body>
+</html>

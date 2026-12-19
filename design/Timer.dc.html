@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-24px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="timer" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#DDEFEB;border-bottom:2px solid #1F7A6B;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F7A6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg>
+      <span style="font-weight:700;font-size:20px">Timer</span>
+    </div>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+
+    <div role="tablist" aria-label="Timer, stopwatch or alarm" style="flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:#E2E6E4">
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+        <button class="press" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="min-height:48px;border-radius:14px;border:2px solid {{tb.line}};background:{{tb.bg}};font:inherit;font-size:16px;font-weight:700;color:{{tb.ink}};display:flex;align-items:center;justify-content:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.icon}}"/></svg>{{tb.label}}</button>
+      </sc-for>
+    </div>
+
+    <!-- ===================== TIMER TAB ===================== -->
+    <sc-if value="{{isTimer}}" hint-placeholder-val="{{true}}">
+      <section style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;animation:rise 240ms ease backwards">
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="New timer name" placeholder="{{nPh}}" value="{{nName}}" onChange="{{setNName}}"></label>
+          <button class="press" aria-label="{{nColAria}}" onClick="{{pickNCol}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:{{nColBg}};display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z"/></svg></button>
+        </div>
+        <div style="border:2px solid #16201C;border-radius:20px;background:#FFFFFF;padding:10px 12px 8px">
+          <div style="display:grid;grid-template-columns:repeat({{nWheelsN}},minmax(0,1fr));gap:12px">
+            <sc-for list="{{nWheels}}" as="w" hint-placeholder-count="3">
+              <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
+                <div style="position:relative;width:100%;height:220px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                    <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <span style="font-size:14px;font-weight:700;color:#3D4944">{{w.label}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <sc-for list="{{nQuick}}" as="q" hint-placeholder-count="6">
+            <button class="press" onClick="{{q.go}}" aria-pressed="{{q.on}}" style="min-height:44px;border-radius:13px;border:2px solid {{q.line}};background:{{q.bg}};font:inherit;font-size:14px;font-weight:700;color:#16201C">{{q.label}}</button>
+          </sc-for>
+        </div>
+        <button class="press" onClick="{{addTimer}}" style="min-height:56px;border-radius:18px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{addOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{addLabel}}</button>
+      </section>
+
+      <sc-if value="{{hasTimers}}" hint-placeholder-val="{{true}}">
+        <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;margin-top:2px">
+          <span style="font-size:20px;font-weight:700">Timers</span>
+          <span style="font-size:15px;color:#5A6862">{{timerCount}}</span>
+          <span style="flex:1"></span>
+          <sc-if value="{{canReorder}}" hint-placeholder-val="{{true}}">
+            <button class="press" onClick="{{toggleReorder}}" style="min-height:44px;padding:0 14px;border-radius:14px;border:2px solid {{reorderLine}};background:{{reorderBg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{reorderIcon}}"/></svg>{{reorderLabel}}</button>
+          </sc-if>
+        </div>
+        <sc-for list="{{timers}}" as="t" hint-placeholder-count="2">
+          <div style="flex:0 0 auto;background:{{t.bg}};border:2px solid #16201C;border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center;animation:{{t.anim}}">
+            <svg width="40" height="88" viewBox="0 0 40 88" role="img" aria-label="{{t.tubeAria}}" style="flex:0 0 auto">
+              <clipPath id="{{t.clip}}"><path d="M8 8h24v62a12 12 0 0 1-24 0z"/></clipPath>
+              <rect x="0" y="0" width="40" height="88" fill="#FFFFFF" clip-path="url(#{{t.clip}})"/>
+              <rect x="0" y="{{t.y}}" width="40" height="{{t.h}}" fill="{{t.liquid}}" clip-path="url(#{{t.clip}})" style="transition:y 260ms linear,height 260ms linear"/>
+              <path d="M8 8h24v62a12 12 0 0 1-24 0z" fill="none" stroke="#16201C" stroke-width="2.2"/>
+              <rect x="4" y="2" width="32" height="8" rx="3" fill="{{t.liquid}}" stroke="#16201C" stroke-width="2"/>
+            </svg>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{t.name}}</div><div style="font-size:13px;color:#3D4944">{{t.sub}}</div></div>
+                <span style="flex:0 0 auto;font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:{{t.ink}}">{{t.time}}</span>
+              </div>
+              <sc-if value="{{notReordering}}" hint-placeholder-val="{{true}}">
+                <div style="display:flex;gap:8px">
+                  <button class="press" onClick="{{t.main}}" aria-label="{{t.mainAria}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid #16201C;background:{{t.btnBg}};font:inherit;font-size:16px;font-weight:700;color:{{t.btnInk}};display:flex;align-items:center;justify-content:center;gap:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="{{t.btnInk}}" aria-hidden="true"><path d="{{t.icon}}"/></svg>{{t.btn}}</button>
+                  <sc-if value="{{t.showReset}}" hint-placeholder-val="{{true}}">
+                    <button class="press" onClick="{{t.reset}}" aria-label="{{t.resetAria}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+                  </sc-if>
+                  <button class="press" onClick="{{t.more}}" aria-label="{{t.moreAria}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#16201C" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg></button>
+                </div>
+              </sc-if>
+              <sc-if value="{{reordering}}" hint-placeholder-val="{{false}}">
+                <div style="display:flex;gap:8px;justify-content:flex-end">
+                  <button class="press" onClick="{{t.up}}" aria-label="{{t.upAria}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{t.upOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
+                  <button class="press" onClick="{{t.down}}" aria-label="{{t.downAria}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{t.downOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </sc-if>
+
+      <sc-if value="{{noTimers}}" hint-placeholder-val="{{false}}">
+        <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px 0;text-align:center">
+          <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true"><path d="M48 14h24v56a12 12 0 0 1-24 0z" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M48 46h24v24a12 12 0 0 1-24 0z" fill="#7CC4B5"/><path d="M48 14h24v56a12 12 0 0 1-24 0z" fill="none" stroke="#16201C" stroke-width="2.5"/><rect x="44" y="6" width="32" height="10" rx="4" fill="#1F7A6B" stroke="#16201C" stroke-width="2.5"/><path d="M10 40c0 0 5-7 10 0s10 0 10 0M90 62c0 0 5-7 10 0s10 0 10 0" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+          <span style="font-size:18px;font-weight:700">No timers yet</span>
+          <span style="font-size:15px;color:#5A6862;max-width:280px;line-height:1.45">Set a time above and tap Add. Each timer keeps its own name and colour, and they can all run at once.</span>
+          <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:8px;width:100%;min-height:56px;border-radius:18px;border:2px dashed #1F7A6B;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example timers<span style="position:absolute;top:-11px;right:14px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;background:#DDEFEB;border:1.5px solid #1F7A6B;color:#145247">Recommended</span></button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- ===================== STOPWATCH TAB ===================== -->
+    <sc-if value="{{isWatch}}" hint-placeholder-val="{{false}}">
+      <section style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:26px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise 240ms ease backwards">
+        <span role="timer" aria-label="{{watchAria}}" style="font-size:60px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px">{{watch}}</span>
+        <span style="font-size:15px;color:#5A6862;margin-bottom:14px">{{watchSub}}</span>
+        <div style="display:flex;gap:10px;width:100%">
+          <button class="press" onClick="{{watchSide}}" style="flex:1;min-height:56px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700;color:#16201C;opacity:{{watchSideOp}}">{{watchSideLabel}}</button>
+          <button class="press" onClick="{{watchMain}}" style="flex:1;min-height:56px;border-radius:18px;border:2px solid #16201C;background:{{watchBg}};font:inherit;font-size:17px;font-weight:700;color:#FFFFFF">{{watchMainLabel}}</button>
+        </div>
+      </section>
+      <sc-if value="{{hasLaps}}" hint-placeholder-val="{{false}}">
+        <section style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:6px 14px">
+          <sc-for list="{{laps}}" as="l" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:{{l.line}};font-variant-numeric:tabular-nums">
+              <span style="flex:1;font-size:15px;font-weight:700">Lap {{l.n}}</span>
+              <span style="font-size:15px;color:#3D4944">{{l.split}}</span>
+              <span style="flex:0 0 96px;text-align:right;font-size:16px;font-weight:700">{{l.total}}</span>
+            </div>
+          </sc-for>
+        </section>
+      </sc-if>
+    </sc-if>
+
+    <!-- ===================== ALARM TAB ===================== -->
+    <sc-if value="{{isAlarm}}" hint-placeholder-val="{{false}}">
+      <section style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;animation:rise 240ms ease backwards">
+        <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Name (optional)</span><input class="fld" aria-label="Alarm name" placeholder="e.g. Check the gel" value="{{aName}}" onChange="{{setAName}}"></label>
+        <div style="border:2px solid #16201C;border-radius:20px;background:#FFFFFF;padding:10px 12px 8px">
+          <div style="display:grid;grid-template-columns:repeat({{aWheelsN}},minmax(0,1fr));gap:12px">
+            <sc-for list="{{aWheels}}" as="w" hint-placeholder-count="3">
+              <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
+                <div style="position:relative;width:100%;height:220px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                    <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <span style="font-size:14px;font-weight:700;color:#3D4944">{{w.label}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <button class="press" onClick="{{addAlarm}}" style="min-height:56px;border-radius:18px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{aAddLabel}}</button>
+      </section>
+      <sc-if value="{{hasAlarms}}" hint-placeholder-val="{{true}}">
+        <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;margin-top:2px">
+          <span style="font-size:20px;font-weight:700">Alarms</span><span style="font-size:15px;color:#5A6862">{{alarmCount}}</span>
+        </div>
+        <sc-for list="{{alarms}}" as="a" hint-placeholder-count="2">
+          <div style="flex:0 0 auto;background:{{a.bg}};border:2px solid #16201C;border-radius:20px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px;animation:{{a.anim}}">
+            <span style="flex:0 0 auto;display:grid;place-items:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{a.iconInk}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icon}}"/></svg></span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:{{a.ink}}">{{a.time}}</div>
+              <div style="font-size:14px;color:#3D4944">{{a.sub}}</div>
+              <sc-if value="{{a.hasName}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;font-weight:700;margin-top:2px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{a.name}}</div></sc-if>
+            </div>
+            <button class="press" role="switch" aria-checked="{{a.on}}" aria-label="{{a.switchAria}}" onClick="{{a.toggle}}" style="flex:0 0 64px;height:40px;border-radius:20px;border:2px solid #16201C;background:{{a.track}};position:relative;padding:0"><span style="position:absolute;top:4px;left:{{a.knob}}px;width:28px;height:28px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 180ms cubic-bezier(.3,1.4,.5,1)"></span></button>
+            <button class="press" onClick="{{a.del}}" aria-label="{{a.delAria}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{noAlarms}}" hint-placeholder-val="{{false}}">
+        <div style="flex:0 0 auto;text-align:center;font-size:15px;color:#5A6862;line-height:1.45;padding:10px 20px">No alarms yet. Pick a time above and tap Add. An alarm rings once, then shows Completed.</div>
+      </sc-if>
+    </sc-if>
+  </main>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isColourSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">The card and its tube take this colour.</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+            <sc-for list="{{colours}}" as="c" hint-placeholder-count="8">
+              <button class="press" role="radio" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height:64px;border-radius:16px;border:{{c.bw}}px solid #16201C;background:{{c.bg}};font:inherit;font-size:13px;font-weight:700;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="width:20px;height:20px;border-radius:50%;background:{{c.liquid}};border:2px solid #16201C;display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{c.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>{{c.name}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{isEditSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Timer name" value="{{eName}}" onChange="{{setEName}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <sc-for list="{{eCols}}" as="c" hint-placeholder-count="8">
+              <button class="press" role="radio" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height:48px;border-radius:14px;border:{{c.bw}}px solid #16201C;background:{{c.bg}};display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{c.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+            </sc-for>
+          </div>
+          <div style="border:2px solid #16201C;border-radius:20px;background:#FFFFFF;padding:10px 12px 8px">
+          <div style="display:grid;grid-template-columns:repeat({{eWheelsN}},minmax(0,1fr));gap:12px">
+            <sc-for list="{{eWheels}}" as="w" hint-placeholder-count="3">
+              <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
+                <div style="position:relative;width:100%;height:220px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                    <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <span style="font-size:14px;font-weight:700;color:#3D4944">{{w.label}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+          <span style="font-size:13px;color:#5A6862;line-height:1.45">{{eNote}}</span>
+          <button class="press" onClick="{{saveEdit}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;opacity:{{eOp}}">Save timer</button>
+          <button class="press" onClick="{{delEdit}}" style="min-height:50px;border-radius:16px;border:2px solid #C8323C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#C8323C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete timer</button>
+        </sc-if>
+        <sc-if value="{{isSoundSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">Plays when a timer or alarm goes off, until you tap the tick on the banner (up to a minute).</span>
+          <sc-for list="{{sounds}}" as="so" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="press" role="radio" aria-checked="{{so.on}}" onClick="{{so.pick}}" style="flex:1;min-height:58px;border-radius:16px;border:2px solid {{so.line}};background:{{so.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left">
+                <span style="flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#16201C;opacity:{{so.dot}}"></span></span>
+                <span style="flex:1"><span style="display:block;font-size:16px;font-weight:700">{{so.name}}</span><span style="display:block;font-size:13px;color:#5A6862">{{so.sub}}</span></span>
+              </button>
+              <sc-if value="{{so.canPlay}}" hint-placeholder-val="{{true}}">
+                <button class="press" onClick="{{so.play}}" aria-label="{{so.playAria}}" style="flex:0 0 52px;height:52px;border-radius:15px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#16201C" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#DDEFEB;border:2px solid #1F7A6B;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Timers, a stopwatch and alarms in one place.</b> Run as many timers as you need side by side, each with its own name and colour.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <sc-if value="{{banner}}" hint-placeholder-val="{{false}}">
+    <div role="alert" style="position:absolute;top:86px;left:14px;right:14px;z-index:96;background:#FFFFFF;border:2px solid #16201C;border-radius:22px;box-shadow:0 14px 34px rgba(22,32,28,.25);padding:10px 10px 10px 12px;display:flex;align-items:center;gap:12px;animation:bannerIn 300ms cubic-bezier(.2,1.2,.4,1) backwards">
+      <span style="flex:0 0 46px;height:46px;border-radius:50%;background:#F3E3A6;border:2px solid #16201C;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{bannerIcon}}"/></svg></span>
+      <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">{{bannerTitle}}</span><span style="display:block;font-size:14px;color:#3D4944;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{bannerSub}}</span></span>
+      <button class="press" onClick="{{dismissBanner}}" aria-label="Dismiss" style="flex:0 0 48px;height:48px;border-radius:50%;border:2px solid #16201C;background:#16201C;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Timer','M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pen: 'M4 20h4L19 9l-4-4L4 16z', dup: 'M8 8h12v12H8zM4 16V4h12' };
+// [name, card tint, liquid]
+const TCOL = [['Mint','#D3ECDB','#4FA86C'],['Sky','#D4E6F4','#3F8BC0'],['Lilac','#E6DCF3','#8E6BC1'],['Peach','#F8DFCF','#D9804A'],['Slate','#DEE4EC','#5F7690'],['Rose','#F5D6E2','#C95E87'],['Teal','#D3ECE7','#2E9483'],['Clay','#EEDDD5','#A86F57']];
+const PLAY = 'M7 4.5v15l12-7.5z', PAUSE = 'M6.5 4h4v16h-4zM13.5 4h4v16h-4z';
+const TABS = [['Timer','M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],['Stopwatch','M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4M9 2h6M18.5 6.5l1.5-1.5'],['Alarm','M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 1.5M4 4L2 6M20 4l2 2']];
+const QUICK = [[60, '1 min'], [300, '5 min'], [600, '10 min'], [900, '15 min'], [1800, '30 min'], [3600, '1 h']];
+const fmt = ms => { const t = Math.ceil(Math.max(0, ms) / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0'); };
+const fmtW = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000), c = Math.floor(ms % 1000 / 10);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + String(c).padStart(2, '0'); };
+const fmtIn = ms => { const t = Math.max(0, Math.round(ms / 60000)), h = Math.floor(t / 60), m = t % 60; return t < 1 ? 'under a minute' : (h ? h + ' h ' : '') + (m ? m + ' min' : '').trim(); };
+const hhmm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+const h24 = (h12, ap) => (h12 % 12) + (ap === 'PM' ? 12 : 0);
+const nextRing = (h, m, from) => { const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m); if (d.getTime() <= from) d.setDate(d.getDate() + 1); return d.getTime(); };
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const mkTimer = (name, sec, col) => ({ id: nid('t'), name, col, total: sec * 1000, left: sec * 1000, endAt: 0 });
+const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const GUIDE = [
+  ['Timers', 'Name a timer, pick a colour, set hours, minutes and seconds (or a quick chip) and tap Add. Each card has its own play, pause and reset, and any number can run at once. The tube on the left empties as time runs out.'],
+  ['When a timer finishes', 'The card turns yellow with 0:00 in red, the phone buzzes and a banner drops from the top. Tap the tick to dismiss it. In the app, timers also ring when BenchSide is closed.'],
+  ['Editing and order', 'The ⋮ button on a card edits its name, colour and time, duplicates it or deletes it. Reorder puts the cards in the order you want them.'],
+  ['Stopwatch and alarms', 'The stopwatch counts up to the hundredth of a second; Lap marks a split while it runs. An alarm rings once at the time you set and then shows Completed. Switch it back on for the next day.'],
+  ['Sound', 'A finished timer or alarm rings until you tap the tick on the banner, for up to a minute. Pick the sound, or Silent, under ⋮ → Alarm sound.']
+];
+const SOUNDS = [['chime', 'Chime', 'Two soft notes'], ['beep', 'Beep', 'Classic lab-timer beeps'], ['pulse', 'Pulse', 'Fast, hard to miss'], ['none', 'Silent', 'Vibration and banner only']];
+const WH = 44;
+// self: the component; key: unique on the canvas (e.g. 'tim-h'); vals: the options; cur: the value now; set(v): store a new value
+const mkWheel = (self, key, label, vals, cur, set, show) => {
+  const i = Math.max(0, vals.indexOf(cur));
+  self.wheelDefs[key] = { i, n: vals.length, set: k => set(vals[k]) };
+  return { key, label, aria: label, opts: vals.map((v, k) => { const d = Math.abs(k - i), t = show ? show(v) : String(v).padStart(2, '0');
+    return { t, on: d === 0, aria: label + ' ' + t, fs: d === 0 ? 28 : d === 1 ? 23 : 21, fw: d === 0 ? 700 : 600, ink: d === 0 ? '#16201C' : d === 1 ? '#3D4944' : '#9AA4A0',
+      pick: () => { if (d) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) { /* no vibration */ } set(v); } } }; }) };
+};
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const d = new Date(Date.now() + 30 * 60000), q = Math.ceil(d.getMinutes() / 15) * 15, hr = (d.getHours() + (q === 60 ? 1 : 0)) % 24;
+    this.state = { tab: 0, now: Date.now(), timers: [], fresh: null, reordering: false,
+      nName: '', nCol: 0, nH: 0, nM: 5, nS: 0,
+      sheet: null, colFor: null, editId: null, eName: '', eCol: 0, eH: 0, eM: 0, eS: 0,
+      menuFor: null, menuY: 300, kebab: false, dlg: null, toast: null, banner: null,
+      wStart: 0, wAcc: 0, laps: [],
+      alarms: [], aName: '', aH: (hr % 12) || 12, aM: q % 60, aAP: hr >= 12 ? 'PM' : 'AM', freshA: null, sound: 'chime', ringIds: [] };
+    this.boardKey = 'timer'; this.wheelDefs = {};
+  }
+  syncWheels() {
+    let R = (this.__host && this.__host.root) || null;
+    if (!R) { try { R = (this.rootEl && this.rootEl.isConnected && this.rootEl) || document.querySelector('[data-bs-root="' + this.boardKey + '"]') || document; } catch (e) { return; } }
+    const defs = this.wheelDefs || {}, ws = this.ws || (this.ws = {}), now = Date.now();
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    R.querySelectorAll('[data-wheel]').forEach(el => {
+      const key = el.getAttribute('data-wheel'), def = defs[key]; if (!def) return;
+      const b = el.querySelector('button'), h = (b && b.offsetHeight) || WH, target = def.i * h, top = el.scrollTop;
+      let st = ws[key];
+      if (!st || st.el !== el) { el.scrollTop = target; ws[key] = { el, top: el.scrollTop, still: 0, user: false, quietUntil: now + 250 }; return; }
+      const moved = Math.abs(top - st.top) > 0.5; st.top = top;
+      if (moved) { st.still = 0; if (now > st.quietUntil) st.user = true; return; }
+      if (++st.still < 2 || now < st.quietUntil) return;
+      if (st.user) { st.user = false; const k = Math.max(0, Math.min(def.n - 1, Math.round(top / h)));
+        if (k !== def.i) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) { /* no vibration */ } st.quietUntil = now + 300; def.set(k); return; } }
+      if (Math.abs(top - target) > 1) { st.quietUntil = now + 650; el.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' }); }
+    });
+  }
+  componentDidMount() { this.iv = setInterval(() => this.tick(), 90); this.wv = setInterval(() => this.syncWheels(), 110); }
+  componentWillUnmount() { clearInterval(this.iv); clearInterval(this.wv); clearTimeout(this.tt); this.stopRing(); }
+  // ---- sound: made in the browser, so there is nothing to download ----
+  audio() { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; if (!this.ac) this.ac = new A(); if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; } catch (e) { return null; } }
+  tone(ac, f, t, d, type, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05); }
+  playOnce(kind) { const ac = this.audio(); if (!ac || kind === 'none') return; const t = ac.currentTime + 0.02;
+    if (kind === 'chime') { this.tone(ac, 784, t, 0.45, 'sine', 0.35); this.tone(ac, 1175, t + 0.22, 0.6, 'sine', 0.3); }
+    else if (kind === 'beep') { [0, 0.18, 0.36].forEach(d => this.tone(ac, 1760, t + d, 0.11, 'square', 0.12)); }
+    else { [0, 0.11, 0.22, 0.33, 0.44, 0.55].forEach(d => this.tone(ac, 988, t + d, 0.07, 'triangle', 0.3)); } }
+  startRing() { this.stopRing(); const k = this.state.sound; this.playOnce(k); this.ringIv = setInterval(() => this.playOnce(this.state.sound), 1300); this.ringStop = setTimeout(() => this.stopRing(), 60000); }
+  stopRing() { clearInterval(this.ringIv); clearTimeout(this.ringStop); this.ringIv = null; }
+  tick() {
+    const s = this.state, now = Date.now(), done = [], rang = [];
+    let changed = false;
+    const timers = s.timers.map(t => { if (!t.endAt) return t; changed = true; if (now >= t.endAt) { done.push(t); return Object.assign({}, t, { left: 0, endAt: 0 }); } return t; });
+    const alarms = s.alarms.map(a => { if (a.on && a.ringAt && now >= a.ringAt) { rang.push(a); return Object.assign({}, a, { on: false, ringAt: 0, done: true }); } return a; });
+    if (done.length || rang.length) {
+      hap([400, 120, 400]);
+      const prev = s.banner && Date.now() - s.banner.at < 60000 ? s.banner.items : [];
+      const items = prev.concat(done.map(t => ({ k: 'timer', name: t.name, sub: fmt(t.total) })), rang.map(a => ({ k: 'alarm', name: a.name || 'Alarm', sub: hhmm(a.h, a.m) })));
+      this.setState({ timers, alarms, now, banner: { items, at: Date.now() }, ringIds: s.ringIds.concat(done.map(t => t.id)) });
+      this.startRing();
+      return;
+    }
+    // redraw only when something on screen is moving
+    if (changed || (s.wStart && s.tab === 1) || (s.tab === 2 && s.alarms.some(a => a.on) && now - s.now > 15000)) this.setState({ now });
+  }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  upd(id, f) { this.setState({ timers: this.state.timers.map(t => t.id === id ? Object.assign({}, t, f(t)) : t) }); }
+  grab(e) { try { const r = e && e.target && e.target.closest && e.target.closest('[data-bs-root]'); if (r) this.rootEl = r; } catch (er) { /* no DOM event */ } }
+  toTop(e) { this.grab(e); const r = this.rootEl; setTimeout(() => { try { r.querySelectorAll('main').forEach(m => { m.scrollTop = 0; }); } catch (er) { /* nothing to scroll */ } }, 30); }
+  renderVals() {
+    const s = this.state, now = Date.now(), tab = s.tab;
+    this.wheelDefs = {};
+    const v = { noop: () => {}, toast: s.toast, toastPos: s.sheet ? 'top:88px' : 'bottom:100px', isTimer: tab === 0, isWatch: tab === 1, isAlarm: tab === 2,
+      goBack: () => { hap(8); if (s.reordering) { this.setState({ reordering: false }); return; } if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: e => { this.grab(e); hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 3 ? 'page' : 'false', color: i === 3 ? '#16201C' : '#5A6862', bg: i === 3 ? '#DDEFEB' : 'transparent', line: i === 3 ? '#16201C' : 'transparent',
+        pick: () => { hap(8); if (i === 3) return; if (APP()) APP().go(['home', 'protocols', 'tools', 'timer', 'settings'][i]); else this.say(n[0]); } })) };
+    v.tabs = TABS.map((t, i) => ({ label: t[0], icon: t[1], on: i === tab, bg: i === tab ? '#DDEFEB' : 'transparent', line: i === tab ? '#16201C' : 'transparent', ink: i === tab ? '#16201C' : '#5A6862',
+      pick: e => { if (i === tab) return; hap(8); this.toTop(e); this.setState({ tab: i, reordering: false, menuFor: null }); } }));
+
+    // ---------- new timer ----------
+    const nSec = s.nH * 3600 + s.nM * 60 + s.nS, nc = TCOL[s.nCol];
+    v.nPh = 'Timer ' + (s.timers.length + 1); v.nName = s.nName; v.setNName = e => this.setState({ nName: e.target.value });
+    v.nColBg = nc[1]; v.nColAria = 'Colour: ' + nc[0] + '. Change';
+    v.pickNCol = () => { hap(8); this.setState({ sheet: 'colour', colFor: 'new' }); };
+    v.nWheels = [mkWheel(this, 'tim-nh', 'Hours', rng(0, 23), s.nH, x => this.setState({ nH: x })), mkWheel(this, 'tim-nm', 'Minutes', rng(0, 59), s.nM, x => this.setState({ nM: x })), mkWheel(this, 'tim-ns', 'Seconds', rng(0, 59), s.nS, x => this.setState({ nS: x }))]; v.nWheelsN = 3;
+    v.nQuick = QUICK.map(q => { const on = q[0] === nSec; return { label: q[1], on, bg: on ? '#DDEFEB' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
+      go: () => { hap(8); this.setState({ nH: Math.floor(q[0] / 3600), nM: Math.floor(q[0] % 3600 / 60), nS: q[0] % 60 }); } }; });
+    v.addLabel = nSec ? 'Add ' + fmt(nSec * 1000) : 'Add timer'; v.addOp = nSec ? 1 : .45;
+    v.addTimer = () => { if (!nSec) { hap(20); this.say('Set a time first'); return; }
+      const t = mkTimer(s.nName.trim() || v.nPh, nSec, s.nCol); hap(14);
+      this.setState({ timers: s.timers.concat([t]), fresh: t.id, nName: '', nCol: (s.nCol + 1) % TCOL.length, reordering: false }); this.say(t.name + ' added'); };
+    v.makeExample = () => { hap(14); this.audio(); const a = mkTimer('Trypsin', 300, 0), b = mkTimer('Spin down', 180, 1), c = mkTimer('Blocking', 3600, 4);
+      a.endAt = Date.now() + a.left; this.setState({ timers: [a, b, c], fresh: null }); this.say('Example timers added'); };
+
+    // ---------- timer cards ----------
+    const n = s.timers.length;
+    v.hasTimers = n > 0; v.noTimers = !n; v.timerCount = n + (n === 1 ? ' timer' : ' timers');
+    v.canReorder = n > 1; v.reordering = s.reordering && n > 1; v.notReordering = !v.reordering;
+    v.reorderLabel = v.reordering ? 'Done' : 'Reorder'; v.reorderIcon = v.reordering ? 'M5 12.5l4.5 4.5L19 7' : 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3';
+    v.reorderBg = v.reordering ? '#DDEFEB' : '#FFFFFF'; v.reorderLine = v.reordering ? '#16201C' : '#C4CDC9';
+    v.toggleReorder = () => { hap(8); this.setState({ reordering: !s.reordering, menuFor: null }); };
+    const move = (i, d) => { const j = i + d; if (j < 0 || j >= n) { hap(20); return; } const a = s.timers.slice(); const x = a[i]; a[i] = a[j]; a[j] = x; hap(8); this.setState({ timers: a }); };
+    v.timers = s.timers.map((t, i) => {
+      const run = !!t.endAt, left = run ? Math.max(0, t.endAt - now) : t.left, done = left === 0, frac = t.total ? left / t.total : 0, c = TCOL[t.col % TCOL.length];
+      const TOP = 12, BOT = 82, y = BOT - frac * (BOT - TOP);
+      const ringing = done && s.ringIds.includes(t.id), yy = done ? BOT - 4 : y;
+      return { name: t.name, bg: ringing ? '#F3E3A6' : c[1], liquid: done ? '#C8323C' : c[2], clip: 'tc' + t.id, y: yy.toFixed(1), h: (88 - yy).toFixed(1),
+        tubeAria: t.name + ', ' + Math.round(frac * 100) + '% of the time left',
+        time: fmt(left), ink: done ? '#C8323C' : '#16201C',
+        sub: done ? 'Finished · set ' + fmt(t.total) : run ? 'Running · set ' + fmt(t.total) : left < t.total ? 'Paused · set ' + fmt(t.total) : 'Ready · ' + fmt(t.total),
+        anim: t.id === s.fresh ? 'rise 320ms cubic-bezier(.2,1,.3,1) backwards' : 'none',
+        btn: done ? 'Restart' : run ? 'Pause' : left < t.total ? 'Resume' : 'Start', icon: run ? PAUSE : PLAY,
+        btnBg: run ? '#FFFFFF' : '#1F7A6B', btnInk: run ? '#16201C' : '#FFFFFF', mainAria: (done ? 'Restart ' : run ? 'Pause ' : 'Start ') + t.name,
+        showReset: run || left < t.total, resetAria: 'Reset ' + t.name, moreAria: 'Options for ' + t.name,
+        main: () => { hap(run ? 8 : 12); this.audio();
+          if (done) this.upd(t.id, () => ({ left: t.total, endAt: Date.now() + t.total }));
+          else if (run) this.upd(t.id, () => ({ left: Math.max(0, t.endAt - Date.now()), endAt: 0 }));
+          else this.upd(t.id, () => ({ endAt: Date.now() + t.left })); },
+        reset: () => { hap(10); this.upd(t.id, () => ({ left: t.total, endAt: 0 })); },
+        more: e => { this.grab(e); hap(10); let y = 300;
+          try { const b = e.target.closest('button'), r = b.closest('[data-bs-root]').getBoundingClientRect(), k = r.height / 844 || 1; y = (b.getBoundingClientRect().bottom - r.top) / k + 6; } catch (er) { /* keep the default */ }
+          this.setState({ menuFor: t.id, menuY: Math.round(y), kebab: false }); },
+        up: () => move(i, -1), down: () => move(i, 1), upOp: i ? 1 : .3, downOp: i < n - 1 ? 1 : .3, upAria: 'Move ' + t.name + ' up', downAria: 'Move ' + t.name + ' down' };
+    });
+
+    // ---------- menus ----------
+    let menu = [], menuTop = 84;
+    const mi = (label, icon, go, color) => ({ label, icon, color: color || '#16201C', go });
+    if (s.menuFor) { const t = s.timers.find(x => x.id === s.menuFor);
+      if (t) { menu = [
+        mi('Edit', IC.pen, () => { const sec = Math.round(t.total / 1000); this.setState({ menuFor: null, sheet: 'edit', editId: t.id, eName: t.name, eCol: t.col, eH: Math.floor(sec / 3600), eM: Math.floor(sec % 3600 / 60), eS: sec % 60 }); }),
+        mi('Duplicate', IC.dup, () => { const d = mkTimer(t.name + ' (copy)', Math.round(t.total / 1000), t.col), i = s.timers.indexOf(t), a = s.timers.slice(); a.splice(i + 1, 0, d); hap(14); this.setState({ timers: a, menuFor: null, fresh: d.id }); this.say('Duplicated'); }),
+        mi('Delete', IC.del, () => this.ask('Delete this timer?', '“' + t.name + '” is removed' + (t.endAt ? ' and stops running.' : '.'), 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(x => x.id !== t.id) }); this.say('Timer deleted'); }), '#C8323C')];
+        menuTop = Math.max(90, Math.min(s.menuY, 844 - 100 - menu.length * 50)); } }
+    else if (s.kebab) {
+      const nDone = s.timers.filter(t => !t.endAt && t.left === 0).length, nMoved = s.timers.filter(t => t.endAt || t.left < t.total).length;
+      menu = [mi('Tool guide', IC.guide, () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })), mi('Alarm sound: ' + SOUNDS.find(x => x[0] === s.sound)[1], 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', () => this.setState({ kebab: false, sheet: 'sound' }))];
+      if (tab === 0 && nMoved) menu.push(mi('Reset all timers', IC.reset, () => { hap(14); this.setState({ kebab: false, timers: s.timers.map(t => Object.assign({}, t, { left: t.total, endAt: 0 })) }); this.say('All timers reset'); }));
+      if (tab === 0 && nDone) menu.push(mi(nDone === 1 ? 'Delete the finished timer' : 'Delete ' + nDone + ' finished timers', IC.del, () => this.ask('Delete finished timers?', nDone + (nDone === 1 ? ' timer that has' : ' timers that have') + ' run out will be removed.', 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(t => t.endAt || t.left > 0) }); this.say('Finished timers deleted'); }), '#C8323C'));
+      if (tab === 1 && (s.wAcc || s.wStart)) menu.push(mi('Reset stopwatch', IC.reset, () => { hap(14); this.setState({ kebab: false, wStart: 0, wAcc: 0, laps: [] }); }));
+      if (tab === 2 && s.alarms.length) menu.push(mi('Delete all alarms', IC.del, () => this.ask('Delete all alarms?', 'All ' + s.alarms.length + (s.alarms.length === 1 ? ' alarm is' : ' alarms are') + ' removed.', 'Delete all', () => { hap(20); this.setState({ alarms: [] }); this.say('Alarms deleted'); }), '#C8323C'));
+    }
+    v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+
+    // ---------- sheets ----------
+    const sh = s.sheet;
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = { colour: 'Colour', edit: 'Edit timer', guide: 'Timer guide', sound: 'Alarm sound' }[sh] || ''; v.sheetMax = sh === 'edit' ? 760 : 620;
+    v.isColourSheet = sh === 'colour';
+    v.colours = TCOL.map((c, i) => { const on = s.nCol === i; return { name: c[0], aria: c[0] + (on ? ', chosen' : ''), on, bw: on ? 3 : 2, bg: c[1], liquid: c[2], op: on ? 1 : 0,
+      pick: () => { hap(8); this.setState({ nCol: i, sheet: null }); } }; });
+    v.isEditSheet = sh === 'edit';
+    if (sh === 'edit') { const t = s.timers.find(x => x.id === s.editId), eSec = s.eH * 3600 + s.eM * 60 + s.eS;
+      v.eName = s.eName; v.setEName = e => this.setState({ eName: e.target.value });
+      v.eCols = TCOL.map((c, i) => ({ aria: c[0] + (s.eCol === i ? ', chosen' : ''), on: s.eCol === i, bw: s.eCol === i ? 3 : 2, bg: c[1], op: s.eCol === i ? 1 : 0, pick: () => { hap(8); this.setState({ eCol: i }); } }));
+      v.eWheels = [mkWheel(this, 'tim-eh', 'Hours', rng(0, 23), s.eH, x => this.setState({ eH: x })), mkWheel(this, 'tim-em', 'Minutes', rng(0, 59), s.eM, x => this.setState({ eM: x })), mkWheel(this, 'tim-es', 'Seconds', rng(0, 59), s.eS, x => this.setState({ eS: x }))]; v.eWheelsN = 3;
+      const timeChanged = t && eSec * 1000 !== t.total;
+      v.eNote = !eSec ? 'Set a time above 0.' : timeChanged ? 'A new time resets this timer to ' + fmt(eSec * 1000) + '.' : 'Name and colour change without stopping the timer.';
+      v.eOp = eSec ? 1 : .45;
+      v.saveEdit = () => { if (!t) return; if (!eSec) { hap(20); this.say('Set a time first'); return; }
+        hap(14); this.upd(t.id, () => Object.assign({ name: s.eName.trim() || t.name, col: s.eCol }, timeChanged ? { total: eSec * 1000, left: eSec * 1000, endAt: 0 } : {})); this.setState({ sheet: null }); this.say('Saved'); };
+      v.delEdit = () => { if (!t) return; this.ask('Delete this timer?', '“' + t.name + '” is removed' + (t.endAt ? ' and stops running.' : '.'), 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(x => x.id !== t.id), sheet: null }); this.say('Timer deleted'); }); };
+    }
+    v.isSoundSheet = sh === 'sound';
+    v.sounds = SOUNDS.map(x => { const on = s.sound === x[0]; return { name: x[1], sub: x[2], on, bg: on ? '#DDEFEB' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', dot: on ? 1 : 0, canPlay: x[0] !== 'none', playAria: 'Play ' + x[1],
+      pick: () => { hap(8); this.setState({ sound: x[0] }); this.playOnce(x[0]); }, play: () => { hap(6); this.playOnce(x[0]); } }; });
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+
+    // ---------- dialog + finish banner ----------
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+    v.banner = !!s.banner;
+    if (s.banner) { const it = s.banner.items, nt = it.filter(x => x.k === 'timer').length, na = it.length - nt;
+      v.bannerTitle = [nt ? nt + (nt === 1 ? ' timer finished' : ' timers finished') : '', na ? na + (na === 1 ? ' alarm' : ' alarms') : ''].filter(Boolean).join(' · ');
+      v.bannerSub = it.map(x => x.name + ' (' + x.sub + ')').join(', ');
+      v.bannerIcon = nt ? 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9' : TABS[2][1];
+      v.dismissBanner = () => { hap(10); this.stopRing(); this.setState({ banner: null, ringIds: [] }); }; }
+
+    // ---------- stopwatch ----------
+    const wMs = s.wAcc + (s.wStart ? now - s.wStart : 0);
+    v.watch = fmtW(wMs); v.watchAria = 'Stopwatch ' + fmtW(wMs);
+    v.watchSub = s.wStart ? 'Running' : wMs ? 'Stopped' : 'Ready';
+    v.watchMainLabel = s.wStart ? 'Stop' : wMs ? 'Resume' : 'Start'; v.watchBg = s.wStart ? '#C8323C' : '#1F7A6B';
+    v.watchMain = () => { hap(12); if (s.wStart) this.setState({ wStart: 0, wAcc: wMs }); else this.setState({ wStart: Date.now() }); };
+    v.watchSideLabel = s.wStart ? 'Lap' : 'Reset'; v.watchSideOp = s.wStart || wMs ? 1 : .45;
+    v.watchSide = () => { if (s.wStart) { hap(10); const prev = s.laps.length ? s.laps[0].ms : 0; this.setState({ laps: [{ ms: wMs, split: wMs - prev }].concat(s.laps) }); }
+      else if (wMs) { hap(12); this.setState({ wAcc: 0, laps: [] }); } else { hap(20); this.say('Nothing to reset yet'); } };
+    v.hasLaps = s.laps.length > 0;
+    v.laps = s.laps.map((l, i) => ({ n: s.laps.length - i, split: '+' + fmtW(l.split), total: fmtW(l.ms), line: i < s.laps.length - 1 ? '1.5px solid #E1E6E3' : '0' }));
+
+    // ---------- alarms ----------
+    const aH24 = h24(s.aH, s.aAP);
+    v.aName = s.aName; v.setAName = e => this.setState({ aName: e.target.value });
+    v.aWheels = [mkWheel(this, 'tim-ah', 'Hour', rng(1, 12), s.aH, x => this.setState({ aH: x })), mkWheel(this, 'tim-am', 'Minute', rng(0, 59), s.aM, x => this.setState({ aM: x })), mkWheel(this, 'tim-ap', 'AM/PM', ['AM', 'PM'], s.aAP, x => this.setState({ aAP: x }), x => x)]; v.aWheelsN = 3;
+    v.aAddLabel = 'Add alarm at ' + hhmm(aH24, s.aM);
+    v.addAlarm = () => { this.audio(); const a = { id: nid('a'), h: aH24, m: s.aM, name: s.aName.trim(), on: true, ringAt: nextRing(aH24, s.aM, Date.now()) };
+      hap(14); this.setState({ alarms: s.alarms.concat([a]).sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m)), aName: '', freshA: a.id }); this.say('Alarm set for ' + hhmm(a.h, a.m)); };
+    const today = new Date(now).toDateString();
+    v.hasAlarms = s.alarms.length > 0; v.noAlarms = !s.alarms.length; v.alarmCount = s.alarms.length + (s.alarms.length === 1 ? ' alarm' : ' alarms');
+    v.alarms = s.alarms.map(a => { const when = a.on && a.ringAt ? (new Date(a.ringAt).toDateString() === today ? 'today' : 'tomorrow') : '';
+      return { time: hhmm(a.h, a.m), name: a.name, hasName: !!a.name, on: a.on, bg: a.on ? '#FFFFFF' : '#ECEFEE', ink: a.on ? '#16201C' : '#5A6862',
+        sub: a.on ? 'Rings at ' + hhmm(a.h, a.m) + ' ' + when + ' · in ' + fmtIn(a.ringAt - now) : a.done ? 'Completed' : 'Off',
+        icon: a.on ? TABS[2][1] : a.done ? 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6' : TABS[2][1], iconInk: a.on ? '#16201C' : a.done ? '#1F7A6B' : '#5A6862', anim: a.id === s.freshA ? 'rise 320ms cubic-bezier(.2,1,.3,1) backwards' : 'none',
+        track: a.on ? '#1F7A6B' : '#C4CDC9', knob: a.on ? 28 : 4, switchAria: 'Alarm at ' + hhmm(a.h, a.m) + (a.name ? ', ' + a.name : ''), delAria: 'Delete alarm at ' + hhmm(a.h, a.m),
+        toggle: () => { hap(10); this.audio(); const on = !a.on; this.setState({ alarms: s.alarms.map(x => x.id === a.id ? Object.assign({}, x, { on, done: on ? false : x.done, ringAt: on ? nextRing(x.h, x.m, Date.now()) : 0 }) : x) }); },
+        del: () => { hap(14); this.setState({ alarms: s.alarms.filter(x => x.id !== a.id) }); this.say('Alarm deleted'); } }; });
+    return v;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+ "CellCount": [[], [["click","text=Example count"]], [["click","text=Example count"],["click","[aria-label=Back]"]]],
+ "BloodCount": [[], [["click","text=Example sample"]], [["click","text=Example sample"],["click","[aria-label=Back]"]]],
+ "Dilution": [[], [["pad","Start conc.","50"],["pad","Target conc.","20"],["pad","Final vol.","100"]], [["tab","Serial dilution"]], [["tab","Reverse dilution"]], [["tab","Make solution"]]],
+ "MasterMix": [[], [["click","text=Example mix"]], [["click","text=Example mix"],["click","[aria-label=Back]"]]],
+ "MediumBuffer": [[], [["click","text=Example recipe"]], [["click","text=Example recipe"],["click","[aria-label=Back]"]]],
+ "Protocols": [[], [["click","text=Example protocol"]], [["click","text=Example protocol"],["click","[aria-label=Back]"]]],
+ "CellCulture": [[], [["click","text=Example cell line"]], [["click","text=Example cell line"],["click","[aria-label=Back]"]], [["click","text=Example cell line"],["tab","Profile"]], [["click","text=Example cell line"],["tab","Seeding"]], [["click","text=Example cell line"],["tab","Timer"]], [["click","text=Example cell line"],["tab","Passages"]]],
+ "PlateMaps": [[], [["click","text=Example plate map"]], [["click","text=Example plate map"],["click","[aria-label=Back]"]]],
+ "Timer": [[], [["tab","Stopwatch"]], [["tab","Alarm"]], [["tab","1 min"]]],
+ "Main": [[], [["tab","Mass"]], [["tab","Conc."]]]
+}

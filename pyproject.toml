@@ -9,6 +9,8 @@ requires-python = ">=3.10"
 [tool.ruff]
 line-length = 120
 target-version = "py310"
+# tools/ holds the board build scripts: terse one-off generators, not shipped code (see tools/README.md)
+extend-exclude = ["tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
