@@ -6,8 +6,8 @@ The source is a flat navy tile with a cream flask, a check mark and the word
 "BenchSide". The artwork is lifted off the navy, redrawn in cream and placed on
 the app's amber accent for each target:
 
-* assets/icon-only.png         legacy launcher icon (full-bleed amber, flask mark only, flask 70% of the height)
-* assets/icon-foreground.png   adaptive icon foreground, flask mark inside the 66 dp safe zone
+* assets/icon-only.png         legacy launcher icon (full-bleed amber, white flask mark only, flask 80% of the height)
+* assets/icon-foreground.png   adaptive icon foreground (capacitor-assets insets it by 16.7%)
 * assets/icon-background.png   adaptive icon background (amber)
 * assets/splash.png, splash-dark.png
 * docs/icons/icon-192.png, icon-512.png (PWA, flask mark only), icon.svg (favicon)
@@ -31,16 +31,18 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "assets" / "logo-source.png"
 NAVY = (1, 19, 58)  # background of the source artwork
 AMBER = (169, 102, 15)  # app accent (--accent): the icons' background
-CREAM = (255, 248, 236)  # artwork colour on amber
+CREAM = (255, 248, 236)  # artwork colour on amber (splash)
+WHITE = (255, 255, 255)  # launcher and PWA mark: white for contrast on amber
 
 
-def lift(img: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
-    """Crop `box`, drop the navy background and redraw the artwork in one cream colour.
+def lift(img: Image.Image, box: tuple[int, int, int, int], colour=CREAM, floor: float = 0.45) -> Image.Image:
+    """Crop `box`, drop the navy background and redraw the artwork in one colour (cream by default).
 
     Edges keep their anti-aliasing (alpha from the distance to navy). The source's
     tones survive as opacity: the white outline and check stay solid, the pale flask
     contents become slightly see-through, and the slate "text lines" go to about half
-    strength, so they read as amber-tinted cream on the amber tile.
+    strength, so they read as amber-tinted cream on the amber tile. `floor` raises the faintest tones
+    (0.72 keeps the mark close to solid white).
     """
     a = np.asarray(img.convert("RGB").crop(box)).astype(float)
     navy = np.array(NAVY, float)
@@ -48,9 +50,9 @@ def lift(img: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
     safe = np.where(edge > 0, edge, 1)[..., None]
     rgb = np.clip(navy + (a - navy) / safe, 0, 255)  # un-premultiplied source colour
     lum = rgb @ np.array([0.299, 0.587, 0.114])
-    tone = np.clip((lum - 60) / 190, 0.45, 1.0)
+    tone = np.clip((lum - 60) / 190, floor, 1.0)
     alpha = edge * tone
-    out = np.dstack([np.broadcast_to(np.array(CREAM, float), rgb.shape), alpha * 255]).astype(np.uint8)
+    out = np.dstack([np.broadcast_to(np.array(colour, float), rgb.shape), alpha * 255]).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 
@@ -80,20 +82,21 @@ def place(art: Image.Image, size: int, frac: float, bg=AMBER, radius: int = 0, b
 def main() -> None:
     src = Image.open(SRC)
     full = lift(src, bbox(src))
-    mark = lift(src, bbox(src, 0, 840))
+    mark = lift(src, bbox(src, 0, 840), WHITE, 0.72)
     assets, icons = ROOT / "assets", ROOT / "docs" / "icons"
 
-    # 2.8: the launcher and PWA icons show the flask mark alone (no wordmark); the splash keeps the full logo.
-    # The flask is 70% of the visible icon's height. Adaptive icons show only the middle 72 of 108 dp,
-    # so the foreground layer uses 0.70 x 72/108 of its canvas.
-    place(mark, 1024, 0.70, by_height=True).convert("RGB").save(assets / "icon-only.png")
-    place(mark, 1024, 0.70 * 72 / 108, bg=None, by_height=True).save(assets / "icon-foreground.png")
+    # 2.8.2: the launcher and PWA icons show the flask mark alone (no wordmark) at 80% of the icon's height;
+    # the splash keeps the full logo. capacitor-assets already insets the adaptive foreground (and background)
+    # by 16.7%, so the canvas maps onto the visible icon and no 72/108 factor is needed (with it, build 16's
+    # mark came out at about 47% of the visible icon).
+    place(mark, 1024, 0.80, by_height=True).convert("RGB").save(assets / "icon-only.png")
+    place(mark, 1024, 0.80, bg=None, by_height=True).save(assets / "icon-foreground.png")
     Image.new("RGB", (1024, 1024), AMBER).save(assets / "icon-background.png")
     splash = place(full, 2732, 0.30).convert("RGB")
     splash.save(assets / "splash.png")
     splash.save(assets / "splash-dark.png")
     for n in (192, 512):
-        place(mark, n, 0.70, by_height=True).save(icons / f"icon-{n}.png")
+        place(mark, n, 0.80, by_height=True).save(icons / f"icon-{n}.png")
     place(mark, 128, 0.70, radius=30).save(icons / "mark.png")
     small = io.BytesIO()
     place(mark, 64, 0.70, radius=15).save(small, "PNG", optimize=True)

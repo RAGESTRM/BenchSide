@@ -1,0 +1,11 @@
+        <sc-if value="{{isUnitSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{unitGroups}}" as="ug" hint-placeholder-count="2">
+            <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">{{ug.name}}</span>
+            <div style="display:grid;grid-template-columns:repeat({{ug.cols}},1fr);gap:8px">
+              <sc-for list="{{ug.units}}" as="u" hint-placeholder-count="4">
+                <button class="press" role="radio" aria-checked="{{u.on}}" onClick="{{u.pick}}" style="height:52px;border-radius:14px;border:2px solid {{u.line}};background:{{u.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C">{{u.label}}</button>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{unitNote}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#5A6862;line-height:1.4">{{unitNote}}</div></sc-if>
+        </sc-if>

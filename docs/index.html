@@ -695,7 +695,7 @@ body{font-size:16px}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.8.1";
+<script>window.BENCHSIDE_VERSION = "2.8.2";
 /* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
 (function () {
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -1025,7 +1025,8 @@ function route() { return (location.hash || "#home").slice(1) || "home"; }
 function render() {
   const r = route();
   if (r.startsWith("ds-")) { state.dataId = r.slice(3); state.dataImport = false; location.replace("#data"); return; }
-  if (r.startsWith("pl-")) { state.plateId = r.slice(3); location.replace("#plates"); return; }
+  if (r.startsWith("pl-")) { state.plateId = r.slice(3); if (window.BSBoards && BSBoards.has("PlateMaps")) boardOpen = { open: r.slice(3) }; location.replace("#plates"); return; }
+  if ((r.startsWith("p-") || r.startsWith("run-")) && window.BSBoards && BSBoards.has("Protocols")) { boardOpen = { open: r.slice(r.indexOf("-") + 1) }; location.replace("#protocols"); return; }
   if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; location.replace("#lib-ptable"); return; }
   if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
   const tool = toolForRoute(r);
@@ -1103,7 +1104,7 @@ const HUE_TINT = { g1: "#E2EEF6", g2: "#F6E5DE", g3: "#E5F1E9", g4: "#EFE8F6", g
 const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5: "#6E520C", g6: "#8A2F5B", g7: "#236E6C", g8: "#4B5160" };
 const TOOL_PATH = {
   colonies: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 9h.01M14 8h.01M10 14h.01M15 13h.01M12 11h.01", cells: "M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
-  culture: "M3 8h13l3 3v6H3zM16 8v9M19 11h2v4h-2", plates: "M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M7 14h.01M12 14h.01M17 14h.01",
+  culture: "M3 8h13l3 3v6H3zM16 8v9M19 11h2v4h-2", blood: "M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z", plates: "M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M7 14h.01M12 14h.01M17 14h.01",
   mix: "M8 3h8M9 3v4l-4 6v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6l-4-6V3M5 14h14", buffer: "M9 3h6v4l3 3v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l3-3zM6 13h12",
   dilution: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9", serial: "M5 4v13a2 2 0 0 0 4 0V4M15 4v13a2 2 0 0 0 4 0V4M4 4h6M14 4h6M5 12h4M15 14h4",
   molarity: "M12 3v3M5 21h14M12 6l-7 3M12 6l7 3M5 9l-2.5 6a3 3 0 0 0 5 0zM19 9l-2.5 6a3 3 0 0 0 5 0z", convert: "M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8",
@@ -1115,47 +1116,6 @@ const TOOL_PATH = {
   ask: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z", settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
 };
 const SEC_NAME = { lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
-const BOARD_OF = {
-  "tools": { b: "Nav", tint: "#E7E9E8", persist: [] },
-  "calc-molarity": { b: "Main", tint: "#DCEDE1", persist: ["mode", "unknown", "vals", "units", "dp", "showCalc", "recent", "presets", "seg", "segPrev"] },
-  "calc-serial": { b: "Serial", tint: "#EFE8F6", persist: ["start", "fold", "n", "vol", "tab"] },
-  "culture": { b: "Culture", tint: "#F6E3EC", persist: ["tab", "conf", "seed", "target", "td"] },
-  "cells": { b: "Hemo", tint: "#DCEEEC", persist: ["mode", "live", "dead", "dil", "vol"] },
-  "timer": { b: "Timers", tint: "#E3E5E8", persist: ["tab"] },
-  "calc-buffer": { b: "FlowBuffer", tint: "#F4E9D2", persist: ["cur", "recipeOpen"] },
-  "calc-mix": { b: "FlowMix", tint: "#F6E5DE", persist: ["cur", "setupOpen"] },
-  "plates": { b: "FlowPlate", tint: "#DCE9EF", persist: ["wells", "notes", "active", "sel"] }
-};
-window.addEventListener("bs-theme", () => { if (document.body.classList.contains("board") || boardRoute) render(); else document.documentElement.style.setProperty("--navTint", BSBoards.color(state.navTint || "#F4E9D2")); });
-function boardFor(r) {
-  if (!window.BSBoards) return null;
-  const pid = r.startsWith("p-") ? r.slice(2) : r.startsWith("run-") ? r.slice(4) : null;
-  if (pid) { const p = Store.get(pid); if (!p || p.kind !== "protocol" || state.editing === pid || !BSBoards.has("Run")) return null; return { b: "Run", tint: "#F4E9D2", pid, run: r.startsWith("run-"), persist: ["screen", "step", "samples", "ticks", "timers", "started", "rec"] }; }
-  return BOARD_OF[r] && BSBoards.has(BOARD_OF[r].b) ? BOARD_OF[r] : null;
-}
-let boardRoute = null;
-function showBoard(r) {
-  const d = boardFor(r);
-  document.body.classList.toggle("board", !!d);
-  document.documentElement.style.setProperty("--navTint", BSBoards.color(d ? d.tint : (state.navTint || "#F4E9D2")));
-  // the bar sits inside the board's layer so a board's own sheets and pop-ups cover it, as on the boards
-  const nav = $("nav.tabs"), scr = $("#bsScreen");
-  if (d && nav.parentNode !== scr) scr.appendChild(nav);
-  if (!d && nav.parentNode === scr) document.body.insertBefore(nav, $("#runBanner"));
-  if (!d) { if (boardRoute) { BSBoards.unmount(); boardRoute = null; scr.querySelectorAll(".bs-board").forEach(n => n.remove()); } return false; }
-  if (boardRoute !== r) {
-    const key = "benchside.board." + d.b + (d.pid ? "." + d.pid : "");
-    if (d.pid) { // a run in progress opens in run mode; a protocol without one opens on its overview
-      let sv = {}; try { sv = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { sv = {}; }
-      const p = Store.get(d.pid), running = !!(p && activeRun(p));
-      if (d.run || running) { if (sv.screen !== "run") { sv.screen = "run"; sv.step = sv.step || 0; } } else if (sv.screen === "run") sv.screen = "overview";
-      try { localStorage.setItem(key, JSON.stringify(sv)); } catch (e) { /* storage off */ }
-    }
-    BSBoards.mount($("#bsScreen"), d.b, { persist: d.persist, storeKey: key, pid: d.pid }); boardRoute = r;
-  }
-  else BSBoards.refresh();
-  return true;
-}
 window.BSApp = {
   back() { haptic("tap"); if (history.length > 1) history.back(); else go("tools"); },
   menu() { haptic("tap"); openMenu(); },
@@ -1205,6 +1165,239 @@ window.BSApp = {
     Store.put(t);
   }
 };
+/* ---------- 2.8.2: every approved tool board is a screen ----------
+ * Boards keep their own screen logic. The app gives them:
+ *  - their saved items from Store (synced), through BSApp.list / put / remove;
+ *  - folders through one synced "boardmeta" item per board;
+ *  - system notifications for whatever is counting down on the board (timers, alarms,
+ *    split timers, protocol step timers), rescheduled after every change;
+ *  - links between tools (BSApp.openTool) and PDF / share for Cell Culture.
+ * Protocols and plate maps written by earlier versions are converted on the way in,
+ * and saved with the old fields too, so a phone still on 2.8.1 keeps showing them. */
+const SHELL_PERSIST = ["folders", "trash", "view", "sort", "screen", "cur"];
+const BOARD_OF = {
+  "tools": { b: "Nav", tint: "#E7E9E8", persist: [] },
+  "calc-molarity": { b: "Main", tint: "#DCEDE1", persist: ["mode", "unknown", "vals", "units", "dp", "showCalc", "recent", "presets", "seg", "segPrev"] },
+  "calc-dilution": { b: "Dilution", tint: "#E2EEF6", persist: ["mode", "v", "dec", "showCalc", "saved"] },
+  "calc-serial": { b: "Dilution", tint: "#E2EEF6", persist: ["mode", "v", "dec", "showCalc", "saved"], mode: "serial" },
+  "cells": { b: "CellCount", tint: "#E5F1E9", persist: SHELL_PERSIST, kind: "cellcount" },
+  "blood": { b: "BloodCount", tint: "#F6E3EC", persist: SHELL_PERSIST, kind: "bloodcount" },
+  "calc-mix": { b: "MasterMix", tint: "#F6EED8", persist: SHELL_PERSIST, kind: "mix" },
+  "calc-buffer": { b: "MediumBuffer", tint: "#EFE8F6", persist: SHELL_PERSIST, kind: "recipe" },
+  "culture": { b: "CellCulture", tint: "#FCE8E2", persist: SHELL_PERSIST.concat(["ctab"]), kind: "culture" },
+  "plates": { b: "PlateMaps", tint: "#E3E8F8", persist: SHELL_PERSIST.concat(["pl"]), kind: "plate" },
+  "protocols": { b: "Protocols", tint: "#FBE9EC", persist: SHELL_PERSIST.concat(["pmode", "runIdx", "runStart", "runEnd", "clocks", "sampTicks", "sampDraft"]), kind: "protocol" },
+  "timer": { b: "Timer", tint: "#DDEFEB", persist: ["tab", "timers", "wStart", "wAcc", "laps", "alarms", "sound"] }
+};
+const KIND_BOARD = {}; Object.values(BOARD_OF).forEach(d => { if (d.kind) KIND_BOARD[d.kind] = d.b; });
+let boardOpen = null; // {open: id or name} or {create: name}, handed to the next board that mounts
+window.addEventListener("bs-theme", () => { if (document.body.classList.contains("board") || boardRoute) render(); else document.documentElement.style.setProperty("--navTint", BSBoards.color(state.navTint || "#F4E9D2")); });
+function boardFor(r) {
+  if (!window.BSBoards) return null;
+  return BOARD_OF[r] && BSBoards.has(BOARD_OF[r].b) ? BOARD_OF[r] : null;
+}
+let boardRoute = null;
+const boardKey = d => "benchside.board." + d.b;
+function readSaved(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
+function writeSaved(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* storage off */ } }
+function showBoard(r) {
+  const d = boardFor(r);
+  document.body.classList.toggle("board", !!d);
+  document.documentElement.style.setProperty("--navTint", BSBoards.color(d ? d.tint : (state.navTint || "#F4E9D2")));
+  // the bar sits inside the board's layer so a board's own sheets and pop-ups cover it, as on the boards
+  const nav = $("nav.tabs"), scr = $("#bsScreen");
+  if (d && nav.parentNode !== scr) scr.appendChild(nav);
+  if (!d && nav.parentNode === scr) document.body.insertBefore(nav, $("#runBanner"));
+  if (!d) { if (boardRoute) { BSBoards.unmount(); boardRoute = null; scr.querySelectorAll(".bs-board").forEach(n => n.remove()); } return false; }
+  const target = r;
+  if (boardRoute !== target || boardOpen) {
+    const key = boardKey(d), sv = readSaved(key);
+    if (d.persist.includes("screen")) {
+      // a tool opens on its list, unless a protocol run is in progress or something asked for an item
+      const running = d.b === "Protocols" && sv.pmode === "run" && sv.cur && Store.get(sv.cur);
+      if (!running) { sv.screen = "list"; sv.cur = null; if (d.b === "Protocols") sv.pmode = "edit"; }
+    }
+    if (d.kind) sv.folders = boardFolders(d.b, sv.folders);
+    if (d.mode) sv.mode = d.mode;
+    if (d.b === "Timer") migrateTimers(sv);
+    writeSaved(key, sv);
+    const c = BSBoards.mount($("#bsScreen"), d.b, { persist: d.persist, storeKey: key, onRender: boardSaver(d) });
+    boardRoute = target;
+    const o = boardOpen; boardOpen = null;
+    if (o && c && c.bsOpen) { c.bsOpen(o); BSBoards.refresh(); }
+  }
+  else BSBoards.refresh();
+  return true;
+}
+// folders live in one synced item per board, so another phone sees the same folders
+function boardFolders(b, local) {
+  const m = Store.get("meta-" + b);
+  if (m && Array.isArray(m.folders)) return m.folders;
+  return Array.isArray(local) ? local : [];
+}
+const sentPlan = {};
+function boardSaver(d) {
+  let lastFolders = null;
+  return st => {
+    if (d.kind && Array.isArray(st.folders)) {
+      const js = JSON.stringify(st.folders);
+      if (lastFolders === null) lastFolders = js;
+      else if (js !== lastFolders) { lastFolders = js; const m = Store.get("meta-" + d.b) || { id: "meta-" + d.b, kind: "boardmeta", board: d.b }; m.folders = st.folders; Store.put(m, true); }
+    }
+    notifyPlan(d.b, st);
+  };
+}
+/* ---- notifications: whatever the board has counting down ---- */
+function planFor(b, st) {
+  const now = Date.now(), out = [];
+  if (b === "Timer") {
+    (st.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "tim-" + t.id, title: "Timer done: " + (t.name || "Timer"), body: "BenchSide", at: t.endAt }); });
+    (st.alarms || []).forEach(a => { if (a.on && a.ringAt > now) out.push({ key: "alm-" + a.id, title: "Alarm" + (a.name ? ": " + a.name : ""), body: "BenchSide", at: a.ringAt }); });
+  } else if (b === "CellCulture") {
+    (st.items || []).forEach(c => (c.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "cul-" + t.id, title: (c.name || "Cell line") + ": " + (t.name || "split"), body: "Cell Culture · BenchSide", at: t.endAt }); }));
+  } else if (b === "Protocols") {
+    const p = (st.items || []).find(i => i.id === st.cur);
+    Object.keys(st.clocks || {}).forEach(k => { const c = st.clocks[k]; if (c && c.run && c.ms > 0 && c.t0) { const at = c.t0 + c.ms - (c.acc || 0); if (at > now) out.push({ key: "pro-" + k, title: "Timer done: " + (c.label || "Step timer"), body: (p && p.name) || "Protocol", at }); } });
+  }
+  return out;
+}
+function notifyPlan(b, st) {
+  if (!["Timer", "CellCulture", "Protocols"].includes(b)) return;
+  const plan = planFor(b, st), js = JSON.stringify(plan);
+  if (sentPlan[b] === js) return; sentPlan[b] = js;
+  const key = "benchside.notif." + b, before = readSaved(key), after = {};
+  plan.forEach(n => { after[n.key] = n.at; });
+  Object.keys(before).forEach(k => { if (!(k in after)) cancelNotif(k); });
+  plan.forEach(n => { if (before[n.key] !== n.at) scheduleNotif(n); });
+  writeSaved(key, after);
+}
+async function scheduleNotif(n) {
+  const LN = Native.plugin("LocalNotifications"); if (!LN) return;
+  try {
+    let perm = await LN.checkPermissions();
+    if (perm.display !== "granted") perm = await LN.requestPermissions();
+    if (perm.display !== "granted") { toast("Notifications are off, so timers can't alert you while the phone is locked."); return; }
+    await LN.schedule({ notifications: [{ id: notifId(n.key), title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true } }] });
+  } catch (e) { console.warn("notification", e); }
+}
+function cancelNotif(key) { const LN = Native.plugin("LocalNotifications"); if (!LN) return; try { LN.cancel({ notifications: [{ id: notifId(key) }] }).catch(() => {}); } catch (e) { /* none */ } }
+// timers made in 2.8.1 move into the Timer board once
+function migrateTimers(sv) {
+  if (localStorage.getItem("benchside.timersMoved")) return;
+  const old = Store.list("timer"); const now = Date.now();
+  if (old.length) {
+    const tcol = ["#3E9B5C", "#2F7FB0", "#C1532C", "#8C5BB5", "#C24A84", "#3A9C9A", "#6B7280"];
+    const ts = old.filter(t => !t.alarmAt).map((t, i) => { const total = (t.seconds || 0) * 1000, run = t.state === "running" && t.endAt > now;
+      return { id: t.id, name: t.label || "Timer", col: Math.max(0, tcol.indexOf(t.hex)) % 7 || i % 7, total, left: run ? Math.max(0, t.endAt - now) : (t.remaining != null ? t.remaining : total), endAt: run ? t.endAt : 0 }; });
+    const al = old.filter(t => t.alarmAt).map(t => { const d = new Date(t.alarmAt), on = t.alarmAt > now; return { id: t.id, name: t.label || "", h: d.getHours(), m: d.getMinutes(), on, ringAt: on ? t.alarmAt : 0, done: !on }; });
+    sv.timers = (sv.timers || []).concat(ts); sv.alarms = (sv.alarms || []).concat(al);
+    old.forEach(t => { cancelTimerNotif(t); delete Store.items[t.id]; }); Store.saveLocal();
+  }
+  localStorage.setItem("benchside.timersMoved", "1");
+}
+/* ---- protocols and plate maps from earlier versions ---- */
+const nid2 = p => p + Math.random().toString(36).slice(2, 9);
+function protoToBoard(p) {
+  if (Array.isArray(p.nodes) && !(p.updatedAt > (p.nodesAt || 0) + 3000)) return p;
+  const nodes = [], groups = {};
+  (p.steps || []).forEach((s, i) => {
+    let parent = null;
+    if (s.group) { if (!groups[s.group]) { groups[s.group] = { id: nid2("g"), kind: "group", parent: null, name: s.group, desc: "", col: 0, items: [], open: true }; nodes.push(groups[s.group]); } parent = groups[s.group].id; }
+    const items = [];
+    (s.timers || []).forEach(t => items.push({ id: t.id || nid2("i"), k: "timer", label: t.label || "Timer", ms: (t.seconds || 0) * 1000 }));
+    if ((s.todos || []).length) items.push({ id: nid2("i"), k: "todo", rows: s.todos.map(d => ({ id: d.id || nid2("t"), t: d.text || "", done: !!d.done })) });
+    if (s.table && Array.isArray(s.table.columns)) { const c = s.table.columns.length, rows = s.table.rows || []; items.push({ id: nid2("i"), k: "table", r: rows.length + 1, c, cells: s.table.columns.concat(...rows.map(r => s.table.columns.map((_, j) => String(r[j] == null ? "" : r[j])))) }); }
+    const title = (s.title || "").trim(), first = (s.text || "").split("\n")[0];
+    const step = { id: s.id || nid2("s"), kind: "step", parent, name: title || first.slice(0, 70) || "Step " + (i + 1), desc: title ? (s.text || "") : (s.text || "").split("\n").slice(1).join("\n"), col: i % 6, items, open: true };
+    if (parent) { const gi = nodes.findIndex(n => n.id === parent); let at = gi + 1; while (at < nodes.length && nodes[at].parent === parent) at++; nodes.splice(at, 0, step); } else nodes.push(step);
+  });
+  return Object.assign({}, p, { kind: "protocol", name: p.title || p.name || "Untitled protocol", folder: p.folder || null, desc: p.notes || p.desc || "", col: p.col != null && typeof p.col === "number" ? p.col : 5,
+    mats: (p.materials || []).map(m => ({ id: m.id || nid2("m"), t: [m.name, m.amount].filter(Boolean).join(" · "), done: !!m.done })), nodes, samples: p.samples || 1, negT: false, done: null, edited: p.updatedAt || p.createdAt || Date.now() });
+}
+function protoLegacy(b) {
+  const gname = {}; (b.nodes || []).forEach(n => { if (n.kind === "group") gname[n.id] = n.name; });
+  const steps = (b.nodes || []).filter(n => n.kind === "step").map(n => {
+    const tbl = (n.items || []).find(x => x.k === "table");
+    return { id: n.id, group: n.parent ? gname[n.parent] || "" : "", title: n.name || "", text: n.desc || "", icon: "", done: false,
+      timers: (n.items || []).filter(x => x.k === "timer").map(x => ({ id: x.id, label: x.label || "Timer", seconds: Math.round((x.ms || 0) / 1000), state: "idle", endAt: null, remaining: null })),
+      todos: [].concat(...(n.items || []).filter(x => x.k === "todo").map(x => (x.rows || []).map(r => ({ id: r.id, text: r.t || "", done: !!r.done })))),
+      table: tbl ? { columns: tbl.cells.slice(0, tbl.c), rows: Array.from({ length: Math.max(0, tbl.r - 1) }, (_, i) => tbl.cells.slice((i + 1) * tbl.c, (i + 2) * tbl.c)) } : undefined };
+  });
+  return { title: b.name || "Untitled protocol", notes: b.desc || "", materials: (b.mats || []).map(m => ({ id: m.id, name: m.t || "", amount: "", perSample: false, loc: "", done: !!m.done })), steps, samples: b.samples || 1 };
+}
+const PLATE_DIMS = { 6: [2, 3], 12: [3, 4], 24: [4, 6], 48: [6, 8], 96: [8, 12], 384: [16, 24] };
+function plateToBoard(p) {
+  if (Array.isArray(p.plates)) return p;
+  const [rows, cols] = PLATE_DIMS[p.format] || [8, 12], g = {}; (p.groups || []).forEach(x => { g[x.id] = x; });
+  const wells = {}; Object.keys(p.wells || {}).forEach(k => { const x = g[p.wells[k]]; if (x) wells[k] = { t: x.name || "", d: "", col: (x.c || 0) % 8, comps: [] }; });
+  return Object.assign({}, p, { kind: "plate", name: p.name || "Plate map", folder: p.folder || null, plates: [{ id: nid2("pl"), name: "Plate 1", rows, cols, wells }], edited: p.updatedAt || Date.now() });
+}
+function plateLegacy(b) {
+  const pl = (b.plates || [])[0]; if (!pl) return {};
+  const fmt = Object.keys(PLATE_DIMS).find(k => PLATE_DIMS[k][0] === pl.rows && PLATE_DIMS[k][1] === pl.cols);
+  const names = [], groups = [], wells = {};
+  Object.keys(pl.wells || {}).forEach(k => { const w = pl.wells[k]; if (!w || !w.t) return; let gi = names.indexOf(w.t); if (gi < 0) { gi = names.length; names.push(w.t); groups.push({ id: "g" + gi, name: w.t, c: gi % 8 }); } wells[k] = "g" + gi; });
+  return { format: fmt ? +fmt : 96, groups, wells, notes: b.notes || "" };
+}
+function fromStore(kind, o) {
+  let x = kind === "protocol" ? protoToBoard(o) : kind === "plate" ? plateToBoard(o) : o;
+  x = Object.assign({}, x);
+  const b = KIND_BOARD[kind], m = b && Store.get("meta-" + b);
+  if (x.folder && !(m && (m.folders || []).some(f => f.id === x.folder))) {
+    const local = readSaved("benchside.board." + b).folders || [];
+    if (!local.some(f => f.id === x.folder)) x.folder = null; // a folder this phone never saw: show the item at the top level
+  }
+  return x;
+}
+Object.assign(window.BSApp, {
+  list(kind) { return Store.list(kind).slice().sort(byRecent).map(o => fromStore(kind, o)); },
+  names(kind) { return Store.list(kind).slice().sort(byRecent).map(o => o.name || o.title || "Untitled"); },
+  put(o) {
+    const it = JSON.parse(JSON.stringify(o));
+    if (it.kind === "protocol") { Object.assign(it, protoLegacy(it)); it.nodesAt = Date.now(); }
+    if (it.kind === "plate") Object.assign(it, plateLegacy(it));
+    const old = Store.get(it.id); if (old && old.createdAt) it.createdAt = old.createdAt; else if (!it.createdAt) it.createdAt = Date.now();
+    delete it.binnedAt;
+    Store.put(it, true);
+  },
+  remove(id) { if (Store.get(id)) Store.remove(id); },
+  setQuick(r) { const t = TOOLS.find(x => x.href === r); if (t) { setPref("quick", { id: t.id, route: r }); paintQuickTab(); toast("Set as the quick tool"); } },
+  // a link from a protocol step or a plate component: open that tool, on the item if one is named
+  openTool(tool, item, create) {
+    const R = { mix: "calc-mix", buf: "calc-buffer", dil: "calc-dilution", plate: "plates", cult: "culture", count: "cells", blood: "blood", tim: "timer", note: "notes" }[tool] || tool;
+    haptic("tap");
+    if (R === "notes" && item) { const n = Store.list("note").find(x => (x.title || x.name) === item); if (n) { go("note-" + n.id); return; } }
+    boardOpen = item ? { open: item } : create ? { create } : null;
+    if (route() === R) { boardRoute = null; render(); } else go(R);
+  },
+  shareText(title, text) { shareTextOut(title, text); },
+  exportPDF(rep) { exportBoardPDF(rep); },
+  exportProtocol(b) { exportProtocolPDF(Object.assign({}, b, protoLegacy(b))); }
+});
+async function shareTextOut(title, text) {
+  const S = Native.plugin("Share");
+  try {
+    if (S) { await S.share({ title, text }); return; }
+    if (navigator.share) { await navigator.share({ title, text }); return; }
+  } catch (e) { if (/cancel|abort/i.test(String(e && (e.name || e.message)))) return; }
+  copyText(text); toast("Copied. Paste it anywhere.");
+}
+async function exportBoardPDF(rep) {
+  toast("Making the PDF…");
+  const w = await pdfWriter(rep.title || "BenchSide");
+  w.h1(rep.title || "BenchSide");
+  w.muted("Exported " + fmtStamp(Date.now()));
+  if (rep.intro) w.text(rep.intro);
+  (rep.sections || []).forEach(s => { w.h2(s.head); if (s.table) w.table(s.table.cols, s.table.rows, s.table.fr); else if (s.empty) w.muted(s.empty); });
+  await w.save(slugify(rep.title || "benchside") + ".pdf");
+}
+// another phone's changes arrive: refresh the open board's list
+Store.subs.add(() => {
+  if (!boardRoute) return;
+  const d = BOARD_OF[boardRoute], c = window.BSBoards && BSBoards.current(); if (!d || !d.kind || !c || !c.state || !Array.isArray(c.state.items)) return;
+  const fresh = BSApp.list(d.kind), sig = a => a.map(x => x.id + ":" + (x.updatedAt || x.edited || 0)).sort().join(",");
+  if (sig(fresh) !== sig(c.state.items)) c.setState({ items: fresh });
+});
 /* ---------- look: colour hues + emoji (2.3) ---------- */
 const HUES = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"];
 const HUE_NAMES = { g1: "Blue", g2: "Rust", g3: "Green", g4: "Violet", g5: "Mustard", g6: "Pink", g7: "Teal", g8: "Grey" };
@@ -3339,6 +3532,7 @@ const ICON_SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_TUBE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></svg>`;
 const ICON_FLASK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>`;
 const ICON_DROP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>`;
+const ICON_BLOOD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><circle cx="10" cy="14" r="1.6"/><circle cx="14.2" cy="12.4" r="1.2"/></svg>`;
 const ICON_SERIAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="4" height="11" rx="1.5"/><rect x="10" y="7" width="4" height="11" rx="1.5"/><rect x="17.5" y="7" width="4" height="11" rx="1.5"/><path d="M3 14h3M10.5 15.5h3M18 17h3"/></svg>`;
 const ICON_SCALE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg>`;
 const ICON_RULER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4M13 8v3M16.5 8v4"/></svg>`;
@@ -3358,10 +3552,10 @@ const TOOLS = [
   { id: "cells", href: "cells", sec: "lab", hue: "g6", icon: ICON_CELLS, title: "Cell counter", text: "Hemocytometer tally, viability, seeding.", kw: "hemocytometer haemocytometer trypan blue viability seeding density neubauer" },
   { id: "culture", href: "culture", sec: "lab", hue: "g6", icon: ICON_CULTURE, title: "Cell culture", text: "Confluence, growth curve, when to split.", kw: "cell culture passage confluence split doubling time growth flask" },
   { id: "plates", href: "plates", sec: "lab", hue: "g7", icon: ICON_PLATES, title: "Plate maps", text: "Label 6- to 384-well plates.", kw: "96 well layout labelling microplate elisa" },
+  { id: "blood", href: "blood", sec: "lab", hue: "g6", icon: ICON_BLOOD, title: "Blood cell counter", text: "Differential counts of a blood smear.", kw: "blood smear differential wbc leukocyte neutrophil lymphocyte monocyte eosinophil basophil haematology hematology" },
   { id: "mix", href: "calc-mix", sec: "calc", hue: "g2", icon: ICON_TUBE, title: "Master mix", text: "PCR and reaction mixes with overage.", kw: "pcr qpcr reaction overage polymerase" },
-  { id: "buffer", href: "calc-buffer", sec: "calc", hue: "g5", icon: ICON_FLASK, title: "Buffer recipe", text: "Weigh-outs for multi-part buffers.", kw: "pbs tris tae tbe recipe stock solution" },
-  { id: "dilution", href: "calc-dilution", sec: "calc", hue: "g1", icon: ICON_DROP, title: "Dilution C₁V₁", text: "Solve C₁V₁ = C₂V₂.", kw: "c1v1 dilute stock working" },
-  { id: "serial", href: "calc-serial", sec: "calc", hue: "g4", icon: ICON_SERIAL, title: "Serial dilution", text: "Fold series and transfer volumes.", kw: "series fold log ten-fold" },
+  { id: "buffer", href: "calc-buffer", sec: "calc", hue: "g5", icon: ICON_FLASK, title: "Medium / buffer", text: "Media and buffers from stocks and solids.", kw: "pbs tris tae tbe recipe stock solution medium media dmem rpmi fbs serum" },
+  { id: "dilution", href: "calc-dilution", sec: "calc", hue: "g1", icon: ICON_DROP, title: "Dilution", text: "C₁V₁, serial, reverse, make a solution.", kw: "c1v1 dilute stock working serial series fold log ten-fold reverse make solution" },
   { id: "molarity", href: "calc-molarity", sec: "calc", hue: "g3", icon: ICON_SCALE, title: "Molarity", text: "Mass ↔ concentration ↔ volume.", kw: "molar mass weigh grams mw mol" },
   { id: "convert", href: "calc-convert", sec: "calc", hue: "g8", icon: ICON_RULER, title: "Unit converter", text: "Concentration, volume and mass units.", kw: "units convert" },
   { id: "aa", href: "lib-aa", sec: "library", hue: "g3", icon: ICON_AA, title: "Amino acids", text: "Codes, MW, pI, pKa, hydropathy.", kw: "amino acid residue one letter three letter pka hydrophobic" },
@@ -3447,7 +3641,7 @@ function renderHome() {
   };
 }
 /* ---------- 2.7 chrome: quick tab, header, sheets, tool switcher, ⋮ menus, tool guides ---------- */
-const QUICK_SHORT = { colonies: "Colonies", cells: "Cells", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Buffer", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
+const QUICK_SHORT = { colonies: "Colonies", cells: "Cells", blood: "Blood", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Medium", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
 const NOT_QUICK = new Set(["ask", "settings", "scan"]);
 // The Tools-page tool a route belongs to (null for Home, Protocols, Settings, Ask…).
 function toolForRoute(r) {
@@ -3480,7 +3674,12 @@ function paintRunBanner() {
   const p = runs[0], st = protoStats(p), cur = (p.steps || []).findIndex(x => !x.done);
   host.innerHTML = `<a href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:24px" aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow" style="min-width:0"><b>${esc(p.title || "Untitled")}</b><span class="small muted">${cur < 0 ? "All steps done · finish the run" : `Step ${cur + 1} of ${st.total}`}${runs.length > 1 ? ` · +${runs.length - 1} more` : ""}</span></span><span class="btn sm primary">Resume</span></a>`;
 }
-function anyTimerRunning() { return allTimers().some(x => x.t.state === "running"); }
+function anyTimerRunning() {
+  const now = Date.now(), tb = readSaved("benchside.board.Timer"), pr = readSaved("benchside.board.Protocols");
+  if ((tb.timers || []).some(t => t.endAt > now)) return true;
+  if (Object.values(pr.clocks || {}).some(c => c && c.run && c.ms > 0)) return true;
+  return allTimers().some(x => x.t.state === "running");
+}
 function paintQuickTab() {
   const a = document.getElementById("quickTab"); if (!a) return;
   const { t, route } = quickTool();

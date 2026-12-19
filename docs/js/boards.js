@@ -132,7 +132,7 @@
       const C = def.make(DCLogic);
       this.c = new C(props || {});
       this.c.__host = this;
-      this.persist = (props && props.persist) || null; this.key = props && props.storeKey;
+      this.persist = (props && props.persist) || null; this.key = props && props.storeKey; this.onRender = (props && props.onRender) || null;
       if (this.persist && this.key) { try { const saved = JSON.parse(localStorage.getItem(this.key) || "null"); if (saved) this.persist.forEach(k => { if (k in saved) this.c.state[k] = saved[k]; }); } catch (e) { /* keep the board's defaults */ } }
       this.handlers = [];
       this.pending = false;
@@ -175,6 +175,7 @@
         const js = JSON.stringify(pick);
         if (js !== this.saved) { this.saved = js; try { localStorage.setItem(this.key, js); } catch (e) { /* storage full or off */ } }
       }
+      if (this.onRender) { try { this.onRender(this.c.state); } catch (e) { console.warn("board hook", e); } }
     }
     destroy() { this.dead = true; if (this.c.componentWillUnmount) this.c.componentWillUnmount(); }
   }

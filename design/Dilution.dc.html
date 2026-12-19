@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dilution</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.liq{transition:height 420ms cubic-bezier(.3,1.2,.5,1),y 420ms cubic-bezier(.3,1.2,.5,1),fill-opacity 300ms ease}
+@keyframes inRA{from{opacity:0;transform:translateX(40px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(40px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-40px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-40px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes flashA{0%{background-color:#FBF6EC}100%{background-color:#FFFFFF}}
+@keyframes flashB{0%{background-color:#FBF6EC}100%{background-color:#FFFFFF}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#E2EEF6;border-bottom:2px solid #2F7FB0;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7FB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4"/></svg>
+      <span style="font-weight:700;font-size:20px">Dilution</span>
+    </div>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 130px;display:flex;flex-direction:column;gap:12px">
+    <sc-if value="{{hasSaved}}" hint-placeholder-val="{{false}}">
+      <button class="press" onClick="{{openSaved}}" style="height:44px;border-radius:14px;border:2px dashed #2F7FB0;background:#FFFFFF;font:inherit;font-size:15px;font-weight:600;color:#1F5F86;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved ({{savedN}})</button>
+    </sc-if>
+
+    <div role="tablist" aria-label="Dilution type" style="position:relative;height:108px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#E4E6E5;border-radius:18px;padding:4px;box-sizing:border-box">
+      <span aria-hidden="true" style="position:absolute;left:{{mL}};right:{{mR}};top:{{mT}};bottom:{{mB}};background:#D9E8F3;border:2px solid #16201C;border-radius:14px;transition:left 300ms cubic-bezier(.3,1.3,.5,1),right 300ms cubic-bezier(.3,1.3,.5,1),top 300ms cubic-bezier(.3,1.3,.5,1),bottom 300ms cubic-bezier(.3,1.3,.5,1)"></span>
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
+        <button class="press" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="position:relative;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{m.color}};display:flex;align-items:center;justify-content:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"/></svg>{{m.label}}</button>
+      </sc-for>
+    </div>
+
+    <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;animation:{{cardAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-if value="{{isSerial}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="flex:0 0 96px;font-size:15px;font-weight:600">Dilute by</span>
+          <div role="tablist" style="flex:1;position:relative;height:48px;display:grid;grid-template-columns:1fr 1fr;background:#E4E6E5;border-radius:14px;padding:3px;box-sizing:border-box">
+            <span aria-hidden="true" style="position:absolute;top:3px;bottom:3px;left:{{byL}};right:{{byR}};background:#FFFFFF;border:2px solid #16201C;border-radius:11px;transition:left 260ms cubic-bezier(.3,1.3,.5,1),right 260ms cubic-bezier(.3,1.3,.5,1)"></span>
+            <sc-for list="{{byOpts}}" as="b" hint-placeholder-count="2"><button class="press" role="tab" aria-selected="{{b.on}}" onClick="{{b.pick}}" style="position:relative;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:{{b.color}}">{{b.label}}</button></sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="flex:0 0 96px;font-size:15px;font-weight:600;line-height:1.2">{{r.label}}<span style="display:block;font-size:12px;font-weight:500;color:#5A6862">{{r.sub}}</span></span>
+          <div style="flex:1;min-width:0;height:52px;box-sizing:border-box;border:2px solid {{r.line}};border-radius:16px;background:{{r.bg}};display:flex;align-items:center;overflow:hidden;animation:{{r.flash}} 600ms ease">
+            <sc-if value="{{r.nudge}}" hint-placeholder-val="{{true}}"><button class="press" aria-label="{{r.downAria}}" onClick="{{r.down}}" style="flex:0 0 34px;height:100%;border:0;background:transparent;color:#5A6862;display:grid;place-items:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></sc-if>
+            <button aria-label="{{r.editAria}}" onClick="{{r.edit}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:600;color:{{r.ink}};text-align:{{r.align}};padding:0 {{r.padR}};cursor:text;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.text}}</button>
+            <sc-if value="{{r.nudge}}" hint-placeholder-val="{{true}}"><button class="press" aria-label="{{r.upAria}}" onClick="{{r.up}}" style="flex:0 0 34px;height:100%;border:0;background:transparent;color:#5A6862;display:grid;place-items:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></sc-if>
+            <sc-if value="{{r.fixedUnit}}" hint-placeholder-val="{{false}}"><span style="flex:0 0 auto;padding-right:12px;font-size:15px;font-weight:600;color:#5A6862">{{r.unit}}</span></sc-if>
+          </div>
+          <sc-if value="{{r.hasUnit}}" hint-placeholder-val="{{true}}">
+            <button class="press" aria-haspopup="dialog" aria-label="{{r.unitAria}}" onClick="{{r.pickUnit}}" style="flex:0 0 auto;min-width:72px;height:52px;padding:0 8px;box-sizing:border-box;border-radius:16px;border:2px solid #16201C;background:#F7F8F7;font:inherit;font-size:15px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:3px">{{r.unit}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          </sc-if>
+          <sc-if value="{{r.hasLib}}" hint-placeholder-val="{{false}}">
+            <button class="press" aria-label="Molar mass library" onClick="{{openLib}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #C98A2E;background:#FBF3E3;display:grid;place-items:center;color:#965A0B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <sc-if value="{{isSerial}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="flex:0 0 96px;font-size:15px;font-weight:600;line-height:1.2">Dilution per step</span>
+          <button class="press" aria-label="{{styleAria}}" onClick="{{toggleStyle}}" style="flex:0 0 auto;height:52px;padding:0 10px;border-radius:16px;border:2px solid #16201C;background:#F7F8F7;font:inherit;font-size:15px;font-weight:600;color:#16201C">{{styleLabel}}</button>
+          <div style="flex:1;min-width:0;height:52px;box-sizing:border-box;border:2px solid {{fLine}};border-radius:16px;background:{{fBg}};display:flex;align-items:center;overflow:hidden;opacity:{{fOp}}">
+            <span style="flex:0 0 auto;padding-left:12px;font-size:16px;color:#5A6862">{{stylePrefix}}</span>
+            <button aria-label="{{fAria}}" onClick="{{editFold}}" style="flex:1;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:600;color:#16201C;text-align:left;padding:0 8px;cursor:text;font-variant-numeric:tabular-nums">{{foldText}}</button>
+          </div>
+        </div>
+        <button class="press" role="switch" aria-checked="{{perStep}}" onClick="{{togglePerStep}}" style="height:52px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:10px;padding:0 14px;color:#16201C">
+          <span style="flex:1;text-align:left;font-size:15px;font-weight:600">Different dilution for every step</span>
+          <span style="width:52px;height:30px;border-radius:15px;background:{{psBg}};border:2px solid #16201C;position:relative;box-sizing:border-box;transition:background-color 200ms"><span style="position:absolute;top:3px;left:{{psX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+        </button>
+        <sc-if value="{{byStepsAndCount}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="flex:0 0 96px;font-size:15px;font-weight:600">Steps</span>
+            <button class="press" aria-label="Fewer steps" onClick="{{lessSteps}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font-size:24px;font-weight:600;color:#16201C">−</button>
+            <span style="flex:1;text-align:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{steps}}</span>
+            <button class="press" aria-label="More steps" onClick="{{moreSteps}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font-size:24px;font-weight:600;color:#16201C">+</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{perStep}}" hint-placeholder-val="{{false}}">
+          <div style="border:2px solid #C4CDC9;border-radius:16px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:44px 1fr 92px;gap:6px;padding:8px 10px;background:#F7F8F7;font-size:13px;font-weight:600;color:#5A6862"><span>Step</span><span>Dilution</span><span style="text-align:right">Diluent</span></div>
+            <sc-for list="{{stepRows}}" as="st" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:44px 1fr 92px;gap:6px;align-items:center;padding:6px 10px;border-top:1.5px solid #E4E6E5">
+                <span style="font-weight:700">{{st.n}}</span>
+                <button class="press" aria-label="{{st.aria}}" onClick="{{st.edit}}" style="height:44px;border-radius:12px;border:2px solid {{st.line}};background:{{st.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C;text-align:left;padding:0 10px">{{st.text}}</button>
+                <span style="text-align:right;font-size:14px;font-variant-numeric:tabular-nums">{{st.dil}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{hasHint}}" hint-placeholder-val="{{true}}">
+        <div style="background:#FBF3E3;border:2px solid #E7C89A;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;color:{{hintInk}}">{{hint}}</div>
+      </sc-if>
+
+      <sc-if value="{{hasRes}}" hint-placeholder-val="{{false}}">
+        <div style="position:relative;background:#E6F2E9;border:2px solid #3E9B5C;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;animation:rise 260ms ease backwards">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="flex:1;font-weight:700;font-size:17px">Results</span>
+            <button class="press" aria-label="Answer settings" onClick="{{toggleGear}}" style="width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#2C7547"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+            <button class="press" aria-label="{{saveAria}}" onClick="{{saveResult}}" style="width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#2C7547"><svg width="20" height="20" viewBox="0 0 24 24" fill="{{saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+          </div>
+          <sc-if value="{{gearOpen}}" hint-placeholder-val="{{false}}">
+            <div style="position:absolute;right:10px;top:54px;z-index:50;width:230px;background:#FFFFFF;border:2px solid #16201C;border-radius:16px;box-shadow:0 12px 28px rgba(22,32,28,.18);padding:12px 14px;display:flex;flex-direction:column;gap:12px;animation:popIn 160ms ease backwards;transform-origin:top right">
+              <div><div style="font-size:14px;font-weight:600;color:#5A6862;margin-bottom:8px">Decimal places</div>
+                <div style="display:flex;align-items:center;justify-content:space-between"><button class="press" aria-label="Fewer decimal places" onClick="{{decDown}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:22px;font-weight:600;color:#16201C">−</button><span style="font-size:22px;font-weight:700">{{dec}}</span><button class="press" aria-label="More decimal places" onClick="{{decUp}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:22px;font-weight:600;color:#16201C">+</button></div></div>
+              <button class="press" role="switch" aria-checked="{{showCalc}}" onClick="{{toggleCalc}}" style="height:48px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:10px;padding:0;color:#16201C"><span style="flex:1;text-align:left;font-size:15px;font-weight:600">Show calculation</span><span style="width:52px;height:30px;border-radius:15px;background:{{calcBg}};border:2px solid #16201C;position:relative;box-sizing:border-box"><span style="position:absolute;top:3px;left:{{calcX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span></button>
+            </div>
+          </sc-if>
+          <sc-for list="{{res}}" as="x" hint-placeholder-count="2">
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span style="flex:1;font-size:15px;font-weight:600;color:#2C7547">{{x.label}}</span>
+              <button class="press" aria-label="{{x.aria}}" onClick="{{x.cycle}}" style="border:0;background:transparent;font:inherit;font-size:{{x.size}}px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:4px;padding:2px 0;font-variant-numeric:tabular-nums">{{x.val}}<sc-if value="{{x.canCycle}}" hint-placeholder-val="{{true}}"><svg width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="#2C7547" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"/></svg></sc-if></button>
+            </div>
+          </sc-for>
+          <div style="font-size:14px;color:#3D4944;line-height:1.4">{{sentence}}</div>
+          <sc-if value="{{showCalc}}" hint-placeholder-val="{{false}}">
+            <div style="border-top:1.5px solid #BFDCC8;padding-top:8px;display:flex;flex-direction:column;gap:3px;animation:rise 200ms ease backwards">
+              <span style="font-size:13px;font-weight:700;color:#2C7547">Calculation</span>
+              <sc-for list="{{calc}}" as="cl" hint-placeholder-count="2"><span style="font-size:13px;color:#3D4944;line-height:1.45;font-variant-numeric:tabular-nums">{{cl}}</span></sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="position:relative;background:#F7F8F7;border:2px solid #C4CDC9;border-radius:18px;padding:10px 6px 8px;animation:rise 300ms ease 60ms backwards">
+          <button class="press" aria-label="Share this result" onClick="{{share}}" style="position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;color:#16201C;z-index:2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
+          <div class="noscroll" style="overflow-x:auto">
+            <svg width="{{picW}}" height="186" viewBox="0 0 {{picW}} 186" role="img" aria-label="{{picAria}}" style="display:block">
+              <sc-for list="{{arrows}}" as="ar" hint-placeholder-count="0">
+                <path d="M{{ar.x1}} 40 Q{{ar.xm}} 14 {{ar.x2}} 40" fill="none" stroke="#16201C" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M{{ar.x2}} 40 l-7 -3 M{{ar.x2}} 40 l-2 -7" stroke="#16201C" stroke-width="1.8" stroke-linecap="round"/>
+                <text x="{{ar.xm}}" y="12" text-anchor="middle" font-size="11" font-weight="600" fill="#16201C" font-family="Figtree,sans-serif">{{ar.label}}</text>
+              </sc-for>
+              <sc-if value="{{isEq}}" hint-placeholder-val="{{false}}"><text x="{{eqX}}" y="92" text-anchor="middle" font-size="26" font-weight="700" fill="#16201C" font-family="Figtree,sans-serif">=</text></sc-if>
+              <sc-for list="{{tubes}}" as="t" hint-placeholder-count="2">
+                <g transform="translate({{t.x}} 30)">
+                  <clipPath id="{{t.clip}}"><path d="M2 2h30v82a15 15 0 0 1-30 0z"/></clipPath>
+                  <rect class="liq" x="0" y="{{t.ly}}" width="34" height="{{t.lh}}" fill="#8C5BB5" fill-opacity="{{t.alpha}}" clip-path="url(#{{t.clip}})"/>
+                  <path d="M2 2h30v82a15 15 0 0 1-30 0z" fill="none" stroke="#16201C" stroke-width="2"/>
+                  <path d="M-2 2h38" stroke="#16201C" stroke-width="3" stroke-linecap="round"/>
+                  <text x="17" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#16201C" font-family="Figtree,sans-serif">{{t.l1}}</text>
+                  <text x="17" y="131" text-anchor="middle" font-size="10.5" fill="#3D4944" font-family="Figtree,sans-serif">{{t.l2}}</text>
+                  <text x="17" y="143" text-anchor="middle" font-size="10" fill="#5A6862" font-family="Figtree,sans-serif">{{t.l3}}</text>
+                </g>
+              </sc-for>
+            </svg>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}</button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{gearOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeGear}}" style="position:absolute;inset:0;z-index:15;border:0;padding:0;background:transparent;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:84px;z-index:60;width:230px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="3">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#965A0B;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- sheets -->
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:calc(100% - 56px);display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:10px">
+
+        <sc-if value="{{isUnitSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{unitGroups}}" as="ug" hint-placeholder-count="3">
+            <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">{{ug.name}}</span>
+            <div style="display:grid;grid-template-columns:repeat({{ug.cols}},1fr);gap:8px">
+              <sc-for list="{{ug.units}}" as="u" hint-placeholder-count="4">
+                <button class="press" role="radio" aria-checked="{{u.on}}" onClick="{{u.pick}}" style="height:52px;border-radius:14px;border:2px solid {{u.line}};background:{{u.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C">{{u.label}}</button>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{unitNote}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#5A6862;line-height:1.4">{{unitNote}}</div></sc-if>
+        </sc-if>
+
+        <sc-if value="{{isLibSheet}}" hint-placeholder-val="{{false}}">
+          <div style="position:relative"><input aria-label="Search name or formula" value="{{libQ}}" onChange="{{setLibQ}}" placeholder="Search name or formula…" style="width:100%;height:52px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:16px;font:inherit;font-size:16px;padding:0 14px 0 42px;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:17px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+          <sc-for list="{{lib}}" as="cp" hint-placeholder-count="6">
+            <button class="press" onClick="{{cp.pick}}" style="min-height:56px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:6px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
+          </sc-for>
+          <sc-if value="{{libEmpty}}" hint-placeholder-val="{{false}}"><div style="padding:16px 0;text-align:center;color:#5A6862">No match. Type the molecular weight into the field instead.</div></sc-if>
+        </sc-if>
+
+        <sc-if value="{{isSavedSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{saved}}" as="sv" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:8px;border:2px solid #16201C;border-radius:16px;padding:8px 8px 8px 14px">
+              <button class="press" onClick="{{sv.load}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;color:#16201C;text-align:left;padding:0"><span style="display:block;font-size:13px;font-weight:700;color:#1F5F86">{{sv.mode}}</span><span style="font-size:15px;line-height:1.35">{{sv.text}}</span></button>
+              <button class="press" aria-label="{{sv.delAria}}" onClick="{{sv.del}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center;color:#C8323C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            </div>
+          </sc-for>
+          <div style="font-size:13px;color:#5A6862">Tap a saved result to load its numbers back in.</div>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#E2EEF6;border:2px solid #2F7FB0;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Every kind of dilution in one place.</b> Pick a mode, fill in the boxes (the hint says what's missing), and read the volumes to pipette. The gear shows the working; the bookmark keeps a result for later.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+// concentration units: [label, dimension, factor to base]  base: M | g/L | fold | per mL
+const CU = { 'M': ['mol', 1], 'mM': ['mol', 1e-3], 'µM': ['mol', 1e-6], 'nM': ['mol', 1e-9], '×': ['x', 1], '% w/v': ['mass', 10],
+  'ng/µL': ['mass', 1], 'ng/mL': ['mass', 1e-3], 'µg/µL': ['mass', 1e3], 'µg/mL': ['mass', 1], 'µg/L': ['mass', 1e-3], 'mg/mL': ['mass', 1e3], 'mg/L': ['mass', 1], 'g/L': ['mass', 1e3],
+  'cells/mL': ['cnt', 1], 'CFU/mL': ['cnt', 1] };
+// mass base above is µg/mL... normalise: 'mass' factor = value in µg/mL? keep consistent: ng/µL = µg/mL = mg/L = 1
+const CGROUPS = [['Molar', ['M', 'mM', 'µM', 'nM'], 4], ['Mass per volume', ['ng/µL', 'ng/mL', 'µg/µL', 'µg/mL', 'µg/L', 'mg/mL', 'mg/L', 'g/L', '% w/v'], 3], ['Other', ['×', 'cells/mL', 'CFU/mL'], 3]];
+const VU = { 'nL': 1e-6, 'µL': 1e-3, 'mL': 1, 'L': 1000 };
+const fmtVol = (mL, d, force) => { if (!isFinite(mL)) return '—'; let u = force;
+  if (!u || u === 'Auto') u = mL >= 1000 ? 'L' : mL >= 1 ? 'mL' : mL >= 1e-3 ? 'µL' : 'nL'; return fmt(mL / VU[u], d) + ' ' + u; };
+const fmtMass = (g, d, force) => { let u = force; if (!u || u === 'Auto') u = g >= 1 ? 'g' : g >= 1e-3 ? 'mg' : g >= 1e-6 ? 'µg' : 'ng'; const f = { g: 1, mg: 1e-3, µg: 1e-6, ng: 1e-9 }[u]; return fmt(g / f, d) + ' ' + u; };
+const VOL_CYCLE = ['Auto', 'nL', 'µL', 'mL', 'L'], MASS_CYCLE = ['Auto', 'ng', 'µg', 'mg', 'g'];
+const LIB = [['Sodium chloride', 'NaCl', 58.44], ['Potassium chloride', 'KCl', 74.55], ['Magnesium chloride hexahydrate', 'MgCl₂·6H₂O', 203.30], ['Calcium chloride dihydrate', 'CaCl₂·2H₂O', 147.01], ['Tris base', 'C₄H₁₁NO₃', 121.14], ['Tris-HCl', 'C₄H₁₁NO₃·HCl', 157.60], ['HEPES', 'C₈H₁₈N₂O₄S', 238.30], ['EDTA disodium dihydrate', 'C₁₀H₁₄N₂Na₂O₈·2H₂O', 372.24], ['Glucose', 'C₆H₁₂O₆', 180.16], ['Sucrose', 'C₁₂H₂₂O₁₁', 342.30], ['Sodium hydroxide', 'NaOH', 40.00], ['Glycine', 'C₂H₅NO₂', 75.07], ['DTT', 'C₄H₁₀O₂S₂', 154.25], ['IPTG', 'C₉H₁₈O₅S', 238.31], ['SDS', 'C₁₂H₂₅NaO₄S', 288.38], ['Sodium azide', 'NaN₃', 65.01], ['Sodium phosphate dibasic', 'Na₂HPO₄', 141.96], ['Potassium phosphate monobasic', 'KH₂PO₄', 136.09], ['Ammonium sulfate', '(NH₄)₂SO₄', 132.14], ['Urea', 'CH₄N₂O', 60.06], ['Ampicillin sodium', 'C₁₆H₁₈N₃NaO₄S', 371.39], ['Kanamycin sulfate', 'C₁₈H₃₆N₄O₁₁·H₂SO₄', 582.58], ['Lysozyme (hen egg white)', 'protein', 14300], ['Sodium alginate (repeat unit)', '(C₆H₇NaO₆)n', 198.11]];
+const MODES = [['c1v1', 'Dilution', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4'], ['serial', 'Serial dilution', 'M4 4v12a2 2 0 0 0 4 0V4M10 4v12a2 2 0 0 0 4 0V4M16 4v12a2 2 0 0 0 4 0V4'], ['reverse', 'Reverse dilution', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M4 12l3-3M4 12l3 3M4 12h4'], ['make', 'Make solution', 'M4 20h16l-3-9H7zM9 11V5h6v6']];
+const GUIDE = [
+  ['Which mode do I need?', 'Dilution: make a lower concentration from a stock (C₁V₁ = C₂V₂). Serial dilution: a row of tubes, each diluted from the one before. Reverse dilution: you already mixed a volume of stock with a volume of solvent and want the final concentration. Make solution: how much powder to weigh for a target concentration.'],
+  ['What does 1:10 mean here?', '1 part sample in 10 parts total (1 part sample + 9 parts diluent), a 10-fold dilution. Switch to 10⁻ⁿ to type the exponent instead (2 means 1:100).'],
+  ['Why do the units have to match?', 'Start and target concentrations must be the same kind of unit (both molar, or both mass per volume) because the ratio between them sets the dilution. Mixing kinds needs a molecular weight — use Make solution or Molarity for that.'],
+  ['What do Save and Share do?', 'The bookmark keeps this result in Saved at the top of the tool; tap a saved result to load its numbers back. Share sends the volumes as text you can paste into notes or a chat.']
+];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { mode: 'c1v1', prevMode: 'c1v1', gen: 0,
+      v: { c1v1: { C1: null, C1u: 'mM', C2: null, C2u: 'mM', V2: null, V2u: 'mL' },
+           serial: { by: 'steps', C0: null, C0u: 'mM', Ct: null, Ctu: 'mM', F: 10, style: 'n', steps: 4, perStep: false, folds: [10, 10, 10, 10], T: null, Tu: 'µL' },
+           reverse: { C1: null, C1u: 'mM', V1: null, V1u: 'mL', Vs: null, Vsu: 'mL' },
+           make: { MW: null, MWname: '', C: null, Cu: 'mM', V: null, Vu: 'mL' } },
+      pad: null, padTxt: '', padFresh: false, expOn: false, expTxt: '', sheet: null, unitFor: null, libQ: '', gear: false, kebab: false, dec: 3, showCalc: false,
+      saved: [], disp: {}, toast: null, flash: null, flashGen: 0, guideOpen: 0 };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1900); }
+  set(k, val) { const s = this.state, cur = Object.assign({}, s.v[s.mode]); cur[k] = val; this.setState({ v: Object.assign({}, s.v, { [s.mode]: cur }) }); }
+  calc() {
+    const s = this.state, m = s.mode, v = s.v[m], d = s.dec, D = k => s.disp[m + ':' + k] || 'Auto', out = { ok: false, hint: '', err: false, res: [], sentence: '', calc: [], tubes: [], arrows: [], eq: false, summary: '' };
+    const C = (x, u) => x == null ? null : x * CU[u][1], dim = u => CU[u][0];
+    if (m === 'c1v1') {
+      const miss = [['start concentration', v.C1], ['target concentration', v.C2], ['final volume', v.V2]].filter(x => x[1] == null).map(x => x[0]);
+      if (miss.length) { out.hint = 'Enter ' + miss.join(', ') + '.'; return out; }
+      if (dim(v.C1u) !== dim(v.C2u)) { out.hint = 'Start and target must both be ' + (dim(v.C1u) === 'mol' ? 'molar' : 'the same kind of') + ' units — change one so they match.'; out.err = true; return out; }
+      const c1 = C(v.C1, v.C1u), c2 = C(v.C2, v.C2u), V2 = v.V2 * VU[v.V2u];
+      if (!(c1 > 0 && c2 > 0 && V2 > 0)) { out.hint = 'All three values must be more than 0.'; out.err = true; return out; }
+      if (c2 >= c1) { out.hint = 'Target must be lower than the start concentration — a dilution can only go down.'; out.err = true; return out; }
+      const V1 = c2 * V2 / c1, Vs = V2 - V1;
+      out.ok = true; out.vals = { V1, Vs };
+      out.res = [['Stock vol.', 'V1', V1, 'vol', 26], ['Solvent vol.', 'Vs', Vs, 'vol', 26]];
+      out.sentence = fmtVol(V1, d, D('V1')) + ' of stock + ' + fmtVol(Vs, d, D('Vs')) + ' of solvent → ' + v.V2 + ' ' + v.V2u + ' at ' + v.C2 + ' ' + v.C2u + ' (' + fmt(c1 / c2, 2) + '-fold).';
+      out.calc = ['C₁V₁ = C₂V₂', 'V₁ = C₂ × V₂ ÷ C₁ = ' + v.C2 + ' ' + v.C2u + ' × ' + v.V2 + ' ' + v.V2u + ' ÷ ' + v.C1 + ' ' + v.C1u + ' = ' + fmtVol(V1, d, D('V1')), 'V solvent = V₂ − V₁ = ' + v.V2 + ' ' + v.V2u + ' − ' + fmtVol(V1, d, D('V1')) + ' = ' + fmtVol(Vs, d, D('Vs'))];
+      out.eq = true; out.tubes = [{ l1: 'Stock', l2: v.C1 + ' ' + v.C1u, l3: 'take ' + fmtVol(V1, 2), a: 1, fill: Math.min(1, V1 / V2 + .12) }, { l1: 'Final', l2: v.C2 + ' ' + v.C2u, l3: fmtVol(V2, 2), a: Math.max(.15, c2 / c1), fill: .85 }];
+      out.summary = fmtVol(V1, d, D('V1')) + ' stock + ' + fmtVol(Vs, d, D('Vs')) + ' solvent → ' + v.C2 + ' ' + v.C2u;
+    } else if (m === 'serial') {
+      const folds0 = v.perStep ? v.folds : null, F = v.style === 'pow' ? Math.pow(10, v.F || 0) : v.F;
+      const miss = [['start concentration', v.C0], ['transfer volume', v.T]].concat(v.by === 'target' ? [['target concentration', v.Ct]] : []).filter(x => x[1] == null).map(x => x[0]);
+      if (miss.length || !(F > 1)) { out.hint = 'Enter ' + (miss.length ? miss.join(', ') : '') + (miss.length && !(F > 1) ? ', and ' : '') + (!(F > 1) ? 'a dilution per step above 1' : '') + '.'; return out; }
+      let steps = v.steps, folds;
+      if (v.by === 'target') {
+        if (dim(v.C0u) !== dim(v.Ctu)) { out.hint = 'Start and target must be the same kind of unit.'; out.err = true; return out; }
+        const r = C(v.C0, v.C0u) / C(v.Ct, v.Ctu); if (!(r > 1)) { out.hint = 'Target must be lower than the start concentration.'; out.err = true; return out; }
+        steps = Math.ceil(Math.log(r) / Math.log(F) - 1e-9); if (steps > 12) { out.hint = 'That needs ' + steps + ' steps — use a bigger dilution per step (12 at most).'; out.err = true; return out; }
+        folds = Array(steps).fill(F);
+      } else folds = v.perStep ? Array.from({ length: steps }, (_, i) => { const f = folds0[i] != null ? folds0[i] : F; return v.style === 'pow' ? Math.pow(10, f) : f; }) : Array(steps).fill(F);
+      if (folds.some(f => !(f > 1))) { out.hint = 'Every step needs a dilution above 1.'; out.err = true; return out; }
+      const T = v.T * VU[v.Tu]; let c = v.C0, total = 1; const dils = folds.map(f => T * (f - 1)), totDil = dils.reduce((a, b) => a + b, 0);
+      const concs = folds.map(f => { total *= f; c = c / f; return { c, total }; });
+      out.ok = true; out.steps = steps; out.dils = dils;
+      out.res = [['Final concentration', 'Cf', concs[concs.length - 1].c, 'conc', 24], ['Transfer per step', 'T', T, 'vol', 18], ['Total diluent needed', 'D', totDil, 'vol', 18]];
+      out.concU = v.C0u;
+      const same = folds.every(f => f === folds[0]);
+      out.sentence = same ? 'Each tube: ' + fmtVol(T, d, D('T')) + ' from the tube before + ' + fmtVol(dils[0], d, D('D')) + ' diluent, × ' + steps + ' steps (' + fmt(Math.pow(folds[0], steps), 2) + '-fold overall).' : 'Move ' + fmtVol(T, d, D('T')) + ' along the row; the diluent changes per step (see the table).';
+      out.calc = ['Diluent per step = transfer × (dilution − 1)'].concat(folds.map((f, i) => 'Step ' + (i + 1) + ': 1:' + fmt(f, 2) + ' → ' + fmtVol(T, d, D('T')) + ' + ' + fmtVol(dils[i], d, D('D')) + ' diluent → ' + fmt(concs[i].c, d) + ' ' + v.C0u));
+      out.tubes = [{ l1: 'Start', l2: v.C0 + ' ' + v.C0u, l3: '', a: 1, fill: .7 }].concat(concs.map((x, i) => ({ l1: '1:' + fmt(x.total, 1), l2: fmt(x.c, 2) + ' ' + v.C0u, l3: fmtVol(dils[i], 2) + ' dil.', a: Math.max(.1, 1 - (i + 1) / (steps + 1)), fill: .7 })));
+      out.arrows = concs.map((_, i) => ({ i, label: fmtVol(T, 2) }));
+      out.summary = steps + ' steps of ' + fmtVol(T, d, D('T')) + ' → ' + fmt(concs[concs.length - 1].c, d) + ' ' + v.C0u;
+    } else if (m === 'reverse') {
+      const miss = [['start concentration', v.C1], ['stock volume', v.V1], ['solvent volume', v.Vs]].filter(x => x[1] == null).map(x => x[0]);
+      if (miss.length) { out.hint = 'Enter ' + miss.join(', ') + '.'; return out; }
+      const V1 = v.V1 * VU[v.V1u], Vs = v.Vs * VU[v.Vsu], Vt = V1 + Vs; if (!(V1 > 0 && Vt > 0)) { out.hint = 'Volumes must be more than 0.'; out.err = true; return out; }
+      const C2 = v.C1 * V1 / Vt;
+      out.ok = true; out.concU = v.C1u;
+      out.res = [['Final concentration', 'C2', C2, 'conc', 26], ['Final volume', 'Vt', Vt, 'vol', 18]];
+      out.sentence = fmtVol(V1, d, D('Vt')) + ' of ' + v.C1 + ' ' + v.C1u + ' in ' + fmtVol(Vs, d, D('Vt')) + ' solvent gives ' + fmt(C2, d) + ' ' + v.C1u + ' (' + fmt(Vt / V1, 2) + '-fold).';
+      out.calc = ['C₂ = C₁ × V₁ ÷ (V₁ + V solvent)', '= ' + v.C1 + ' ' + v.C1u + ' × ' + fmtVol(V1, d, D('Vt')) + ' ÷ ' + fmtVol(Vt, d, D('Vt')) + ' = ' + fmt(C2, d) + ' ' + v.C1u];
+      out.eq = true; out.tubes = [{ l1: 'Stock', l2: v.C1 + ' ' + v.C1u, l3: fmtVol(V1, 2), a: 1, fill: Math.min(1, V1 / Vt + .12) }, { l1: 'Final', l2: fmt(C2, 2) + ' ' + v.C1u, l3: fmtVol(Vt, 2), a: Math.max(.15, V1 / Vt), fill: .85 }];
+      out.summary = fmtVol(V1, d, D('Vt')) + ' stock + ' + fmtVol(Vs, d, D('Vt')) + ' → ' + fmt(C2, d) + ' ' + v.C1u;
+    } else {
+      const molar = dim(v.Cu) === 'mol';
+      const miss = [['target concentration', v.C], ['final volume', v.V]].concat(molar ? [['molecular weight', v.MW]] : []).filter(x => x[1] == null).map(x => x[0]);
+      if (miss.length) { out.hint = 'Enter ' + miss.join(', ') + (molar ? '' : '') + '.' + (molar && v.MW == null ? ' Molar units need the molecular weight (the list button has common reagents).' : ''); return out; }
+      const VL = v.V * VU[v.Vu] / 1000, cBase = v.C * CU[v.Cu][1];
+      const g = molar ? cBase * VL * v.MW : cBase * 1e-6 * (VL * 1000);
+      if (!(g > 0)) { out.hint = 'Values must be more than 0.'; out.err = true; return out; }
+      out.ok = true;
+      out.res = [['Weigh out', 'mass', g, 'mass', 26], ['Final volume', 'Vf', v.V * VU[v.Vu], 'vol', 18]];
+      out.sentence = 'Dissolve ' + fmtMass(g, d, D('mass')) + (v.MWname ? ' of ' + v.MWname : '') + ' and make up to ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' with solvent.';
+      out.calc = molar ? ['mass = C × V × MW', '= ' + v.C + ' ' + v.Cu + ' × ' + fmt(VL, 4) + ' L × ' + v.MW + ' g/mol = ' + fmtMass(g, d, D('mass'))] : ['mass = C × V', '= ' + v.C + ' ' + v.Cu + ' × ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' = ' + fmtMass(g, d, D('mass'))];
+      out.tubes = [{ l1: 'Weigh', l2: fmtMass(g, 2), l3: '', a: .9, fill: .25, powder: true }, { l1: 'Make up to', l2: fmtVol(v.V * VU[v.Vu], 2), l3: v.C + ' ' + v.Cu, a: .55, fill: .85 }]; out.eq = true;
+      out.summary = fmtMass(g, d, D('mass')) + ' in ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' → ' + v.C + ' ' + v.Cu;
+    }
+    return out;
+  }
+  renderVals() {
+    const s = this.state, m = s.mode, v = s.v[m], d = s.dec, mi = MODES.findIndex(x => x[0] === m);
+    const col = mi % 2, row = Math.floor(mi / 2);
+    const out = this.calc();
+    const vals = { toast: s.toast, toastPos: s.pad || s.sheet ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#E2EEF6' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } })),
+      modes: MODES.map((x, i) => ({ label: x[1], icon: x[2], on: i === mi, color: i === mi ? '#16201C' : '#5A6862', pick: () => { if (i === mi) return; hap(10); this.setState({ mode: x[0], prevMode: m, gen: s.gen + 1, gear: false }); } })),
+      mL: col ? 'calc(50% + 2px)' : '4px', mR: col ? '4px' : 'calc(50% + 2px)', mT: row ? 'calc(50% + 2px)' : '4px', mB: row ? '4px' : 'calc(50% + 2px)',
+      cardAnim: s.gen ? ((MODES.findIndex(x => x[0] === s.prevMode) < mi ? 'inR' : 'inL') + (s.gen % 2 ? 'B' : 'A')) : 'none',
+      isSerial: m === 'serial', hasSaved: s.saved.length > 0, savedN: s.saved.length, openSaved: () => this.setState({ sheet: 'saved' })
+    };
+    // ----- input rows -----
+    const flashK = s.flash, fl = s.flashGen % 2 ? 'flashB' : 'flashA';
+    const mk = (key, label, sub, kind, unitKey, ph) => {
+      const val = v[key], has = val != null, pad = s.pad === key;
+      const step = has && val !== 0 ? Math.pow(10, Math.floor(Math.log10(Math.abs(val))) - 1) : 1;
+      const nudge = dir => () => { hap(6); const cur = v[key] == null ? 0 : v[key]; let n = +(cur + dir * step).toPrecision(10); if (n < 0) n = 0; this.set(key, n); };
+      return { label, sub, text: pad ? (s.padTxt || '0') : has ? String(val) : ph, ink: has || pad ? '#16201C' : '#8A958F',
+        line: pad ? '#16201C' : '#C4CDC9', bg: pad ? '#FBF6EC' : '#FFFFFF', flash: flashK === key ? fl : 'none',
+        editAria: 'Edit ' + label + ', ' + (has ? val : 'empty'), downAria: 'Decrease ' + label, upAria: 'Increase ' + label,
+        edit: () => { hap(8); this.setState({ pad: key, padTxt: has ? String(val) : '', padFresh: has, expOn: false, expTxt: '', gear: false }); },
+        down: nudge(-1), up: nudge(1),
+        nudge: kind !== 'fixed', align: kind === 'fixed' ? 'left' : 'center', padR: kind === 'fixed' ? '0 0 12px' : '0', hasUnit: kind === 'conc' || kind === 'vol', fixedUnit: kind === 'fixed', unit: kind === 'fixed' ? unitKey : v[unitKey], hasLib: key === 'MW',
+        unitAria: 'Unit for ' + label + ', ' + v[unitKey] + '. Change', pickUnit: () => { hap(8); this.setState({ sheet: 'unit', unitFor: { key: unitKey, kind } }); } };
+    };
+    let rows = [];
+    if (m === 'c1v1') rows = [mk('C1', 'Start conc.', 'C₁ · stock', 'conc', 'C1u', 'C₁'), mk('C2', 'Target conc.', 'C₂', 'conc', 'C2u', 'C₂'), mk('V2', 'Final vol.', 'V₂', 'vol', 'V2u', 'V₂')];
+    if (m === 'serial') rows = [mk('C0', 'Start conc.', 'tube 0', 'conc', 'C0u', 'e.g. 100')].concat(v.by === 'target' ? [mk('Ct', 'Target conc.', 'last tube', 'conc', 'Ctu', 'e.g. 0.1')] : []).concat([mk('T', 'Transfer vol.', 'moved each step', 'vol', 'Tu', 'e.g. 100')]);
+    if (m === 'reverse') rows = [mk('C1', 'Start conc.', 'C₁ · stock', 'conc', 'C1u', 'C₁'), mk('V1', 'Stock vol.', 'V₁ used', 'vol', 'V1u', 'V₁'), mk('Vs', 'Solvent vol.', 'added', 'vol', 'Vsu', 'e.g. 9')];
+    if (m === 'make') rows = [mk('MW', 'Mol. weight', v.MWname ? v.MWname : 'molar units only', 'fixed', 'g/mol', '58.44'), mk('C', 'Target conc.', '', 'conc', 'Cu', 'e.g. 50'), mk('V', 'Final vol.', '', 'vol', 'Vu', 'e.g. 500')];
+    vals.rows = rows;
+    // serial extras
+    if (m === 'serial') {
+      vals.byOpts = [['steps', 'Steps'], ['target', 'Target conc.']].map(b => ({ label: b[1], on: v.by === b[0], color: v.by === b[0] ? '#16201C' : '#5A6862', pick: () => { hap(8); this.set('by', b[0]); } }));
+      vals.byL = v.by === 'steps' ? '3px' : 'calc(50% + 1px)'; vals.byR = v.by === 'steps' ? 'calc(50% + 1px)' : '3px';
+      vals.styleLabel = v.style === 'pow' ? '10⁻ⁿ' : '1:n'; vals.stylePrefix = v.style === 'pow' ? '10^−' : '1 :'; vals.styleAria = 'Dilution style ' + vals.styleLabel + '. Switch';
+      vals.toggleStyle = () => { hap(8); const cur = Object.assign({}, v); if (cur.style === 'n') { cur.style = 'pow'; cur.F = Math.max(1, Math.round(Math.log10(cur.F || 10))); cur.folds = cur.folds.map(f => Math.max(1, Math.round(Math.log10(f)))); } else { cur.style = 'n'; cur.F = Math.pow(10, cur.F || 1); cur.folds = cur.folds.map(f => Math.pow(10, f)); } this.setState({ v: Object.assign({}, s.v, { serial: cur }) }); };
+      vals.foldText = s.pad === 'F' ? (s.padTxt || '0') : String(v.F); vals.fAria = 'Dilution per step, ' + vals.styleLabel + ' ' + v.F + '. Edit';
+      vals.fLine = s.pad === 'F' ? '#16201C' : '#C4CDC9'; vals.fBg = s.pad === 'F' ? '#FBF6EC' : '#FFFFFF'; vals.fOp = v.perStep && v.by === 'steps' ? .45 : 1;
+      vals.editFold = () => { hap(8); this.setState({ pad: 'F', padTxt: String(v.F), padFresh: true, expOn: false, expTxt: '' }); };
+      vals.perStep = v.perStep && v.by === 'steps'; vals.psBg = vals.perStep ? '#2F7FB0' : '#E4E6E5'; vals.psX = vals.perStep ? 25 : 3;
+      vals.togglePerStep = () => { if (v.by === 'target') { this.say('Per-step dilutions work with “Steps”'); return; } hap(8); const cur = Object.assign({}, v); cur.perStep = !cur.perStep; cur.folds = Array.from({ length: 12 }, (_, i) => cur.folds[i] != null ? cur.folds[i] : cur.F); if (cur.perStep) cur.folds = cur.folds.map(() => cur.F); this.setState({ v: Object.assign({}, s.v, { serial: cur }) }); };
+      vals.byStepsAndCount = v.by === 'steps'; vals.steps = v.steps;
+      vals.lessSteps = () => { hap(6); this.set('steps', Math.max(1, v.steps - 1)); }; vals.moreSteps = () => { hap(6); this.set('steps', Math.min(12, v.steps + 1)); };
+      vals.stepRows = Array.from({ length: v.steps }, (_, i) => { const k = 'step' + i, f = v.folds[i] != null ? v.folds[i] : v.F, pad = s.pad === k;
+        return { n: i + 1, text: (v.style === 'pow' ? '10^−' : '1 : ') + (pad ? (s.padTxt || '0') : f), dil: out.ok && out.dils ? fmtVol(out.dils[i], 2) : '—', line: pad ? '#16201C' : '#C4CDC9', bg: pad ? '#FBF6EC' : '#FFFFFF', aria: 'Step ' + (i + 1) + ' dilution ' + f + '. Edit',
+          edit: () => { hap(8); this.setState({ pad: k, padTxt: String(f), padFresh: true, expOn: false, expTxt: '' }); } }; });
+    }
+    vals.openLib = () => { hap(8); this.setState({ sheet: 'lib', libQ: '' }); };
+    // ----- hint / results -----
+    vals.hasHint = !out.ok; vals.hint = out.hint; vals.hintInk = out.err ? '#B0272F' : '#6E4208';
+    vals.hasRes = out.ok;
+    if (out.ok) {
+      const dispKey = k => m + ':' + k;
+      vals.res = out.res.map(r => { const kind = r[3], cyc = kind === 'vol' ? VOL_CYCLE : kind === 'mass' ? MASS_CYCLE : null, cur = s.disp[dispKey(r[1])] || 'Auto';
+        const val = kind === 'vol' ? fmtVol(r[2], d, cur) : kind === 'mass' ? fmtMass(r[2], d, cur) : fmt(r[2], d) + ' ' + out.concU;
+        return { label: r[0], val, size: r[4], canCycle: !!cyc, aria: r[0] + ' ' + val + (cyc ? '. Tap to change unit' : ''),
+          cycle: () => { if (!cyc) return; hap(6); const nx = cyc[(cyc.indexOf(cur) + 1) % cyc.length]; this.setState({ disp: Object.assign({}, s.disp, { [dispKey(r[1])]: nx }) }); } }; });
+      vals.sentence = out.sentence; vals.calc = out.calc;
+      const isSaved = s.saved.some(x => x.mode === m && x.summary === out.summary);
+      vals.saveFill = isSaved ? 'currentColor' : 'none'; vals.saveAria = isSaved ? 'Saved' : 'Save this result';
+      vals.saveResult = () => { if (isSaved) { this.say('Already saved'); return; } hap(12); this.setState({ saved: [{ id: Date.now(), mode: m, summary: out.summary, v: JSON.parse(JSON.stringify(v)) }].concat(s.saved) }); this.say('Saved'); };
+      vals.share = () => { hap(10); const t = MODES[mi][1] + ': ' + out.sentence; try { if (navigator.share) { navigator.share({ title: 'BenchSide dilution', text: t }).catch(() => {}); return; } navigator.clipboard.writeText(t); } catch (e) {} this.say('Copied — paste it anywhere'); };
+      // picture
+      const tubes = out.tubes, n = tubes.length, eq = out.eq, gap = eq ? 140 : 66, x0 = eq ? 70 : 18;
+      vals.picW = Math.max(340, x0 + (n - 1) * gap + 70);
+      vals.tubes = tubes.map((t, i) => { const lh = Math.round(96 * t.fill); return { x: x0 + i * gap, clip: 'dl' + m + i, ly: 98 - lh, lh, alpha: t.a.toFixed(2), l1: t.l1, l2: t.l2, l3: t.l3 }; });
+      vals.isEq = eq; vals.eqX = x0 + gap / 2 + 17;
+      vals.arrows = (out.arrows || []).map(a => { const x1 = x0 + a.i * gap + 30, x2 = x0 + (a.i + 1) * gap + 6; return { x1, x2, xm: (x1 + x2) / 2, label: a.label }; });
+      vals.picAria = out.sentence;
+      vals.gearOpen = s.gear; vals.toggleGear = () => this.setState({ gear: !s.gear }); vals.closeGear = () => this.setState({ gear: false });
+      vals.dec = d; vals.decDown = () => this.setState({ dec: Math.max(0, d - 1) }); vals.decUp = () => this.setState({ dec: Math.min(6, d + 1) });
+      vals.showCalc = s.showCalc; vals.calcBg = s.showCalc ? '#3E9B5C' : '#E4E6E5'; vals.calcX = s.showCalc ? 25 : 3; vals.toggleCalc = () => { hap(8); this.setState({ showCalc: !s.showCalc }); };
+    } else { vals.gearOpen = false; vals.closeGear = () => {}; }
+    // ----- keypad -----
+    vals.padOpen = !!s.pad;
+    if (s.pad) {
+      const titles = { C1: 'Start conc.', C2: 'Target conc.', V2: 'Final vol.', C0: 'Start conc.', Ct: 'Target conc.', T: 'Transfer vol.', V1: 'Stock vol.', Vs: 'Solvent vol.', MW: 'Molecular weight', C: 'Target conc.', V: 'Final vol.', F: 'Dilution per step' };
+      vals.padTitle = s.pad.startsWith('step') ? 'Step ' + (+s.pad.slice(4) + 1) + ' dilution' : titles[s.pad];
+      vals.expOn = s.expOn; vals.expBg = s.expOn ? '#D9E8F3' : '#FFFFFF';
+      vals.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      vals.padSelBg = s.padFresh ? '#D9E8F3' : 'transparent';
+      vals.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > 12) return; this.setState({ [f]: nv, padFresh: false }); };
+      vals.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      vals.padDone = () => { hap(8); const key = s.pad; let val = s.padTxt === '' ? null : parseFloat(s.padTxt); if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10)); if (val != null) val = +val.toPrecision(12);
+        if (key.startsWith('step')) { const i = +key.slice(4), cur = Object.assign({}, v); cur.folds = cur.folds.slice(); cur.folds[i] = val == null ? cur.F : val; this.setState({ v: Object.assign({}, s.v, { serial: cur }), pad: null, flash: null }); return; }
+        const cur = Object.assign({}, v); cur[key] = val; if (key === 'MW') cur.MWname = ''; this.setState({ v: Object.assign({}, s.v, { [m]: cur }), pad: null, flash: key, flashGen: s.flashGen + 1 }); };
+    }
+    // ----- sheets -----
+    const sh = s.sheet;
+    vals.sheetOpen = !!sh; vals.closeSheet = () => this.setState({ sheet: null });
+    vals.sheetTitle = { unit: s.unitFor && s.unitFor.kind === 'vol' ? 'Volume unit' : 'Concentration unit', lib: 'Molar mass library', saved: 'Saved results', guide: 'Dilution guide' }[sh] || '';
+    vals.isUnitSheet = sh === 'unit';
+    if (sh === 'unit' && s.unitFor) {
+      const uk = s.unitFor.key, cur = v[uk];
+      const pick = u => () => { hap(8); this.set(uk, u); this.setState({ sheet: null }); };
+      const btn = u => ({ label: u, on: u === cur, bg: u === cur ? '#D9E8F3' : '#FFFFFF', line: u === cur ? '#16201C' : '#C4CDC9', pick: () => { hap(8); const c2 = Object.assign({}, v); c2[uk] = u; this.setState({ v: Object.assign({}, s.v, { [m]: c2 }), sheet: null }); } });
+      if (s.unitFor.kind === 'vol') { vals.unitGroups = [{ name: 'Volume', cols: 4, units: Object.keys(VU).map(btn) }]; vals.unitNote = ''; }
+      else { const groups = m === 'make' ? CGROUPS.slice(0, 2) : CGROUPS; vals.unitGroups = groups.map(g => ({ name: g[0], cols: g[2], units: g[1].map(btn) })); vals.unitNote = m === 'make' ? 'Make solution needs a molar or mass-per-volume unit.' : 'Start and target must be the same kind of unit.'; }
+    }
+    vals.isLibSheet = sh === 'lib'; vals.libQ = s.libQ; vals.setLibQ = e => this.setState({ libQ: e.target.value });
+    const q = s.libQ.trim().toLowerCase();
+    const libL = LIB.filter(c => !q || c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q));
+    vals.lib = libL.map(c => ({ name: c[0], formula: c[1], mw: c[2], bg: v.MW === c[2] ? '#FBF3E3' : '#FFFFFF', line: v.MW === c[2] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(10); const cur = Object.assign({}, v); cur.MW = c[2]; cur.MWname = c[0]; this.setState({ v: Object.assign({}, s.v, { make: cur }), sheet: null, flash: 'MW', flashGen: s.flashGen + 1 }); } }));
+    vals.libEmpty = !libL.length;
+    vals.isSavedSheet = sh === 'saved';
+    vals.saved = s.saved.map(x => ({ mode: MODES.find(y => y[0] === x.mode)[1], text: x.summary, delAria: 'Delete saved result',
+      load: () => { hap(10); this.setState({ mode: x.mode, prevMode: m, gen: s.gen + 1, v: Object.assign({}, s.v, { [x.mode]: JSON.parse(JSON.stringify(x.v)) }), sheet: null }); this.say('Loaded'); },
+      del: () => { hap(10); const rest = s.saved.filter(y => y.id !== x.id); this.setState({ saved: rest, sheet: rest.length ? 'saved' : null }); } }));
+    vals.isGuideSheet = sh === 'guide';
+    vals.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+    // ----- menu -----
+    vals.menuOpen = s.kebab; vals.closeMenu = () => this.setState({ kebab: false });
+    vals.menu = [['Tool guide', 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })],
+      ['Saved results', 'M6 3h12v18l-6-4-6 4z', () => { if (!s.saved.length) { this.setState({ kebab: false }); this.say('Nothing saved yet — use the bookmark on a result'); return; } this.setState({ kebab: false, sheet: 'saved' }); }],
+      ['Clear this mode', 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', () => { const blank = this.constructor === Component ? new Component({}).state.v[m] : null; this.setState({ kebab: false, v: Object.assign({}, s.v, { [m]: blank }) }); this.say('Cleared'); }],
+      ['Set as quick tool', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z', () => { this.setState({ kebab: false }); if (APP() && APP().setQuick) APP().setQuick('calc-dilution'); this.say('Dilution is now in the bottom bar'); }]
+    ].map(x => ({ label: x[0], icon: x[1], go: x[2] }));
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

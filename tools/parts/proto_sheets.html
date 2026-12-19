@@ -1,0 +1,96 @@
+        <sc-if value="{{isMatsSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">Tick things off as you get them out. The list stays with the protocol.</span>
+          <sc-for list="{{mats}}" as="m" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="press" onClick="{{m.toggle}}" aria-pressed="{{m.done}}" aria-label="{{m.aria}}" style="flex:0 0 30px;height:30px;border-radius:9px;border:2px solid {{m.border}};background:{{m.box}};display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{m.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+              <input class="fld" aria-label="{{m.fieldAria}}" style="flex:1;min-width:0;height:42px;border-width:2px;text-decoration:{{m.strike}}" placeholder="Add a material…" value="{{m.t}}" onChange="{{m.set}}">
+              <button class="press" onClick="{{m.del}}" aria-label="{{m.delAria}}" style="flex:0 0 30px;height:30px;border-radius:9px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            </div>
+          </sc-for>
+          <button class="press" onClick="{{addMat}}" style="min-height:48px;border-radius:14px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add material</button>
+        </sc-if>
+        <sc-if value="{{isNodeSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="{{nodeNameAria}}" value="{{nodeName}}" onChange="{{setNodeName}}"></label>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Description</span><textarea class="fld" aria-label="{{nodeDescAria}}" rows="{{nodeDescRows}}" style="height:auto;min-height:68px;padding:10px 12px;line-height:1.45;resize:none" placeholder="{{nodeDescPh}}" value="{{nodeDesc}}" onChange="{{setNodeDesc}}">{{nodeDesc}}</textarea></label>
+          <sc-if value="{{nodeIsStep}}" hint-placeholder-val="{{true}}">
+            <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <sc-for list="{{nodeCols}}" as="c" hint-placeholder-count="8">
+                <button class="press" role="radio" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height:50px;border-radius:14px;border:{{c.bw}}px solid #16201C;background:{{c.bg}};display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{c.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <button class="press" onClick="{{saveNode}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;margin-top:4px">{{nodeBtn}}</button>
+          <sc-if value="{{nodeCanDel}}" hint-placeholder-val="{{false}}">
+            <button class="press" onClick="{{delNode}}" style="min-height:50px;border-radius:16px;border:2px solid #C8323C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#C8323C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>{{nodeDelLabel}}</button>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{isAddSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">What goes in this step?</span>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px">
+            <sc-for list="{{addKinds}}" as="k" hint-placeholder-count="6">
+              <button class="press" onClick="{{k.go}}" aria-label="{{k.aria}}" disabled="{{k.off}}" style="min-height:84px;border-radius:16px;border:2px solid #16201C;background:{{k.bg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;opacity:{{k.opacity}}">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{k.icon}}"/></svg>
+                <span style="font-size:14px;font-weight:700;text-align:center;line-height:1.25">{{k.label}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:9px;align-items:flex-start;border-radius:14px;border:2px dashed #8A958F;padding:10px 12px;font-size:13px;line-height:1.45;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:1px" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5L13 16M14.5 13.5L17 11l3 3"/></svg><span><b style="color:#16201C">Images and PDFs</b> come once BenchSide can store files on your phone. Until then they are left out rather than shown as a button that does nothing.</span></div>
+        </sc-if>
+        <sc-if value="{{isTimerSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Timer name</span><input class="fld" aria-label="Timer name" placeholder="Timer" value="{{tName}}" onChange="{{setTName}}"></label>
+          @@WHEEL:tWheels@@
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Quick set</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{tQuick}}" as="q" hint-placeholder-count="6">
+              <button class="press" onClick="{{q.go}}" style="min-height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C">{{q.label}}</button>
+            </sc-for>
+          </div>
+          <div style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FBE9EC;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 2h6"/></svg>{{tTotal}}</div>
+          <button class="press" onClick="{{saveTimer}}" disabled="{{tEmpty}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:{{tBtnBg}};font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;opacity:{{tBtnOp}}">{{tBtn}}</button>
+        </sc-if>
+        <sc-if value="{{isTableSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">The first row is the header. You can type into every cell during the run.</span>
+          <sc-for list="{{tblDims}}" as="d" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;min-height:54px">
+              <span style="flex:1;font-size:15px;font-weight:600;color:#5A6862">{{d.label}}<span style="display:block;font-size:12px;font-weight:500">{{d.note}}</span></span>
+              <button class="press" onClick="{{d.dec}}" aria-label="{{d.decAria}}" disabled="{{d.noDec}}" style="flex:0 0 42px;height:42px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{d.decOp}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <span style="flex:0 0 46px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{d.val}}</span>
+              <button class="press" onClick="{{d.inc}}" aria-label="{{d.incAria}}" disabled="{{d.noInc}}" style="flex:0 0 42px;height:42px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{d.incOp}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </sc-for>
+          <button class="press" onClick="{{saveTable}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;margin-top:4px">Create table</button>
+        </sc-if>
+        <sc-if value="{{isLinkSheet}}" hint-placeholder-val="{{false}}">
+          <input class="fld" aria-label="Search tools and saved items" placeholder="Search tools or saved items" value="{{linkQ}}" onChange="{{setLinkQ}}">
+          <sc-if value="{{linkNone}}" hint-placeholder-val="{{false}}">
+            <span style="font-size:14px;color:#5A6862;padding:12px 2px">Nothing matches “{{linkQ}}”.</span>
+          </sc-if>
+          <sc-for list="{{linkGroups}}" as="g" hint-placeholder-count="2">
+            <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">{{g.name}}</span>
+            <sc-for list="{{g.tools}}" as="t" hint-placeholder-count="3">
+              <div style="border-radius:16px;border:2px solid #16201C;background:{{t.tint}};padding:8px 10px;display:flex;flex-direction:column;gap:7px">
+                <button class="press" onClick="{{t.pick}}" aria-label="{{t.aria}}" style="min-height:40px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:9px;padding:0;text-align:left;color:#16201C">
+                  <span style="flex:0 0 32px;height:32px;border-radius:10px;background:#FFFFFF;border:2px solid #16201C;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{t.hue}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"/></svg></span>
+                  <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700">{{t.name}}</span><span style="display:block;font-size:12px;color:#5A6862">{{t.sub}}</span></span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+                <sc-for list="{{t.items}}" as="si" hint-placeholder-count="2">
+                  <button class="press" onClick="{{si.pick}}" aria-label="{{si.aria}}" style="min-height:42px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:8px;padding:5px 9px;text-align:left;color:#16201C">
+                    <span aria-hidden="true" style="flex:0 0 8px;height:8px;border-radius:50%;background:#16201C;margin:0 4px"></span>
+                    <span style="flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{si.name}}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isSamplesSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">How many samples are you running side by side? Every timer and stopwatch in the protocol gets one per sample.</span>
+          <div style="display:flex;align-items:center;gap:12px;min-height:66px">
+            <button class="press" onClick="{{sampDec}}" aria-label="Fewer samples" disabled="{{sampNoDec}}" style="flex:0 0 52px;height:52px;border-radius:15px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{sampDecOp}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <span style="flex:1;text-align:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums">{{sampVal}}</span>
+            <button class="press" onClick="{{sampInc}}" aria-label="More samples" disabled="{{sampNoInc}}" style="flex:0 0 52px;height:52px;border-radius:15px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{sampIncOp}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <button class="press" onClick="{{startRun}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#C2415A;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>{{startLabel}}</button>
+        </sc-if>

@@ -254,3 +254,33 @@ Shipped everything below except: the custom number keypad (the phone keyboard st
 The app now runs the approved boards as its screens (one runtime, js/boards.js; boards in design/). Fixed the 2.8.0 gripes: one font (Figtree), one flow, glove sizes, no calculator chip row, Lab Laps-style list → preset → page for Buffers and Master mix, tools linked in protocol steps open the tool. Dark mode maps every board colour the way the app's dark theme is built. Icon: flask 70% of the icon height.
 
 Still to draw and build (2.8.x): protocol editor and "Tools for this step" cards wired to real protocols, plate-map list, Home / protocol list / Settings as boards, custom keypad on other calculators.
+
+## 2.8.2 build notes (batch 4)
+
+- **Protocols** (`design/Protocols.dc.html`, built by `build_proto.py`): data model `{id, kind:'protocol', name, folder, desc, col, mats, nodes, samples, ...}` with a flat `nodes` list (groups followed by their steps). On the canvas a tool link only shows a message; the build must open the linked tool/item. Add drag-to-reorder alongside the arrows.
+- **Timer** (`design/Timer.dc.html`, built by `build_timer.py`): replaces `Timers.dc.html`. The board keeps timers, the stopwatch and alarms in its own state. The build needs bridge calls the app does not have yet: rename/recolour (`updTimer` only does colour), delete, reorder, duplicate, alarms (add / on-off / delete, using the existing `alarmAt` field), and the system notification for a finished timer or a ringing alarm (`notifyAt`).
+- Long-press on a step or timer card should open the same menu as its ⋮ button.
+- **Wheels** (`tools/wheel.py`): every time picker is a scroll-snapping column that the board checks every 110 ms (`syncWheels`), because the runtime has no scroll events. Board roots carry `data-bs-root="<board>"` so a board only reads its own wheels. In the app the build could add a real `scroll` event to `boards.js` instead of polling.
+- **Timer sound**: synthesised with WebAudio (Chime / Beep / Pulse / Silent), rings until dismissed or 60 s. The build must also fire a system notification with sound when the app is closed.
+- **Cell Culture** (`design/CellCulture.dc.html`, `build_cult.py`): replaces `Culture.dc.html`. Data `{kind:'culture', type, line, td, dens, maxP, startP, seedPct, seed:{conc, vol, vessels, ticks}, tStart, tTarget, timers, passages}`. Not drawn yet (need the app): Export as PDF, Share, the calendar buttons on a running split timer. Split timers need `notifyAt`. Preset cell-line values are starting values.
+- **Plate Maps** (`design/PlateMaps.dc.html`, `build_plate.py`): replaces `FlowPlate.dc.html`. Data `{kind:'plate', plates:[{name, rows, cols, wells:{A1:{t, d, col, comps}}}]}`. The Master Mix / Medium-Buffer chips in the component summary must open those tools with the component filled in.
+- Canvas runtime quirk: a `display:grid` element whose text mixes words and a `{{value}}` stacks the pieces on separate lines, and flex drops the space between them; wrap such text in its own `<span>`.
+- Master Mix and Medium/Buffer still say "The counts inside move back to Home" in their delete-folder dialog (one-word fix each).
+
+## 2.8.2 build (Dec 18): ready, not pushed
+
+- **Every approved board is a screen.** `scripts/port_boards.py` now ports Main (Molarity), Dilution, CellCount, BloodCount, MasterMix, MediumBuffer, Protocols, Timer, CellCulture, PlateMaps and Nav. The 2.8.1 boards Serial, Culture, Hemo, Timers, FlowBuffer, FlowMix, FlowPlate, Run, Editor and FlowProtoTools are no longer ported; their files stay in `design/` for reference.
+- **Routes:** `cells`, `blood` (new tile), `calc-dilution` (and `calc-serial`, which opens Dilution on Serial), `calc-mix`, `calc-buffer` (tile renamed Medium / buffer), `culture`, `plates`, `protocols`, `timer`. `p-<id>`, `run-<id>` and `pl-<id>` open that item in its board. The separate Serial dilution tile is gone (it is a mode of Dilution).
+- **Data (index.html, "2.8.2" block after `window.BSApp`):**
+  - Items live in Store and sync: kinds `cellcount`, `bloodcount`, `mix`, `recipe`, `culture`, `protocol`, `plate`; folders in one synced `boardmeta` item per board (`meta-<Board>`). `sync.js` SYNCED_KINDS has the new kinds.
+  - Protocols and plate maps from earlier versions are converted on the way in (`protoToBoard`, `plateToBoard`) and saved with the old fields too (`protoLegacy`, `plateLegacy`), so a phone still on 2.8.1 keeps showing them. A protocol edited on an older phone after this one is rebuilt from its old fields (`nodesAt`).
+  - Items in a folder this phone never saw show at the top level.
+  - 2.8.1 timers (Store kind `timer`) move into the Timer board once (`benchside.timersMoved`).
+- **Notifications:** after every board render, `notifyPlan` works out what is counting down (Timer: running timers and alarms; Cell Culture: split timers; Protocols: running step timers) and schedules or cancels system notifications to match (`benchside.notif.<Board>`). Android asks once for notification permission the first time something is scheduled.
+- **Links:** `BSApp.openTool(tool, item, create)`: a protocol link opens the tool on the named item; a plate component chip opens Master Mix or Medium / Buffer on a new item named after the component. Shell boards have `bsOpen({open} | {create})`.
+- **App-only menu items:** Cell Culture ⋮ → Export as PDF, Share; Protocols ⋮ → Export as PDF (uses the old protocol PDF via `protoLegacy`).
+- **Figures:** `tools/figs.py` draws the moving tube, bottle and T-flask. Liquid and cap colours use `rgb()` (helper `KC`) so dark mode keeps them true; the app's dark mode only recolours hex values.
+- **Cropping:** `tools/finish.py` turns one-line "…" cuts of names and summaries into two-line wraps on every board; `tools/cropcheck.py` checks every board, tab and button result in both runtimes.
+- **Icon:** `make_icons.py` redone: white mark (`floor` 0.72), launcher, adaptive foreground and PWA icons at 0.80 of the canvas (capacitor-assets insets the adaptive layers by 16.7% itself).
+- `boards.js`: `props.onRender(state)` runs after every render.
+- Board build scripts are in `tools/` (see `tools/README.md`).

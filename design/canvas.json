@@ -1,225 +1,481 @@
 {
  "v": 3,
- "createdOnFiles": {
-  "v": 1,
-  "at": "2026-12-17T18:32:17Z"
- },
- "title": "BenchSide UI redesign",
- "launch": {
-  "view": "canvas"
- },
- "pages": [],
+ "attachments": {},
  "boards": {
-  "Main.dc.html": {
-   "x": 0,
-   "y": 0,
-   "w": 390,
+  "BloodCount.dc.html": {
    "h": 844,
-   "title": "Molarity — live (tap anything)",
-   "is_interactive": true
-  },
-  "MolLibrary.dc.html": {
+   "is_interactive": true,
+   "title": "Blood Cell Counter — Diff / Basic / Custom, stop at 100, focus mode",
+   "w": 390,
    "x": 470,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "Molarity › molar mass library",
-   "is_interactive": true
+   "y": -1260
   },
-  "MolUnits.dc.html": {
-   "x": 940,
-   "y": 0,
-   "w": 390,
+  "CellCount.dc.html": {
    "h": 844,
-   "title": "Molarity › unit picker",
-   "is_interactive": true
-  },
-  "MolAnswer.dc.html": {
-   "x": 1410,
-   "y": 0,
+   "is_interactive": true,
+   "title": "Cell Counter — list, folders, trash, count page, focus mode (tap everything)",
    "w": 390,
-   "h": 844,
-   "title": "Molarity › answer settings",
-   "is_interactive": true
-  },
-  "MolMenu.dc.html": {
-   "x": 1880,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "Molarity › ⋮ more options",
-   "is_interactive": true
-  },
-  "MolGuide.dc.html": {
-   "x": 2350,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "Molarity › tool guide",
-   "is_interactive": true
-  },
-  "NextKeypad.dc.html": {
-   "x": 2820,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "Molarity › number keypad, live answer",
-   "is_interactive": true
-  },
-  "Switcher.dc.html": {
-   "x": 3290,
-   "y": 0,
-   "w": 390,
-   "h": 844,
-   "title": "Tool switcher — tap the tool name",
-   "is_interactive": true
-  },
-  "Nav.dc.html": {
    "x": 0,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Tools → tool: push, back, title roll",
-   "is_interactive": true
-  },
-  "FlowBuffer.dc.html": {
-   "x": 470,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Buffers — saved recipes (tap one, or + New recipe)",
-   "is_interactive": true
-  },
-  "FlowBufferSheet.dc.html": {
-   "x": 940,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Buffers — “Which preset?” sheet",
-   "is_interactive": true
-  },
-  "FlowBufferPage.dc.html": {
-   "x": 1410,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Buffers — recipe page, bottle fills, swirl to mix",
-   "is_interactive": true
-  },
-  "FlowMix.dc.html": {
-   "x": 1880,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Master mix — saved mixes (tap one, or + New mix)",
-   "is_interactive": true
-  },
-  "FlowMixSheet.dc.html": {
-   "x": 2350,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Master mix — “Which preset?” sheet",
-   "is_interactive": true
-  },
-  "FlowMixPage.dc.html": {
-   "x": 2820,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Master mix — mix page, tube fills as you tick",
-   "is_interactive": true
-  },
-  "Serial.dc.html": {
-   "x": 3290,
-   "y": 1300,
-   "w": 390,
-   "h": 844,
-   "title": "Serial dilution — tube rack + keypad",
-   "is_interactive": true
-  },
-  "Run.dc.html": {
-   "x": 0,
-   "y": 2600,
-   "w": 390,
-   "h": 844,
-   "title": "Protocol run → finish",
-   "is_interactive": true
-  },
-  "NextSamples.dc.html": {
-   "x": 470,
-   "y": 2600,
-   "w": 390,
-   "h": 844,
-   "title": "Run — one timer per sample",
-   "is_interactive": true
-  },
-  "FlowProtoTools.dc.html": {
-   "x": 940,
-   "y": 2600,
-   "w": 390,
-   "h": 844,
-   "title": "Protocol step — linked tools open in place",
-   "is_interactive": true
-  },
-  "Editor.dc.html": {
-   "x": 1410,
-   "y": 2600,
-   "w": 390,
-   "h": 844,
-   "title": "Protocol editor — add blocks",
-   "is_interactive": true
-  },
-  "NextUndo.dc.html": {
-   "x": 1880,
-   "y": 2600,
-   "w": 390,
-   "h": 844,
-   "title": "Editor — undo a removed block",
-   "is_interactive": true
-  },
-  "Timers.dc.html": {
-   "x": 0,
-   "y": 3900,
-   "w": 390,
-   "h": 844,
-   "title": "Timers — tubes that drain",
-   "is_interactive": true
-  },
-  "NextColour.dc.html": {
-   "x": 470,
-   "y": 3900,
-   "w": 390,
-   "h": 844,
-   "title": "Timers — pick a colour per timer",
-   "is_interactive": true
-  },
-  "FlowPlate.dc.html": {
-   "x": 940,
-   "y": 3900,
-   "w": 390,
-   "h": 844,
-   "title": "Plate map — glove-sized wells, scroll sideways",
-   "is_interactive": true
+   "y": -1260
   },
   "Culture.dc.html": {
-   "x": 1410,
-   "y": 3900,
-   "w": 390,
    "h": 844,
+   "is_interactive": true,
    "title": "Cell culture — flask + growth curve",
-   "is_interactive": true
+   "w": 390,
+   "x": 1410,
+   "y": 3900
+  },
+  "Dilution.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Dilution — one tool, four modes (C₁V₁, serial, reverse, make solution)",
+   "w": 390,
+   "x": 0,
+   "y": -2520
+  },
+  "Editor.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Protocol editor — add blocks",
+   "w": 390,
+   "x": 1410,
+   "y": 2600
+  },
+  "FlowBuffer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Buffers — saved recipes (tap one, or + New recipe)",
+   "w": 390,
+   "x": 470,
+   "y": 1300
+  },
+  "FlowBufferPage.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Buffers — recipe page, bottle fills, swirl to mix",
+   "w": 390,
+   "x": 1410,
+   "y": 1300
+  },
+  "FlowBufferSheet.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Buffers — “Which preset?” sheet",
+   "w": 390,
+   "x": 940,
+   "y": 1300
+  },
+  "FlowMix.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Master mix — saved mixes (tap one, or + New mix)",
+   "w": 390,
+   "x": 1880,
+   "y": 1300
+  },
+  "FlowMixPage.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Master mix — mix page, tube fills as you tick",
+   "w": 390,
+   "x": 2820,
+   "y": 1300
+  },
+  "FlowMixSheet.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Master mix — “Which preset?” sheet",
+   "w": 390,
+   "x": 2350,
+   "y": 1300
+  },
+  "FlowPlate.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Plate map — glove-sized wells, scroll sideways",
+   "w": 390,
+   "x": 940,
+   "y": 3900
+  },
+  "FlowProtoTools.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Protocol step — linked tools open in place",
+   "w": 390,
+   "x": 940,
+   "y": 2600
   },
   "Hemo.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Hemocytometer — tap to count",
+   "w": 390,
    "x": 1880,
-   "y": 3900,
+   "y": 3900
+  },
+  "Main.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity — live (tap anything)",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "MasterMix.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Master Mix — reagents, overage, pipetting table (tap everything)",
+   "w": 390,
+   "x": 0,
+   "y": -3780
+  },
+  "MediumBuffer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Medium / Buffer — stock, solid or fixed components, solvent fills the rest",
+   "w": 390,
+   "x": 470,
+   "y": -3780
+  },
+  "MolAnswer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity › answer settings",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "MolGuide.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity › tool guide",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "MolLibrary.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity › molar mass library",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "MolMenu.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity › ⋮ more options",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "MolUnits.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity › unit picker",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "Nav.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Tools → tool: push, back, title roll",
+   "w": 390,
+   "x": 0,
+   "y": 1300
+  },
+  "NextColour.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Timers — pick a colour per timer",
+   "w": 390,
+   "x": 470,
+   "y": 3900
+  },
+  "NextKeypad.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Molarity › number keypad, live answer",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "NextSamples.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Run — one timer per sample",
+   "w": 390,
+   "x": 470,
+   "y": 2600
+  },
+  "NextUndo.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Editor — undo a removed block",
+   "w": 390,
+   "x": 1880,
+   "y": 2600
+  },
+  "Protocols.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Protocols — edit, reorder, run with timers per sample (tap everything)",
+   "w": 390,
+   "x": 0,
+   "y": -5040
+  },
+  "Run.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Protocol run → finish",
+   "w": 390,
+   "x": 0,
+   "y": 2600
+  },
+  "Serial.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Serial dilution — tube rack + keypad",
+   "w": 390,
+   "x": 3290,
+   "y": 1300
+  },
+  "Switcher.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Tool switcher — tap the tool name",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "Timer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Timer — timers, stopwatch and alarms (tap everything)",
+   "w": 395,
+   "x": 465,
+   "y": -5040
+  },
+  "Timers.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Timers — tubes that drain",
+   "w": 390,
+   "x": 0,
+   "y": 3900
+  },
+  "CellCulture.dc.html": {
+   "x": 940,
+   "y": -5040,
    "w": 390,
    "h": 844,
-   "title": "Hemocytometer — tap to count",
+   "title": "Cell Culture — overview, profile + growth preview, seeding, split timer, passages (tap everything)",
+   "is_interactive": true
+  },
+  "PlateMaps.dc.html": {
+   "x": 1410,
+   "y": -5040,
+   "w": 390,
+   "h": 844,
+   "title": "Plate Maps — wells, multi-select, auto-label, components, pipetting mode (tap everything)",
    "is_interactive": true
   }
  },
+ "createdOnFiles": {
+  "at": "2026-12-17T18:32:17Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "title",
+  "title2",
+  "title3",
+  "title4",
+  "flowrules",
+  "spec",
+  "gripes",
+  "b1title",
+  "b1try",
+  "b1changes",
+  "b1plan",
+  "b2title",
+  "b2try",
+  "b2changes",
+  "b3title",
+  "b3try",
+  "b3changes",
+  "b4title",
+  "b4try",
+  "b4changes",
+  "b5changes"
+ ],
+ "notes": {
+  "b1changes": {
+   "fill": "green",
+   "text": "What this fixes from your 2.8.1 review\n\n• “Broken elements in cell counter” → rebuilt from scratch; every control works or isn't drawn.\n• “No blood cell counter” → new tool: Diff (Seg, Lym, Mono, Eos, Baso, Stab, nRBC), Basic (RBC, WBC, Platelets), Custom; up to 12 counters, colours, names, stop at 100.\n• “No example mixes” → every list's empty state offers a Recommended example.\n• “No descriptions” → Tool guide in every ⋮ menu (intro + 4 questions).\n• “Naming” → tap the title (pencil) to rename; names editable on create.\n\nBeyond Lab Laps\n• nRBC reported per 100 WBC and kept out of the 100-cell total.\n• Differential shows typical adult ranges (flagged red when outside, after 20+ cells) with a note to use your lab's values.\n• Counting notes: low / crowded counts, uneven squares, viability under 80%.\n• Small-cell mode counts five 0.2 mm squares and fixes the square area to 0.04 mm².",
+   "w": 470,
+   "x": 1450,
+   "y": -1260
+  },
+  "b1plan": {
+   "fill": "blue",
+   "text": "2.8.2 plan — one batch per build\n\n1. Counters + list pattern (this batch)\n2. Calculators: one Dilution tool with 4 modes (C₁V₁, serial, reverse, make solution), Molarity, grid unit picker, in-app number pad, results card with show-calculation and a shareable picture\n3. Recipes: Master Mix and Medium / Buffer with per-component colour, note and type (stock / solid / fixed), molar-mass library, pipetting table + Copy, bottle and tube drawings\n4. Protocols, timers and plates: steps + groups, Add ▾ (timer, stopwatch, table, to-do, sample checklist, tool link), reorder, run mode with Start all and finish banner, Timer tool (timer / stopwatch / alarm), plate tabs, well card, multi-select, pipetting mode, Cell Culture tabs\n\nAlso queued: launcher icon (white flask, 80% wide) — ready, not pushed.\n\nOn the docket: retire the browser version and Streamlit; GitHub Pages becomes a BenchSide website with an always-latest APK download, install guide, tool guides and AI setup help.",
+   "w": 470,
+   "x": 1960,
+   "y": -1260
+  },
+  "b1title": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "2.8.2 · Batch 1 — Cell Counter, Blood Cell Counter and the list pattern every tool will share",
+   "w": 240,
+   "x": 0,
+   "y": -1560
+  },
+  "b1try": {
+   "text": "Try these on the two boards\n\n• Tap “Example count / Example sample”, then tap squares or tiles to count.\n• − on a square or tile takes one away; the undo arrow (blood) takes back the last tap.\n• Focus mode: big tap area; drag the round knob right to exit.\n• Cell Counter: Count setup → Large / Small cells, Choose squares, Live / dead. Changing these after counting asks before clearing.\n• Dilution 1:n ▾ and cells/mL ▾ both switch; the gear sets decimal places.\n• Back to the list: ⋯ on a card → Duplicate / Select / Move to… / Delete.\n• Folder button → New folder; Move to… puts counts in it; tap the folder to open it; Home › goes back.\n• Delete sends to the trash (badge); trash → restore or delete for good, Empty trash.\n• ⋮ in the header → Tool guide, sort, list / grid view; inside a count → Rename, Reset, Edit counters.",
+   "w": 470,
+   "x": 940,
+   "y": -1260
+  },
+  "b2changes": {
+   "fill": "green",
+   "text": "What this fixes from your 2.8.1 review\n\n• “There is 2 dilution tools???? why” → one tool. C₁V₁, serial, reverse and make solution are modes inside it. The old Serial board below is replaced.\n• “Some of the drop down menu is ul and ml is non functional” → every unit control opens a real picker; nothing is decorative. Molarity's volume list now has nL too.\n• “No descriptions” → Tool guide in the ⋮ menu.\n\nBeyond Lab Laps\n• The hint names exactly which boxes are still empty, and turns red with the reason when the numbers can't work (target above start, mismatched unit kinds).\n• Unit kinds are checked: molar vs mass-per-volume can't be mixed by mistake.\n• The chosen display unit flows into the sentence and the working, so one card never shows two different units for the same number.\n• Serial by target concentration works out the number of steps for you.\n• Save and load results; share the sentence as text.",
+   "w": 470,
+   "x": 980,
+   "y": -2520
+  },
+  "b2title": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "2.8.2 · Batch 2 — Calculators: one Dilution tool, unit pickers, number pad",
+   "w": 240,
+   "x": 0,
+   "y": -2820
+  },
+  "b2try": {
+   "text": "Try these on the Dilution board\n\n• Four modes in one tool. Each keeps its own numbers, so switching never loses your work.\n• Tap a value → the number pad opens with the value selected: the first digit replaces it. ×10ˣ types an exponent (1.5 ×10⁻³).\n• ‹ › beside a value nudge it by a sensible step for its size.\n• Any ▾ unit chip opens the full picker, grouped Molar / Mass per volume / Other.\n• On a result, the ⌃⌄ beside the number cycles Auto → nL → µL → mL → L. The sentence and the working follow the unit you pick.\n• ⚙ sets decimal places and switches “Show calculation” on.\n• 🔖 saves the result; “Saved (n)” appears at the top; tap a saved line to load its numbers back.\n• The picture under the result is shareable; serial mode scrolls sideways through the whole row of tubes.\n• Serial: switch “Dilute by” to Target conc. and it works out how many steps you need. “Different dilution for every step” opens a per-step table.\n• Make solution: the list button opens the molar mass library (search by name or formula).",
+   "w": 470,
+   "x": 470,
+   "y": -2520
+  },
+  "b3changes": {
+   "fill": "green",
+   "text": "What this fixes from your 2.8.1 review\n\n• “No option to name the custom mixes in buffers and master mixes” → every mix, recipe and component has its own name field, and the title renames with the pencil.\n• “No example mixes” → an Example mix and an Example recipe on the empty list, plus four presets each behind New.\n• “No descriptions” → a description field on every project and a Tool guide in the ⋮ menu.\n• These two boards replace FlowMix and FlowBuffer below.\n\nBeyond Lab Laps\n• Final concentration per reaction is computed from the stock, so you can check a preset against your own protocol.\n• A stock weaker than the target is refused with the reason, and that component is left out of the totals until it is fixed.\n• Solids are kept out of the volume maths, so the solvent volume stays right.\n• “Per batch of” scales a fixed amount (57.1 mL of acetic acid per litre) to whatever final volume you set.\n• Notes per reagent and per component, carried into the copied table.\n• The number pad from batch 2 is shared here: the first digit replaces the value, ×10ˣ for exponents.",
+   "w": 470,
+   "x": 1450,
+   "y": -3780
+  },
+  "b3title": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "2.8.2 · Batch 3 — Recipes: Master Mix and Medium / Buffer",
+   "w": 240,
+   "x": 0,
+   "y": -4080
+  },
+  "b3try": {
+   "text": "Try these on the two boards\n\nMaster Mix\n• Example mix → a 20 µL Taq mix for 10 reactions.\n• Reaction setup: reactions, overage (switch “% extra” ↔ “+ reactions”), volume per reaction, and a solvent that fills each reaction up to full.\n• Each reagent: name, note, colour, volume per reaction, stock concentration. “Final conc. per reaction” is worked out for you.\n• Pipetting table: tap a row to tick it off as you pipette; Copy table puts it on the clipboard.\n\nMedium / Buffer\n• Example recipe → DMEM + 10% FBS. New recipe → PBS 1×, TAE 50×, LB broth, Complete DMEM or Custom.\n• Each component is Stock, Solid or Fixed:\n  – Stock: desired + stock concentration → volume to pipette.\n  – Solid: desired concentration + molecular weight → mass to weigh. The list button opens the molar mass library (search, or filter by category).\n  – Fixed: a set amount, optionally “per batch of” a volume, scaled to your final volume.\n• The bottle fills with a band per component; the solvent band fills the rest.\n• Tap any value in the summary to change its unit; tick components off as you add them.",
+   "w": 470,
+   "x": 940,
+   "y": -3780
+  },
+  "b4changes": {
+   "fill": "green",
+   "text": "What changed from your review, and where it differs from Lab Laps\n\n• “The timer time select is terrible” → every time picker (Timer, Alarm, edit timer, protocol timers) is now a scroll wheel with the centre pill, as in your screenshot. No more phone pop-up list.\n• “Failed to add the alarm” → timers and alarms now ring until you dismiss them, with a sound choice. The Alarm list matches yours: icon, Rings at, Completed.\n• “Cell culture requires more” → the whole tool from your video: Overview, Profile with growth preview, 3-step Seeding, split timer and Passages.\n• Plate Maps is new. Multi-select is my design: tap wells, or a row letter / column number for the whole line; whatever you type then goes into every selected well.\n\nDifferences: arrows instead of drag (the canvas only reacts to taps), ⋮ menus as well as long-press, no Export as PDF / Share and no calendar buttons yet (they need the app), and tool links show a message here instead of opening the tool. Cell-line presets are starting values: check them against your cells.",
+   "w": 480,
+   "x": 2400,
+   "y": -5040
+  },
+  "b4title": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "2.8.2 · Batch 4 — Protocols, Timer, Cell Culture and Plate Maps",
+   "w": 240,
+   "x": 0,
+   "y": -5340
+  },
+  "b4try": {
+   "text": "Try these on the four boards\n\nProtocols\n• Example protocol → 6 steps and a group. Tap a step name to edit it; Add ▾ for timers, tables, to-dos, checklists, tool links.\n• ⋮ on a step or group; Reorder steps; Run protocol → samples → timers per sample → Finish.\n• Tap a timer: the time is now a wheel, like Lab Laps.\n\nTimer\n• The time is set on wheels: swipe a column or tap a number. Quick chips roll the wheels.\n• Set 0:03 and start it: the card turns yellow, the banner drops and it rings. Pick the sound (or Silent) under ⋮ → Alarm sound.\n• Alarm tab: wheels for hour / minute / AM-PM. A rung alarm shows Completed.\n\nCell Culture\n• Example cell line → Overview tiles (tap one to jump). Profile: Adherent / Suspension, a known cell line, ‹ › fields, the growth preview slider.\n• Seeding: 1 your cells → 2 vessels (+ Add vessel, 13 vessel types, 5 ways to set the concentration) → 3 what to pipette.\n• Timer: drag Now and Target, Start splitting timer; or Pick a date. Passages: + Passage, Edit past passage.\n\nPlate Maps\n• Example plate map → tap a well to label it. Tap a row letter or column number to select the whole line.\n• Auto-label → Dilution series. ▶ for pipetting mode: Pipetted, Skip, undo, Add note, slide to exit.",
+   "w": 480,
+   "x": 1880,
+   "y": -5040
+  },
+  "flowrules": {
+   "fill": "orange",
+   "text": "Layout rules, measured from the Lab Laps screenshots\n\nFont: Figtree only. Section titles 22 px bold · values 20 px · body 17 px · grey labels 14 px above each field. No monospace, no spaced capitals.\n\nSizes (glove-first): header buttons 48 px · primary buttons and fields 52–58 px · chips 52 px · plate wells 52 px with the label inside, 6 columns on screen, scroll for the rest · nav pill 58 px with a dark outline.\n\nHeader on every screen: back ‹ · icon + title (tap the title to switch tools) · ⋮ (Ask BenchSide lives here).\n\nFlow per tool: saved items (2-up cards with a picture) → + New opens “Which preset?” sheet → item page: picture → tinted setup card → divider → items → dashed + Add → divider → green results.\n\nPress effect: squash to 95% in 80 ms, spring back in 220 ms, slight darken. Sheets rise with a small overshoot; pages push in from the right.\n\nHaptics: light tick on taps, firmer on tick/paint/create, none while scrolling (BenchHaptics plugin in the app; navigator.vibrate on this canvas, Android only).\n\nKept ours: amber colours, our own bottle/tube drawings. Not copied: their purple, mascot or images.",
+   "w": 480,
+   "x": 3760,
+   "y": 0
+  },
+  "gripes": {
+   "text": "Gripes with 2.8.0 (Dec 18), all fixed on this canvas\n\n1. Visual chaos, no flow\n2. Three fonts → Figtree only\n3. Elements too small for gloves\n4. Follow the Lab Laps layout, sizes, press effects and haptics\n5. No calculator chip row on top\n6. Tools linked inside protocols\n7. The build must match these boards exactly: each screen will be checked side by side against its board before it ships.",
+   "w": 420,
+   "x": 3760,
+   "y": 1300
+  },
+  "spec": {
+   "fill": "orange",
+   "text": "Motion, measured from the Lab Laps recordings\n\n• Selection pill stretches: leading edge first, trailing edge ~80 ms later (tabs, nav)\n• Formula letters glide to new spots; the letter you tap swaps with the one left of “=”\n• Field rows fade up in a stagger; card height eases\n• Titles roll: old slides up and out, new rises in\n• Sheets and keypad rise with a small overshoot\n• Popovers grow out of the button you tapped, over a light scrim\n• Liquids: slow wave + slosh, a splash on every pour\n\nWhere Lab Laps is instant (chip filters, Q&A, ticks) BenchSide animates. Everything stops with Reduce Motion on.",
+   "w": 460,
+   "x": 3760,
+   "y": 900
+  },
+  "title": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "BenchSide 2.8.1 mockup — every screen in one style (Figtree, glove sizes, Lab Laps flow)",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "title2": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "Tools, buffers, master mix, dilution",
+   "w": 240,
+   "x": 0,
+   "y": 1000
+  },
+  "title3": {
+   "kind": "title1",
+   "maxW": 2270,
+   "text": "Protocols",
+   "w": 240,
+   "x": 0,
+   "y": 2300
+  },
+  "title4": {
+   "kind": "title1",
+   "maxW": 2270,
+   "text": "Timers, plates and cell work",
+   "w": 240,
+   "x": 0,
+   "y": 3600
+  },
+  "b5changes": {
+   "fill": "green",
+   "w": 480,
+   "x": 2920,
+   "y": -5040,
+   "text": "Batch 5: moving figures and the cropping pass\n\n• Master Mix, Medium / Buffer and Cell Culture now show moving 3D figures: a capped tube, a lab bottle and a T-flask, drawn for BenchSide. The vessel rocks gently, the liquid stays level inside it and sloshes a little, and the glass highlight drifts. They stop when the phone's reduce-motion setting is on. The empty lists use the same figures.\n• Medium / Buffer: the bottle's layers follow the real volumes, labelled by component.\n• Dilution: the tube labels under the result (\"take 40 mL\", \"100 mL\") are no longer cut off.\n• Cropping, checked by a script on every board, every tab and every button's result, in both the app and this canvas:\n  – long names now wrap to a second line instead of \"HEK293 · after tryp…\" (headers, cards, folders, trash, summaries, protocol steps, timers);\n  – Plate Maps: the plate table fits the card (no sideways scroll) and well labels show in full on two lines;\n  – Cell Culture: \"No timer running\" was cut in its tile, now \"None set\";\n  – Medium / Buffer: a long component name no longer runs into the SOLVENT tag.\n• Master Mix and Medium / Buffer: the delete-folder message now says \"mixes\" / \"recipes\", not \"counts\".\n• In the app only (they need files and the share sheet): Cell Culture ⋮ has Export as PDF and Share; Protocols ⋮ has Export as PDF."
+  }
+ },
  "order": [
+  "Protocols.dc.html",
+  "Timer.dc.html",
+  "CellCulture.dc.html",
+  "PlateMaps.dc.html",
+  "MasterMix.dc.html",
+  "MediumBuffer.dc.html",
+  "Dilution.dc.html",
+  "CellCount.dc.html",
+  "BloodCount.dc.html",
   "Main.dc.html",
   "MolLibrary.dc.html",
   "MolUnits.dc.html",
@@ -247,59 +503,6 @@
   "Culture.dc.html",
   "Hemo.dc.html"
  ],
- "notes": {
-  "title": {
-   "x": 0,
-   "y": -300,
-   "text": "BenchSide 2.8.1 mockup — every screen in one style (Figtree, glove sizes, Lab Laps flow)",
-   "kind": "title1",
-   "maxW": 3680
-  },
-  "title2": {
-   "x": 0,
-   "y": 1000,
-   "text": "Tools, buffers, master mix, dilution",
-   "kind": "title1",
-   "maxW": 3680
-  },
-  "title3": {
-   "x": 0,
-   "y": 2300,
-   "text": "Protocols",
-   "kind": "title1",
-   "maxW": 2270
-  },
-  "title4": {
-   "x": 0,
-   "y": 3600,
-   "text": "Timers, plates and cell work",
-   "kind": "title1",
-   "maxW": 2270
-  },
-  "flowrules": {
-   "x": 3760,
-   "y": 0,
-   "w": 480,
-   "size": "s",
-   "fill": "orange",
-   "text": "Layout rules, measured from the Lab Laps screenshots\n\nFont: Figtree only. Section titles 22 px bold · values 20 px · body 17 px · grey labels 14 px above each field. No monospace, no spaced capitals.\n\nSizes (glove-first): header buttons 48 px · primary buttons and fields 52–58 px · chips 52 px · plate wells 52 px with the label inside, 6 columns on screen, scroll for the rest · nav pill 58 px with a dark outline.\n\nHeader on every screen: back ‹ · icon + title (tap the title to switch tools) · ⋮ (Ask BenchSide lives here).\n\nFlow per tool: saved items (2-up cards with a picture) → + New opens “Which preset?” sheet → item page: picture → tinted setup card → divider → items → dashed + Add → divider → green results.\n\nPress effect: squash to 95% in 80 ms, spring back in 220 ms, slight darken. Sheets rise with a small overshoot; pages push in from the right.\n\nHaptics: light tick on taps, firmer on tick/paint/create, none while scrolling (BenchHaptics plugin in the app; navigator.vibrate on this canvas, Android only).\n\nKept ours: amber colours, our own bottle/tube drawings. Not copied: their purple, mascot or images."
-  },
-  "spec": {
-   "x": 3760,
-   "y": 900,
-   "w": 460,
-   "size": "s",
-   "fill": "orange",
-   "text": "Motion, measured from the Lab Laps recordings\n\n• Selection pill stretches: leading edge first, trailing edge ~80 ms later (tabs, nav)\n• Formula letters glide to new spots; the letter you tap swaps with the one left of “=”\n• Field rows fade up in a stagger; card height eases\n• Titles roll: old slides up and out, new rises in\n• Sheets and keypad rise with a small overshoot\n• Popovers grow out of the button you tapped, over a light scrim\n• Liquids: slow wave + slosh, a splash on every pour\n\nWhere Lab Laps is instant (chip filters, Q&A, ticks) BenchSide animates. Everything stops with Reduce Motion on."
-  },
-  "gripes": {
-   "x": 3760,
-   "y": 1300,
-   "w": 420,
-   "size": "s",
-   "fill": "yellow",
-   "text": "Gripes with 2.8.0 (Dec 18), all fixed on this canvas\n\n1. Visual chaos, no flow\n2. Three fonts → Figtree only\n3. Elements too small for gloves\n4. Follow the Lab Laps layout, sizes, press effects and haptics\n5. No calculator chip row on top\n6. Tools linked inside protocols\n7. The build must match these boards exactly: each screen will be checked side by side against its board before it ships."
-  }
- },
- "designSystems": []
+ "pages": [],
+ "title": "BenchSide UI redesign"
 }

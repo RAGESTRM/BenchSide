@@ -23,16 +23,15 @@ OUT = ROOT / "docs" / "js" / "boards-gen.js"
 
 BOARDS = [
     "Main",
-    "Serial",
-    "Culture",
-    "Hemo",
-    "Timers",
-    "FlowBuffer",
-    "FlowMix",
-    "FlowPlate",
-    "Run",
-    "Editor",
-    "FlowProtoTools",
+    "Dilution",
+    "CellCount",
+    "BloodCount",
+    "MasterMix",
+    "MediumBuffer",
+    "Protocols",
+    "Timer",
+    "CellCulture",
+    "PlateMaps",
     "Nav",
 ]
 

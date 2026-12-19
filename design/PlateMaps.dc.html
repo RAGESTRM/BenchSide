@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plate Maps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+.rng input[type=range]{position:absolute;left:0;right:0;top:0;width:100%;height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;outline:none}
+.rng input[type=range]::-webkit-slider-runnable-track{height:100%;background:transparent}
+.rng input[type=range]::-moz-range-track{height:100%;background:transparent}
+.rng input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:8px;width:28px;height:40px;border-radius:10px;background:linear-gradient(90deg,transparent 10px,#16201C 10px 12px,transparent 12px 16px,#16201C 16px 18px,transparent 18px),#FFFFFF;border:2.5px solid #16201C;box-sizing:border-box;cursor:grab;width:52px;background:linear-gradient(90deg,transparent 22px,#16201C 22px 24px,transparent 24px 28px,#16201C 28px 30px,transparent 30px),#4A5FC1}
+.rng input[type=range]::-moz-range-thumb{width:28px;height:40px;border-radius:10px;background:linear-gradient(90deg,transparent 10px,#16201C 10px 12px,transparent 12px 16px,#16201C 16px 18px,transparent 18px),#FFFFFF;border:2.5px solid #16201C;box-sizing:border-box;cursor:grab;width:52px;background:#4A5FC1}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="plates" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#E3E8F8;border-bottom:2px solid #4A5FC1;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A5FC1" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01"/></svg>
+        <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Plate Maps</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+      <button class="press" aria-label="Rename this plate map" onClick="{{openRename}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E3D8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+      </button>
+    </sc-if>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <!-- ===================== LIST ===================== -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;gap:10px;flex:0 0 auto">
+          <button class="press" onClick="{{openNew}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New plate map</button>
+          <button class="press" aria-label="New folder" onClick="{{openFolder}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+          <sc-if value="{{hasTrash}}" hint-placeholder-val="{{true}}">
+            <button class="press" aria-label="{{trashLabel}}" onClick="{{openTrash}}" style="position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto;animation:popIn 240ms cubic-bezier(.2,1.4,.4,1) backwards"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#C8323C;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{trashCount}}</span></button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;animation:rise 220ms ease backwards">
+          <span style="font-size:15px;font-weight:600;color:#5A6862">{{selCountLabel}}</span>
+          <div style="display:flex;gap:8px">
+            <button class="press" onClick="{{cancelSelect}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+            <button class="press" onClick="{{moveSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;opacity:{{selOpacity}}">Move</button>
+            <button class="press" onClick="{{deleteSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF;opacity:{{selOpacity}}">Delete</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{inFolder}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;flex:0 0 auto">
+          <button class="press" onClick="{{goHome}}" style="height:40px;border-radius:12px;border:0;background:transparent;font:inherit;color:#2E3D8A;display:flex;align-items:center;gap:6px;padding:0 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5"/></svg>Home</button>
+          <span style="color:#8A958F">›</span><span>{{folderName}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasFolders}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto">
+          <sc-for list="{{folders}}" as="f" hint-placeholder-count="1">
+            <button class="press" onClick="{{f.open}}" aria-label="{{f.aria}}" style="border:0;background:transparent;padding:0;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 22h88" stroke="#16201C" stroke-width="2" opacity=".35"/></svg>
+              <span style="font-size:15px;font-weight:600;max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{f.name}}</span>
+              <span style="font-size:13px;color:#5A6862;margin-top:-4px">{{f.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <div style="flex:0 0 auto;width:{{it.mapW}}px;display:grid;grid-template-columns:repeat({{it.cols}},1fr);gap:3px">
+                <sc-for list="{{it.mini}}" as="m" hint-placeholder-count="9">
+                  <span style="aspect-ratio:1;border-radius:4px;background:{{m.bg}};border:1.5px solid {{m.line}}"></span>
+                </sc-for>
+              </div>
+              <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
+                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{it.name}}</div>
+                <div style="font-size:14px;color:#5A6862;font-variant-numeric:tabular-nums">{{it.sub}}</div>
+              </div>
+              <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
+                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+              </sc-if>
+              <sc-if value="{{it.showCheck}}" hint-placeholder-val="{{false}}">
+                <span aria-hidden="true" style="position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
+          <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="22" y="22" width="106" height="72" rx="10" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><g stroke="#16201C" stroke-width="2"><circle cx="44" cy="44" r="8" fill="#F2C7D8"/><circle cx="66" cy="44" r="8" fill="#F6D3BE"/><circle cx="88" cy="44" r="8" fill="#F3E3A6"/><circle cx="110" cy="44" r="8" fill="#FFFFFF"/><circle cx="44" cy="72" r="8" fill="#BFE3CB"/><circle cx="66" cy="72" r="8" fill="#BFDCF0"/><circle cx="88" cy="72" r="8" fill="#FFFFFF"/><circle cx="110" cy="72" r="8" fill="#FFFFFF"/></g><path d="M8 34c0 0 4-6 8 0s8 0 8 0M126 100c0 0 4-6 8 0s8 0 8 0" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+          <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
+          <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Plan every well of a plate: titles, colours and volumes, then pipette it well by well.</div>
+          <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #4A5FC1;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example plate map<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#E3E8F8;border:1.5px solid #4A5FC1;font-size:12px;font-weight:700;color:#2E3D8A;display:grid;place-items:center">Recommended</span></button>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+
+  <!-- ===================== PLATE MAP PAGE ===================== -->
+  <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:12px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:8px">
+        <sc-if value="{{manyPlates}}" hint-placeholder-val="{{false}}">
+          <div class="noscroll" style="flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:2px">
+            <sc-for list="{{ptabs}}" as="pt" hint-placeholder-count="2">
+              <button class="press" role="tab" aria-selected="{{pt.on}}" onClick="{{pt.pick}}" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:{{pt.bg}};font:inherit;font-size:15px;font-weight:700;color:{{pt.ink}};white-space:nowrap">{{pt.name}}</button>
+            </sc-for>
+            <button class="press" onClick="{{addPlate}}" aria-label="Add a plate" style="flex:0 0 44px;height:44px;border-radius:14px;border:2px dashed #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <button class="press" onClick="{{openManage}}" aria-label="Manage plates" style="flex:0 0 44px;height:44px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+        </sc-if>
+        <sc-if value="{{onePlate}}" hint-placeholder-val="{{true}}">
+          <button class="press" onClick="{{addPlate}}" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:14px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add plate</button>
+          <span style="flex:1"></span>
+        </sc-if>
+        <button class="press" onClick="{{openPip}}" aria-label="Pipetting mode" style="flex:0 0 48px;height:48px;border-radius:15px;border:2px solid #16201C;background:#4A5FC1;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+      </div>
+
+      <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px">
+          <button class="press" onClick="{{openType}}" aria-label="{{typeAria}}" style="min-height:44px;padding:0 10px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>{{typeLabel}}</button>
+          <button class="press" role="switch" aria-checked="{{multi}}" onClick="{{toggleMulti}}" style="min-height:44px;border-radius:13px;border:2px solid {{multiLine}};background:{{multiBg}};font:inherit;font-size:14px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h6v6H5zM13 13h6v6h-6zM13 5h6v6h-6zM5 13h6v6H5z"/></svg>Multi-select</button>
+          <button class="press" onClick="{{openAuto}}" style="min-height:44px;border-radius:13px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>Auto-label</button>
+        </div>
+        <sc-if value="{{multi}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;align-items:center;gap:6px;min-height:40px;border-radius:12px;background:#E3E8F8;padding:4px 4px 4px 10px">
+            <span style="flex:1;font-size:14px;font-weight:700">{{selCount}}</span>
+            <button class="press" onClick="{{selAll}}" style="min-height:36px;padding:0 10px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:13px;font-weight:700;color:#16201C">All</button>
+            <button class="press" onClick="{{selNone}}" style="min-height:36px;padding:0 10px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:13px;font-weight:700;color:#16201C">None</button>
+          </div>
+          <span style="font-size:12px;color:#5A6862;margin-top:-4px">Tap wells, or a row letter or column number for the whole line.</span>
+        </sc-if>
+        <div class="noscroll" style="overflow-x:auto;padding-bottom:2px">
+          <div style="display:grid;grid-template-columns:22px repeat({{cols}},{{cell}}px);gap:4px;width:max-content;margin:0 auto">
+            <span></span>
+            <sc-for list="{{colHeads}}" as="ch" hint-placeholder-count="6">
+              <button class="press" onClick="{{ch.pick}}" aria-label="{{ch.aria}}" style="height:26px;border:0;border-radius:8px;background:{{ch.bg}};font:inherit;font-size:12px;font-weight:700;color:#3D4944;padding:0">{{ch.t}}</button>
+            </sc-for>
+            <sc-for list="{{gridRows}}" as="gr" hint-placeholder-count="4">
+              <button class="press" onClick="{{gr.pick}}" aria-label="{{gr.aria}}" style="width:22px;height:{{cell}}px;border:0;border-radius:8px;background:{{gr.bg}};font:inherit;font-size:12px;font-weight:700;color:#3D4944;padding:0">{{gr.t}}</button>
+              <sc-for list="{{gr.wells}}" as="w" hint-placeholder-count="6">
+                <button class="press" onClick="{{w.pick}}" aria-label="{{w.aria}}" aria-pressed="{{w.on}}" style="width:{{cell}}px;height:{{cell}}px;border-radius:50%;border:{{w.bw}}px solid {{w.line}};background:{{w.bg}};padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;font:inherit;color:#16201C">
+                  <span style="font-size:9px;color:#5A6862;line-height:1">{{w.id}}</span>
+                  <span style="font-size:{{w.fs}}px;font-weight:700;line-height:1.08;max-width:84%;text-align:center;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere">{{w.t}}</span>
+                </button>
+              </sc-for>
+            </sc-for>
+          </div>
+        </div>
+        <span style="font-size:13px;color:#5A6862;text-align:center">{{noted}}</span>
+      </section>
+
+      <!-- well card -->
+      <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="flex:1;font-size:20px;font-weight:700">{{wellTitle}}</span>
+          <button class="press" onClick="{{openColour}}" aria-label="{{colourAria}}" style="min-height:42px;padding:0 10px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;display:flex;align-items:center;gap:7px"><span style="width:20px;height:20px;border-radius:50%;border:2px solid #16201C;background:{{wellColBg}}"></span>Colour</button>
+        </div>
+        <sc-if value="{{noSel}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;color:#5A6862">Select a well on the plate to label it.</span></sc-if>
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+          <input class="fld" aria-label="Well title" placeholder="{{tPh}}" value="{{wT}}" onChange="{{setWT}}">
+          <textarea class="fld" aria-label="Well description" rows="2" style="height:auto;padding:10px 12px;line-height:1.45;resize:none" placeholder="{{dPh}}" value="{{wD}}" onChange="{{setWD}}">{{wD}}</textarea>
+          <div style="display:flex;gap:8px">
+            <button class="press" onClick="{{copyWell}}" style="flex:1;min-height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"/></svg>Copy</button>
+            <button class="press" onClick="{{pasteWell}}" style="flex:1;min-height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:6px;opacity:{{pasteOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2"/></svg>{{pasteLabel}}</button>
+            <button class="press" onClick="{{clearWell}}" aria-label="{{clearWellAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+        </sc-if>
+      </section>
+
+      <!-- components of the selected well(s) -->
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:9px">
+          <span style="font-size:17px;font-weight:700">Components</span>
+          <sc-if value="{{compNote}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5A6862;line-height:1.4">{{compNoteText}}</span></sc-if>
+          <sc-for list="{{comps}}" as="k" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:6px">
+              <input class="fld" aria-label="{{k.nameAria}}" placeholder="e.g. Medium" style="flex:1;min-width:0;height:46px;font-size:15px" value="{{k.name}}" onChange="{{k.setName}}">
+              <button class="press" onClick="{{k.editAmt}}" aria-label="{{k.amtAria}}" style="flex:0 0 74px;height:46px;border-radius:13px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:{{k.amtInk}};font-variant-numeric:tabular-nums">{{k.amt}}</button>
+              <button class="press" onClick="{{k.cycleUnit}}" aria-label="{{k.unitAria}}" style="flex:0 0 48px;height:46px;border-radius:13px;border:2px solid #16201C;background:#E3E8F8;font:inherit;font-size:14px;font-weight:700;color:#16201C">{{k.unit}}</button>
+              <button class="press" onClick="{{k.del}}" aria-label="{{k.delAria}}" style="flex:0 0 40px;height:40px;border-radius:12px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+          </sc-for>
+          <button class="press" onClick="{{addComp}}" style="min-height:46px;border-radius:14px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add component</button>
+        </section>
+      </sc-if>
+
+      <!-- summary across the plate -->
+      <sc-if value="{{hasSum}}" hint-placeholder-val="{{true}}">
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:17px;font-weight:700">Component summary</span>
+          <span style="font-size:13px;color:#5A6862">What this plate needs in total, before any extra for pipetting loss.</span>
+          <sc-for list="{{sum}}" as="sm" hint-placeholder-count="2">
+            <div style="border-radius:14px;border:2px solid #E1E6E3;padding:9px 10px;display:flex;flex-direction:column;gap:7px">
+              <div style="display:flex;align-items:baseline;gap:8px"><span style="flex:1;font-size:15px;font-weight:700">{{sm.name}}</span><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums">{{sm.total}}</span></div>
+              <span style="font-size:13px;color:#3D4944">{{sm.sub}}</span>
+              <div style="display:flex;gap:6px">
+                <button class="press" onClick="{{sm.toMix}}" style="min-height:36px;padding:0 10px;border-radius:11px;border:2px solid #16201C;background:#F6EED8;font:inherit;font-size:13px;font-weight:700;color:#16201C">Master Mix →</button>
+                <button class="press" onClick="{{sm.toBuf}}" style="min-height:36px;padding:0 10px;border-radius:11px;border:2px solid #16201C;background:#EFE8F6;font:inherit;font-size:13px;font-weight:700;color:#16201C">Medium / Buffer →</button>
+              </div>
+            </div>
+          </sc-for>
+        </section>
+      </sc-if>
+
+      <!-- table -->
+      <sc-if value="{{hasTable}}" hint-placeholder-val="{{true}}">
+        <section class="col" style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:10px 0 4px;display:flex;flex-direction:column">
+          <span style="font-size:17px;font-weight:700;padding:0 12px 6px">Plate table</span>
+          <div>
+            <div style="display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);font-size:13px;overflow-wrap:anywhere">
+              <span style="padding:6px 6px;font-weight:700;color:#5A6862;border-bottom:2px solid #E1E6E3">Well</span><span style="padding:6px 6px;font-weight:700;color:#5A6862;border-bottom:2px solid #E1E6E3">Title</span><span style="padding:6px 6px;font-weight:700;color:#5A6862;border-bottom:2px solid #E1E6E3">Description</span><span style="padding:6px 6px;font-weight:700;color:#5A6862;border-bottom:2px solid #E1E6E3">Components</span>
+              <sc-for list="{{table}}" as="tr" hint-placeholder-count="3">
+                <span style="padding:7px 6px;display:flex;align-items:center;gap:5px;font-weight:700;border-bottom:1px solid #EEF0EF"><span style="width:10px;height:10px;border-radius:50%;background:{{tr.bg}};border:1.5px solid #16201C"></span>{{tr.id}}</span>
+                <span style="padding:7px 6px;border-bottom:1px solid #EEF0EF">{{tr.t}}</span>
+                <span style="padding:7px 6px;border-bottom:1px solid #EEF0EF;color:#3D4944">{{tr.d}}</span>
+                <span style="padding:7px 6px;border-bottom:1px solid #EEF0EF;color:#3D4944">{{tr.k}}</span>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+        <button class="press" onClick="{{clearMap}}" style="flex:0 0 auto;min-height:50px;border-radius:16px;border:2px solid #C8323C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#C8323C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Clear map</button>
+      </sc-if>
+    </main>
+
+    <!-- ===================== PIPETTING MODE ===================== -->
+    <sc-if value="{{pipOn}}" hint-placeholder-val="{{false}}">
+      <div role="dialog" aria-label="Pipetting mode" style="position:absolute;inset:0;z-index:80;background:#F2F2F0;display:flex;flex-direction:column;animation:focusIn 220ms ease backwards">
+        <div style="flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:14px 14px 8px">
+          <button class="press" onClick="{{pipUndo}}" aria-label="Undo" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{undoOp}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button class="press" onClick="{{pipRedo}}" aria-label="Redo" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{redoOp}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+          <span style="flex:1;text-align:center;font-size:16px;font-weight:700">{{pipCount}}</span>
+          <button class="press" onClick="{{pipPrev}}" aria-label="Previous well" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="press" onClick="{{pipNext}}" aria-label="Next well" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="noscroll col" style="flex:1;overflow:auto;padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px">
+          <div role="radiogroup" aria-label="Order" style="flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+            <sc-for list="{{pipOrders}}" as="po" hint-placeholder-count="2">
+              <button class="press" role="radio" aria-checked="{{po.on}}" onClick="{{po.pick}}" style="min-height:44px;border-radius:12px;border:2px solid {{po.line}};background:{{po.bg}};font:inherit;font-size:15px;font-weight:700;color:{{po.ink}}">{{po.label}}</button>
+            </sc-for>
+          </div>
+          <div class="noscroll" style="flex:0 0 auto;overflow-x:auto">
+            <div style="display:grid;grid-template-columns:repeat({{cols}},{{pcell}}px);gap:3px;width:max-content;margin:0 auto">
+              <sc-for list="{{pipWells}}" as="pw" hint-placeholder-count="24">
+                <span style="width:{{pcell}}px;height:{{pcell}}px;border-radius:50%;box-sizing:border-box;border:{{pw.bw}}px {{pw.bs}} {{pw.line}};background:{{pw.bg}};opacity:{{pw.op}};display:grid;place-items:center;font-size:9px;font-weight:700;color:#16201C">{{pw.mark}}</span>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{pipAllDone}}" hint-placeholder-val="{{false}}">
+            <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0;text-align:center">
+              <span style="width:92px;height:92px;border-radius:50%;background:#BFE3CB;border:3px solid #16201C;display:grid;place-items:center;animation:popIn 400ms cubic-bezier(.2,1.6,.4,1) backwards"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+              <span style="font-size:22px;font-weight:700">All wells pipetted</span>
+              <span style="font-size:15px;color:#5A6862">{{pipSummary}}</span>
+              <button class="press" onClick="{{pipRestart}}" style="min-height:52px;padding:0 22px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C">Start over</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{pipHasCur}}" hint-placeholder-val="{{true}}">
+            <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:{{pipBg}};padding:16px;display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:40px;font-weight:700;line-height:1">{{pipWell}}</span><span style="font-size:14px;font-weight:700;color:#3D4944">{{pipState}}</span></div>
+              <span style="font-size:20px;font-weight:700">{{pipTitle}}</span>
+              <sc-if value="{{pipHasDesc}}" hint-placeholder-val="{{true}}"><span style="font-size:15px;line-height:1.45">{{pipDesc}}</span></sc-if>
+              <sc-for list="{{pipComps}}" as="pc" hint-placeholder-count="2">
+                <div style="display:flex;justify-content:space-between;font-size:16px;border-top:1.5px solid rgba(22,32,28,.15);padding-top:6px"><span>{{pc.name}}</span><span style="font-weight:700;font-variant-numeric:tabular-nums">{{pc.amt}}</span></div>
+              </sc-for>
+              <sc-if value="{{pipHasNote}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;font-style:italic;color:#3D4944;border-top:1.5px solid rgba(22,32,28,.15);padding-top:6px">Note: {{pipNote}}</span></sc-if>
+            </section>
+            <sc-if value="{{noteOpen}}" hint-placeholder-val="{{false}}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <textarea class="fld" aria-label="{{noteAria}}" rows="2" style="height:auto;padding:10px 12px;line-height:1.45;resize:none" placeholder="{{notePh}}" value="{{noteTxt}}" onChange="{{setNoteTxt}}">{{noteTxt}}</textarea>
+                <div style="display:flex;gap:8px">
+                  <button class="press" onClick="{{noteCancel}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Cancel</button>
+                  <button class="press" onClick="{{noteSave}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF">Save note</button>
+                </div>
+              </div>
+            </sc-if>
+            <div style="flex:0 0 auto;display:flex;gap:10px">
+              <button class="press" onClick="{{pipSkip}}" style="flex:0 0 110px;min-height:60px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700;color:#16201C">Skip</button>
+              <button class="press" onClick="{{pipDone}}" style="flex:1;min-height:60px;border-radius:18px;border:2px solid #16201C;background:#2F7A4A;font:inherit;font-size:18px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Pipetted</button>
+            </div>
+            <sc-if value="{{noteClosed}}" hint-placeholder-val="{{true}}">
+              <button class="press" onClick="{{noteOpenFn}}" style="flex:0 0 auto;min-height:46px;border-radius:14px;border:2px dashed #8A958F;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">{{noteBtn}}</button>
+            </sc-if>
+          </sc-if>
+        </div>
+        <div style="flex:0 0 auto;padding:6px 14px 18px">
+          <div class="rng" style="position:relative;height:56px">
+            <div aria-hidden="true" style="position:absolute;inset:6px 0;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;font-size:15px;font-weight:700;color:#5A6862">Slide to exit  →</div>
+            <input type="range" min="0" max="100" step="1" aria-label="Slide to exit pipetting mode" value="{{exitVal}}" onChange="{{exitSlide}}">
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+
+  <!-- ===================== POPUPS ===================== -->
+  <sc-if value="{{popScrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closePops}}" style="position:absolute;inset:0;z-index:40;border:0;padding:0;background:transparent;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isNewSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Map name" placeholder="{{newPh}}" value="{{newName}}" onChange="{{setNewName}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Which plate type?</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{newTypes}}" as="tp" hint-placeholder-count="6">
+              <button class="press" role="radio" aria-checked="{{tp.on}}" onClick="{{tp.pick}}" style="min-height:60px;border-radius:15px;border:2px solid {{tp.line}};background:{{tp.bg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:16px;font-weight:700">{{tp.label}}</span><span style="font-size:12px;color:#5A6862">{{tp.sub}}</span></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{newTypesCustom}}" hint-placeholder-val="{{false}}">
+            <sc-for list="{{newTypesDims}}" as="d" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:54px">
+                <span style="flex:1;font-size:15px;font-weight:600;color:#5A6862">{{d.label}}</span>
+                <button class="press" onClick="{{d.dec}}" aria-label="{{d.decAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{d.decOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <span style="flex:0 0 44px;text-align:center;font-size:20px;font-weight:700">{{d.val}}</span>
+                <button class="press" onClick="{{d.inc}}" aria-label="{{d.incAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{d.incOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <button class="press" onClick="{{createNew}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;margin-top:4px">Create map</button>
+        </sc-if>
+
+
+        <sc-if value="{{isRenameSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{renameLabel}}</span><input class="fld" aria-label="{{renameLabel}}" value="{{renameVal}}" onChange="{{setRename}}"></label>
+          <button class="press" onClick="{{saveRename}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Save</button>
+        </sc-if>
+
+        <sc-if value="{{isFolderSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Folder name</span><input class="fld" aria-label="Folder name" value="{{folderTxt}}" onChange="{{setFolderTxt}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="6">
+              <button class="press" aria-label="{{sw.name}}" aria-pressed="{{sw.on}}" onClick="{{sw.pick}}" style="width:48px;height:48px;border-radius:14px;border:{{sw.ring}};background:{{sw.hex}};box-sizing:border-box"></button>
+            </sc-for>
+          </div>
+          <button class="press" onClick="{{createFolder}}" style="height:58px;margin-top:4px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;opacity:{{folderOk}}">Create folder</button>
+        </sc-if>
+
+        <sc-if value="{{isMoveSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{moveTargets}}" as="mt" hint-placeholder-count="2">
+            <button class="press" onClick="{{mt.go}}" style="min-height:56px;border-radius:16px;border:2px solid {{mt.line}};background:{{mt.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:12px;padding:0 14px"><span style="width:26px;height:20px;border-radius:5px;background:{{mt.color}};border:2px solid #16201C;box-sizing:border-box"></span><span style="flex:1;text-align:left">{{mt.name}}</span><span style="color:#2E3D8A;opacity:{{mt.tick}}">✓</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isTrashSheet}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{trashFull}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:14px;color:#5A6862;line-height:1.4">Deleted plate maps stay here until you empty the trash.</div>
+            <button class="press" onClick="{{askEmpty}}" style="height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Empty trash</button>
+            <sc-for list="{{trash}}" as="tr" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:60px;border-radius:16px;border:2px solid #16201C;padding:6px 8px 6px 14px">
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{tr.name}}</span><span style="font-size:13px;color:#5A6862">{{tr.when}}</span></span>
+                <button class="press" aria-label="{{tr.restoreAria}}" onClick="{{tr.restore}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+                <button class="press" aria-label="{{tr.killAria}}" onClick="{{tr.kill}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#C8323C;display:grid;place-items:center;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{trashEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding:20px 0 10px;text-align:center;font-size:16px;color:#5A6862">Nothing here. Deleted plate maps show up in this list.</div>
+          </sc-if>
+        </sc-if>
+
+                <sc-if value="{{isTypeSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">Labels stay with their wells. On a smaller plate, wells that no longer fit are removed, and you are asked first.</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{chTypes}}" as="tp" hint-placeholder-count="6">
+              <button class="press" role="radio" aria-checked="{{tp.on}}" onClick="{{tp.pick}}" style="min-height:60px;border-radius:15px;border:2px solid {{tp.line}};background:{{tp.bg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:16px;font-weight:700">{{tp.label}}</span><span style="font-size:12px;color:#5A6862">{{tp.sub}}</span></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{chTypesCustom}}" hint-placeholder-val="{{false}}">
+            <sc-for list="{{chTypesDims}}" as="d" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:54px">
+                <span style="flex:1;font-size:15px;font-weight:600;color:#5A6862">{{d.label}}</span>
+                <button class="press" onClick="{{d.dec}}" aria-label="{{d.decAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{d.decOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <span style="flex:0 0 44px;text-align:center;font-size:20px;font-weight:700">{{d.val}}</span>
+                <button class="press" onClick="{{d.inc}}" aria-label="{{d.incAria}}" style="flex:0 0 44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{d.incOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <button class="press" onClick="{{applyType}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;margin-top:4px">Change plate</button>
+        </sc-if>
+        <sc-if value="{{isColourSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5A6862">{{colourFor}}</span>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px">
+            <sc-for list="{{swatches2}}" as="c" hint-placeholder-count="10">
+              <button class="press" role="radio" aria-checked="{{c.on}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="aspect-ratio:1;border-radius:50%;border:{{c.bw}}px solid #16201C;background:{{c.bg}};display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{c.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+            </sc-for>
+          </div>
+          <button class="press" onClick="{{noColour}}" style="min-height:48px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">No colour</button>
+        </sc-if>
+        <sc-if value="{{isManageSheet}}" hint-placeholder-val="{{false}}">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <sc-for list="{{managed}}" as="mp" hint-placeholder-count="2">
+              <div style="border-radius:16px;border:2px solid {{mp.line}};background:{{mp.bg}};padding:8px;display:flex;flex-direction:column;gap:7px;min-width:0">
+                <button class="press" onClick="{{mp.open}}" aria-label="{{mp.openAria}}" style="border:0;background:transparent;padding:4px 0;display:grid;place-items:center">
+                  <div style="display:grid;grid-template-columns:repeat({{mp.cols}},1fr);gap:2px;width:100%;max-width:130px">
+                    <sc-for list="{{mp.mini}}" as="m" hint-placeholder-count="24"><span style="aspect-ratio:1;border-radius:50%;background:{{m}};border:1px solid #8A958F"></span></sc-for>
+                  </div>
+                </button>
+                <input class="fld" aria-label="{{mp.nameAria}}" style="height:42px;font-size:15px" value="{{mp.name}}" onChange="{{mp.setName}}">
+                <span style="font-size:12px;color:#5A6862">{{mp.sub}}</span>
+                <div style="display:flex;gap:6px">
+                  <button class="press" onClick="{{mp.copy}}" aria-label="{{mp.copyAria}}" style="flex:1;height:40px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"/></svg></button>
+                  <button class="press" onClick="{{mp.del}}" aria-label="{{mp.delAria}}" style="flex:1;height:40px;border-radius:12px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center;opacity:{{mp.delOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+                </div>
+              </div>
+            </sc-for>
+            <button class="press" onClick="{{addPlate}}" style="min-height:150px;border-radius:16px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add plate</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{isAutoSheet}}" hint-placeholder-val="{{false}}">
+          <div role="radiogroup" style="display:grid;grid-template-columns:repeat({{alModesN}},minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+            <sc-for list="{{alModes}}" as="sg" hint-placeholder-count="2">
+              <button class="press" role="radio" aria-checked="{{sg.on}}" onClick="{{sg.pick}}" style="min-height:44px;border-radius:12px;border:2px solid {{sg.line}};background:{{sg.bg}};font:inherit;font-size:14px;font-weight:700;color:{{sg.ink}};padding:0 4px">{{sg.label}}</button>
+            </sc-for>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{alPrefixLabel}}</span><input class="fld" aria-label="{{alPrefixLabel}}" placeholder="{{alPrefixPh}}" value="{{alPrefix}}" onChange="{{setAlPrefix}}"></label>
+          <sc-if value="{{alIsDil}}" hint-placeholder-val="{{false}}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="press" onClick="{{editAlStart}}" aria-label="{{alStartAria}}" style="min-height:58px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:12px;font-weight:600;color:#5A6862">Highest</span><span style="font-size:18px;font-weight:700">{{alStartShow}}</span></button>
+              <button class="press" onClick="{{editAlFold}}" aria-label="{{alFoldAria}}" style="min-height:58px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:12px;font-weight:600;color:#5A6862">Dilute each step by</span><span style="font-size:18px;font-weight:700">{{alFoldShow}}</span></button>
+            </div>
+            <div role="radiogroup" style="display:grid;grid-template-columns:repeat({{alUnitsN}},minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+            <sc-for list="{{alUnits}}" as="sg" hint-placeholder-count="2">
+              <button class="press" role="radio" aria-checked="{{sg.on}}" onClick="{{sg.pick}}" style="min-height:44px;border-radius:12px;border:2px solid {{sg.line}};background:{{sg.bg}};font:inherit;font-size:14px;font-weight:700;color:{{sg.ink}};padding:0 4px">{{sg.label}}</button>
+            </sc-for>
+          </div>
+          </sc-if>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">{{alDirLabel}}</span>
+          <div role="radiogroup" style="display:grid;grid-template-columns:repeat({{alDirsN}},minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+            <sc-for list="{{alDirs}}" as="sg" hint-placeholder-count="2">
+              <button class="press" role="radio" aria-checked="{{sg.on}}" onClick="{{sg.pick}}" style="min-height:44px;border-radius:12px;border:2px solid {{sg.line}};background:{{sg.bg}};font:inherit;font-size:14px;font-weight:700;color:{{sg.ink}};padding:0 4px">{{sg.label}}</button>
+            </sc-for>
+          </div>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Apply to</span>
+          <div role="radiogroup" style="display:grid;grid-template-columns:repeat({{alScopesN}},minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#E2E6E4">
+            <sc-for list="{{alScopes}}" as="sg" hint-placeholder-count="2">
+              <button class="press" role="radio" aria-checked="{{sg.on}}" onClick="{{sg.pick}}" style="min-height:44px;border-radius:12px;border:2px solid {{sg.line}};background:{{sg.bg}};font:inherit;font-size:14px;font-weight:700;color:{{sg.ink}};padding:0 4px">{{sg.label}}</button>
+            </sc-for>
+          </div>
+          <div style="border-radius:14px;background:#E3E8F8;border:2px solid #C9D3F2;padding:10px 12px;font-size:14px;line-height:1.5"><b>Preview</b><br>{{alPreview}}</div>
+          <button class="press" onClick="{{applyAuto}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;opacity:{{alOp}}">{{alBtn}}</button>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#E3E8F8;border:2px solid #4A5FC1;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Plan a plate before you pipette it.</b> Label wells one at a time or many at once, add the components and volumes, and BenchSide adds up what the plate needs and walks you through it well by well.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <!-- shared number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#965A0B;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+// ---------- plate maps ----------
+const PTYPES = [['6', 2, 3], ['12', 3, 4], ['24', 4, 6], ['48', 6, 8], ['96', 8, 12]];
+const WCOL = [['Rose','#F2C7D8'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Sage','#D4E4C4'],['Mint','#BFE3CB'],['Sky','#BFDCF0'],['Periwinkle','#C9D3F2'],['Lilac','#DCCDF0'],['Clay','#E8CFC4'],['Stone','#D5DAD7']];
+const ROWL = i => String.fromCharCode(65 + i);
+const wid = (r, c) => ROWL(r) + (c + 1);
+const UNITS = ['µL', 'mL', 'nL'];
+const mkPlate = (name, rows, cols) => ({ id: nid('pl'), name, rows, cols, wells: {} });
+const blank = (name, rows, cols) => ({ id: nid('pm'), kind: 'plate', name, folder: null, plates: [mkPlate('Plate 1', rows, cols)], edited: Date.now() });
+const hasData = w => !!(w && (w.t || w.d || w.col != null || (w.comps && w.comps.length)));
+const comp = (name, amt, unit) => ({ id: nid('k'), name, amt, unit: unit || 'µL' });
+const example = () => {
+  const p = blank('Dose-response layout', 4, 6), w = p.plates[0].wells, doses = [100, 30, 10, 3, 1];
+  for (let r = 0; r < 3; r++) {
+    doses.forEach((d, c) => { w[wid(r, c)] = { t: 'Drug X ' + d + ' µM', d: 'Replicate ' + (r + 1), col: c, comps: [comp('Medium', 450), comp('Drug X', 50)] }; });
+    w[wid(r, 5)] = { t: 'Vehicle', d: '0.1% DMSO', col: 5, comps: [comp('Medium', 450), comp('DMSO', 50)] };
+  }
+  for (let c = 0; c < 3; c++) w[wid(3, c)] = { t: 'Untreated', d: '', col: 4, comps: [comp('Medium', 500)] };
+  for (let c = 3; c < 6; c++) w[wid(3, c)] = { t: 'Blank', d: 'No cells', col: 9, comps: [comp('Medium', 500)] };
+  return p;
+};
+const fmtN = x => x == null || !isFinite(x) ? '—' : Math.abs(x) >= 100 ? String(Math.round(x)) : String(+x.toPrecision(3));
+const GUIDE = [
+  ['What is a plate map for?', 'Plan what goes in every well before you pipette: a title, a short description, a colour and the components with their volumes. BenchSide adds up how much of each component you need.'],
+  ['Selecting several wells', 'Turn on Multi-select and tap wells, or tap a row letter or column number to take the whole row or column. Whatever you type or pick then goes into every selected well.'],
+  ['Auto-label', 'Number your samples or lay out a dilution series across columns or down rows, for the selected wells or the whole plate. Check the preview, then apply.'],
+  ['Pipetting mode', 'Tap ▶ to pipette well by well, by row or by column. Mark each well Pipetted or Skip, undo a mistake, add a note, and slide to exit when you are done.'],
+  ['Several plates', 'Add plates to the same map and switch with the tabs. The pencil opens Manage plates to rename, copy or delete them.']
+];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const items = APP() ? APP().list('plate') : [];
+    this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
+      pl: 0, wsel: ['A1'], multi: false, clip: null, pip: null, noteOpen: false, noteTxt: '', exitVal: 0, chTypesK: '24', chTypesR: 4, chTypesC: 6, alMode: 'num', alPrefix: '', alDir: 'row', alDirDil: 'col', alStart: 100, alFold: 3, alUnit: 'µM', alScope: 'all', pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', toast: null, last: null, lastGen: 0,
+      newName: '', newTypesK: '96', newTypesR: 8, newTypesC: 12, renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
+  save(it, extra) { it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  bsOpen(o) { const s = this.state; if (!o) return;
+    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
+    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' plate maps moved to trash'); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null, padTitle: title, expOn: false, expTxt: '' }); }
+  componentDidMount() { this.boardKey = 'plates'; }
+  grab(e) { try { const r = e && e.target && e.target.closest && e.target.closest('[data-bs-root]'); if (r) this.rootEl = r; } catch (er) { /* no DOM event */ } }
+  padWrite(key, val) {
+    const close = { pad: null }, s = this.state;
+    if (key === 'alStart') { this.setState(Object.assign({ alStart: val > 0 ? val : s.alStart }, close)); return; }
+    if (key === 'alFold') { this.setState(Object.assign({ alFold: val > 1 ? val : s.alFold }, close)); return; }
+    const m = key.match(/^amt:(\d+)$/);
+    if (m) { const i = +m[1], it = this.item(), pi = Math.min(s.pl || 0, it.plates.length - 1), W = it.plates[pi].wells, sel = s.wsel || [], first = W[sel[0]];
+      if (!first || !first.comps || !first.comps[i]) { this.setState(close); return; }
+      const list = JSON.parse(JSON.stringify(first.comps)); list[i].amt = val != null && val >= 0 ? val : null;
+      this.edit(n => { const p = n.plates[pi]; sel.forEach(id => { const w = p.wells[id] || (p.wells[id] = { t: '', d: '', col: null, comps: [] }); w.comps = list.map(k => Object.assign({}, k)); }); }, close); return; }
+    this.setState(close);
+  }
+  renderVals() {
+    const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
+    const anim = (s.dir > 0 ? 'inR' : 'inL') + (s.gen % 2 ? 'B' : 'A');
+    const W = 350;
+    const v = { isList, isCount: isCount, pageAnim: anim, titleAnim: s.gen ? 'rise' : 'none', noop: () => {}, toast: s.toast, toastPos: s.sheet || s.focus ? 'top:88px' : 'bottom:100px',
+      goBack: e => { this.grab(e); hap(8); if (s.pip) { this.setState({ pip: null }); return; } if (s.focus) return; if (isCount) { this.go('list'); return; } if (s.selecting) { this.setState({ selecting: false, sel: {} }); return; } if (s.folder) { this.setState({ folder: null, gen: s.gen + 1, dir: -1 }); return; } if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#E3E8F8' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } }))
+    };
+
+    // ---------- list ----------
+    const inFolder = !!s.folder, fold = s.folders.find(f => f.id === s.folder);
+    let list = s.items.filter(i => (i.folder || null) === (s.folder || null));
+    list = list.slice().sort((a, b) => s.sort === 'name' ? a.name.localeCompare(b.name) : b.edited - a.edited);
+    const grid = s.view === 'grid';
+    v.selecting = s.selecting; v.notSelecting = !s.selecting;
+    const selN = Object.keys(s.sel).filter(k => s.sel[k]).length;
+    v.selCountLabel = selN === 0 ? 'Tap plate maps to select them' : selN + ' selected'; v.selOpacity = selN ? 1 : .45;
+    v.cancelSelect = () => this.setState({ selecting: false, sel: {} });
+    v.moveSelected = () => { if (!selN) return; this.setState({ sheet: 'move', moveIds: Object.keys(s.sel).filter(k => s.sel[k]) }); };
+    v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this plate map' : ids.length + ' plate maps') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
+    v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
+    v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
+    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newTypesK: '96', newTypesR: 8, newTypesC: 12 }); };
+    v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    const folders = inFolder ? [] : s.folders;
+    v.hasFolders = folders.length > 0;
+    v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' map' : ' maps'), aria: 'Folder ' + f.name + ', ' + n + ' plate maps', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
+    v.hasItems = list.length > 0; v.isEmpty = !list.length && !folders.length;
+    v.emptyTitle = inFolder ? 'This folder is empty' : 'No plate maps yet';
+    v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
+    v.items = list.map((x, k) => {
+      const on = !!s.sel[x.id], p0 = x.plates[0], n = x.plates.reduce((a, p) => a + Object.keys(p.wells).filter(id => hasData(p.wells[id])).length, 0);
+      return { name: x.name, sub: (x.plates.length > 1 ? x.plates.length + ' plates · ' : '') + p0.rows + '×' + p0.cols + ' · ' + n + ' wells noted', delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 96 : 64, cols: p0.cols,
+        mini: Array.from({ length: p0.rows * p0.cols }, (_, i) => { const w = p0.wells[wid(Math.floor(i / p0.cols), i % p0.cols)]; return { bg: w && w.col != null ? WCOL[w.col % WCOL.length][1] : '#FFFFFF', line: hasData(w) ? '#5A6862' : '#C4CDC9' }; }),
+        bg: on ? '#E3E8F8' : '#FFFFFF', border: on ? '#4A5FC1' : '#16201C',
+        aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
+        showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#4A5FC1' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, pl: 0, wsel: ['A1'], multi: false, pip: null }); },
+        more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
+    });
+    v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, pl: 0, wsel: ['A1'], multi: false, pip: null }); this.say('Example plate map added'); };
+
+    // ---------- menus ----------
+    let menu = [], menuTop = 84;
+    if (s.menuFor) {
+      const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
+      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
+      if (x) menu = [
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('pm'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
+        { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this plate map?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
+      ];
+    } else if (s.kebab) {
+      menuTop = 84;
+      menu = isCount ? [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('pm'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this plate map?', '“' + it.name + '” and all its plates go to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
+      ] : [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: s.sort === 'edited' ? 'Sort by name' : 'Sort by last edited', icon: IC.sort, color: '#16201C', go: () => this.setState({ kebab: false, sort: s.sort === 'edited' ? 'name' : 'edited' }) },
+        { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
+      ].concat(inFolder ? [
+        { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The plate maps inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+      ] : []);
+    }
+    v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+
+    // ---------- sheets ----------
+    const sh = s.sheet;
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = { new: 'New plate map', rename: 'Rename plate map', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Plate maps guide', type: 'Change plate type', colour: 'Well colour', manage: 'Manage plates', auto: 'Auto-label' }[sh] || '';
+    v.sheetMax = sh === 'guide' || sh === 'manage' || sh === 'auto' || sh === 'new' ? 780 : 620;
+    v.isNewSheet = sh === 'new'; v.newName = s.newName; v.setNewName = e => this.setState({ newName: e.target.value });
+    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; v.setRename = e => this.setState({ renameVal: e.target.value });
+    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; }, { sheet: null }); hap(10); this.say('Renamed'); };
+    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '' }); };
+    v.isFolderSheet = sh === 'folder'; v.folderTxt = s.folderTxt; v.setFolderTxt = e => this.setState({ folderTxt: e.target.value }); v.folderOk = s.folderTxt.trim() ? 1 : .45;
+    v.swatches = FCOL.map((c, i) => ({ name: c[0], hex: c[1], on: s.folderCol === i, ring: s.folderCol === i ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => this.setState({ folderCol: i }) }));
+    v.createFolder = () => { const t = s.folderTxt.trim(); if (!t) return; const f = { id: nid('f'), name: t, color: FCOL[s.folderCol][1] }; hap(14); this.setState({ folders: s.folders.concat([f]), sheet: null }); this.say('Folder created'); };
+    v.isMoveSheet = sh === 'move';
+    const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
+    v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#E3E8F8' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
+      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+    v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
+    v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
+    v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted plate maps will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+
+    // ---------- dialog ----------
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+
+    // ---------- shared number pad ----------
+    v.padOpen = !!s.pad;
+    if (s.pad) {
+      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
+      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
+      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > 12) return; this.setState({ [f]: nv, padFresh: false }); };
+      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
+        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
+        if (val != null) val = +val.toPrecision(12);
+        this.padWrite(s.pad, val); };
+    }
+
+    // ---------- plate type pickers (new map, change plate) ----------
+    const typePick = (pre, cur, R, C) => {
+      v[pre] = PTYPES.map(t => ({ label: t[0] + '-well', sub: t[1] + ' × ' + t[2], on: cur === t[0], bg: cur === t[0] ? '#E3E8F8' : '#FFFFFF', line: cur === t[0] ? '#16201C' : '#C4CDC9', pick: () => { hap(8); this.setState({ [pre + 'K']: t[0], [pre + 'R']: t[1], [pre + 'C']: t[2] }); } }))
+        .concat([{ label: 'Custom', sub: 'Your own size', on: cur === 'c', bg: cur === 'c' ? '#E3E8F8' : '#FFFFFF', line: cur === 'c' ? '#16201C' : '#C4CDC9', pick: () => { hap(8); this.setState({ [pre + 'K']: 'c' }); } }]);
+      v[pre + 'Custom'] = cur === 'c';
+      const dim = (k, label, lo, hi) => ({ label, val: s[pre + k], decOp: s[pre + k] > lo ? 1 : .35, incOp: s[pre + k] < hi ? 1 : .35, decAria: 'Fewer ' + label.toLowerCase(), incAria: 'More ' + label.toLowerCase(),
+        dec: () => { if (s[pre + k] <= lo) { hap(20); this.say('At least ' + lo); return; } hap(6); this.setState({ [pre + k]: s[pre + k] - 1 }); },
+        inc: () => { if (s[pre + k] >= hi) { hap(20); this.say('At most ' + hi); return; } hap(6); this.setState({ [pre + k]: s[pre + k] + 1 }); } });
+      v[pre + 'Dims'] = [dim('R', 'Rows', 1, 16), dim('C', 'Columns', 1, 24)];
+    };
+    typePick('newTypes', s.newTypesK, s.newTypesR, s.newTypesC);
+    v.newPh = 'Plate map ' + (s.items.length + s.trash.length + 1);
+    v.createNew = () => { const pm = blank(s.newName.trim() || v.newPh, s.newTypesR, s.newTypesC); pm.folder = s.folder; if (APP()) APP().put(pm); hap(14);
+      this.go('count', { items: [pm].concat(s.items), cur: pm.id, sheet: null, pl: 0, wsel: ['A1'], multi: false, pip: null }); };
+    if (!isCount) return v;
+
+    // ---------- the map ----------
+    const pm = it, pi = Math.min(s.pl || 0, pm.plates.length - 1), P = pm.plates[pi], WS = P.wells, ACC = '#4A5FC1', TINT = '#E3E8F8';
+    v.curName = pm.name;
+    const ids = []; for (let r = 0; r < P.rows; r++) for (let c = 0; c < P.cols; c++) ids.push(wid(r, c));
+    const sel = (s.wsel || []).filter(x => ids.includes(x)), selSet = {}; sel.forEach(x => { selSet[x] = true; });
+    const editPlate = f => this.edit(n => { f(n.plates[pi], n); });
+    const editWells = (list, f) => editPlate(p => { list.forEach(id => { const w = p.wells[id] || (p.wells[id] = { t: '', d: '', col: null, comps: [] }); f(w, id); if (!hasData(w)) delete p.wells[id]; }); });
+    v.manyPlates = pm.plates.length > 1; v.onePlate = !v.manyPlates;
+    v.ptabs = pm.plates.map((p, i) => ({ name: p.name, on: i === pi, bg: i === pi ? '#16201C' : '#FFFFFF', ink: i === pi ? '#FFFFFF' : '#16201C', pick: () => { if (i === pi) return; hap(8); this.setState({ pl: i, wsel: ['A1'] }); } }));
+    v.addPlate = () => { hap(14); const n = pm.plates.length; this.edit(m => { m.plates.push(mkPlate('Plate ' + (n + 1), P.rows, P.cols)); }, { pl: n, wsel: ['A1'], sheet: null }); this.say('Plate ' + (n + 1) + ' added'); };
+    v.openManage = () => { hap(8); this.setState({ sheet: 'manage' }); };
+    const tk = (PTYPES.find(t => t[1] === P.rows && t[2] === P.cols) || ['c'])[0];
+    v.typeLabel = tk === 'c' ? P.rows + '×' + P.cols : tk; v.typeAria = 'Plate type, ' + (tk === 'c' ? P.rows + ' by ' + P.cols : tk + '-well') + '. Change';
+    v.openType = () => { hap(8); this.setState({ sheet: 'type', chTypesK: tk, chTypesR: P.rows, chTypesC: P.cols }); };
+    v.multi = !!s.multi; v.multiBg = s.multi ? TINT : '#FFFFFF'; v.multiLine = s.multi ? '#16201C' : '#C4CDC9';
+    v.toggleMulti = () => { hap(8); this.setState({ multi: !s.multi, wsel: s.multi ? sel.slice(0, 1) : sel }); };
+    v.selCount = sel.length ? sel.length + (sel.length === 1 ? ' well selected' : ' wells selected') : 'No wells selected';
+    v.selAll = () => { hap(8); this.setState({ wsel: ids.slice() }); }; v.selNone = () => { hap(8); this.setState({ wsel: [] }); };
+    // a row letter or column number takes the whole line, and turns multi-select on
+    const takeLine = line => { hap(10); const all = line.every(x => selSet[x]);
+      const next = s.multi ? (all ? sel.filter(x => !line.includes(x)) : sel.concat(line.filter(x => !selSet[x]))) : line;
+      this.setState({ multi: true, wsel: next }); };
+    v.cols = P.cols;
+    v.cell = Math.max(40, Math.min(56, Math.floor((322 - 22) / P.cols) - 4));
+    v.colHeads = Array.from({ length: P.cols }, (_, c) => { const line = Array.from({ length: P.rows }, (_, r) => wid(r, c)), on = line.every(x => selSet[x]);
+      return { t: String(c + 1), bg: on ? TINT : 'transparent', aria: 'Select column ' + (c + 1), pick: () => takeLine(line) }; });
+    v.gridRows = Array.from({ length: P.rows }, (_, r) => { const line = Array.from({ length: P.cols }, (_, c) => wid(r, c)), on = line.every(x => selSet[x]);
+      return { t: ROWL(r), bg: on ? TINT : 'transparent', aria: 'Select row ' + ROWL(r), pick: () => takeLine(line),
+        wells: line.map(id => { const w = WS[id], isOn = !!selSet[id], filled = w && w.col != null;
+          return { id, t: w && w.t ? w.t : '', fs: v.cell >= 52 ? 9.5 : 8, on: isOn, bg: filled ? WCOL[w.col % WCOL.length][1] : '#FFFFFF', bw: isOn ? 4 : 2, line: isOn ? '#16201C' : hasData(w) ? '#8A958F' : '#C4CDC9',
+            aria: id + (w && w.t ? ', ' + w.t : ', empty') + (isOn ? ', selected' : ''),
+            pick: () => { hap(8); if (s.multi) this.setState({ wsel: isOn ? sel.filter(x => x !== id) : sel.concat([id]) }); else this.setState({ wsel: [id] }); } }; }) }; });
+    const noted = ids.filter(id => hasData(WS[id])).length;
+    v.noted = P.rows + ' × ' + P.cols + ' · ' + noted + ' of ' + ids.length + ' wells noted';
+
+    // ---------- the selected well(s) ----------
+    const one = sel.length === 1, first = sel.length ? (WS[sel[0]] || { t: '', d: '', col: null, comps: [] }) : null;
+    const same = k => sel.length && sel.every(id => ((WS[id] || {})[k] || '') === ((WS[sel[0]] || {})[k] || ''));
+    v.hasSel = sel.length > 0; v.noSel = !sel.length;
+    v.wellTitle = !sel.length ? 'No well selected' : one ? sel[0] : sel.length + ' wells';
+    v.wT = sel.length && same('t') ? first.t || '' : ''; v.wD = sel.length && same('d') ? first.d || '' : '';
+    v.tPh = sel.length > 1 && !same('t') ? 'Different titles: type to set all' : 'Type well title…';
+    v.dPh = sel.length > 1 && !same('d') ? 'Different descriptions: type to set all' : 'Type well description…';
+    v.setWT = e => { const x = e.target.value; editWells(sel, w => { w.t = x; }); };
+    v.setWD = e => { const x = e.target.value; editWells(sel, w => { w.d = x; }); };
+    const colSame = sel.length && sel.every(id => ((WS[id] || {}).col ?? null) === (first.col ?? null));
+    v.wellColBg = sel.length && colSame && first.col != null ? WCOL[first.col % WCOL.length][1] : '#FFFFFF';
+    v.colourAria = 'Colour for ' + v.wellTitle;
+    v.openColour = () => { if (!sel.length) { hap(20); this.say('Select a well first'); return; } hap(8); this.setState({ sheet: 'colour' }); };
+    v.copyWell = () => { if (!first) return; hap(10); this.setState({ clip: JSON.parse(JSON.stringify(first)) }); this.say('Copied ' + sel[0]); };
+    v.pasteOp = s.clip ? 1 : .45; v.pasteLabel = 'Paste';
+    v.pasteWell = () => { if (!s.clip) { hap(20); this.say('Copy a well first'); return; } hap(12); const c = s.clip;
+      editWells(sel, w => { w.t = c.t; w.d = c.d; w.col = c.col; w.comps = (c.comps || []).map(k => Object.assign({}, k, { id: nid('k') })); }); this.say('Pasted into ' + v.wellTitle); };
+    v.clearWellAria = 'Clear ' + v.wellTitle;
+    v.clearWell = () => { const go = () => { hap(14); editPlate(p => { sel.forEach(id => { delete p.wells[id]; }); }); this.say('Cleared'); };
+      if (sel.some(id => hasData(WS[id]))) this.ask('Clear ' + v.wellTitle + '?', 'The title, description, colour and components are removed.', 'Clear', go); else go(); };
+    // components: in multi-select every selected well gets the list being edited
+    v.compNote = sel.length > 1; v.compNoteText = 'Editing these sets the same component list in all ' + sel.length + ' selected wells.';
+    const cl = first ? (first.comps || []) : [];
+    const setComps = f => editWells(sel, w => { const base = JSON.parse(JSON.stringify(cl)); f(base); w.comps = base.map(k => Object.assign({}, k)); });
+    v.comps = cl.map((k, i) => ({ name: k.name, nameAria: 'Component ' + (i + 1) + ' name', amt: k.amt == null ? 'amount' : fmtN(k.amt), amtInk: k.amt == null ? '#9AA4A0' : '#16201C', amtAria: 'Amount of ' + (k.name || 'component') + ', ' + (k.amt == null ? 'empty' : k.amt + ' ' + k.unit) + '. Edit',
+      unit: k.unit, unitAria: 'Unit ' + k.unit + '. Change',
+      setName: e => { const x = e.target.value; setComps(b => { b[i].name = x; }); },
+      editAmt: () => this.openPad('amt:' + i, k.amt, 'Amount of ' + (k.name || 'component') + ' (' + k.unit + ')'),
+      cycleUnit: () => { hap(6); setComps(b => { b[i].unit = UNITS[(UNITS.indexOf(b[i].unit) + 1) % UNITS.length]; }); },
+      del: () => { hap(10); setComps(b => { b.splice(i, 1); }); }, delAria: 'Remove ' + (k.name || 'component ' + (i + 1)) }));
+    v.addComp = () => { hap(10); setComps(b => { b.push(comp('', null)); }); };
+    // summary: each component over this plate, in µL
+    const toUL = (a, u) => a * (u === 'mL' ? 1000 : u === 'nL' ? 0.001 : 1);
+    const agg = {}; ids.forEach(id => { const w = WS[id]; (w && w.comps || []).forEach(k => { const nm = (k.name || '').trim(); if (!nm) return; const g = agg[nm] || (agg[nm] = { wells: 0, ul: 0, amts: {} }); g.wells++; if (k.amt != null) { g.ul += toUL(k.amt, k.unit); g.amts[fmtN(k.amt) + ' ' + k.unit] = 1; } }); });
+    const show = ul => ul >= 1000 ? fmtN(ul / 1000) + ' mL' : fmtN(ul) + ' µL';
+    v.sum = Object.keys(agg).map(nm => { const g = agg[nm], one = Object.keys(g.amts);
+      return { name: nm, total: show(g.ul), sub: g.wells + (g.wells === 1 ? ' well' : ' wells') + (one.length === 1 ? ' × ' + one[0] : ' · different amounts'),
+        toMix: () => { hap(8); if (APP() && APP().openTool) { APP().openTool('mix', null, nm); return; } this.say('Opens Master Mix with ' + nm + ' in the app'); }, toBuf: () => { hap(8); if (APP() && APP().openTool) { APP().openTool('buf', null, nm); return; } this.say('Opens Medium / Buffer with ' + nm + ' in the app'); } }; });
+    v.hasSum = v.sum.length > 0;
+    v.table = ids.filter(id => hasData(WS[id])).map(id => { const w = WS[id]; return { id, t: w.t || '—', d: w.d || '—', bg: w.col != null ? WCOL[w.col % WCOL.length][1] : '#FFFFFF', k: (w.comps || []).filter(k => k.name).map(k => k.name + ' ' + (k.amt == null ? '' : fmtN(k.amt) + ' ' + k.unit)).join(', ') || '—' }; });
+    v.hasTable = v.table.length > 0;
+    v.clearMap = () => this.ask('Clear the whole map?', 'Every well on ' + P.name + ' loses its title, description, colour and components.', 'Clear map', () => { hap(20); editPlate(p => { p.wells = {}; }); this.say(P.name + ' cleared'); });
+
+    // ---------- sheets ----------
+    typePick('chTypes', s.chTypesK, s.chTypesR, s.chTypesC);
+    v.isTypeSheet = sh === 'type';
+    v.applyType = () => { const R2 = s.chTypesR, C2 = s.chTypesC;
+      const lost = ids.filter(id => hasData(WS[id]) && (id.charCodeAt(0) - 65 >= R2 || +id.slice(1) > C2)).length;
+      const go = () => { hap(14); editPlate(p => { p.rows = R2; p.cols = C2; Object.keys(p.wells).forEach(id => { if (id.charCodeAt(0) - 65 >= R2 || +id.slice(1) > C2) delete p.wells[id]; }); }); this.setState({ sheet: null, wsel: ['A1'] }); this.say('Now ' + R2 + ' × ' + C2); };
+      if (R2 === P.rows && C2 === P.cols) { this.setState({ sheet: null }); return; }
+      if (lost) this.ask('Change plate type?', lost + (lost === 1 ? ' labelled well does' : ' labelled wells do') + ' not fit on the new plate and will be removed. The rest keep their labels.', 'Change plate', go); else go(); };
+    v.isColourSheet = sh === 'colour'; v.colourFor = 'For ' + v.wellTitle;
+    v.swatches2 = WCOL.map((c, i) => { const on = colSame && first && first.col === i; return { aria: c[0] + (on ? ', chosen' : ''), on, bw: on ? 3 : 2, bg: c[1], op: on ? 1 : 0, pick: () => { hap(10); editWells(sel, w => { w.col = i; }); this.setState({ sheet: null }); } }; });
+    v.noColour = () => { hap(10); editWells(sel, w => { w.col = null; }); this.setState({ sheet: null }); };
+    v.isManageSheet = sh === 'manage';
+    v.managed = pm.plates.map((p, i) => { const n = Object.keys(p.wells).filter(id => hasData(p.wells[id])).length, cur = i === pi;
+      return { name: p.name, cols: p.cols, line: cur ? '#16201C' : '#C4CDC9', bg: cur ? TINT : '#FFFFFF', sub: p.rows + '×' + p.cols + ' · ' + n + ' wells noted',
+        mini: Array.from({ length: p.rows * p.cols }, (_, k) => { const w = p.wells[wid(Math.floor(k / p.cols), k % p.cols)]; return w && w.col != null ? WCOL[w.col % WCOL.length][1] : '#FFFFFF'; }),
+        nameAria: 'Name of ' + p.name, openAria: 'Open ' + p.name, copyAria: 'Copy ' + p.name, delAria: 'Delete ' + p.name, delOp: pm.plates.length > 1 ? 1 : .35,
+        open: () => { hap(8); this.setState({ pl: i, sheet: null, wsel: ['A1'] }); },
+        setName: e => { const x = e.target.value; this.edit(m => { m.plates[i].name = x; }); },
+        copy: () => { hap(12); this.edit(m => { const d = JSON.parse(JSON.stringify(m.plates[i])); d.id = nid('pl'); d.name = p.name + ' (copy)'; m.plates.splice(i + 1, 0, d); }); this.say('Copied'); },
+        del: () => { if (pm.plates.length < 2) { hap(20); this.say('A map needs at least one plate'); return; }
+          this.ask('Delete ' + p.name + '?', 'The plate and every label on it are removed.', 'Delete', () => { hap(20); this.edit(m => { m.plates.splice(i, 1); }, { pl: Math.max(0, Math.min(pi, pm.plates.length - 2)) }); this.say('Plate deleted'); }); } }; });
+
+    // ---------- auto-label ----------
+    v.isAutoSheet = sh === 'auto';
+    const seg = (list, cur, key) => list.map(x => ({ label: x[1], on: cur === x[0], bg: cur === x[0] ? TINT : 'transparent', line: cur === x[0] ? '#16201C' : 'transparent', ink: cur === x[0] ? '#16201C' : '#5A6862', pick: () => { hap(8); this.setState({ [key]: x[0] }); } }));
+    v.alModes = seg([['num', 'Numbered'], ['dil', 'Dilution series']], s.alMode, 'alMode'); v.alModesN = 2;
+    v.alIsDil = s.alMode === 'dil';
+    const dirKey = v.alIsDil ? 'alDirDil' : 'alDir', dirNow = s[dirKey];
+    v.alDirs = seg(v.alIsDil ? [['col', 'Across columns'], ['row', 'Down rows']] : [['row', 'Along rows'], ['col', 'Down columns']], dirNow, dirKey); v.alDirsN = 2;
+    v.alDirLabel = v.alIsDil ? 'Each step of the series goes' : 'Number the wells';
+    v.alUnits = seg([['nM', 'nM'], ['µM', 'µM'], ['mM', 'mM'], ['%', '%'], ['x', '1:N']], s.alUnit, 'alUnit'); v.alUnitsN = 5;
+    v.alScopes = seg([['sel', 'Selected wells (' + sel.length + ')'], ['all', 'Whole plate (' + ids.length + ')']], s.alScope, 'alScope'); v.alScopesN = 2;
+    v.alPrefix = s.alPrefix; v.setAlPrefix = e => this.setState({ alPrefix: e.target.value });
+    v.alPrefixLabel = v.alIsDil ? 'Compound' : 'Label'; v.alPrefixPh = v.alIsDil ? 'e.g. Drug X' : 'e.g. Sample';
+    v.alStartShow = fmtN(s.alStart) + ' ' + (s.alUnit === 'x' ? '×' : s.alUnit); v.alFoldShow = '÷ ' + fmtN(s.alFold);
+    v.alStartAria = 'Highest concentration, ' + s.alStart + '. Edit'; v.alFoldAria = 'Dilution factor, ' + s.alFold + '. Edit';
+    v.editAlStart = () => this.openPad('alStart', s.alStart, 'Highest concentration'); v.editAlFold = () => this.openPad('alFold', s.alFold, 'Dilute each step by');
+    const target = (s.alScope === 'all' ? ids : sel).slice().sort((a, b) => { const ra = a.charCodeAt(0), rb = b.charCodeAt(0), ca = +a.slice(1), cb = +b.slice(1);
+      return dirNow === 'col' ? (ca - cb || ra - rb) : (ra - rb || ca - cb); });
+    const labelFor = () => { const out = {}; const pre = (s.alPrefix || '').trim();
+      if (!v.alIsDil) target.forEach((id, i) => { out[id] = { t: (pre || 'Sample') + ' ' + (i + 1) }; });
+      else { const steps = [...new Set(target.map(id => dirNow === 'col' ? +id.slice(1) : id.charCodeAt(0)))].sort((a, b) => a - b);
+        target.forEach(id => { const k = steps.indexOf(dirNow === 'col' ? +id.slice(1) : id.charCodeAt(0)), val = s.alStart / Math.pow(s.alFold, k);
+          out[id] = { t: (pre ? pre + ' ' : '') + (s.alUnit === 'x' ? '1:' + fmtN(Math.pow(s.alFold, k)) : fmtN(val) + ' ' + s.alUnit), col: k % WCOL.length }; }); }
+      return out; };
+    const lab = labelFor(), shown = target.slice(0, 4).map(id => id + ' → ' + lab[id].t);
+    v.alPreview = target.length ? shown.join(' · ') + (target.length > 4 ? ' · … ' + (target.length - 4) + ' more' : '') : 'Select some wells first, or choose Whole plate.';
+    v.alOp = target.length && (!v.alIsDil || (s.alStart > 0 && s.alFold > 1)) ? 1 : .45;
+    v.alBtn = 'Label ' + target.length + (target.length === 1 ? ' well' : ' wells');
+    v.applyAuto = () => { if (!target.length) { hap(20); this.say('Select some wells first'); return; } if (v.alIsDil && !(s.alFold > 1)) { hap(20); this.say('Dilute by more than 1'); return; }
+      hap(14); editWells(target, (w, id) => { w.t = lab[id].t; if (lab[id].col != null) w.col = lab[id].col; }); this.setState({ sheet: null }); this.say(target.length + ' wells labelled'); };
+    v.openAuto = () => { hap(8); this.setState({ sheet: 'auto', alScope: sel.length > 1 ? 'sel' : 'all' }); };
+
+    // ---------- pipetting mode ----------
+    const pip = s.pip, labelled = ids.filter(id => hasData(WS[id])), base = labelled.length ? labelled : ids;
+    v.openPip = e => { this.grab(e); hap(12); this.setState({ pip: { order: 'row', done: {}, notes: {}, hist: [], fut: [], idx: 0 }, noteOpen: false, exitVal: 0 }); };
+    v.pipOn = !!pip;
+    if (pip) {
+      const order = base.slice().sort((a, b) => { const ra = a.charCodeAt(0), rb = b.charCodeAt(0), ca = +a.slice(1), cb = +b.slice(1); return pip.order === 'col' ? (ca - cb || ra - rb) : (ra - rb || ca - cb); });
+      const idx = Math.min(pip.idx, order.length - 1), cur = order[idx], w = WS[cur] || {}, marked = order.filter(id => pip.done[id]).length, nDone = order.filter(id => pip.done[id] === 'done').length;
+      const allDone = marked === order.length;
+      const setPip = (p, extra) => this.setState(Object.assign({ pip: Object.assign({}, pip, p) }, extra || {}));
+      const nextOpen = (from, done) => { for (let k = 1; k <= order.length; k++) { const j = (from + k) % order.length; if (!done[order[j]]) return j; } return from; };
+      v.pipCount = nDone + ' of ' + order.length + ' done';
+      v.pipOrders = [['row', 'By row'], ['col', 'By column']].map(x => { const on = pip.order === x[0]; return { label: x[1], on, bg: on ? TINT : 'transparent', line: on ? '#16201C' : 'transparent', ink: on ? '#16201C' : '#5A6862',
+        pick: () => { if (on) return; hap(8);
+          const o2 = base.slice().sort((a, b) => { const ra = a.charCodeAt(0), rb = b.charCodeAt(0), ca = +a.slice(1), cb = +b.slice(1); return x[0] === 'col' ? (ca - cb || ra - rb) : (ra - rb || ca - cb); });
+          const first = o2.findIndex(id => !pip.done[id]); setPip({ order: x[0], idx: first < 0 ? 0 : first }); } }; });
+      v.pcell = Math.max(22, Math.min(40, Math.floor(340 / P.cols) - 3));
+      v.pipWells = ids.map(id => { const st = pip.done[id], isCur = id === cur && !allDone, inOrder = order.includes(id), ww = WS[id];
+        return { bg: ww && ww.col != null ? WCOL[ww.col % WCOL.length][1] : '#FFFFFF', op: !inOrder ? .3 : st ? .45 : 1, bw: isCur ? 3 : 1.5, bs: isCur ? 'dashed' : 'solid', line: isCur ? '#16201C' : '#8A958F', mark: st === 'done' ? '✓' : st === 'skip' ? '–' : '' }; });
+      v.pipAllDone = allDone; v.pipHasCur = !allDone;
+      v.pipSummary = nDone + ' pipetted' + (marked - nDone ? ', ' + (marked - nDone) + ' skipped' : '') + '.';
+      v.pipWell = cur; v.pipState = pip.done[cur] === 'done' ? 'Pipetted' : pip.done[cur] === 'skip' ? 'Skipped' : 'Well ' + (idx + 1) + ' of ' + order.length;
+      v.pipTitle = w.t || (hasData(w) ? 'Untitled well' : 'Empty well'); v.pipDesc = w.d || ''; v.pipHasDesc = !!w.d;
+      v.pipBg = w.col != null ? WCOL[w.col % WCOL.length][1] : '#FFFFFF';
+      v.pipComps = (w.comps || []).filter(k => k.name).map(k => ({ name: k.name, amt: k.amt == null ? '—' : fmtN(k.amt) + ' ' + k.unit }));
+      v.pipNote = pip.notes[cur] || ''; v.pipHasNote = !!pip.notes[cur];
+      const mark = st => { hap(st === 'done' ? 14 : 10); const done = Object.assign({}, pip.done, { [cur]: st });
+        setPip({ done, hist: pip.hist.concat([{ id: cur, prev: pip.done[cur] || null, idx }]), fut: [], idx: nextOpen(idx, done) }, { noteOpen: false }); };
+      v.pipDone = () => mark('done'); v.pipSkip = () => mark('skip');
+      v.undoOp = pip.hist.length ? 1 : .35; v.redoOp = pip.fut.length ? 1 : .35;
+      v.pipUndo = () => { if (!pip.hist.length) { hap(20); this.say('Nothing to undo'); return; } hap(10); const h = pip.hist[pip.hist.length - 1], done = Object.assign({}, pip.done);
+        if (h.prev) done[h.id] = h.prev; else delete done[h.id]; setPip({ done, hist: pip.hist.slice(0, -1), fut: pip.fut.concat([{ id: h.id, st: pip.done[h.id], idx: h.idx }]), idx: h.idx }); };
+      v.pipRedo = () => { if (!pip.fut.length) { hap(20); this.say('Nothing to redo'); return; } hap(10); const f = pip.fut[pip.fut.length - 1], done = Object.assign({}, pip.done, { [f.id]: f.st });
+        setPip({ done, fut: pip.fut.slice(0, -1), hist: pip.hist.concat([{ id: f.id, prev: pip.done[f.id] || null, idx: f.idx }]), idx: nextOpen(f.idx, done) }); };
+      v.pipPrev = () => { hap(8); setPip({ idx: (idx - 1 + order.length) % order.length }, { noteOpen: false }); };
+      v.pipNext = () => { hap(8); setPip({ idx: (idx + 1) % order.length }, { noteOpen: false }); };
+      v.pipRestart = () => { hap(14); setPip({ done: {}, hist: [], fut: [], idx: 0 }); };
+      v.noteOpen = !!s.noteOpen; v.noteClosed = !s.noteOpen; v.noteBtn = pip.notes[cur] ? 'Edit note' : 'Add note';
+      v.noteAria = 'Note for ' + cur; v.notePh = 'Note for ' + cur + '…'; v.noteTxt = s.noteTxt;
+      v.setNoteTxt = e => this.setState({ noteTxt: e.target.value });
+      v.noteOpenFn = () => { hap(8); this.setState({ noteOpen: true, noteTxt: pip.notes[cur] || '' }); };
+      v.noteCancel = () => { hap(6); this.setState({ noteOpen: false }); };
+      v.noteSave = () => { hap(12); const notes = Object.assign({}, pip.notes); if ((s.noteTxt || '').trim()) notes[cur] = s.noteTxt.trim(); else delete notes[cur]; setPip({ notes }, { noteOpen: false }); this.say('Note saved'); };
+      v.exitVal = s.exitVal || 0;
+      v.exitSlide = e => { const x = +e.target.value; if (x >= 92) { hap(14); this.setState({ pip: null, exitVal: 0, noteOpen: false }); this.say(nDone + ' of ' + order.length + ' wells pipetted'); } else this.setState({ exitVal: x }); };
+    }
+    return v;
+
+  }
+}
+</script>
+</body>
+</html>
