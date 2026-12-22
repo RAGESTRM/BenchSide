@@ -290,7 +290,7 @@ input.searchbar{color:var(--ink);width:100%}
 .home .sechead h2::before{content:"";width:10px;height:10px;border-radius:4px;background:var(--dot,var(--accent));flex:0 0 auto}
 .toolrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 4px}
 .toolrow::-webkit-scrollbar{display:none}
-.toolrow .tile{flex:0 0 138px;min-height:116px;scroll-snap-align:start;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 17%,var(--surface)),color-mix(in srgb,var(--c) 6%,var(--surface)))}
+.toolrow .tile{flex:0 0 138px;min-height:104px;scroll-snap-align:start;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 17%,var(--surface)),color-mix(in srgb,var(--c) 6%,var(--surface)))}
 .tipcard{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--g4) 11%,var(--surface));border:1.5px solid color-mix(in srgb,var(--g4) 34%,transparent)}
 .tipcard .tag{flex:0 0 auto}
 .tipcard p{margin:0;font-size:14.5px;line-height:1.4}
@@ -988,7 +988,7 @@ body.labedit #protoBack{display:none}
 .tipcard .dots i.on{width:20px;border-radius:4px;background:var(--g4)}
 .sechead h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:8px;background:var(--dot,var(--accent))}
 .toolrow .tile{position:relative;gap:8px;justify-content:space-between}
-.toolrow .tile .tic{display:block;color:var(--ink);height:55px;margin:-2px 0 0 -4px}.toolrow .tile .tic svg{display:block;width:66px;height:55px}
+.toolrow .tile .tic{display:block;color:color-mix(in srgb,var(--c) 82%,var(--ink));height:36px;margin:0 0 0 -2px}.toolrow .tile .tic svg{display:block;width:36px;height:36px;color:inherit}
 .toolrow .tile .pinmark{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface);color:var(--c)}
 .ptab{display:block;position:relative;margin-top:16px;text-decoration:none;color:#16201C}
 .ptabtop{position:absolute;top:-14px;left:16px;width:58px;height:17px;box-sizing:border-box;border:2px solid #16201C;border-bottom:0;border-radius:10px 10px 0 0;background:var(--pf)}
@@ -1048,7 +1048,7 @@ input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sdiv{border-top:1.5px solid var(--sdiv);padding-top:2px}
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.10.0";
+<script>window.BENCHSIDE_VERSION = "2.11.0";
 /* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
 (function () {
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -1081,6 +1081,7 @@ input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <script src="js/gel.js"></script>
 <script src="js/photo-measure.js"></script>
 <script src="js/xlsx-read.js"></script>
+<script src="js/colony.js"></script>
 <script src="js/labtools.js"></script>
 <script src="js/boards-wide.js"></script>
 <script src="js/boards.js"></script>
@@ -2832,7 +2833,7 @@ function parseJsonReply(text) {
 async function scanWithKey(status) {
   const files = Array.from($("#scanFile").files || []), pasted = $("#scanText").value.trim();
   if (!files.length && !pasted) { status("Add a photo, a PDF, or paste some text first."); return; }
-  const cfg = aiSettings(), anthropic = BenchAI.PROVIDERS[cfg.provider].kind === "anthropic";
+  const cfg = aiSettings(), anthropic = BenchAI.PROVIDERS[cfg.provider].kind === "anthropic", noPhotos = BenchAI.PROVIDERS[cfg.provider].textOnly && !cfg.model;
   $("#scanGo").disabled = true; $("#scanStop").hidden = false; scanCtl = new AbortController();
   try {
     let text = pasted; const images = [], pdfs = [];
@@ -2842,6 +2843,7 @@ async function scanWithKey(status) {
         else { status("Reading PDF…"); const r = await readPdf(f, Math.max(0, 6 - images.length)); if (r.text) text += "\n\n" + r.text; for (const im of r.images) images.push({ mime: "image/jpeg", b64: await blobToB64(im) }); }
       } else if (f.type.startsWith("image/")) images.push(await imageToB64(f));
     }
+    if (images.length && noPhotos) throw new Error(`${BenchAI.PROVIDERS[cfg.provider].short} reads text only. For a photo or a scanned PDF, choose Google Gemini or Claude in Settings, or paste the text.`);
     status(`Reading with ${aiModelName()}… this can take up to a minute.`);
     const prompt = SCAN_PROMPT + (text.trim() ? "\n\nPROTOCOL TEXT:\n" + text.slice(0, 60000) : "") + (images.length || pdfs.length ? "\n\nThe protocol is in the attached document(s) and image(s), in page order." : "");
     const reply = await BenchAI.complete({ cfg, prompt, images, pdfs, signal: scanCtl.signal });
@@ -3428,10 +3430,11 @@ function renderSettings() {
 
     <div class="sgrplbl" id="aiBlock">AI assistant</div>
     <div class="sgroup pad">
-      <div class="srows" style="margin:0">Powers Ask and AI protocol import. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</div>
+      <div class="srows" style="margin:0">Powers Ask and AI protocol import. Pick a provider and paste your API key. The model is filled in for you where it can be.</div>
       <label class="sfld"><span>Provider</span><select id="ai-prov">${Object.entries(BenchAI.PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
       <label class="sfld"><span>API key</span><input type="password" id="ai-key" autocomplete="off" spellcheck="false" value="${esc(s.apiKey)}" placeholder="Paste your API key"></label>
-      <label class="sfld"><span>Model</span><input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(s.model)}" placeholder=""></label>
+      <div id="aiGetKey" class="srows" style="margin:-4px 0 0"></div>
+      <label class="sfld"><span id="aiModelLbl">Model</span><input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(s.model)}" placeholder=""></label>
       <label class="sfld" id="ai-base-wrap"><span>API base URL</span><input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
       <div class="btnrow"><button type="button" class="sbtn pri" data-act="save">Save</button><button type="button" class="sbtn" data-act="test">Test connection</button><button type="button" class="sbtn red" data-act="forget" id="aiForget" ${s.apiKey ? "" : "hidden"}>Remove key</button></div>
       <div id="aiStatus" class="srows" style="margin:0" aria-live="polite"></div>
@@ -3470,13 +3473,16 @@ function renderSettings() {
   paintAcctCard();
   const syncHints = () => {
     const p = BenchAI.PROVIDERS[$("#ai-prov").value];
-    $("#ai-model").placeholder = p.model ? `Default: ${p.model}` : "Model name from your provider's docs";
+    $("#aiModelLbl").textContent = p.model ? "Model (leave empty for the usual one)" : "Model";
+    $("#ai-model").placeholder = p.model || "Model name from your provider's docs";
+    $("#aiGetKey").innerHTML = p.keys ? `No key yet? <a href="${p.keys}" target="_blank" rel="noopener">Get one from ${esc(p.short)}${p.free ? ", free to start" : ""}</a>` : "";
     $("#ai-base").placeholder = p.baseUrl || "https://…/v1";
     $("#ai-base-wrap").hidden = p.kind === "anthropic";
   };
   const read = () => ({ provider: $("#ai-prov").value, apiKey: $("#ai-key").value.trim(), model: $("#ai-model").value.trim(), baseUrl: $("#ai-base").value.trim() });
   const status = m => { const s = $("#aiStatus"); if (s) s.textContent = m; }; // the answer can arrive after you have left Settings
-  $("#ai-prov").onchange = () => { syncHints(); };
+  // a key or a model name belongs to one provider: never carry it over to another
+  $("#ai-prov").onchange = e => { const c = aiSettings(), back = e.target.value === c.provider; $("#ai-key").value = back ? c.apiKey : ""; $("#ai-model").value = back ? c.model : ""; $("#ai-base").value = back ? c.baseUrl : ""; status(""); syncHints(); };
   const saveAlert = () => setPref("alert", { sound: $("#al-sound").value, repeat: +$("#al-repeat").value, vibrate: $("#al-vib").checked });
   ["#al-sound", "#al-repeat", "#al-vib"].forEach(sel => ($(sel).onchange = saveAlert));
   $("#st-haptics").onchange = e => { setPref("haptics", e.target.checked); if (e.target.checked) setTimeout(() => haptic("long"), 60); };
@@ -4538,7 +4544,7 @@ function renderHome() {
     </div>` : ""}
     ${recents.length ? `<div class="sechead"><h2>Recent</h2></div><div class="recent">${recents.map(r => `<a href="${esc(r.href)}" style="${cv(r.hue)}"><span class="thumb">${r.thumb}</span><b>${esc(r.title)}</b><span class="small">${esc(r.sub)}</span></a>`).join("")}</div>` : ""}
     <div class="sechead" style="--dot:var(--g1)"><h2>Tools</h2><a href="#tools">View all ›</a></div>
-    <div class="toolrow">${rowTools.map((x, i) => `<a class="tile" href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${BSArt.svg(x.id, 66) || x.icon}</span><b>${esc(x.title)}</b>${x.id === q.t.id ? `<span class="pinmark" aria-label="Pinned">Pinned</span>` : ""}</a>`).join("")}</div>
+    <div class="toolrow">${rowTools.map((x, i) => `<a class="tile" href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${x.icon}</span><b>${esc(x.title)}</b>${x.id === q.t.id ? `<span class="pinmark" aria-label="Pinned">Pinned</span>` : ""}</a>`).join("")}</div>
     <div class="sechead" style="--dot:var(--g6)"><h2>Protocols</h2><a href="#protocols">View all ›</a></div>
     ${protos.length ? `<div class="stack hprot" style="gap:6px">${protos.slice(0, matchMedia("(min-width:700px)").matches ? 4 : 3).map(p => homeProtoCard(p)).join("")}</div>`
       : `<div class="tip" style="--c:var(--g6)">${BSArt.svg("proto", 76)}<div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
@@ -5438,12 +5444,12 @@ SEARCH_EXTRA.push((terms, has) => [["Amino acids", Object.entries(BenchCore.AA).
 SEARCH_EXTRA.push((terms, has) => [["Elements", BenchCore.ELEMENTS.filter(e => terms.length === 1 && (terms[0] === e.symbol.toLowerCase() || (terms[0].length > 2 && e.name.toLowerCase().startsWith(terms[0])))).map(e => ({ title: `${e.name} (${e.symbol})`, href: "el-" + e.z, hue: EL_HUE[BenchCore.elementCategory(e.z)], icon: `<b>${e.symbol}</b>`, sub: esc(`Z ${e.z} · ${fmt(e.mass, 6)} g/mol`) }))]]);
 
 /* ---------- colony counter ---------- */
-const Col = { base: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: 1, df: 1e6, vol: 100, info: "" };
+const Col = { base: null, dish: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: 1, df: 1e6, vol: 100, info: "" };
 function renderColonies() {
   $("#main").innerHTML = `<div class="stack">
     <div class="card stack">
       <div class="grid2"><label class="dtpick tall">${S_ICO('<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', 30)}<b>Take a photo</b><input type="file" class="sr" data-colfile accept="image/*" capture="environment"></label><label class="dtpick tall">${S_ICO('<rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4 16l4.500-4.500 4 4 3-3L20 16"/><circle cx="15" cy="9.500" r="1.200"/>', 30)}<b>Choose a photo</b><input type="file" class="sr" data-colfile accept="image/*"></label></div>
-      ${Col.base ? "" : `<div style="text-align:center">${BSArt.svg("colonies", 180)}</div>`}<p class="small muted" style="margin:0">Shoot straight down on a dark, even background with the lid off and no glare.</p>
+      ${Col.base ? "" : `<div style="text-align:center">${BSArt.svg("colonies", 180)}</div>`}<p class="small muted" style="margin:0">Shoot straight down on a dark, even background, with the lid off, no glare and the whole plate in view.</p>
     </div>
     <div id="col-work" ${Col.base ? "" : "hidden"} class="stack">
       <div class="card stack"><div class="colcount"><b id="col-count">0</b><span>colonies</span></div>
@@ -5455,7 +5461,7 @@ function renderColonies() {
           <label class="f">Colonies are<select id="col-pol"><option value="auto">Detect automatically</option><option value="light">Lighter than agar</option><option value="dark">Darker than agar</option></select></label>
           <label class="f">Sensitivity <span class="mono" id="col-sens-v"></span><input type="range" id="col-sens" min="1" max="10" step="1" value="${Col.sens}"></label>
           <label class="f">Smallest colony (px²) <span class="mono" id="col-min-v"></span><input type="range" id="col-min" min="3" max="80" step="1" value="${Col.minA}"></label>
-          <label class="f">Plate edge (exclude rim) <span class="mono" id="col-roi-v"></span><input type="range" id="col-roi" min="25" max="50" step="1" value="${Col.roi}"></label>
+          <label class="f">Area counted (leave out the rim) <span class="mono" id="col-roi-v"></span><input type="range" id="col-roi" min="25" max="50" step="1" value="${Col.roi}"></label>
         </div></details>
       <div class="card stack"><h2>CFU per mL</h2>
         <div class="grid2"><label class="f">Dilution plated<select id="col-df">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(e => `<option value="${Math.pow(10, e)}" ${Math.pow(10, e) === Col.df ? "selected" : ""}>10⁻${"⁰¹²³⁴⁵⁶⁷⁸⁹"[e]}</option>`).join("")}<option value="1" ${Col.df === 1 ? "selected" : ""}>Undiluted</option></select></label>
@@ -5473,7 +5479,7 @@ function loadPlate(file) {
     const s = Math.min(1, 1000 / Math.max(img.width, img.height));
     const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    Col.base = c; Col.w = c.width; Col.h = c.height; Col.marks = []; URL.revokeObjectURL(url);
+    Col.base = c; Col.w = c.width; Col.h = c.height; Col.marks = []; Col.dish = BSColony.findDish(colPixels(), Col.w, Col.h); URL.revokeObjectURL(url);
     $("#col-work").hidden = false; colWire(); autoCount();
   };
   img.onerror = () => toast("That image couldn't be opened. Try a JPEG or PNG.");
@@ -5482,7 +5488,7 @@ function loadPlate(file) {
 function colWire() {
   const cv = $("#col-cv"); cv.width = Col.w; cv.height = Col.h;
   const k = s => 4 - (s - 1) * (2.5 / 9);
-  const labels = () => { $("#col-sens-v").textContent = `(${Col.sens})`; $("#col-min-v").textContent = `(${Col.minA})`; $("#col-roi-v").textContent = `(${Col.roi}%)`; };
+  const labels = () => { $("#col-sens-v").textContent = `(${Col.sens})`; $("#col-min-v").textContent = `(${Col.minA})`; $("#col-roi-v").textContent = `(${Col.roi * 2}% of the plate)`; };
   labels(); colDraw();
   $("#col-auto").onclick = autoCount;
   $("#col-clear").onclick = () => { Col.marks = []; colDraw(); };
@@ -5516,13 +5522,16 @@ function colWire() {
   };
   Col.kFn = k;
 }
+const colPixels = () => Col.base.getContext("2d").getImageData(0, 0, Col.w, Col.h).data;
+// the circle that is counted: the plate found in the photo, or the middle of the photo when its edge is not clear
+const colRing = () => { const d = Col.dish || { cx: Col.w / 2, cy: Col.h / 2, r: Math.min(Col.w, Col.h) / 2 }; return { cx: d.cx, cy: d.cy, r: d.r * Col.roi / 50 }; };
 const markR = () => Math.max(5, Math.min(Col.w, Col.h) / 110);
 function colDraw() {
   const cv = $("#col-cv"); if (!cv || !Col.base) return;
   const g = cv.getContext("2d"); g.drawImage(Col.base, 0, 0);
   const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue("--accent").trim() || "#E2A048";
   g.save(); g.setLineDash([8, 6]); g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,.7)";
-  g.beginPath(); g.arc(Col.w / 2, Col.h / 2, Col.roi / 100 * Math.min(Col.w, Col.h), 0, Math.PI * 2); g.stroke(); g.restore();
+  const ring = colRing(); g.beginPath(); g.arc(ring.cx, ring.cy, ring.r, 0, Math.PI * 2); g.stroke(); g.restore();
   const R = markR();
   g.lineWidth = Math.max(1.5, R / 3); g.font = `600 ${Math.round(R * 2)}px "Figtree", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   Col.marks.forEach(m => {
@@ -5541,46 +5550,11 @@ function colCfu() {
 }
 function autoCount() {
   if (!Col.base) return;
-  const W = Col.w, H = Col.h, px = Col.base.getContext("2d").getImageData(0, 0, W, H).data;
-  const gray = new Float32Array(W * H);
-  for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = 0.299 * px[j] + 0.587 * px[j + 1] + 0.114 * px[j + 2];
-  const I = new Float64Array((W + 1) * (H + 1));
-  for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += gray[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
-  const R = Math.max(8, Math.round(Math.min(W, H) * 0.04)), cx = W / 2, cy = H / 2, rr = Col.roi / 100 * Math.min(W, H), rr2 = rr * rr;
-  const diff = new Float32Array(W * H), inR = new Uint8Array(W * H);
-  let sum = 0, sum2 = 0, cnt = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if ((x - cx) ** 2 + (y - cy) ** 2 > rr2) continue;
-    const x0 = Math.max(0, x - R), x1 = Math.min(W, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1);
-    const mean = (I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0));
-    const d = gray[i] - mean; diff[i] = d; inR[i] = 1; sum += d; sum2 += d * d; cnt++;
-  }
-  if (!cnt) return;
-  const m = sum / cnt, sd = Math.sqrt(Math.max(1e-6, sum2 / cnt - m * m));
-  let pol = Col.pol === "light" ? 1 : Col.pol === "dark" ? -1 : 0;
-  if (!pol) { let s3 = 0; for (let i = 0; i < diff.length; i++) if (inR[i]) s3 += ((diff[i] - m) / sd) ** 3; pol = s3 >= 0 ? 1 : -1; }
-  const thr = (4 - (Col.sens - 1) * (2.5 / 9)) * sd;
-  const mask = new Uint8Array(W * H);
-  for (let i = 0; i < mask.length; i++) if (inR[i] && pol * (diff[i] - m) > thr) mask[i] = 1;
-  const comps = [], stack = new Int32Array(W * H), maxA = 0.02 * Math.PI * rr2;
-  for (let i = 0; i < mask.length; i++) {
-    if (mask[i] !== 1) continue;
-    let sp = 0, a = 0, sx = 0, sy = 0; stack[sp++] = i; mask[i] = 2;
-    while (sp) {
-      const p = stack[--sp], x = p % W, y = (p - x) / W; a++; sx += x; sy += y;
-      if (x > 0 && mask[p - 1] === 1) { mask[p - 1] = 2; stack[sp++] = p - 1; }
-      if (x < W - 1 && mask[p + 1] === 1) { mask[p + 1] = 2; stack[sp++] = p + 1; }
-      if (y > 0 && mask[p - W] === 1) { mask[p - W] = 2; stack[sp++] = p - W; }
-      if (y < H - 1 && mask[p + W] === 1) { mask[p + W] = 2; stack[sp++] = p + W; }
-    }
-    if (a >= Col.minA && a <= maxA) comps.push({ x: sx / a, y: sy / a, a });
-    if (comps.length > 5000) break;
-  }
-  const areas = comps.map(c => c.a).sort((p, q) => p - q), med = areas.length ? areas[Math.floor(areas.length / 2)] : 1;
-  Col.marks = Col.marks.filter(mk => mk.manual).concat(comps.map(c => ({ x: c.x, y: c.y, n: c.a > 2.2 * med && areas.length >= 5 ? Math.round(c.a / med) : 1 })));
+  const spots = BSColony.count(colPixels(), Col.w, Col.h, { ...colRing(), pol: Col.pol, sens: Col.sens, minA: Col.minA });
+  Col.marks = Col.marks.filter(mk => mk.manual).concat(spots.map(c => ({ x: c.x, y: c.y, n: c.n })));
   colDraw();
-  const merged = Col.marks.filter(mk => mk.n > 1).length;
-  $("#col-info").textContent = `Found ${comps.length} spots${merged ? `; ${merged} look like merged colonies and are counted by size (×n)` : ""}. Tap to add missed colonies or remove false ones.`;
+  const merged = spots.filter(c => c.n > 1).length;
+  $("#col-info").textContent = `Found ${spots.length} spot${spots.length === 1 ? "" : "s"} inside the dashed ring${merged ? `; ${merged} look${merged === 1 ? "s" : ""} like merged colonies and ${merged === 1 ? "is" : "are"} counted by size (×n)` : ""}. ${Col.dish ? "" : "The edge of the plate was not clear, so the ring is in the middle of the photo. Take the photo again with the whole plate in view if it does not fit. "}Tap to add missed colonies or remove false ones.`;
 }
 
 /* ---------- cell counter ---------- */

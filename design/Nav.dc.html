@@ -53,8 +53,8 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="display:flex;align-items:center;gap:8px;margin:0 4px 8px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:4px;background:{{sec.dot}}"></span><span style="font-size:14px;font-weight:700;color:#3D4944;letter-spacing:.2px">{{sec.name}}</span><span style="font-size:12.5px;font-weight:700;color:#5A6862;background:#E4E6E5;border-radius:8px;padding:1px 7px">{{sec.count}}</span></div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
             <sc-for list="{{sec.tools}}" as="t" hint-placeholder-count="4">
-              <button class="press" onClick="{{t.open}}" style="position:relative;min-height:116px;border-radius:18px;border:2px solid {{t.hue}};background:linear-gradient(160deg,{{t.tint}} 0%,{{t.tint2}} 100%);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;text-align:left;color:#16201C">
-                <svg data-art="{{t.art}}" viewBox="0 0 120 100" width="72" height="60" aria-hidden="true" style="flex:0 0 auto;margin:-3px 0 0 -4px"></svg>
+              <button class="press" onClick="{{t.open}}" style="position:relative;min-height:102px;border-radius:18px;border:2px solid {{t.hue}};background:linear-gradient(160deg,{{t.tint}} 0%,{{t.tint2}} 100%);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;text-align:left;color:#16201C">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{t.ink}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin:0 0 0 -2px"><path d="{{t.icon}}"/></svg>
                 <span style="font-weight:600;font-size:17px">{{t.name}}</span>
                 <sc-if value="{{t.badge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:3px 8px;border-radius:8px;background:#FFFFFF;color:{{t.ink}}">{{t.badge}}</span></sc-if>
               </button>
@@ -140,7 +140,7 @@ class Component extends DCLogic {
     const s = this.state, t = TOOLS.find(x => x.id === s.tool), navW = 354 / 5, right = s.nav > s.navPrev;
     const secs = window.BSApp ? BSApp.toolSections() : ['Calculators','Planning','Bench'];
     const q = (s.q || '').trim().toLowerCase(), terms = q.split(/\s+/).filter(Boolean);
-    const mk = x => ({ name: x.name, hue: x.hue, tint: x.tint, tint2: this.soft(x.tint), ink: x.ink, icon: I[x.id], art: x.id, badge: NEWSET.has(x.id) ? 'New' : '', open: () => { if (window.BSApp && x.href) BSApp.go(x.href); else this.go(true, x.id); } });
+    const mk = x => ({ name: x.name, hue: x.hue, tint: x.tint, tint2: this.soft(x.tint), ink: x.ink, icon: I[x.id], badge: NEWSET.has(x.id) ? 'New' : '', open: () => { if (window.BSApp && x.href) BSApp.go(x.href); else this.go(true, x.id); } });
     const mkSec = (name, list) => ({ name, count: list.length, dot: list[0] ? list[0].hue : '#B9BDBB', tools: list.map(mk) });
     let shown;
     if (terms.length) { const hits = TOOLS.filter(x => terms.every(w => (x.name + ' ' + (x.blurb || '') + ' ' + (x.kw || '')).toLowerCase().includes(w))); shown = hits.length ? [mkSec('Results', hits)] : []; }

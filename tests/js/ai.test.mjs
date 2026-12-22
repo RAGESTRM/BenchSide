@@ -56,3 +56,26 @@ test("http errors become readable messages", async () => {
   await assert.rejects(runAgent({ cfg: { provider: "anthropic", apiKey: "bad" }, system: "s", history: [{ role: "user", content: "hi" }] }), /key was rejected/);
   await assert.rejects(runAgent({ cfg: { provider: "openai", apiKey: "k" }, system: "s", history: [{ role: "user", content: "hi" }] }), /model name/);
 });
+
+test("Gemini and Groq work with only a key: the model is filled in", async () => {
+  for (const [provider, model] of [["gemini", "gemini-flash-latest"], ["groq", "openai/gpt-oss-120b"]]) {
+    const sent = fakeFetch([{ body: { choices: [{ finish_reason: "stop", message: { content: "OK" } }] } }]);
+    await runAgent({ cfg: { provider, apiKey: "k", model: "", baseUrl: "" }, system: "s", history: [{ role: "user", content: "hi" }] });
+    assert.equal(sent[0].body.model, model);
+  }
+});
+
+test("Gemini's signature on a tool call goes back with the answer", async () => {
+  const extra_content = { google: { thought_signature: "sig123" } };
+  const sent = fakeFetch([
+    { body: { choices: [{ finish_reason: "tool_calls", message: { content: null, tool_calls: [{ id: "c1", type: "function", extra_content, function: { name: "calculate", arguments: '{"expression":"2+2"}' } }] } }] } },
+    { body: { choices: [{ finish_reason: "stop", message: { content: "4" } }] } }
+  ]);
+  await runAgent({ cfg: { provider: "gemini", apiKey: "k" }, system: "s", history: [{ role: "user", content: "2+2" }], tools: [calcTool] });
+  assert.deepEqual(sent[1].body.messages.at(-2).tool_calls[0].extra_content, extra_content);
+});
+
+test("Google's wrapped error for a wrong key is recognised", async () => {
+  fakeFetch([{ status: 400, body: [{ error: { code: 400, message: "API key not valid. Please pass a valid API key." } }] }]);
+  await assert.rejects(runAgent({ cfg: { provider: "gemini", apiKey: "bad" }, system: "s", history: [{ role: "user", content: "hi" }] }), /key was rejected/);
+});

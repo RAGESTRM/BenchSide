@@ -5,11 +5,12 @@
   "use strict";
 
   const PROVIDERS = {
-    anthropic: { label: "Anthropic (Claude)", baseUrl: "https://api.anthropic.com/v1", model: "claude-haiku-5-5", kind: "anthropic" },
-    openai: { label: "OpenAI", baseUrl: "https://api.openai.com/v1", model: "", kind: "openai" },
-    openrouter: { label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", model: "", kind: "openai" },
-    groq: { label: "Groq", baseUrl: "https://api.groq.com/openai/v1", model: "", kind: "openai" },
-    gemini: { label: "Google Gemini (OpenAI-compatible)", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "", kind: "openai" },
+    // model: used when the Model box is empty. keys: where to make a key. free: works without paying first.
+    anthropic: { label: "Anthropic (Claude)", short: "Anthropic", baseUrl: "https://api.anthropic.com/v1", model: "claude-haiku-5-5", keys: "https://platform.claude.com/settings/keys", kind: "anthropic" },
+    openai: { label: "OpenAI", short: "OpenAI", baseUrl: "https://api.openai.com/v1", model: "", keys: "https://platform.openai.com/api-keys", kind: "openai" },
+    openrouter: { label: "OpenRouter", short: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", model: "", keys: "https://openrouter.ai/keys", kind: "openai" },
+    groq: { label: "Groq", short: "Groq", baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b", keys: "https://console.groq.com/keys", free: true, textOnly: true, kind: "openai" },
+    gemini: { label: "Google Gemini", short: "Google", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-flash-latest", keys: "https://aistudio.google.com/apikey", free: true, kind: "openai" }, // "latest" follows Google's newest Flash model
     custom: { label: "Other OpenAI-compatible", baseUrl: "", model: "", kind: "openai" }
   };
   const MAX_ROUNDS = 8;
@@ -19,8 +20,9 @@
   }
 
   function friendlyHttpError(status, body) {
+    if (Array.isArray(body)) body = body[0]; // Google wraps its errors in a list
     const detail = (body && (body.error && (body.error.message || body.error)) || body && body.message) || "";
-    if (status === 401 || status === 403) return `The API key was rejected (${status}). Check it in Settings.`;
+    if (status === 401 || status === 403 || (status === 400 && /api.?key/i.test(String(detail)))) return `The API key was rejected (${status}). Check it in Settings.`;
     if (status === 404) return `The model or endpoint wasn't found (404). Check the model name and base URL in Settings.${detail ? " " + detail : ""}`;
     if (status === 429) return "Rate limit or quota reached (429). Wait a minute, or check your plan's credits.";
     if (status >= 500) return `The AI service had an error (${status}). Try again shortly.`;

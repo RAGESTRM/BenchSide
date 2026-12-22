@@ -79,7 +79,7 @@ On a tablet, or with two apps side by side, your list stays next to the open ite
 
 **Assistant (optional)**
 
-- Ask in plain words, with your own key for Anthropic, OpenAI, Gemini, Groq, OpenRouter or any OpenAI-compatible service. It uses the app's own calculators for the maths.
+- Ask in plain words, with your own key for Anthropic, OpenAI, Gemini, Groq, OpenRouter or any OpenAI-compatible service. It uses the app's own calculators for the maths. With Gemini, Groq or Claude you only paste the key; the model is filled in.
 
 ## Can I trust the numbers?
 
