@@ -6,6 +6,8 @@
 
 **Your lab bench, in your pocket.** Protocols with timers, bench maths, counting, plate maps, gels and statistics in one free app, made for gloved hands.
 
+**[benchsideapp.github.io](https://benchsideapp.github.io/)**: try some tools, see all of them, and get install and AI setup help.
+
 [![Download for Android](https://img.shields.io/badge/Download-Android_APK-965A0B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/RAGESTRM/BenchSide/releases/latest)
 [![Open the web app](https://img.shields.io/badge/Open-Web_app-3A9C9A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://ragestrm.github.io/BenchSide/)
 
@@ -103,6 +105,7 @@ BenchSide is an aid, not validated software. Check anything that goes into a GLP
 
 - **The APK will not install:** allow installs from your browser or file manager when Android asks, then tap the file again.
 - **An alarm did not sound:** allow notifications for BenchSide. In a browser, alarms sound only while the page is open.
+- **More answers,** and a step-by-step guide to setting up the AI assistant, are on [the website](https://benchsideapp.github.io/#help).
 - **Anything else, or an idea for a tool:** [open an issue](https://github.com/RAGESTRM/BenchSide/issues/new) and say which screen you were on.
 
 <details>
