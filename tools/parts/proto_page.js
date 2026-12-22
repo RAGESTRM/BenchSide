@@ -12,7 +12,7 @@
     const stepNo = {}; seqAll.forEach((n, i) => { stepNo[n.id] = i + 1; });
     const editItem = (sid, iid, f) => this.edit(m => { const t = m.nodes.find(y => y.id === sid); const y = t && t.items.find(z => z.id === iid); if (y) f(y); });
     const pushItem = (sid, x, msg) => { this.edit(m => { const t = m.nodes.find(y => y.id === sid); t.items.push(x); t.open = true; }, { sheet: null }); hap(14); if (msg) this.say(msg); };
-    const openLink = (L, item) => { hap(8); if (APP() && APP().openTool) { APP().openTool(L.id, item || null); return; } this.say('Opens ' + (item ? '“' + item + '” in ' : '') + L.name); };
+    const openLink = (L, item, id) => { hap(8); if (APP() && APP().openTool) { APP().openTool(L.id, item || null, null, id || null); return; } this.say('Opens ' + (item ? '“' + item + '” in ' : '') + L.name); };
     v.curName = p.name;
     v.isEdit = pm === 'edit'; v.isReorder = pm === 'reorder'; v.isRun = pm === 'run'; v.isDone = pm === 'done';
     v.toastPos = s.sheet ? 'top:88px' : 'bottom:178px';
@@ -82,7 +82,7 @@
         addRow: () => { hap(8); editItem(n.id, x.id, y => { y.rows.push({ id: nid('t'), t: '', done: false }); }); } });
       if (x.k === 'samples') Object.assign(o, { sub: 'One tick per sample in the run (' + ns + (ns === 1 ? ' sample' : ' samples') + ')' });
       if (x.k === 'link') { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
-        Object.assign(o, { label: x.item || L.name, sub: x.item ? L.name + ' · saved item' : 'Opens ' + L.name, icon: L.icon, hue: L.hue, tint: L.tint, aria: 'Open ' + (x.item || L.name), open: () => openLink(L, x.item) }); }
+        const nm = linkNm(x), inf = linkIn(x); Object.assign(o, { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : ' · saved item') : 'Opens ' + L.name, icon: L.icon, hue: L.hue, tint: L.tint, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }); }
       return o;
     };
     const openMenu = (e, id) => { this.grab(e); hap(10); let y = 220;
@@ -169,8 +169,8 @@
     // ---------- tool-link sheet ----------
     v.isLinkSheet = sh === 'link'; v.linkQ = s.linkQ; v.setLinkQ = e => this.setState({ linkQ: e.target.value });
     if (sh === 'link') { const q = (s.linkQ || '').trim().toLowerCase();
-      const addLink = (t, item) => pushItem(s.linkFor, { id: nid('i'), k: 'link', tool: t.id, item: item || null }, 'Linked to ' + (item || t.name));
-      v.linkGroups = ['Lab', 'General'].map(g => ({ name: g, tools: LTOOLS.filter(t => t.g === g).map(t => { const tm = !q || t.name.toLowerCase().includes(q), its = t.items.filter(i => tm || i.toLowerCase().includes(q));
+      const addLink = (t, item) => pushItem(s.linkFor, { id: nid('i'), k: 'link', tool: t.id, item: item || null, itemId: item && APP() && APP().linkId ? APP().linkId(t.id, item) : null }, 'Linked to ' + (item || t.name));
+      v.linkGroups = ['Lab', 'Calculators', 'General', 'Library'].map(g => ({ name: g, tools: LTOOLS.filter(t => t.g === g).map(t => { const tm = !q || t.name.toLowerCase().includes(q), its = t.items.filter(i => tm || i.toLowerCase().includes(q));
         return tm || its.length ? { name: t.name, sub: t.items.length ? 'Link the tool, or one saved item below' : 'Link the tool', tint: t.tint, hue: t.hue, icon: t.icon, aria: 'Link ' + t.name,
           pick: () => addLink(t), items: its.map(i => ({ name: i, aria: 'Link “' + i + '” in ' + t.name, pick: () => addLink(t, i) })) } : null; }).filter(Boolean) })).filter(g => g.tools.length);
       v.linkNone = !v.linkGroups.length; }
@@ -253,7 +253,7 @@
         this.setState({ clocks: cl }); };
       v.resetClocks = () => { const cl = Object.assign({}, s.clocks); keys.forEach(k => { delete cl[k.key]; }); hap(12); this.setState({ clocks: cl }); this.say('Timers reset'); };
       v.runLinks = n.items.filter(x => x.k === 'link').map(x => { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
-        return { label: x.item || L.name, sub: x.item ? L.name : 'Open the tool', tint: L.tint, hue: L.hue, icon: L.icon, aria: 'Open ' + (x.item || L.name), open: () => openLink(L, x.item) }; });
+        const nm = linkNm(x), inf = linkIn(x); return { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : '') : 'Open the tool', tint: L.tint, hue: L.hue, icon: L.icon, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }; });
       v.hasRunLinks = v.runLinks.length > 0;
       v.prevOp = i ? 1 : .35;
       v.prevStep = e => { if (!i) { hap(20); this.say('This is the first step'); return; } hap(8); this.toTop(e); this.setState({ runIdx: i - 1, runDir: -1, runGen: s.runGen + 1 }); };

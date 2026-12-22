@@ -18,17 +18,18 @@ cfg = {
               ("' count' : ' counts'", "' recipe' : ' recipes'"), ("' counts'", "' recipes'"),
               ('Delete this count?', 'Delete this recipe?'), ('Deleted counts', 'Deleted recipes'),
               ("' counts moved to trash'", "' recipes moved to trash'"), ('deleted counts will', 'deleted recipes will'),
-              ('Rename count', 'Rename recipe'), ('New count', 'New recipe'),
+              ('Rename count', 'Rename recipe'), ('Rename this count', 'Rename this recipe'), ('New count', 'New recipe'),
               ('Cell counter guide', 'Medium / buffer guide'), ('the counts inside', 'the recipes inside'), ('The counts inside', 'The recipes inside')],
     'guideLead': '<b>Everything that goes into a medium or buffer, in one list.</b> Each component is added from a stock, weighed out as a solid, or added as a fixed amount. BenchSide works out each volume or mass and how much solvent fills the rest.',
-    'css': figs.CSS,
+    'css': figs.CSS + figs.BOTTLE_CSS,
     'cardArt': '''              <div style="flex:0 0 auto;width:{{it.mapW}}px;display:flex;justify-content:center">
-                ''' + figs.bottle_card() + '''
+                ''' + figs.gem_bottle_card() + '''
               </div>
 ''',
     'state': "descOpen: false, gear: false, noteFor: null, unitFor: null, libFor: null, libQ: '', libCat: 'all', disp: {}, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', toast: null, last: null, lastGen: 0,",
     'stateNew': "newName: '', newPreset: 'pbs',",
     'logic': [
+        ("componentWillUnmount() { clearTimeout(this.tt); }", "componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.pipT); if (this.bl && this.bl.raf) cancelAnimationFrame(this.bl.raf); try { window.removeEventListener('devicemotion', this.motionFn); } catch (e) {} }"),
         ("v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: 'Count ' + (s.items.length + s.trash.length + 1), newType: 'large' }); };",
          "v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newPreset: 'pbs' }); };"),
         ("this.go('count', { items: [e].concat(s.items), cur: e.id, setupOpen: false }); this.say('Example count added');",
@@ -37,16 +38,16 @@ cfg = {
          "v.sheetTitle = { new: 'New recipe', rename: 'Rename recipe', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Medium / buffer guide', lib: 'Molar mass library', unit: s.unitFor && s.unitFor.kind === 'vol' ? 'Volume unit' : s.unitFor && s.unitFor.kind === 'amt' ? 'Amount unit' : 'Concentration unit' }[sh] || '';"),
         ("v.sheetMax = sh === 'guide' ? 700 : 620;", "v.sheetMax = sh === 'guide' || sh === 'new' || sh === 'lib' ? 740 : 620;"),
         ("  renderVals() {", "  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null, padTitle: title, expOn: false, expTxt: '' }); }\n"
-         + R('med_helpers.js') + "  renderVals() {"),
+         + R('med_helpers.js') + R('med_anim.js') + "  renderVals() {"),
     ],
     'items': '''    v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], nc = x.comps.length, ml = (x.vol || 0) * VU[x.volU || 'mL'];
       const bands = x.comps.slice(0, 4).map((c, j) => ({ bg: COLS[c.col % COLS.length][0] })).concat([{ bg: SOLVENT_COL }]);
-      const unit = Math.round(150 / bands.length);
-      return { name: x.name, sub: fmt(x.vol, 1) + ' ' + x.volU + ' · ' + nc + (nc === 1 ? ' component' : ' components'), delay: Math.min(k, 8) * 40,
-        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64, cols: nc, clip: 'bc' + x.id, cap: (PRESETS[x.preset] || PRESETS.custom).cap,
+      const unit = Math.round(155 / bands.length);
+      return { name: x.name, sub: fmt(x.vol, 1) + ' ' + x.volU + ' · ' + nc + (nc === 1 ? ' component' : ' components') + (x.mixed ? ' · Mixed' : ''), delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64, cols: nc, clip: 'bc' + x.id, cap: KC((PRESETS[x.preset] || PRESETS.custom).cap), collar: KC(dk((PRESETS[x.preset] || PRESETS.custom).cap)),
         bg: on ? '#EFE8F6' : '#FFFFFF', border: on ? '#8C5BB5' : '#16201C',
-        mini: bands.map((b, j) => ({ bg: b.bg, y: 40 + j * unit, h: unit + 2 })),
+        mini: bands.map((b, j) => ({ bg: KC(b.bg), y: 114 + j * unit, h: unit + 2 })),
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#8C5BB5' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
         open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, descOpen: false }); },
@@ -60,7 +61,8 @@ cfg = {
         { label: 'Clear ticks', icon: IC.reset, color: '#16201C', go: () => { this.edit(n => { n.done = {}; }, { kebab: false }); hap(14); this.say('Ticks cleared'); } },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this recipe?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
       ] : [''',
-    'page': R('med_page.html').replace('@@FIG@@', figs.bottle()),
+    'page': R('med_page.html').replace('@@FIG@@', figs.gem_bottle_block()),
+        <sc-if value="{{overflow}}" hint-placeholder-val="{{false}}"><div role="status" style="margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #B0272F;background:#FBE7E8;color:#8E1F26;font-size:13.5px;font-weight:700;text-align:center">Component volumes exceed the final volume</div></sc-if>'''),
     'newSheet': R('med_new.html'),
     'extraSheets': R('unit_sheet.html') + '\n' + R('lib_sheet.html'),
     'pad': R('pad.html'),

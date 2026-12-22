@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codon wheel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="codon" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#EFE8F6;border-bottom:2px solid #8C5BB5;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8C5BB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v5M12 16v5M3 12h5M16 12h5"/></svg>
+      <span style="font-weight:700;font-size:20px">Codon wheel</span>
+    </div>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div role="tablist" aria-label="View" style="flex:0 0 auto;display:flex;gap:8px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button role="tab" aria-selected="{{t.on}}" class="press" onClick="{{t.go}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 6px">{{t.label}}</button></sc-for>
+    </div>
+    <div style="flex:0 0 auto;position:relative">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:15px;pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input class="fld" aria-label="Find a codon or amino acid" placeholder="Find: AUG, W, Trp or leucine" autocapitalize="off" autocorrect="off" spellcheck="false" value="{{q}}" onChange="{{setQ}}" style="padding-left:44px;padding-right:52px">
+      <sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Clear the search" onClick="{{clearQ}}" style="position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+    </div>
+    <sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><div role="status" style="flex:0 0 auto;font-size:14px;font-weight:600;color:{{hitInk}};margin-top:-4px">{{hitMsg}}</div></sc-if>
+    <div style="flex:0 0 auto;display:flex;gap:8px;align-items:stretch">
+      <div role="radiogroup" aria-label="Letters" style="flex:0 0 auto;display:flex;border-radius:14px;border:2px solid #16201C;overflow:hidden;background:#FFFFFF">
+        <sc-for list="{{naOpts}}" as="n" hint-placeholder-count="2"><button class="press" role="radio" aria-checked="{{n.on}}" onClick="{{n.go}}" style="min-width:56px;min-height:48px;border:0;background:{{n.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">{{n.label}}</button></sc-for>
+      </div>
+      <button class="press" aria-label="{{codeAria}}" onClick="{{openCode}}" style="flex:1;min-width:0;min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;color:#16201C;padding:0 12px;display:flex;align-items:center;gap:8px;text-align:left">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:12.5px;font-weight:600;color:#5A6862">Genetic code {{codeId}}</span><span style="font-size:15px;font-weight:700;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{codeName}}</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+
+    <sc-if value="{{isWheel}}" hint-placeholder-val="{{true}}">
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:10px;display:flex;flex-direction:column;gap:8px">
+        <div role="img" aria-label="Codon wheel for the {{codeName}} code. Use the picker below to choose a codon." style="width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:12px">
+          <svg viewBox="{{wbox}}" width="100%" height="100%" style="display:block;touch-action:manipulation">
+            <sc-for list="{{wPaths}}" as="p" hint-placeholder-count="120"><path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-dasharray="{{p.dash}}" opacity="{{p.op}}" onClick="{{p.tap}}" style="cursor:pointer"/></sc-for>
+            <sc-for list="{{wTexts}}" as="t" hint-placeholder-count="160"><text x="{{t.x}}" y="{{t.y}}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="{{t.fs}}" font-weight="{{t.fw}}" fill="{{t.fill}}" opacity="{{t.op}}" transform="{{t.tr}}" pointer-events="none">{{t.t}}</text></sc-for>
+          </svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="press" aria-label="Zoom out" onClick="{{zoomOut}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:24px;font-weight:700;color:#16201C;padding:0;opacity:{{zoOutOp}}">−</button>
+          <span style="flex:0 0 52px;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{zoomTxt}}</span>
+          <button class="press" aria-label="Zoom in" onClick="{{zoomIn}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:24px;font-weight:700;color:#16201C;padding:0;opacity:{{zoInOp}}">+</button>
+          <span style="flex:1;min-width:0;font-size:13px;line-height:1.3;color:#5A6862">{{zoomHint}}</span>
+        </div>
+      </section>
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:700">Build a codon</span><span style="font-size:13.5px;color:#5A6862">{{pickHint}}</span></span>
+          <span aria-hidden="true" style="flex:0 0 auto;font-size:22px;font-weight:700;letter-spacing:3px;font-variant-numeric:tabular-nums">{{pickRead}}</span>
+          <sc-if value="{{hasPick}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Clear the codon" onClick="{{clearPick}}" style="width:44px;height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+        </div>
+        <sc-for list="{{pickRows}}" as="pr" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:8px"><span style="flex:0 0 36px;font-size:13px;font-weight:700;color:#5A6862">{{pr.label}}</span>
+            <div style="flex:1;display:flex;gap:8px"><sc-for list="{{pr.opts}}" as="o" hint-placeholder-count="4"><button class="press" aria-label="{{o.aria}}" aria-pressed="{{o.on}}" onClick="{{o.go}}" style="flex:1;min-height:48px;border-radius:12px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;font-size:20px;font-weight:700;color:{{o.ink}};padding:0">{{o.t}}</button></sc-for></div>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isTable}}" hint-placeholder-val="{{false}}">
+      <div style="flex:0 0 auto;font-size:13.5px;color:#5A6862">Rows are the first base and columns the second. Each block lists the codons that code for the same thing. Tap a block.</div>
+      <div style="flex:0 0 auto;display:grid;grid-template-columns:26px repeat(4,minmax(0,1fr));gap:4px">
+        <div aria-hidden="true"></div>
+        <sc-for list="{{tHead}}" as="h" hint-placeholder-count="4"><div aria-hidden="true" style="height:32px;border-radius:10px;background:{{h.bg}};display:grid;place-items:center;font-size:16px;font-weight:700;color:rgb(22,32,28)"><span>{{h.t}}</span></div></sc-for>
+        <sc-for list="{{tRows}}" as="r" hint-placeholder-count="4">
+          <div aria-hidden="true" style="border-radius:10px;background:{{r.bg}};display:grid;place-items:center;font-size:16px;font-weight:700;color:rgb(22,32,28)"><span>{{r.t}}</span></div>
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:12px;background:{{c.bg}};min-width:0">
+              <sc-for list="{{c.groups}}" as="g" hint-placeholder-count="2">
+                <button class="press" aria-label="{{g.aria}}" aria-pressed="{{g.on}}" onClick="{{g.tap}}" style="min-height:44px;width:100%;border-radius:9px;border:{{g.bw}}px {{g.bs}} {{g.bd}};background:{{g.bg}};opacity:{{g.op}};padding:3px 2px;font:inherit;color:{{g.ink}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0">
+                  <span style="font-size:12px;font-weight:700;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums">{{g.codons}}</span>
+                  <span style="font-size:14px;font-weight:700;line-height:1.15">{{g.aa}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:{{selBg}};padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span aria-hidden="true" style="flex:0 0 72px;height:56px;border-radius:14px;border:2px solid #16201C;background:rgb(255,255,255);display:grid;place-items:center;font-size:21px;font-weight:700;letter-spacing:1px;color:{{selInk}}"><span>{{selCodon}}</span></span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:18px;font-weight:700;line-height:1.2">{{selTitle}}</span><span style="font-size:14px;color:#3D4944;line-height:1.3">{{selRole}}</span></span>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#3D4944">{{famLabel}}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{famChips}}" as="f" hint-placeholder-count="4"><button class="press" aria-label="{{f.aria}}" aria-pressed="{{f.on}}" onClick="{{f.go}}" style="min-height:44px;min-width:60px;padding:0 12px;border-radius:12px;border:2px solid {{f.line}};background:{{f.bg}};font:inherit;font-size:16px;font-weight:700;color:{{f.ink}};font-variant-numeric:tabular-nums">{{f.t}}</button></sc-for>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{copySel}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy</button>
+          <sc-if value="{{canAA}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{openAA}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#16201C;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF">Amino acid details</button></sc-if>
+        </div>
+      </section>
+    </sc-if>
+
+    <section style="flex:0 0 auto;border-radius:20px;border:2px solid #E4E6E5;background:#FFFFFF;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 14px">
+        <sc-for list="{{legend}}" as="l" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600"><span aria-hidden="true" style="width:18px;height:18px;border-radius:5px;background:{{l.bg}};border:{{l.bw}}px {{l.bs}} {{l.bd}}"></span><span>{{l.t}}</span></span></sc-for>
+      </div>
+      <div style="font-size:13px;line-height:1.4;color:#3D4944">{{codeFacts}}</div>
+      <div style="font-size:12.5px;line-height:1.4;color:#5A6862">Source: NCBI genetic code tables. Alternative starts only start translation at the beginning of a gene.</div>
+    </section>
+  </main>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isCodeSheet}}" hint-placeholder-val="{{false}}">
+          <div role="radiogroup" aria-label="Genetic code" style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{codeRows}}" as="c" hint-placeholder-count="5">
+              <button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="width:100%;text-align:left;min-height:64px;border-radius:16px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;color:#16201C;padding:10px 14px;display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:16px;font-weight:700;line-height:1.25">{{c.name}}</span>
+                <span style="font-size:13.5px;color:#3D4944;line-height:1.35">{{c.note}}</span>
+                <span style="font-size:12.5px;font-weight:600;color:#5A6862">Code {{c.id}} · start {{c.starts}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="font-size:13px;color:#5A6862;line-height:1.4">Five of the codes met most often. NCBI lists many more, such as ciliate and yeast mitochondrial, which are not included here.</div>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#EFE8F6;border:2px solid #8C5BB5;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Look up what a codon codes for.</b> A wheel and a table for five genetic codes, with start and stop codons marked, in RNA or DNA letters.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// ---- genetic codes (translations checked against the NCBI tables; starts per NCBI) ----
+const BASES = ['U', 'C', 'A', 'G'];
+const STD = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG'; // codons in U C A G order
+const AAI = { F: ['Phe', 'Phenylalanine'], L: ['Leu', 'Leucine'], S: ['Ser', 'Serine'], Y: ['Tyr', 'Tyrosine'], '*': ['Stop', 'Stop'], C: ['Cys', 'Cysteine'], W: ['Trp', 'Tryptophan'], P: ['Pro', 'Proline'],
+  H: ['His', 'Histidine'], Q: ['Gln', 'Glutamine'], R: ['Arg', 'Arginine'], I: ['Ile', 'Isoleucine'], M: ['Met', 'Methionine'], T: ['Thr', 'Threonine'], N: ['Asn', 'Asparagine'], K: ['Lys', 'Lysine'],
+  V: ['Val', 'Valine'], A: ['Ala', 'Alanine'], D: ['Asp', 'Aspartic acid'], E: ['Glu', 'Glutamic acid'], G: ['Gly', 'Glycine'] };
+const CODES = [
+  { id: '1', name: 'Standard', note: 'Nuclear genes of most eukaryotes.', over: {}, starts: ['AUG'], alt: ['CUG', 'UUG'] },
+  { id: '2', name: 'Vertebrate mitochondrial', note: 'AGA and AGG are stops, AUA is Met, UGA is Trp.', over: { AGA: '*', AGG: '*', AUA: 'M', UGA: 'W' }, starts: ['AUG'], alt: ['AUU', 'AUC', 'AUA', 'GUG'] },
+  { id: '4', name: 'Mold, protozoan and coelenterate mitochondrial; Mycoplasma', note: 'UGA is Trp.', over: { UGA: 'W' }, starts: ['AUG'], alt: ['UUA', 'UUG', 'CUG', 'AUU', 'AUC', 'AUA', 'GUG'] },
+  { id: '5', name: 'Invertebrate mitochondrial', note: 'AGA and AGG are Ser, AUA is Met, UGA is Trp.', over: { AGA: 'S', AGG: 'S', AUA: 'M', UGA: 'W' }, starts: ['AUG'], alt: ['UUG', 'AUU', 'AUC', 'AUA', 'GUG'] },
+  { id: '11', name: 'Bacterial, archaeal and plant plastid', note: 'Same amino acids as the standard code, with more start codons.', over: {}, starts: ['AUG'], alt: ['UUG', 'CUG', 'AUU', 'AUC', 'AUA', 'GUG'] }
+];
+// pastel base colours and ink are rgb() on purpose: dark mode only recolours hex values
+const BCOL = { U: 'rgb(214,234,248)', C: 'rgb(249,231,159)', A: 'rgb(245,183,177)', G: 'rgb(200,230,201)' };
+const SELBG = 'rgb(94,58,128)', INK = 'rgb(22,32,28)', INK2 = 'rgb(90,104,98)', WHITE = 'rgb(255,255,255)';
+const GOK = 'rgb(37,118,74)', GBG = 'rgb(206,236,214)', ABG = 'rgb(250,232,190)', AINK = 'rgb(125,82,8)', SBG = 'rgb(250,214,216)', SINK = 'rgb(200,50,60)';
+const codeOf = id => CODES.find(c => c.id === id) || CODES[0];
+const codonMap = code => { const m = {}; let i = 0; for (const a of BASES) for (const b of BASES) for (const c of BASES) { const k = a + b + c; m[k] = code.over[k] || STD[i]; i++; } return m; };
+const roleOf = (code, map, k) => (map[k] === '*' ? 'stop' : code.starts.includes(k) ? 'start' : code.alt.includes(k) ? 'alt' : 'plain');
+const dnaOf = (na, t) => (na === 'dna' ? String(t).replace(/U/g, 'T') : String(t));
+// a search box: codon prefix (AUG, aug, ATG), one-letter code, three-letter code or name
+function codonHit(q, k, aa) {
+  q = (q || '').trim().toUpperCase().replace(/\s+/g, ''); if (!q) return true;
+  const u = q.replace(/T/g, 'U'), info = AAI[aa];
+  if (/^[ACGU]{1,3}$/.test(u) && k.startsWith(u)) return true;
+  if (aa !== '*' && q === aa) return true;
+  if (q.length >= 3 && (info[0].toUpperCase() === q || info[1].toUpperCase().includes(q))) return true;
+  if (aa === '*' && (q === 'STOP' || q === '*' || 'STOP'.startsWith(q) && q.length >= 2)) return true;
+  return false;
+}
+const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [210 + r * Math.cos(a), 210 + r * Math.sin(a)]; };
+const arc = (r0, r1, a0, a1) => { const p = (r, a) => polar(r, a).map(n => n.toFixed(1)), A = p(r1, a0), B = p(r1, a1), C = p(r0, a1), D = p(r0, a0), big = a1 - a0 > 180 ? 1 : 0;
+  return 'M' + A + 'A' + r1 + ',' + r1 + ' 0 ' + big + ' 1 ' + B + 'L' + C + 'A' + r0 + ',' + r0 + ' 0 ' + big + ' 0 ' + D + 'Z'; };
+// the wheel as plain lists of shapes and labels, so the board can draw it
+function wheelShapes(code, map, st) {
+  const sel = st.b; let prefix = ''; for (const x of sel) { if (!x) break; prefix += x; } const full = prefix.length === 3 ? prefix : '';
+  const paths = [], texts = [], q = st.q, na = st.na, R0 = 24, R1 = 70, R2 = 108, R3 = 150, R4 = 205;
+  const live = (k, aa) => codonHit(q, k, aa) && (!prefix || k.startsWith(prefix));
+  const tap = b => () => { hap(8); st.pick(b); };
+  BASES.forEach((b1, i) => {
+    const a0 = i * 90, on1 = !prefix || prefix[0] === b1;
+    paths.push({ d: arc(R0, R1, a0, a0 + 90), fill: BCOL[b1], stroke: WHITE, sw: 1.6, op: on1 ? 1 : 0.35, dash: '', tap: tap([b1, '', '']) });
+    const [x, y] = polar((R0 + R1) / 2, a0 + 45); texts.push({ x: x.toFixed(1), y: (y + 7.5).toFixed(1), t: dnaOf(na, b1), fs: 22, fill: INK, fw: 700, tr: '', op: on1 ? 1 : 0.5 });
+    BASES.forEach((b2, j) => {
+      const s0 = a0 + j * 22.5, on2 = on1 && (prefix.length < 2 || prefix[1] === b2);
+      paths.push({ d: arc(R1, R2, s0, s0 + 22.5), fill: BCOL[b2], stroke: WHITE, sw: 1.2, op: on2 ? 1 : 0.35, dash: '', tap: tap([b1, b2, '']) });
+      const [bx, by] = polar((R1 + R2) / 2, s0 + 11.25); texts.push({ x: bx.toFixed(1), y: (by + 5.2).toFixed(1), t: dnaOf(na, b2), fs: 15, fill: INK, fw: 700, tr: '', op: on2 ? 1 : 0.5 });
+      let run = null;
+      const flush = () => { if (!run) return; const mid = (run.a0 + run.a1) / 2, aa = run.aa, wide = run.a1 - run.a0 > 8, flip = mid > 180;
+        const any = run.ks.some(k => live(k, aa)), isStop = aa === '*', hasSel = run.ks.includes(full);
+        paths.push({ d: arc(R3, R4, run.a0, run.a1), fill: hasSel ? WHITE : isStop ? SBG : WHITE, stroke: INK, sw: hasSel ? 2.4 : 0.7, op: any ? 1 : 0.3, dash: '', tap: tap(run.ks[0].split('')) });
+        const [ox, oy] = polar((R3 + R4) / 2, mid), rot = 'rotate(' + (mid - 90 + (flip ? 180 : 0)).toFixed(1) + ' ' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ')';
+        const lab = isStop ? 'Stop' : AAI[aa][0];
+        texts.push({ x: ox.toFixed(1), y: (oy + (wide && !isStop ? -1 : 4)).toFixed(1), t: lab, fs: wide ? 13 : 11.5, fill: isStop ? SINK : run.ks.includes('AUG') && code.starts.includes('AUG') ? GOK : INK, fw: 700, tr: rot, op: any ? 1 : 0.4 });
+        if (wide && !isStop) texts.push({ x: ox.toFixed(1), y: (oy + 11).toFixed(1), t: '(' + aa + ')', fs: 10, fill: INK2, fw: 600, tr: rot, op: any ? 1 : 0.4 });
+        run = null; };
+      BASES.forEach((b3, k) => {
+        const kd = b1 + b2 + b3, aa = map[kd], c0 = s0 + k * 5.625, role = roleOf(code, map, kd), isSel = kd === full, ok = live(kd, aa);
+        const fill = isSel ? SELBG : role === 'start' ? GBG : role === 'alt' ? ABG : role === 'stop' ? SBG : BCOL[b3];
+        paths.push({ d: arc(R2, R3, c0, c0 + 5.625), fill, stroke: isSel ? SELBG : role === 'start' ? GOK : role === 'alt' ? AINK : WHITE, sw: role === 'start' ? 2.2 : role === 'alt' ? 1.6 : 0.9, dash: role === 'alt' ? '3 2' : '', op: ok ? 1 : 0.3, tap: tap([b1, b2, b3]) });
+        const [kx, ky] = polar((R2 + R3) / 2, c0 + 2.81); texts.push({ x: kx.toFixed(1), y: (ky + 4.6).toFixed(1), t: dnaOf(na, b3), fs: 13, fill: isSel ? WHITE : role === 'start' ? GOK : role === 'alt' ? AINK : role === 'stop' ? SINK : INK, fw: 700, tr: '', op: ok ? 1 : 0.4 });
+        if (run && run.aa === aa) { run.a1 = c0 + 5.625; run.ks.push(kd); } else { flush(); run = { aa, a0: c0, a1: c0 + 5.625, ks: [kd] }; }
+      });
+      flush();
+    });
+  });
+  paths.push({ d: 'M186,210A24,24 0 1 1 234,210A24,24 0 1 1 186,210Z', fill: WHITE, stroke: INK, sw: 1.4, op: 1, dash: '', tap: () => { hap(8); st.pick(['', '', '']); } });
+  texts.push({ x: 210, y: 215, t: '5′', fs: 15, fill: INK, fw: 700, tr: '', op: 1 });
+  return { paths, texts };
+}
+// where the zoomed view looks: the selection, or the centre
+function wheelBox(zoom, b) {
+  if (zoom <= 1) return '0 0 420 420';
+  let p = ''; for (const x of b) { if (!x) break; p += x; }
+  const w = 420 / zoom; let cx = 210, cy = 210;
+  if (p.length) { const i = BASES.indexOf(p[0]), j = p.length > 1 ? BASES.indexOf(p[1]) : -1, k = p.length > 2 ? BASES.indexOf(p[2]) : -1;
+    let ang = i * 90 + 45, r = 70; if (j >= 0) { ang = i * 90 + j * 22.5 + 11.25; r = 108; } if (k >= 0) { ang = i * 90 + j * 22.5 + k * 5.625 + 2.8; r = 130; }
+    [cx, cy] = polar(r, ang); }
+  const x = Math.max(0, Math.min(420 - w, cx - w / 2)), y = Math.max(0, Math.min(420 - w, cy - w / 2));
+  return x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + w.toFixed(1) + ' ' + w.toFixed(1);
+}
+const CGUIDE = [
+  ['Wheel or table?', 'The wheel reads from the centre outward: first base, second base, third base, then the amino acid. The table lists every codon in a block, which is quicker when you already know the triplet.'],
+  ['How do I look up a codon?', 'Tap the first, second and third base in the picker under the wheel, or tap the wheel itself. In the table, tap a block. The card below shows the amino acid and every codon that codes for it.'],
+  ['What do the colours and outlines mean?', 'Green with a heavy outline marks the usual start codon, AUG. Amber with a dashed outline marks an alternative start codon. Red marks a stop. Alternative starts only start translation at the beginning of a gene.'],
+  ['RNA or DNA letters?', 'Switch the letters at any time. RNA shows U and DNA shows T. The code underneath does not change.'],
+  ['Which genetic codes are here?', 'Five of the codes you meet most: standard, vertebrate mitochondrial, mold and protozoan mitochondrial, invertebrate mitochondrial, and bacterial and plastid. NCBI lists many more, such as ciliate and yeast mitochondrial, which are not included.']
+];
+
+const TOOL_STATE = () => ({ view: 'wheel', na: 'rna', code: '1', zoom: 1, b: ['', '', ''], q: '' });
+const GUIDE = CGUIDE;
+const SHEET_TITLES = { code: 'Genetic code' }, SHEET_MAX = { code: 780 };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = Object.assign({ sheet: null, menuFor: null, kebab: false, dlg: null, toast: null, guideOpen: 0 }, TOOL_STATE());
+    this.boardKey = 'codon';
+  }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  clip(t, msg) { const no = () => this.say('Could not copy. Select the text and copy it by hand.'); try { navigator.clipboard.writeText(t).then(() => this.say(msg), no); } catch (e) { no(); } }
+  renderVals() {
+    const s = this.state, sh = s.sheet;
+    const v = { noop: () => {}, toast: s.toast, toastPos: sh ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#EFE8F6' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } })) };
+    const extra = this.tool(v, s) || [];
+    const menu = [{ label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) }].concat(extra.map(m => ({ label: m.label, icon: m.icon, color: m.color || '#16201C', go: () => { this.setState({ kebab: false }); m.go(); } })));
+    v.menuOpen = !!s.kebab; v.menu = menu; v.menuTop = 84; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = Object.assign({ guide: 'Codon wheel guide' }, SHEET_TITLES)[sh] || ''; v.sheetMax = sh === 'guide' ? 700 : (SHEET_MAX[sh] || 620);
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+    return v;
+  }
+
+  tool(v, s) {
+    const A = APP(), code = codeOf(s.code), map = codonMap(code), sh = s.sheet, na = s.na, q = (s.q || '').trim();
+    const D = t => dnaOf(na, t), sel = s.b || ['', '', ''];
+    let prefix = ''; for (const x of sel) { if (!x) break; prefix += x; }
+    const full = prefix.length === 3 ? prefix : '';
+    const ALL = Object.keys(map), ORD = ['first', 'second', 'third'];
+    const roleCol = r => (r === 'start' ? { bg: GBG, bd: GOK, ink: GOK, bw: 2.5, bs: 'solid' } : r === 'alt' ? { bg: ABG, bd: AINK, ink: AINK, bw: 2, bs: 'dashed' } : r === 'stop' ? { bg: SBG, bd: SINK, ink: SINK, bw: 1.5, bs: 'solid' } : { bg: WHITE, bd: 'rgb(180,190,186)', ink: INK, bw: 1.5, bs: 'solid' });
+    const setB = b => this.setState({ b: b });
+    const pickB = b => { const str = b.join(''); this.setState({ b: str === full && str.length === 3 ? ['', '', ''] : b }); };
+    const VIEWS = [['wheel', 'Wheel'], ['table', 'Table']];
+    v.tabs = VIEWS.map(t => ({ label: t[1], on: s.view === t[0], bg: s.view === t[0] ? '#DCCCEB' : '#FFFFFF', line: s.view === t[0] ? '#16201C' : '#CFD6D2', go: () => { hap(8); this.setState({ view: t[0] }); } }));
+    v.isWheel = s.view === 'wheel'; v.isTable = s.view === 'table';
+    v.q = s.q; v.hasQ = !!q; v.setQ = e => this.setState({ q: e.target.value }); v.clearQ = () => { hap(8); this.setState({ q: '' }); };
+    const nHit = ALL.filter(k => codonHit(q, k, map[k])).length;
+    v.hitMsg = nHit ? nHit + (nHit === 1 ? ' codon matches' : ' codons match') + ' (the rest are dimmed)' : 'Nothing matches. Try AUG, W, Trp or leucine.'; v.hitInk = nHit ? '#3D4944' : '#C8323C';
+    v.naOpts = [['rna', 'RNA'], ['dna', 'DNA']].map(n => ({ label: n[1], on: na === n[0], bg: na === n[0] ? '#DCCCEB' : '#FFFFFF', go: () => { hap(8); this.setState({ na: n[0] }); } }));
+    v.codeId = code.id; v.codeName = code.name; v.codeAria = 'Genetic code ' + code.id + ', ' + code.name + '. Tap to change.';
+    v.openCode = () => { hap(8); this.setState({ sheet: 'code' }); };
+    // wheel
+    const ZM = [1, 2, 3, 4], zi = Math.max(0, ZM.indexOf(s.zoom));
+    if (s.view === 'wheel') { const W = wheelShapes(code, map, { b: sel, q: q, na: na, pick: pickB }); v.wPaths = W.paths; v.wTexts = W.texts; } else { v.wPaths = []; v.wTexts = []; }
+    v.wbox = wheelBox(s.zoom, sel);
+    v.zoomTxt = s.zoom + '×'; v.zoomHint = s.zoom > 1 ? 'The view follows the bases you pick.' : 'Zoom in to read the small letters.';
+    v.zoomIn = () => { if (zi < ZM.length - 1) { hap(8); this.setState({ zoom: ZM[zi + 1] }); } else this.say('Already at the largest zoom'); };
+    v.zoomOut = () => { if (zi > 0) { hap(8); this.setState({ zoom: ZM[zi - 1] }); } else this.say('Already showing the whole wheel'); };
+    v.zoInOp = zi < ZM.length - 1 ? 1 : 0.45; v.zoOutOp = zi > 0 ? 1 : 0.45;
+    v.pickRows = [0, 1, 2].map(i => ({ label: ['1st', '2nd', '3rd'][i], opts: BASES.map(b => { const on = sel[i] === b; return { t: D(b), on, bg: on ? SELBG : BCOL[b], ink: on ? WHITE : INK, line: on ? SELBG : 'rgb(22,32,28)', aria: 'Pick ' + D(b) + ' as the ' + ORD[i] + ' base',
+      go: () => { hap(8); if (i > prefix.length) { this.say('Pick the ' + ORD[prefix.length] + ' base first'); return; } const nb = sel.slice(); if (on) { for (let j = i; j < 3; j++) nb[j] = ''; } else nb[i] = b; setB(nb); } }; }) }));
+    v.pickRead = [0, 1, 2].map(i => (sel[i] ? D(sel[i]) : '_')).join(' '); v.hasPick = !!prefix; v.clearPick = () => { hap(8); setB(['', '', '']); };
+    v.pickHint = full ? 'Tap a base again to clear it' : 'Pick the ' + ORD[prefix.length] + ' base';
+    // table
+    v.tHead = BASES.map(b => ({ t: D(b), bg: BCOL[b] }));
+    v.tRows = BASES.map(a => ({ t: D(a), bg: BCOL[a], cells: BASES.map(b => { const runs = []; BASES.forEach(c => { const k = a + b + c, aa = map[k], r = roleOf(code, map, k), last = runs[runs.length - 1];
+      if (last && last.aa === aa && last.r === r) last.ks.push(k); else runs.push({ aa, r, ks: [k] }); });
+      return { bg: BCOL[b], groups: runs.map(g => { const c = roleCol(g.r), isSel = !!full && g.ks.includes(full), ok = g.ks.some(k => codonHit(q, k, g.aa) && (!prefix || k.startsWith(prefix))), nm = g.aa === '*' ? 'Stop' : AAI[g.aa][1];
+        return { codons: D(g.ks.join(' ')), aa: g.aa === '*' ? 'Stop' : AAI[g.aa][0], bg: isSel ? SELBG : c.bg, bd: isSel ? SELBG : c.bd, bw: c.bw, bs: c.bs, ink: isSel ? WHITE : c.ink === GOK || c.ink === AINK || c.ink === SINK ? c.ink : INK, op: ok ? 1 : 0.3, on: isSel,
+          aria: D(g.ks.join(', ')) + ': ' + nm + (g.r === 'start' ? ', start codon' : g.r === 'alt' ? ', alternative start codon' : ''), tap: () => { hap(8); pickB(g.ks[0].split('')); } }; }) }; }) }));
+    // selected codon card
+    v.hasSel = !!full; v.selBg = '#FFFFFF'; v.selCodon = ''; v.selInk = INK; v.selTitle = ''; v.selRole = ''; v.famLabel = ''; v.famChips = []; v.canAA = false;
+    v.copySel = () => {}; v.openAA = () => {};
+    if (full) {
+      const aa = map[full], r = roleOf(code, map, full), info = AAI[aa], c = roleCol(r), nm = aa === '*' ? 'Stop codon' : info[1] + ' (' + info[0] + ', ' + aa + ')';
+      v.selCodon = D(full); v.selInk = r === 'plain' ? INK : c.ink; v.selTitle = nm;
+      v.selRole = r === 'start' ? 'The usual start codon. It starts a gene and codes for Met.' : r === 'alt' ? 'An alternative start codon in this code. At the start of a gene it is read as Met. Elsewhere it codes for ' + info[1] + '.' : r === 'stop' ? 'Ends translation. The ribosome lets go of the new protein here.' : 'Codes for ' + info[1] + '.';
+      const fam = ALL.filter(k => map[k] === aa); v.famLabel = aa === '*' ? 'All stop codons in this code' : 'All codons for ' + info[1] + ' (' + fam.length + ')';
+      v.famChips = fam.map(k => { const kr = roleOf(code, map, k), kc = roleCol(kr), on = k === full; return { t: D(k), on, bg: on ? SELBG : kc.bg, ink: on ? WHITE : kc.ink === GOK || kc.ink === AINK || kc.ink === SINK ? kc.ink : INK, line: on ? SELBG : kc.bd, aria: D(k) + (kr === 'start' ? ', start codon' : kr === 'alt' ? ', alternative start codon' : ''), go: () => { hap(8); setB(k.split('')); } }; });
+      const txt = D(full) + ' → ' + (aa === '*' ? 'Stop' : info[1] + ' (' + info[0] + ', ' + aa + ')') + (r === 'start' ? ', start codon' : r === 'alt' ? ', alternative start codon' : '') + '. Genetic code ' + code.id + ' (' + code.name + ').';
+      v.copySel = () => { hap(10); if (A && A.shareText) A.shareText('Codon ' + D(full), txt); else this.clip(txt, 'Copied'); };
+      v.canAA = !!(A && A.openAmino) && aa !== '*'; v.openAA = () => { hap(14); if (A && A.openAmino) A.openAmino(info[1]); };
+    }
+    // legend and facts for this code
+    v.legend = [{ t: 'Usual start', bg: GBG, bd: GOK, bw: 2.5, bs: 'solid' }, { t: 'Alternative start', bg: ABG, bd: AINK, bw: 2, bs: 'dashed' }, { t: 'Stop', bg: SBG, bd: SINK, bw: 1.5, bs: 'solid' }];
+    const stops = ALL.filter(k => map[k] === '*').map(D).join(', ');
+    v.codeFacts = 'Start: ' + D(code.starts.join(', ')) + '. Alternative starts: ' + D(code.alt.join(', ')) + '. Stop: ' + stops + '. ' + code.note;
+    // code sheet
+    v.isCodeSheet = sh === 'code';
+    v.codeRows = CODES.map(c => { const on = c.id === code.id; return { id: c.id, name: c.name, note: c.note, starts: D(c.starts.concat(c.alt).join(' ')), on, bg: on ? '#EFE8F6' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', pick: () => { hap(8); this.setState({ code: c.id, sheet: null }); } }; });
+    return [{ label: 'Copy the whole table', icon: IC.dup, go: () => { hap(10); const t = 'Genetic code ' + code.id + ' (' + code.name + ')\n' + BASES.map(a => BASES.map(b => BASES.map(c => { const k = a + b + c; return D(k) + ' ' + (map[k] === '*' ? 'Stop' : AAI[map[k]][0]); }).join(', ')).join('\n')).join('\n') + '\nStart: ' + D(code.starts.join(', ')) + '. Alternative starts: ' + D(code.alt.join(', ')) + '.';
+      if (A && A.shareText) A.shareText('Genetic code ' + code.id, t); else this.clip(t, 'Copied'); } },
+      { label: 'Clear selection and search', icon: IC.reset, go: () => { hap(8); this.setState({ b: ['', '', ''], q: '' }); } }];
+
+  }
+}
+</script>
+</body>
+</html>

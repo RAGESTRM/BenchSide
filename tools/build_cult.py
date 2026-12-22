@@ -1,5 +1,5 @@
 import re
-import sys; sys.path.insert(0, "/home/claude/tools"); import figs
+import sys; sys.path.insert(0, "/home/claude/tools"); import figs, flaskart
 import sys
 sys.path.insert(0, '/home/claude/tools')
 import shell
@@ -36,7 +36,7 @@ def fields(var):
           </sc-for>'''
 
 
-page = R('cult_page.html').replace('@@FIG@@', figs.flask())
+page = R('cult_page.html').replace('@@FIG@@', flaskart.flask('cf', 272, 150, aria='{{flaskAria}}'))
 for var in ('proFields', 'seedFields', 'tdFields'):
     page = page.replace('@@FIELDS:%s@@' % var, fields(var))
 assert '@@' not in page
@@ -54,7 +54,7 @@ css = ('.rng input[type=range]{position:absolute;left:0;right:0;top:0;width:100%
        '.rng input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid #965A0B;outline-offset:2px}\n')
 
 flask_card = '''              <div style="flex:0 0 auto;width:{{it.mapW}}px;display:flex;justify-content:center">
-                ''' + figs.flask('ccard', 74, 54, 18, 48, 0.3, '{{it.cap}}', '#7FB0E0', '', False) + '''
+                ''' + flaskart.flask('ccard', 74, 41, fill='{{it.cap}}', deep=None, aria='', live=False) + '''
               </div>
 '''
 
@@ -64,7 +64,7 @@ cfg = {
     'tint': TINT, 'accent': ACC, 'ink': INK, 'soft': SOFT,
     'newLabel': 'New cell line', 'exampleLabel': 'Example cell line',
     'blurb': 'Keep each cell line’s profile, seeding maths, split timers and passage history in one place.',
-    'emptyArt': figs.empty_flask(),
+    'emptyArt': flaskart.flask('cfE', 170, 94, fill=flaskart.MEDIA, deep=flaskart.DEEP),
     'words': [('No counts yet', 'No cell lines yet'), ('Tap counts to select', 'Tap cell lines to select'),
               ("'this count' : ids.length + ' counts'", "'this cell line' : ids.length + ' cell lines'"),
               ("' count' : ' counts'", "' cell line' : ' cell lines'"), ("' counts'", "' cell lines'"),
@@ -93,7 +93,7 @@ cfg = {
     'items': '''    v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], ps = x.passages || [], top = ps.reduce((a, p) => Math.max(a, p.n), -1), pn = top >= 0 ? top : x.startP;
       return { name: x.name, sub: 'P' + pn + ' · ' + (x.type === 'adherent' ? 'Adherent' : 'Suspension'), delay: Math.min(k, 8) * 40,
-        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 74, cap: x.type === 'adherent' ? '#E2574C' : '#F08A7E',
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 74, cap: KC(x.type === 'adherent' ? '#E2574C' : '#F08A7E'),
         bg: on ? '#FCE8E2' : '#FFFFFF', border: on ? '#C9502F' : '#16201C',
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#C9502F' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,

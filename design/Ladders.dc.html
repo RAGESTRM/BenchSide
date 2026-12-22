@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ladders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="ladder" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#E2EEF6;border-bottom:2px solid #2F7FB0;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7FB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v18M18 3v18M6 7h12M6 11h12M6 15h12M6 19h12"/></svg>
+      <span style="font-weight:700;font-size:20px">Ladders</span>
+    </div>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+      <div style="flex:0 0 auto;position:relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:15px;pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input class="fld" aria-label="Search ladders" placeholder="Name, maker or band size" autocapitalize="off" autocorrect="off" spellcheck="false" value="{{q}}" onChange="{{setQ}}" style="padding-left:44px;padding-right:52px">
+        <sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Clear the search" onClick="{{clearQ}}" style="position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+      </div>
+      <button class="press" onClick="{{newLadder}}" style="flex:0 0 auto;min-height:56px;border-radius:16px;border:2px solid #16201C;background:#E2EEF6;font:inherit;font-size:17px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New ladder</span></button>
+      <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
+        <div role="tablist" aria-label="Kind of ladder" style="flex:0 0 auto;display:flex;gap:8px">
+          <sc-for list="{{catTabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.on}}" class="press" onClick="{{t.go}}" style="flex:1 1 auto;white-space:nowrap;min-height:48px;border-radius:14px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;font-size:clamp(12.5px,3.7vw,14.5px);font-weight:700;color:#16201C;padding:0 3px">{{t.label}}</button></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{noneFound}}" hint-placeholder-val="{{false}}"><div style="padding:22px 8px;text-align:center;font-size:16px;color:#5A6862">No ladder matches “{{q}}”. Try a name, a maker, or a band size such as 500 or 1 kb.</div></sc-if>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+        <button class="press" aria-label="{{r.aria}}" onClick="{{r.open}}" style="flex:0 0 auto;width:100%;min-height:92px;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;font:inherit;color:#16201C;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left">
+          <span aria-hidden="true" style="flex:0 0 40px;height:72px;border-radius:10px;border:1.5px solid #16201C;background:rgb(236,240,239);position:relative;overflow:hidden">
+            <sc-for list="{{r.ticks}}" as="k" hint-placeholder-count="10"><span style="position:absolute;left:5px;right:5px;top:{{k.top}}%;height:{{k.h}}px;transform:translateY(-50%);border-radius:2px;background:{{k.bg}}"></span></sc-for>
+          </span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:16.5px;font-weight:700;line-height:1.2;overflow-wrap:anywhere">{{r.name}}</span>
+            <span style="font-size:13.5px;color:#5A6862;line-height:1.25">{{r.sub}}</span>
+            <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;align-items:center">
+              <span style="font-size:12.5px;font-weight:700;border-radius:8px;border:1.5px solid #16201C;background:#E2EEF6;padding:2px 8px">{{r.range}}</span>
+              <span style="font-size:12.5px;font-weight:600;color:#5A6862">{{r.count}}</span>
+              <sc-if value="{{r.chk}}" hint-placeholder-val="{{false}}"><span style="font-size:12.5px;font-weight:700;color:#8A4E0E">Not confirmed</span></sc-if>
+            </span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </sc-for>
+      <div style="flex:0 0 auto;font-size:13px;line-height:1.4;color:#5A6862">Band sizes come from each maker’s product page. Lots differ, so check the sheet that came with yours.</div>
+    </sc-if>
+
+    <sc-if value="{{isDetail}}" hint-placeholder-val="{{false}}">
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#E2EEF6;padding:14px;display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:20px;font-weight:700;line-height:1.2;overflow-wrap:anywhere">{{dName}}</span>
+        <span style="font-size:14.5px;color:#3D4944">{{dSub}}</span>
+        <span style="font-size:14px;font-weight:700">{{dRange}}</span>
+        <sc-if value="{{dChk}}" hint-placeholder-val="{{false}}"><span role="note" style="margin-top:6px;border-radius:12px;border:2px solid #965A0B;background:#FFF4E0;padding:8px 12px;font-size:14px;font-weight:600;color:#6B3F06;line-height:1.35">Some of this ladder’s data could not be confirmed against the maker’s sheet. Check your lot.</span></sc-if>
+      </section>
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:12px;display:flex;flex-direction:column;gap:6px">
+        <div role="img" aria-label="Sketch of the {{dName}} lane with {{dCount}}" style="width:100%">
+          <svg viewBox="0 0 340 340" width="100%" style="display:block">
+            <sc-for list="{{lRects}}" as="r" hint-placeholder-count="40"><rect x="{{r.x}}" y="{{r.y}}" width="{{r.w}}" height="{{r.h}}" rx="{{r.rx}}" fill="{{r.fill}}" stroke="{{r.stroke}}" stroke-width="{{r.sw}}"/></sc-for>
+            <sc-for list="{{lTexts}}" as="t" hint-placeholder-count="14"><text x="{{t.x}}" y="{{t.y}}" font-family="Figtree,sans-serif" font-size="{{t.fs}}" font-weight="{{t.fw}}" fill="{{t.fill}}">{{t.t}}</text></sc-for>
+          </svg>
+        </div>
+        <div style="font-size:13px;line-height:1.4;color:#5A6862">A sketch, not a real gel: bands are spread by the logarithm of their size. Labels that would overlap are left out here and listed below.</div>
+      </section>
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;overflow:hidden;display:flex;flex-direction:column">
+        <sc-for list="{{bandRows}}" as="b" hint-placeholder-count="10">
+          <button class="press" aria-pressed="{{b.on}}" aria-label="{{b.aria}}" onClick="{{b.go}}" style="width:100%;min-height:48px;border:0;border-top:1.5px solid #E4E6E5;background:{{b.bg}};font:inherit;color:#16201C;padding:6px 14px;display:flex;align-items:center;gap:10px;text-align:left">
+            <span aria-hidden="true" style="flex:0 0 22px;height:{{b.h}}px;border-radius:3px;background:{{b.col}}"></span>
+            <span style="flex:0 0 auto;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums">{{b.size}} <span style="font-size:14px;font-weight:600;color:#5A6862">{{b.unit}}</span></span>
+            <span style="flex:1;min-width:0;text-align:right;font-size:13.5px;font-weight:600;color:#3D4944">{{b.tag}}</span>
+          </button>
+        </sc-for>
+      </section>
+      <sc-if value="{{dNote}}" hint-placeholder-val="{{false}}"><div style="flex:0 0 auto;font-size:13.5px;line-height:1.4;color:#3D4944">{{dNote}}</div></sc-if>
+
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:17px;font-weight:700">Size a band from your gel</span>
+        <span style="font-size:14px;line-height:1.4;color:#3D4944">Measure how far each ladder band ran from the well, in any unit, the same unit for all. Enter at least two.</span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{distRows}}" as="d" hint-placeholder-count="8">
+            <div style="display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{d.size}} <span style="font-size:13.5px;font-weight:600;color:#5A6862">{{d.unit}}</span></span>
+              <button class="press" aria-label="{{d.aria}}" onClick="{{d.pad}}" style="flex:0 0 132px;min-height:48px;border-radius:12px;border:2px solid {{d.line}};background:{{d.bg}};font:inherit;font-size:16px;font-weight:700;color:{{d.ink}};padding:0 10px;text-align:right">{{d.val}}</button></div>
+          </sc-for>
+        </div>
+        <div role="status" style="font-size:14px;font-weight:600;color:{{fitInk}};line-height:1.35">{{fitMsg}}</div>
+        <span style="font-size:15px;font-weight:700;margin-top:4px">Unknown bands</span>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{unkRows}}" as="u" hint-placeholder-count="2">
+            <div style="border-radius:14px;border:2px solid #C4CDC9;padding:8px;display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:15px;font-weight:700">{{u.name}}</span>
+                <button class="press" aria-label="{{u.padAria}}" onClick="{{u.pad}}" style="flex:0 0 120px;min-height:48px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 10px;text-align:right">{{u.val}}</button>
+                <button class="press" aria-label="{{u.rmAria}}" onClick="{{u.rm}}" style="flex:0 0 44px;height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;color:#C8323C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+              <sc-if value="{{u.has}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;flex-direction:column;gap:2px"><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#1F5F86">{{u.res}} <span style="font-size:15px;font-weight:600">{{u.unit}}</span></span><sc-if value="{{u.warn}}" hint-placeholder-val="{{false}}"><span style="font-size:13.5px;font-weight:600;color:#8A4E0E;line-height:1.35">{{u.warn}}</span></sc-if></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <button class="press" onClick="{{addUnk}}" style="min-height:52px;border-radius:14px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C">Add an unknown band</button>
+      </section>
+    </sc-if>
+  </main>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isEditSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Ladder name" value="{{edName}}" placeholder="For example: Lab 2 kb ladder" onChange="{{setEdName}}"></label>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Maker (optional)</span><input class="fld" aria-label="Maker" value="{{edMaker}}" placeholder="For example: in-house" onChange="{{setEdMaker}}"></label>
+          <div role="radiogroup" aria-label="Kind of ladder" style="display:flex;gap:8px"><sc-for list="{{edCats}}" as="c" hint-placeholder-count="3"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.go}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 4px">{{c.label}}</button></sc-for></div>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Band sizes ({{edUnit}})</span><textarea class="fld" rows="2" aria-label="Band sizes" value="{{edText}}" placeholder="For example: 3000, 2000, 1000, 500" onChange="{{setEdText}}" style="height:auto;min-height:72px;padding-top:12px;resize:none">{{edText}}</textarea></label>
+          <div style="font-size:13.5px;line-height:1.4;color:#5A6862">Separate sizes with commas, spaces or new lines. Then tap a size below to mark it as a bright reference band.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{edChips}}" as="b" hint-placeholder-count="6"><button class="press" aria-pressed="{{b.on}}" aria-label="{{b.aria}}" onClick="{{b.go}}" style="min-height:44px;min-width:60px;padding:0 12px;border-radius:12px;border:2px solid {{b.line}};background:{{b.bg}};font:inherit;font-size:16px;font-weight:700;color:#16201C;font-variant-numeric:tabular-nums">{{b.t}}</button></sc-for></div>
+          <sc-if value="{{edErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="border-radius:14px;border:2px solid #965A0B;background:#FFF4E0;padding:10px 14px;font-size:14.5px;font-weight:600;color:#6B3F06"><span>{{edErr}}</span></div></sc-if>
+          <button class="press" onClick="{{saveEd}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#2F7FB0;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;flex:0 0 auto">{{edSaveLabel}}</button>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#E2EEF6;border:2px solid #2F7FB0;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Check a ladder, size a band.</b> DNA, protein and RNA ladders with their band sizes, your own ladders, and a sizer that reads an unknown band off your gel.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <!-- shared number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#1F5F86;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#1F5F86;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// ---- ladder catalogue: band sizes from the makers' product pages; lots can differ ----
+// band = [size, ref?, colour?]. chk = true when a size or catalogue number could not be confirmed.
+const LCOL = { blue: 'rgb(47,127,176)', orange: 'rgb(217,122,43)', green: 'rgb(62,155,92)', pink: 'rgb(200,75,132)', dna: 'rgb(31,95,134)', rna: 'rgb(138,47,91)' };
+const LCAT = [['dna', 'DNA'], ['protein', 'Protein'], ['rna', 'RNA'], ['other', 'Other']], LUNIT = { dna: 'bp', protein: 'kDa', rna: 'nt', other: 'bp' }; // other = digests and native standards; a ladder can carry its own unit
+const L = (id, cat, name, maker, cat_no, bands, extra) => Object.assign({ id, cat, name, maker, no: cat_no, unit: LUNIT[cat], bands }, extra || {});
+const R_ = s => [s, 1]; // a bright reference band
+const LADDERS = [
+  L('neb1k', 'dna', '1 kb DNA Ladder', 'New England Biolabs', 'N3232', [[10000], [8000], [6000], [5000], [4000], R_(3000), [2000], [1500], [1000], [500]]),
+  L('neb1kp', 'dna', '1 kb Plus DNA Ladder', 'New England Biolabs', 'N3200', [[10000], [8000], [6000], [5000], [4000], R_(3000), [2000], [1500], [1200], R_(1000), [900], [800], [700], [600], R_(500), [400], [300], [200], [100]]),
+  L('neb100', 'dna', '100 bp DNA Ladder', 'New England Biolabs', 'N3231', [[1517], [1200], R_(1000), [900], [800], [700], [600], R_(500), [400], [300], [200], [100]]),
+  L('neb50', 'dna', '50 bp DNA Ladder', 'New England Biolabs', 'N3236', [[1350], [916], [766], [700], [650], [600], [550], R_(500), [450], [400], [350], [300], [250], R_(200), [150], [100], [50]]),
+  L('neblmw', 'dna', 'Low Molecular Weight DNA Ladder', 'New England Biolabs', 'N3233', [[766], [500], [350], [300], [250], R_(200), [150], [100], [75], [50], [25]]),
+  L('gr1k', 'dna', 'GeneRuler 1 kb DNA Ladder', 'Thermo Scientific', 'SM0311', [[10000], [8000], R_(6000), [5000], [4000], [3500], R_(3000), [2500], [2000], [1500], R_(1000), [750], [500], [250]]),
+  L('gr1kp', 'dna', 'GeneRuler 1 kb Plus DNA Ladder', 'Thermo Scientific', 'SM1331', [[20000], [10000], [7000], R_(5000), [4000], [3000], [2000], R_(1500), [1000], [700], R_(500), [400], [300], [200], [75]]),
+  L('gr100', 'dna', 'GeneRuler 100 bp DNA Ladder', 'Thermo Scientific', 'SM0241', [[1000], [900], [800], [700], [600], R_(500), [400], [300], [200], [100]]),
+  L('gr100p', 'dna', 'GeneRuler 100 bp Plus DNA Ladder', 'Thermo Scientific', 'SM0321', [[3000], [2000], [1500], [1200], R_(1000), [900], [800], [700], [600], R_(500), [400], [300], [200], [100]]),
+  L('gr50', 'dna', 'GeneRuler 50 bp DNA Ladder', 'Thermo Scientific', 'SM0371', [[1000], [900], [800], [700], [600], R_(500), [400], [300], R_(250), [200], [150], [100], [50]]),
+  L('grlow', 'dna', 'GeneRuler Low Range DNA Ladder', 'Thermo Scientific', 'SM1191', [[700], [500], [400], R_(300), [200], [150], R_(100), [75], [50], [25]], { note: 'For 2.5 to 3% agarose or 5 to 10% polyacrylamide gels.' }),
+  L('grulow', 'dna', 'GeneRuler Ultra Low Range DNA Ladder', 'Thermo Scientific', 'SM1211', [[300], [200], [150], [100], [75], R_(50), [35], [25], [20], [15], [10]], { note: 'For 5% agarose or 8 to 10% polyacrylamide gels.' }),
+  L('inv1kp', 'dna', '1 Kb Plus DNA Ladder', 'Invitrogen', '10787018', [[15000], [10000], [8000], [7000], [6000], [5000], [4000], [3000], [2000], R_(1500), [1000], [850], [650], [500], [400], [300], [200], [100]], { note: 'The current version. Older tubes have a 1650 bp reference band instead of 1500 bp: use the older version below.' }),
+  L('inv1kpold', 'dna', '1 Kb Plus DNA Ladder (older version)', 'Invitrogen', '10787-018', [[12000], [11000], [10000], [9000], [8000], [7000], [6000], [5000], [4000], [3000], [2000], R_(1650), [1000], [850], [650], [500], [400], [300], [200], [100]], { note: 'The earlier version, with a 1650 bp reference band.' }),
+  L('pm1k', 'dna', '1 kb DNA Ladder', 'Promega', 'G5711', [[10000], [8000], [6000], [5000], [4000], R_(3000), [2500], [2000], [1500], R_(1000), [750], [500], [250]], { note: 'The smallest band is two fragments, 253 and 250 bp, that run together.' }),
+  L('pm100', 'dna', '100 bp DNA Ladder', 'Promega', 'G2101', [[1500], [1000], [900], [800], [700], [600], R_(500), [400], [300], [200], [100]]),
+  L('pm50', 'dna', '50 bp DNA Step Ladder', 'Promega', 'G4521', [[1800], R_(800), [750], [700], [650], [600], [550], [500], [450], [400], [350], [300], [250], [200], [150], [100], [50]]),
+  L('pm25', 'dna', '25 bp DNA Step Ladder', 'Promega', 'G4511', [[1800], R_(300), [275], [250], [225], [200], [175], [150], [125], [100], [75], [50], [25]]),
+  L('pm10', 'dna', '10 bp DNA Step Ladder', 'Promega', 'G4471', [[100], [90], [80], [70], [60], [50], [40], [30], [20], [10]], { note: 'For polyacrylamide or very high percentage agarose gels.' }),
+  L('pr', 'protein', 'PageRuler Prestained Protein Ladder', 'Thermo Scientific', '26616', [[180], [130], [100], [70, 1, 'orange'], [55], [40], [35], [25], [15], [10, 1, 'green']], { note: 'Apparent sizes in a Tris-glycine gel. They shift in other gel systems.' }),
+  L('prplus', 'protein', 'PageRuler Plus Prestained Protein Ladder', 'Thermo Scientific', '26619', [[250], [130], [100], R_(70), [55], [35], R_(25), [15], [10]], { note: 'Apparent sizes shift between gel and buffer systems.' }),
+  L('dual', 'protein', 'Precision Plus Protein Dual Color', 'Bio-Rad', '1610374', [[250], [150], [100], [75, 1, 'pink'], [50], [37], [25, 1, 'pink'], [20], [15], [10]], { note: 'Apparent sizes shift between gel and buffer systems.' }),
+  L('nebblue', 'protein', 'Blue Prestained Protein Standard, Broad Range', 'New England Biolabs', 'P7718', [[250], [180], [130], [95], [72], [55], [43], [34], [26], [17], [11]], { note: 'Apparent sizes shift between gel and buffer systems.' }),
+  L('prun', 'protein', 'PageRuler Unstained Protein Ladder', 'Thermo Scientific', '26614', [[200], [150], [120], [100], [85], [70], [60], [50], [40], [30], [25], [20], [15], [10]], { note: 'Unstained: it shows after you stain the gel.' }),
+  L('prunlow', 'protein', 'PageRuler Unstained Low Range', 'Thermo Scientific', '26632', [[100], [30], [25], [20], [15], [10], [5], [3.4]], { chk: true, note: 'For small proteins and peptides on Tris-tricine gels. Unstained.' }),
+  L('spbroad', 'protein', 'Spectra Multicolor Broad Range', 'Thermo Scientific', '26634', [[260], [140], [100], [70], [50], [40], [35], [25], [15], [10]], { note: 'Prestained in blue, orange, green and pink. Apparent sizes shift between gel and buffer systems.' }),
+  L('sphigh', 'protein', 'Spectra Multicolor High Range', 'Thermo Scientific', '26625', [[300], [250], [180], [130], [100], [70], [50], [40]], { note: 'Prestained in blue, orange and green. For large proteins. Apparent sizes shift between gel and buffer systems.' }),
+  L('ibright', 'protein', 'iBright Prestained Protein Ladder', 'Invitrogen', 'LC5615', [[250], [130], [95], [80], [70], [55], [43], [34], [30], [26], [15], [11]], { note: 'Apparent sizes shift between gel and buffer systems.' }),
+  L('sharp', 'protein', 'Novex Sharp Prestained Protein Standard', 'Invitrogen', 'LC5800', [[260], [160], [110], [80], [60], [50], [40], [30], [20], [15], [10], [3.5]], { note: 'Apparent sizes shift between gel and buffer systems.' }),
+  L('himark', 'protein', 'HiMark Prestained Protein Standard', 'Invitrogen', 'LC5699', [[460], [268], [238], [171], [117], [71], [55], [41], [31]], { note: 'For very large proteins on Tris-acetate gels. Sizes differ in other gels.' }),
+  L('allblue', 'protein', 'Precision Plus Protein All Blue', 'Bio-Rad', '1610373', [[250], [150], [100], R_(75), R_(50), [37], R_(25), [20], [15], [10]], { note: 'Apparent sizes shift between gel and buffer systems.' }),
+  L('kaleido', 'protein', 'Precision Plus Protein Kaleidoscope', 'Bio-Rad', '1610375', [[250], [150], [100], [75], [50], [37], [25], [20], [15], [10]], { note: 'Bands have different colours: match them with the card in your box. Apparent sizes shift between gel and buffer systems.' }),
+  L('ppun', 'protein', 'Precision Plus Protein Unstained', 'Bio-Rad', '1610363', [[250], [150], [100], R_(75), R_(50), [37], R_(25), [20], [15], [10]], { note: 'Unstained: it shows after you stain the gel, or on a stain-free gel.' }),
+  L('xtra', 'protein', 'Precision Plus Protein Dual Xtra', 'Bio-Rad', '1610377', [[250], [150], [100], [75, 1, 'pink'], [50], [37], [25, 1, 'pink'], [20], [15], [10], [5], [2, 1, 'pink']], { note: 'Adds 5 and 2 kDa bands for small proteins. Apparent sizes shift between gel and buffer systems.' }),
+  L('ribo', 'rna', 'RiboRuler High Range RNA Ladder', 'Thermo Scientific', 'SM1821', [[6000], [4000], [3000], [2000], [1500], [1000], [500], [200]]),
+  L('nebssrna', 'rna', 'ssRNA Ladder', 'New England Biolabs', 'N0362', [[9000], [7000], [5000], R_(3000), [2000], [1000], [500]]),
+  L('ribolow', 'rna', 'RiboRuler Low Range RNA Ladder', 'Thermo Scientific', 'SM1831', [[1000], [800], [600], [400], [300], [200], [100]]),
+  L('millen', 'rna', 'Millennium RNA Markers', 'Invitrogen', 'AM7150', [[9000], [6000], [5000], [4000], [3000], [2500], [2000], [1500], [1000], [500]]),
+  L('neblowrna', 'rna', 'Low Range ssRNA Ladder', 'New England Biolabs', 'N0364', [[1000], [500], R_(300), [150], [80], [50]]),
+  L('nebdsrna', 'rna', 'dsRNA Ladder', 'New England Biolabs', 'N0363', [[500], [300], [150], R_(80), [50], [30], [21]], { unit: 'bp', note: 'Double-stranded RNA, so sizes are in base pairs. Use native gels.' }),
+  L('nebmirna', 'rna', 'microRNA Marker', 'New England Biolabs', 'N2102', [[25], [21], [17]], { note: 'For denaturing polyacrylamide gels.' }),
+  L('lhind', 'other', 'Lambda DNA / HindIII digest', 'Several makers', '', [[23130], [9416], [6557], [4361], [2322], [2027], [564], [125]], { unit: 'bp', note: 'The fragments add up to the whole genome, 48,502 bp. The 125 bp band is faint and often missing. The 23,130 and 4,361 bp pieces can stick together: heat to 60 °C for 3 minutes before loading.' }),
+  L('leco', 'other', 'Lambda DNA / EcoRI digest', 'Several makers', '', [[21226], [7421], [5804], [5643], [4878], [3530]], { unit: 'bp', note: 'The fragments add up to the whole genome, 48,502 bp. The 5,804 and 5,643 bp bands run close together.' }),
+  L('lecohind', 'other', 'Lambda DNA / EcoRI + HindIII digest', 'Several makers', '', [[21226], [5148], [4973], [4268], [3530], [2027], [1904], [1584], [1375], [947], [831], [564], [125]], { unit: 'bp', note: 'The fragments add up to the whole genome, 48,502 bp. The 5,148 and 4,973 bp bands run close together.' }),
+  L('lbste', 'other', 'Lambda DNA / BstEII digest', 'Several makers', '', [[8454], [7242], [6369], [5686], [4822], [4324], [3675], [2323], [1929], [1371], [1264], [702], [224], [117]], { unit: 'bp', note: 'The fragments add up to the whole genome, 48,502 bp. The 8,454 and 5,686 bp pieces can stick together: heat before loading.' }),
+  L('phihae', 'other', 'φX174 DNA / HaeIII digest', 'Several makers', '', [[1353], [1078], [872], [603], [310], [281], [271], [234], [194], [118], [72]], { unit: 'bp', note: 'The fragments add up to the whole genome, 5,386 bp. The 281 and 271 bp bands often run as one.' }),
+  L('pucmsp', 'other', 'pUC19 DNA / MspI digest', 'Several makers', '', [[501], [489], [404], [331], [242], [190], [147], [111], [110], [67], [34], [26]], { unit: 'bp', note: 'With its two 34 bp fragments, it adds up to the whole plasmid, 2,686 bp. The 501 and 489, and the 111 and 110 bp bands, often run as one.' }),
+  L('natmark', 'other', 'NativeMark Unstained Protein Standard', 'Invitrogen', 'LC0725', [[1236], [1048], [720], [480], [242], [146], [66], [20]], { unit: 'kDa', note: 'For native gels only. Never use it on an SDS gel: the sizes would be wrong.' })
+];
+const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
+const fN = n => nf.format(n);
+const fSig = (x, d) => { if (!isFinite(x)) return '—'; const a = Math.abs(x); if (a >= 100) return nf.format(Math.round(x)); return String(+x.toPrecision(d || 3)); };
+// ladders you add yourself are stored as items of kind "ladder"
+const fromItem = it => ({ id: it.id, cat: it.cat || 'dna', name: it.name || 'Custom ladder', maker: it.maker || 'Yours', no: '', unit: LUNIT[it.cat || 'dna'], custom: true, bands: (it.bands || []).map(b => [b.s, b.ref ? 1 : 0]) });
+const parseSizes = t => { const seen = {}, out = []; String(t || '').split(/[\s,;]+/).forEach(x => { const n = parseFloat(x.replace(',', '.')); if (isFinite(n) && n > 0 && !seen[n]) { seen[n] = 1; out.push(n); } }); return out.sort((a, b) => b - a); };
+const bandColour = (l, b) => (b[2] ? LCOL[b[2]] : l.cat === 'rna' ? LCOL.rna : l.unit === 'kDa' ? LCOL.blue : LCOL.dna);
+const bandTag = b => (b[2] === 'orange' ? 'Orange reference band' : b[2] === 'green' ? 'Green reference band' : b[2] === 'pink' ? 'Pink reference band' : b[1] ? 'Bright reference band' : '');
+const lrange = l => { const s = l.bands.map(b => b[0]); return fN(Math.min.apply(null, s)) + '–' + fN(Math.max.apply(null, s)) + ' ' + l.unit; };
+// search: words in the name or maker, a catalogue number, or a band size ("500", "1 kb", "10kb")
+function ladderHit(l, q) {
+  q = (q || '').trim().toLowerCase(); if (!q) return true;
+  const m = /^(\d+(?:[.,]\d+)?)\s*(kb|k|bp|nt|kda|da)?$/.exec(q);
+  if (m) { let n = parseFloat(m[1].replace(',', '.')); if (m[2] === 'kb' || m[2] === 'k') n *= 1000; if (m[2] === 'da') n /= 1000; if (l.bands.some(b => Math.abs(b[0] - n) < 1e-9)) return true; }
+  const hay = (l.name + ' ' + l.maker + ' ' + (l.no || '')).toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+// where a band sits on the schematic lane (top = largest)
+const lanePos = (l, size) => { const s = l.bands.map(b => b[0]), hi = Math.log10(Math.max.apply(null, s)), lo = Math.log10(Math.min.apply(null, s)), span = Math.max(0.01, hi - lo); return (hi - Math.log10(size)) / span; };
+// size an unknown band: straight line through log10(size) against distance run
+function bandFit(pts) {
+  const p = pts.filter(q => isFinite(q.d) && q.d >= 0 && q.s > 0); if (p.length < 2) return null;
+  const n = p.length, mx = p.reduce((a, q) => a + q.d, 0) / n, ys = p.map(q => Math.log10(q.s)), my = ys.reduce((a, y) => a + y, 0) / n;
+  let sxx = 0, sxy = 0; p.forEach((q, i) => { sxx += (q.d - mx) * (q.d - mx); sxy += (q.d - mx) * (ys[i] - my); });
+  if (sxx === 0) return null;
+  const b = sxy / sxx, a = my - b * mx; let ssr = 0, sst = 0; p.forEach((q, i) => { const e = ys[i] - (a + b * q.d); ssr += e * e; sst += (ys[i] - my) * (ys[i] - my); });
+  const dmin = Math.min.apply(null, p.map(q => q.d)), dmax = Math.max.apply(null, p.map(q => q.d));
+  return { a, b, n, r2: sst === 0 ? 1 : 1 - ssr / sst, dmin, dmax, size: d => Math.pow(10, a + b * d) };
+}
+const LGUIDE = [
+  ['What is this for?', 'Check which bands a ladder should show, compare it with your lane, and work out the size of an unknown band from how far it ran.'],
+  ['Is the drawing a real gel?', 'No. The lane is a sketch. Bands are spread by the logarithm of their size across the ladder’s own range. On a real gel the spacing depends on the gel percentage, the buffer and the voltage.'],
+  ['What are the bold bands?', 'Reference bands. Makers load them brighter, or in another colour, so you can find your place in the lane at a glance.'],
+  ['How do I size an unknown band?', 'Measure how far each ladder band ran from the well, in any unit but the same for every band. Enter at least two, then enter the distance of your unknown band. BenchSide fits a straight line through log size against distance.'],
+  ['Can I add my own ladder?', 'Yes. Tap New ladder, name it, pick DNA, protein or RNA, type the band sizes and tap a size to mark it as a reference band. Your ladders are kept on this device and sync with your other data.'],
+  ['Can I trust the sizes?', 'They come from each maker’s product page, but lots differ. Ladders marked as not confirmed could not be checked against the maker’s sheet. Always check the datasheet that came with your lot.']
+];
+const TOOL_STATE = () => ({ screen: 'list', cat: 'dna', q: '', cur: null, selB: null, dist: {}, unk: {}, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', padSign: false, ed: null, rev: 0 });
+const GUIDE = LGUIDE;
+const SHEET_TITLES = { edit: 'Your ladder' }, SHEET_MAX = { edit: 780 };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = Object.assign({ sheet: null, menuFor: null, kebab: false, dlg: null, toast: null, guideOpen: 0 }, TOOL_STATE());
+    this.boardKey = 'ladder';
+  }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  clip(t, msg) { const no = () => this.say('Could not copy. Select the text and copy it by hand.'); try { navigator.clipboard.writeText(t).then(() => this.say(msg), no); } catch (e) { no(); } }
+  renderVals() {
+    const s = this.state, sh = s.sheet;
+    const v = { noop: () => {}, toast: s.toast, toastPos: sh ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#E2EEF6' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } })) };
+    const extra = this.tool(v, s) || [];
+    const menu = [{ label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) }].concat(extra.map(m => ({ label: m.label, icon: m.icon, color: m.color || '#16201C', go: () => { this.setState({ kebab: false }); m.go(); } })));
+    v.menuOpen = !!s.kebab; v.menu = menu; v.menuTop = 84; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = Object.assign({ guide: 'Ladders guide' }, SHEET_TITLES)[sh] || ''; v.sheetMax = sh === 'guide' ? 700 : (SHEET_MAX[sh] || 620);
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+    return v;
+  }
+  openPad(key, val, title, sign) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: !!sign }); }
+  padWrite(key, val) { const s = this.state, i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1), lid = s.cur;
+    if (val != null && val < 0) { this.setState({ pad: null }); this.say('A distance cannot be negative'); return; }
+    if (k === 'd') { const nd = Object.assign({}, s.dist || {}); nd[lid] = Object.assign({}, nd[lid] || {}); if (val == null) delete nd[lid][id]; else nd[lid][id] = val; this.setState({ dist: nd, pad: null }); return; }
+    if (k === 'u') { const nu = Object.assign({}, s.unk || {}); nu[lid] = (nu[lid] || []).map(u => (u.id === id ? Object.assign({}, u, { d: val }) : u)); this.setState({ unk: nu, pad: null }); return; }
+    this.setState({ pad: null }); }
+
+  tool(v, s) {
+    // ---------- shared number pad ----------
+    v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
+    if (s.pad) {
+      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
+      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
+      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
+      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
+        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
+        if (val != null) val = +val.toPrecision(12);
+        this.padWrite(s.pad, val); };
+    }
+
+    const A = APP(), sh = s.sheet, q = (s.q || '').trim();
+    const mine = (A && A.list ? A.list('ladder') : []).filter(x => x && !x.deleted).map(fromItem);
+    const ALLL = LADDERS.concat(mine), byId = id => ALLL.find(l => l.id === id) || null;
+    const cur = s.screen === 'detail' ? byId(s.cur) : null, inList = !cur;
+    // ---- list
+    v.isList = inList; v.isDetail = !inList;
+    v.goBack = () => { hap(8); if (cur) this.setState({ screen: 'list', cur: null, selB: null, pad: null }); else if (A) A.back(); else this.say('Back to Tools'); };
+    v.q = s.q; v.hasQ = !!q; v.setQ = e => this.setState({ q: e.target.value }); v.clearQ = () => { hap(8); this.setState({ q: '' }); };
+    v.newLadder = () => { hap(8); this.setState({ sheet: 'edit', ed: { id: null, name: '', maker: '', cat: s.cat && s.cat !== 'other' ? s.cat : 'dna', text: '', refs: {}, err: '' } }); };
+    v.showTabs = !q;
+    v.catTabs = LCAT.map(c => { const on = s.cat === c[0], n = ALLL.filter(l => l.cat === c[0]).length; return { label: c[1] + ' · ' + n, on, bg: on ? '#C7DDEC' : '#FFFFFF', line: on ? '#16201C' : '#CFD6D2', go: () => { hap(8); this.setState({ cat: c[0] }); } }; });
+    const shown = ALLL.filter(l => (q ? ladderHit(l, q) : l.cat === s.cat));
+    v.noneFound = !shown.length;
+    v.rows = shown.map(l => ({ name: l.name, sub: l.maker + (l.no ? ' · ' + l.no : '') + (q ? ' · ' + (LCAT.find(c => c[0] === l.cat) || [0, ''])[1] : ''), range: lrange(l), count: l.bands.length + ' bands', chk: !!l.chk, aria: l.name + ', ' + l.maker + ', ' + lrange(l) + '. Tap to open.',
+      ticks: l.bands.map(b => ({ top: (8 + lanePos(l, b[0]) * 84).toFixed(1), h: b[1] ? 3.5 : 2, bg: bandColour(l, b) })), open: () => { hap(8); this.setState({ screen: 'detail', cur: l.id, selB: null }); } }));
+    // ---- detail
+    v.dName = ''; v.dSub = ''; v.dRange = ''; v.dChk = false; v.dNote = ''; v.dCount = ''; v.lRects = []; v.lTexts = []; v.bandRows = []; v.distRows = []; v.unkRows = []; v.fitMsg = ''; v.fitInk = '#3D4944';
+    v.addUnk = () => {}; let extra = [{ label: 'New ladder', icon: 'M12 5v14M5 12h14', go: () => v.newLadder() }];
+    if (cur) {
+      const U = cur.unit, bs = cur.bands.slice().sort((a, b) => b[0] - a[0]);
+      v.dName = cur.name; v.dSub = cur.maker + (cur.no ? ' · catalogue ' + cur.no : ''); v.dRange = lrange(cur) + ' · ' + cur.bands.length + ' bands'; v.dChk = !!cur.chk; v.dNote = cur.note || ''; v.dCount = bs.length + ' bands';
+      // lane sketch
+      const Y0 = 44, Y1 = 318, ypos = sz => Y0 + lanePos(cur, sz) * (Y1 - Y0), rects = [{ x: 20, y: 10, w: 140, h: 322, rx: 12, fill: 'rgb(236,240,239)', stroke: 'rgb(22,32,28)', sw: 2 }, { x: 38, y: 17, w: 104, h: 8, rx: 3, fill: 'rgb(196,205,201)', stroke: 'none', sw: 0 }], texts = [];
+      let lastY = -99;
+      bs.forEach(b => { const y = ypos(b[0]), on = s.selB === b[0], h = b[1] ? 7 : 4;
+        if (on) rects.push({ x: 28, y: y - 8, w: 124, h: 16, rx: 6, fill: 'rgb(255,255,255)', stroke: 'rgb(94,58,128)', sw: 2.5 });
+        rects.push({ x: 36, y: y - h / 2, w: 108, h: h, rx: 2, fill: bandColour(cur, b), stroke: 'none', sw: 0 });
+        if (on || y - lastY >= 17) { lastY = y; rects.push({ x: 150, y: y - 0.6, w: 20, h: 1.4, rx: 0, fill: '#5A6862', stroke: 'none', sw: 0 }); texts.push({ x: 178, y: (y + 5).toFixed(1), t: fN(b[0]) + ' ' + U, fs: on ? 16 : 14.5, fw: b[1] || on ? 700 : 600, fill: on ? '#5E3A80' : '#16201C' }); } });
+      v.lRects = rects; v.lTexts = texts;
+      v.bandRows = bs.map(b => ({ size: fN(b[0]), unit: U, tag: bandTag(b), col: bandColour(cur, b), h: b[1] ? 8 : 4, on: s.selB === b[0], bg: s.selB === b[0] ? '#F2EAF8' : '#FFFFFF', aria: fN(b[0]) + ' ' + U + (bandTag(b) ? ', ' + bandTag(b) : '') + '. Tap to mark it on the lane.', go: () => { hap(6); this.setState({ selB: s.selB === b[0] ? null : b[0] }); } }));
+      // sizer
+      const dist = (s.dist || {})[cur.id] || {}, unk = (s.unk || {})[cur.id] || [];
+      const setDist = (sz, val) => { const nd = Object.assign({}, s.dist || {}); nd[cur.id] = Object.assign({}, dist); if (val == null) delete nd[cur.id][sz]; else nd[cur.id][sz] = val; this.setState({ dist: nd }); };
+      const pts = bs.filter(b => dist[b[0]] != null).map(b => ({ s: b[0], d: dist[b[0]] })), fit = bandFit(pts);
+      v.distRows = bs.map(b => { const d = dist[b[0]], has = d != null; return { size: fN(b[0]), unit: U, val: has ? String(d) : 'Enter', ink: has ? '#16201C' : '#7C8782', bg: '#FFFFFF', line: has ? '#16201C' : '#C4CDC9', aria: 'Distance run by the ' + fN(b[0]) + ' ' + U + ' band' + (has ? ': ' + d : '') + '. Tap to change.', pad: () => this.openPad('d:' + b[0], d, 'Distance run, ' + fN(b[0]) + ' ' + U + ' band', false) }; });
+      if (pts.length < 2) { v.fitMsg = pts.length ? 'Enter one more ladder band to fit a line.' : 'No distances yet.'; v.fitInk = '#5A6862'; }
+      else if (!fit) { v.fitMsg = 'The distances are all the same, so no line can be fitted.'; v.fitInk = '#C8323C'; }
+      else { const bad = fit.b >= 0; v.fitMsg = 'Fitted from ' + fit.n + ' bands · R² ' + fit.r2.toFixed(4) + (bad ? ' · Larger bands should run shorter distances: check your numbers.' : fit.r2 < 0.98 ? ' · A weak fit: check the distances.' : ''); v.fitInk = bad || fit.r2 < 0.98 ? '#8A4E0E' : '#2C7547'; }
+      const putUnk = list => { const nu = Object.assign({}, s.unk || {}); nu[cur.id] = list; this.setState({ unk: nu }); };
+      v.addUnk = () => { hap(8); const id = nid('u'); putUnk(unk.concat([{ id, d: null }])); };
+      v.unkRows = unk.map((u, i) => { const ok = fit && !(fit.b >= 0) && u.d != null, size = ok ? fit.size(u.d) : null, out = ok && (u.d < fit.dmin - 1e-9 || u.d > fit.dmax + 1e-9);
+        return { name: 'Band ' + (i + 1), val: u.d != null ? String(u.d) : 'Enter', padAria: 'Distance run by unknown band ' + (i + 1) + (u.d != null ? ': ' + u.d : '') + '. Tap to change.', pad: () => this.openPad('u:' + u.id, u.d, 'Distance run, unknown band ' + (i + 1), false),
+          rmAria: 'Remove unknown band ' + (i + 1), rm: () => { hap(10); putUnk(unk.filter(x => x.id !== u.id)); }, has: size != null, res: size != null ? fSig(size, 3) : '', unit: U,
+          warn: size == null ? '' : out ? 'Outside the ladder bands you measured, so this is an estimate. Run a ladder that brackets it.' : size > Math.max.apply(null, bs.map(b => b[0])) || size < Math.min.apply(null, bs.map(b => b[0])) ? 'Outside the ladder’s size range. Treat as an estimate.' : '' }; });
+      // menu
+      extra = [{ label: 'Copy the band sizes', icon: IC.dup, go: () => { hap(10); const t = cur.name + (cur.no ? ' (' + cur.maker + ' ' + cur.no + ')' : ' (' + cur.maker + ')') + '\n' + bs.map(b => fN(b[0]) + ' ' + U + (b[1] ? ' *' : '')).join(', ') + '\n* bright reference band'; if (A && A.shareText) A.shareText(cur.name, t); else this.clip(t, 'Copied'); } },
+        { label: 'Clear my measurements', icon: IC.reset, go: () => { hap(8); const nd = Object.assign({}, s.dist || {}), nu = Object.assign({}, s.unk || {}); delete nd[cur.id]; delete nu[cur.id]; this.setState({ dist: nd, unk: nu }); this.say('Measurements cleared'); } }].concat(cur.custom ? [
+        { label: 'Edit this ladder', icon: IC.pen, go: () => { const it = (A.list('ladder') || []).find(x => x.id === cur.id); if (!it) return; const refs = {}; (it.bands || []).forEach(b => { if (b.ref) refs[b.s] = true; }); this.setState({ sheet: 'edit', kebab: false, ed: { id: it.id, name: it.name, maker: it.maker === 'Yours' ? '' : (it.maker || ''), cat: it.cat, text: (it.bands || []).map(b => b.s).join(', '), refs, err: '' } }); } },
+        { label: 'Delete this ladder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this ladder?', '“' + cur.name + '” will be removed from this device and from your synced data.', 'Delete', () => { if (A) A.remove(cur.id); this.setState({ dlg: null, screen: 'list', cur: null, rev: (s.rev || 0) + 1 }); this.say('Ladder deleted'); }) }] : []);
+    }
+    // ---- add / edit your own ladder
+    const ed = s.ed; v.isEditSheet = sh === 'edit' && !!ed;
+    v.edName = ed ? ed.name : ''; v.edMaker = ed ? ed.maker : ''; v.edText = ed ? ed.text : ''; v.edErr = ed ? ed.err : ''; v.edUnit = ed ? LUNIT[ed.cat] : 'bp'; v.edSaveLabel = ed && ed.id ? 'Save changes' : 'Save ladder'; v.edCats = []; v.edChips = [];
+    const setEd = p => this.setState({ ed: Object.assign({}, s.ed, p) });
+    v.setEdName = e => setEd({ name: e.target.value, err: '' }); v.setEdMaker = e => setEd({ maker: e.target.value }); v.setEdText = e => setEd({ text: e.target.value, err: '' });
+    if (ed) {
+      v.edCats = LCAT.slice(0, 3).map(c => ({ label: c[1] + ' (' + LUNIT[c[0]] + ')', on: ed.cat === c[0], bg: ed.cat === c[0] ? '#C7DDEC' : '#FFFFFF', line: ed.cat === c[0] ? '#16201C' : '#C4CDC9', go: () => { hap(8); setEd({ cat: c[0] }); } }));
+      const sizes = parseSizes(ed.text);
+      v.edChips = sizes.map(n => { const on = !!ed.refs[n]; return { t: fN(n) + (on ? ' ★' : ''), on, bg: on ? '#C7DDEC' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', aria: fN(n) + ' ' + LUNIT[ed.cat] + (on ? ', bright reference band. Tap to unmark.' : '. Tap to mark as a bright reference band.'), go: () => { hap(8); const r = Object.assign({}, ed.refs); if (on) delete r[n]; else r[n] = true; setEd({ refs: r }); } }; });
+      v.saveEd = () => { const name = (ed.name || '').trim(), sz = parseSizes(ed.text);
+        if (!name) { setEd({ err: 'Give the ladder a name.' }); return; }
+        if (sz.length < 2) { setEd({ err: 'Type at least two band sizes, separated by commas or spaces.' }); return; }
+        const old = ed.id && A && A.list ? (A.list('ladder') || []).find(x => x.id === ed.id) : null;
+        const item = { id: ed.id || nid('lad'), kind: 'ladder', name: name.slice(0, 80), maker: (ed.maker || '').trim().slice(0, 80), cat: ed.cat, bands: sz.map(n => ({ s: n, ref: !!ed.refs[n] })), createdAt: old ? old.createdAt : Date.now() };
+        if (A && A.put) A.put(item); hap(12);
+        this.setState({ sheet: null, ed: null, rev: (s.rev || 0) + 1, cat: ed.cat, screen: 'detail', cur: item.id, selB: null }); this.say(ed.id ? 'Ladder updated' : 'Ladder saved'); };
+    } else v.saveEd = () => {};
+    return extra;
+
+  }
+}
+</script>
+</body>
+</html>

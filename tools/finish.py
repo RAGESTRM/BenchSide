@@ -28,7 +28,9 @@ def fix(s):
             attrs = attrs.replace('font-size:20px;', 'font-size:18px;')
         return '<%s%s>%s' % (tag, attrs, body)
     s = re.sub(r'<(span|div)((?:\s[^>]*)?)>([^<]*)', rep, s)
-    return s, n
+    # the title button in the header is the rename target: keep it a full glove-sized tap target
+    s, k = re.subn(r'(aria-label="Rename this [^"]*" onClick="\{\{openRename\}\}" style="flex:1;)(?!min-height)', r'\1min-height:44px;', s)
+    return s, n + k
 
 
 if __name__ == '__main__':

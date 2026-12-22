@@ -6,7 +6,7 @@
             </sc-for>
           </div>
           <sc-for list="{{lib}}" as="cp" hint-placeholder-count="6">
-            <button class="press" onClick="{{cp.pick}}" style="min-height:58px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:7px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
+            <button class="press" onClick="{{cp.pick}}" style="flex:0 0 auto;min-height:58px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:7px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
           </sc-for>
           <sc-if value="{{libEmpty}}" hint-placeholder-val="{{false}}"><div style="padding:16px 0;text-align:center;color:#5A6862">No match. Type the molecular weight in yourself instead.</div></sc-if>
         </sc-if>

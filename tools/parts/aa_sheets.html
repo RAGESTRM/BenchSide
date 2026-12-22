@@ -1,0 +1,17 @@
+        <sc-if value="{{isAaSheet}}" hint-placeholder-val="{{false}}">
+          <div style="border-radius:18px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;padding:8px 0">
+            <svg width="100%" viewBox="0 0 168 84" aria-label="Skeletal formula of {{aaName}}" role="img" style="max-width:340px;display:block"><g transform="translate({{aaTx}},0)">
+              <sc-for list="{{aaLines}}" as="l" hint-placeholder-count="10"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" stroke="#16201C" stroke-width="1.9" stroke-linecap="round"/></sc-for>
+              <sc-for list="{{aaPolys}}" as="p" hint-placeholder-count="1"><polygon points="{{p.pts}}" fill="#16201C"/></sc-for>
+              <sc-for list="{{aaLabels}}" as="t" hint-placeholder-count="4"><text x="{{t.x}}" y="{{t.y}}" text-anchor="{{t.a}}" font-family="Figtree,sans-serif" font-size="11" font-weight="600" fill="#16201C">{{t.t}}</text></sc-for>
+            </g></svg>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px"><span style="flex:0 0 56px;height:56px;border-radius:16px;border:2px solid #16201C;background:{{aaBg}};display:grid;place-items:center;font-size:28px;font-weight:700;color:rgb(22,32,28)">{{aaOne}}</span><span style="flex:1;min-width:0"><span style="display:block;font-size:20px;font-weight:700">{{aaName}}</span><span style="display:block;font-size:14px;color:#5A6862">{{aaSub}}</span></span></div>
+          <div style="font-size:15px;line-height:1.45;color:#3D4944">{{aaNote}}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <sc-for list="{{aaFacts}}" as="f" hint-placeholder-count="9"><div style="border-radius:14px;border:2px solid #E4E6E5;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{f.k}}</span><span style="font-size:16px;font-weight:700;overflow-wrap:anywhere">{{f.v}}</span></div></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862">Codons (DNA)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{aaCodons}}" as="c" hint-placeholder-count="4"><span style="min-height:40px;padding:0 12px;border-radius:12px;border:2px solid #16201C;background:{{aaBg}};display:grid;place-items:center;font-size:16px;font-weight:700;letter-spacing:.5px;color:rgb(22,32,28)">{{c.t}}</span></sc-for></div>
+          <div style="display:flex;gap:10px"><button class="press" onClick="{{copyFormula}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy formula</button><button class="press" onClick="{{copyAa}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy details</button></div>
+        </sc-if>

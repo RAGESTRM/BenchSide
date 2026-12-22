@@ -1,0 +1,57 @@
+  <main class="noscroll" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div role="tablist" aria-label="What to convert" style="flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="7"><button class="press" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="min-height:44px;padding:0 14px;border-radius:14px;border:2px solid {{m.line}};background:{{m.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C">{{m.label}}</button></sc-for>
+    </div>
+    <sc-if value="{{notRpm}}" hint-placeholder-val="{{true}}">
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="press" aria-label="Lower the value by 1" onClick="{{dec}}" style="flex:0 0 52px;height:60px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:26px;font-weight:600;color:#16201C;padding:0">‹</button>
+          <button class="press" aria-label="{{valAria}}" onClick="{{padVal}}" style="flex:1;min-width:0;height:60px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:{{valSz}}px;font-weight:700;color:{{valInk}};font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap">{{valShow}}</button>
+          <button class="press" aria-label="Raise the value by 1" onClick="{{inc}}" style="flex:0 0 52px;height:60px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:26px;font-weight:600;color:#16201C;padding:0">›</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="press" aria-label="{{fromAria}}" onClick="{{pickFrom}}" style="flex:1;min-width:0;min-height:56px;border-radius:14px;border:2px solid #16201C;background:#E7EBF1;font:inherit;color:#16201C;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:12px;font-weight:600;color:#34445F">From</span><span style="font-size:18px;font-weight:700">{{fromLbl}}</span></button>
+          <button class="press" aria-label="Swap the two units" onClick="{{swap}}" style="flex:0 0 48px;height:48px;border-radius:50%;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+          <button class="press" aria-label="{{toAria}}" onClick="{{pickTo}}" style="flex:1;min-width:0;min-height:56px;border-radius:14px;border:2px solid #16201C;background:#E7EBF1;font:inherit;color:#16201C;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:12px;font-weight:600;color:#34445F">To</span><span style="font-size:18px;font-weight:700">{{toLbl}}</span></button>
+        </div>
+        <sc-if value="{{needMW}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="press" aria-label="{{mwAria}}" onClick="{{padMW}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Molar mass</span><span>{{mwShow}}</span></button>
+            <button class="press" onClick="{{lookupMW}}" style="min-height:48px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#34445F;padding:0 14px">Look up molar mass from a formula</button>
+          </div>
+        </sc-if>
+      </section>
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #5B6F8F;background:#E7EBF1;padding:14px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:13px;font-weight:700;color:#34445F">Result</span>
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:{{resSz}}px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:{{resInk}}">{{resText}}</span><sc-if value="{{resHasUnit}}" hint-placeholder-val="{{true}}"><span style="font-size:20px;font-weight:700;color:#34445F">{{toLbl}}</span></sc-if></div>
+        <sc-if value="{{hasHint}}" hint-placeholder-val="{{false}}"><div style="font-size:15px;font-weight:700;color:#965A0B">{{hint}}</div></sc-if>
+        <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:15px;font-weight:700;color:#C8323C">{{err}}</div></sc-if>
+        <sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;color:#34445F;line-height:1.4">{{note}}</div></sc-if>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="press" onClick="{{copyRes}}" style="flex:1;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy result</button>
+          <button class="press" aria-label="Rounding: {{rndLabel}}" onClick="{{openRound}}" style="flex:0 0 auto;min-width:96px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 12px">{{rndLabel}}</button>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{isRpm}}" hint-placeholder-val="{{false}}">
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:13px;font-weight:700;color:#5A6862">Rotor</span>
+        <div role="radiogroup" aria-label="Rotor" style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{rotChips}}" as="r" hint-placeholder-count="2"><button class="press" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px solid {{r.line}};background:{{r.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;max-width:100%;overflow-wrap:anywhere;text-align:left">{{r.label}}</button></sc-for>
+          <button class="press" onClick="{{openRotors}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px dashed #5B6F8F;background:transparent;font:inherit;font-size:15px;font-weight:700;color:#34445F">+ Save a rotor</button>
+        </div>
+        <button class="press" aria-label="{{radAria}}" onClick="{{padRad}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Radius r<span style="font-size:12px">max</span> (cm)</span><span>{{radShow}}</span></button>
+        <span style="font-size:13px;color:#5A6862;line-height:1.4">Use your rotor’s maximum radius (r_max) from its manual.</span>
+      </section>
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #5B6F8F;background:#E7EBF1;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <sc-for list="{{rboxes}}" as="b" hint-placeholder-count="2">
+            <button class="press" aria-label="{{b.aria}}" onClick="{{b.pad}}" style="min-height:88px;border-radius:16px;border:2px solid {{b.line}};background:{{b.bg}};font:inherit;color:#16201C;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:13px;font-weight:700;color:#34445F">{{b.label}}</span><span style="font-size:{{b.sz}}px;font-weight:700;font-variant-numeric:tabular-nums;color:{{b.ink}};overflow-wrap:anywhere">{{b.val}}</span><span style="font-size:12px;font-weight:600;color:#5A6862">{{b.tag}}</span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{rHint}}" hint-placeholder-val="{{false}}"><div style="font-size:15px;font-weight:700;color:#965A0B">{{rHintText}}</div></sc-if>
+        <div style="font-size:13.5px;color:#34445F">RCF = 1.118 × 10⁻⁵ × r × rpm²</div>
+        <button class="press" onClick="{{copyRpm}}" style="height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy result</button>
+      </section>
+    </sc-if>
+  </main>

@@ -1,0 +1,41 @@
+  <!-- ===================== NOTE PAGE ===================== -->
+  <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+    <main class="noscroll" style="flex:1;overflow:auto;padding:14px 12px 220px;display:flex;flex-direction:column;gap:4px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-for list="{{blocks}}" as="b" hint-placeholder-count="4">
+        <div style="flex:0 0 auto;display:flex;align-items:flex-start;border-radius:14px;background:{{b.rowBg}};padding:0 6px;min-height:44px">
+          <sc-if value="{{b.isTodo}}" hint-placeholder-val="{{false}}">
+            <button class="press" role="checkbox" aria-checked="{{b.done}}" aria-label="{{b.todoAria}}" onClick="{{b.toggle}}" style="flex:0 0 48px;height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center"><span style="width:26px;height:26px;border-radius:8px;border:2.5px solid #16201C;background:{{b.todoBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:{{b.todoOp}}"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></button>
+          </sc-if>
+          <sc-if value="{{b.isBullet}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex:0 0 30px;height:44px;display:grid;place-items:center;font-size:22px;font-weight:700;color:#54442C">•</span></sc-if>
+          <sc-if value="{{b.isNumber}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex:0 0 38px;height:44px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#54442C">{{b.num}}</span></sc-if>
+          <sc-if value="{{b.isText}}" hint-placeholder-val="{{true}}">
+            <textarea aria-label="{{b.aria}}" rows="{{b.rows}}" placeholder="{{b.ph}}" data-af="{{b.af}}" onClick="{{b.focus}}" onChange="{{b.set}}" style="{{b.ta}}">{{b.text}}</textarea>
+          </sc-if>
+          <sc-if value="{{b.isTable}}" hint-placeholder-val="{{false}}">
+            <div style="flex:1;min-width:0;padding:4px 0 8px;display:flex;flex-direction:column;gap:8px">
+              <div class="noscroll" style="overflow-x:auto">
+                <div style="display:grid;grid-template-columns:repeat({{b.cols}},minmax(92px,1fr));border:2px solid #16201C;border-radius:12px;overflow:hidden;background:#FFFFFF;min-width:100%;box-sizing:border-box">
+                  <sc-for list="{{b.cells}}" as="c" hint-placeholder-count="9">
+                    <input aria-label="{{c.aria}}" value="{{c.v}}" onClick="{{c.focus}}" onChange="{{c.set}}" style="{{c.st}}">
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{b.ctl}}" hint-placeholder-val="{{false}}">
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+                  <sc-for list="{{b.ctls}}" as="k" hint-placeholder-count="4"><button class="press" aria-label="{{k.aria}}" onClick="{{k.go}}" style="min-height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;padding:0 2px;opacity:{{k.op}}">{{k.label}}</button></sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <button class="press" aria-label="Add a line at the end" onClick="{{addEnd}}" style="flex:0 0 auto;min-height:52px;margin-top:6px;border-radius:14px;border:2px dashed #C4CDC9;background:transparent;font:inherit;font-size:16px;font-weight:600;color:#5A6862">+ Add a line</button>
+    </main>
+    <sc-if value="{{barOpen}}" hint-placeholder-val="{{false}}">
+      <div role="toolbar" aria-label="Note tools" style="position:absolute;left:0;right:0;bottom:0;z-index:66;background:#FFFFFF;border-top:2px solid #16201C;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(22,32,28,.12);padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:2px">
+        <sc-for list="{{bar}}" as="t" hint-placeholder-count="8">
+          <button class="press" aria-label="{{t.aria}}" aria-pressed="{{t.on}}" onClick="{{t.go}}" style="flex:0 0 44px;height:44px;border-radius:12px;border:2px solid {{t.line}};background:{{t.bg}};display:grid;place-items:center;color:#16201C;padding:0;opacity:{{t.op}};font:inherit;font-size:15px;font-weight:700"><span style="display:grid;place-items:center"><span>{{t.glyph}}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:{{t.svgShow}}"><path d="{{t.path}}"/></svg></span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </sc-if>

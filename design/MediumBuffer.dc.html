@@ -41,6 +41,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
 @keyframes figBob{0%,100%{transform:translateY(0) rotate(-1.8deg)}50%{transform:translateY(-3px) rotate(1.8deg)}}
 @keyframes figWave{0%{transform:translate(-14px,4px)}100%{transform:translate(14px,-4px)}}
 .figA{animation-duration:5.6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;transform-box:view-box}
+@keyframes bottleShakeA{0%{transform:translate3d(0,0,0) rotate(0)}14%{transform:translate3d(-7px,-2px,0) rotate(-6deg)}28%{transform:translate3d(8px,1px,0) rotate(6.5deg)}44%{transform:translate3d(-6px,-1px,0) rotate(-4.5deg)}60%{transform:translate3d(5px,1px,0) rotate(3.5deg)}76%{transform:translate3d(-2px,0,0) rotate(-1.5deg)}100%{transform:translate3d(0,0,0) rotate(0)}}
+@keyframes bottleShakeB{0%{transform:translate3d(0,0,0) rotate(0)}14%{transform:translate3d(-7px,-2px,0) rotate(-6deg)}28%{transform:translate3d(8px,1px,0) rotate(6.5deg)}44%{transform:translate3d(-6px,-1px,0) rotate(-4.5deg)}60%{transform:translate3d(5px,1px,0) rotate(3.5deg)}76%{transform:translate3d(-2px,0,0) rotate(-1.5deg)}100%{transform:translate3d(0,0,0) rotate(0)}}
+.bwrap{width:196px;height:266px;transform-origin:50% 75%}
+.bwrap.shkA{animation:bottleShakeA .58s cubic-bezier(.36,.07,.19,.97) both}
+.bwrap.shkB{animation:bottleShakeB .58s cubic-bezier(.36,.07,.19,.97) both}
 @keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 </style>
@@ -56,7 +61,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </div>
     </sc-if>
     <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
-      <button class="press" aria-label="Rename this count" onClick="{{openRename}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+      <button class="press" aria-label="Rename this recipe" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
         <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E3A80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
       </button>
@@ -111,19 +116,16 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
             <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
               <div style="flex:0 0 auto;width:{{it.mapW}}px;display:flex;justify-content:center">
-                <svg width="46" height="62" viewBox="0 0 156 206" aria-hidden="true">
-                  <clipPath id="{{it.clip}}"><path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z"/></clipPath>
-                  <path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z" fill="#F2F6F9"/>
+                <svg width="46" height="61" viewBox="0 0 220 292" aria-hidden="true">
+                  <clipPath id="{{it.clip}}"><path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z"/></clipPath>
+                  <path d="M78,48 L142,48 L142,67 C142,80 186,96 186,118 L186,249 C186,267 171,278 153,278 L67,278 C49,278 34,267 34,249 L34,118 C34,96 78,80 78,67 Z" fill="#F2F6F9"/>
                   <g clip-path="url(#{{it.clip}})">
-                    <sc-for list="{{it.mini}}" as="m" hint-placeholder-count="3">
-                      <rect x="10" y="{{m.y}}" width="136" height="{{m.h}}" fill="{{m.bg}}"/>
-                    </sc-for>
-                    <rect x="24" y="28" width="22" height="170" fill="#000" opacity=".12"/><rect x="112" y="28" width="20" height="170" fill="#000" opacity=".14"/>
-                    <rect x="40" y="84" width="9" height="92" rx="4.5" fill="rgb(255,255,255)" opacity=".75"/>
+                    <sc-for list="{{it.mini}}" as="m" hint-placeholder-count="3"><rect x="40" y="{{m.y}}" width="140" height="{{m.h}}" fill="{{m.bg}}"/></sc-for>
+                    <rect x="48" y="126" width="9" height="118" rx="4.5" fill="rgb(255,255,255)" opacity=".7"/>
                   </g>
-                  <path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z" fill="none" stroke="#16201C" stroke-width="7" stroke-linejoin="round"/>
-                  <path d="M51 12V31A27 5 0 0 0 105 31V12Z" fill="{{it.cap}}" stroke="#16201C" stroke-width="7" stroke-linejoin="round"/>
-                  <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="{{it.cap}}" stroke="#16201C" stroke-width="7"/>
+                  <path d="M78,48 L142,48 L142,67 C142,80 186,96 186,118 L186,249 C186,267 171,278 153,278 L67,278 C49,278 34,267 34,249 L34,118 C34,96 78,80 78,67 Z" fill="none" stroke="#16201C" stroke-width="9" stroke-linejoin="round"/>
+                  <rect x="72" y="10" width="76" height="32" rx="7" fill="{{it.cap}}" stroke="#16201C" stroke-width="9"/>
+                  <rect x="68" y="38" width="84" height="10" rx="4" fill="{{it.collar}}" stroke="#16201C" stroke-width="8"/>
                 </svg>
               </div>
               <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
@@ -143,44 +145,35 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
       <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
         <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
-          <svg width="92" height="122" viewBox="0 0 156 206" aria-hidden="true" style="overflow:visible">
-          <defs><linearGradient id="mdEGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DCE6EE"/><stop offset=".32" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F2F6F9"/><stop offset="1" stop-color="#C9D5DF"/></linearGradient><linearGradient id="mdEShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".24"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient><linearGradient id="mdETop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFF" stop-opacity=".1"/></linearGradient></defs>
-          <clipPath id="mdEIn"><path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z"/></clipPath>
-          <ellipse cx="78" cy="196" rx="52" ry="5" fill="#16201C" opacity=".10"/>
-          <g class="figA" style="animation-name:figWob;transform-origin:78px 192px">
-            <path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z" fill="url(#mdEGlass)"/>
-            <g clip-path="url(#mdEIn)">
-              <g class="figA" style="animation-name:figWobL;transform-origin:78px 192px">
-                
-                  <rect class="liq" x="10" y="96" width="136" height="18" fill="rgb(244,199,184)"/>
-                
-                  <rect class="liq" x="10" y="114" width="136" height="76" fill="rgb(191,227,240)"/>
-                
-                <g class="figA" style="animation-name:figSlosh;animation-delay:-.7s">
-                  <ellipse class="liq" cx="78" cy="96" rx="60" ry="5" fill="rgb(255,255,255)" opacity=".42"/>
-                </g>
-                
-                  
-                
-                  
-                
-              </g>
-              <rect x="24" y="28" width="108" height="170" fill="url(#mdEShade)"/>
-              <g class="figA" style="animation-name:figShine">
-                <rect x="35" y="84" width="5.5" height="92" rx="2.75" fill="rgb(255,255,255)" opacity=".7"/>
-                <rect x="43.5" y="90" width="2" height="70" rx="1" fill="rgb(255,255,255)" opacity=".5"/>
-              </g>
-              <path d="M30 176A48 9 0 0 0 126 176" fill="none" stroke="#16201C" stroke-width="1.5" opacity=".18"/>
+          <svg width="92" height="124" viewBox="0 0 220 292" aria-hidden="true" style="overflow:visible">
+            <defs>
+              <clipPath id="gbEIn"><path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z"/></clipPath>
+              <linearGradient id="gbETint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E3EAF2"/><stop offset=".16" stop-color="#F5F8FC"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset=".86" stop-color="#F2F6FA"/><stop offset="1" stop-color="#DCE4EE"/></linearGradient>
+              <linearGradient id="gbECap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(0,0,0)" stop-opacity=".06"/><stop offset=".26" stop-color="rgb(255,255,255)" stop-opacity=".22"/><stop offset=".42" stop-color="rgb(255,255,255)" stop-opacity=".05"/><stop offset="1" stop-color="rgb(0,0,0)" stop-opacity=".1"/></linearGradient>
+            </defs>
+            <ellipse cx="110" cy="284" rx="76" ry="5" fill="rgb(22,32,28)" opacity=".10"/>
+            <path d="M78,48 L142,48 L142,67 C142,80 186,96 186,118 L186,249 C186,267 171,278 153,278 L67,278 C49,278 34,267 34,249 L34,118 C34,96 78,80 78,67 Z" fill="url(#gbETint)"/>
+            <path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z" fill="#F8FAFC"/>
+            <g clip-path="url(#gbEIn)"><rect x="40" y="190" width="140" height="79" fill="rgb(191,227,240)"/><line x1="40" y1="190" x2="180" y2="190" stroke="rgb(35,35,38)" stroke-opacity=".42" stroke-width="1.1"/><rect x="40" y="172" width="140" height="18" fill="rgb(244,199,184)"/><line x1="40" y1="172" x2="180" y2="172" stroke="rgb(35,35,38)" stroke-opacity=".42" stroke-width="1.1"/></g>
+            <g clip-path="url(#gbEIn)" pointer-events="none"></g>
+            <g pointer-events="none">
+              <path d="M51,123 C51,107 69,96 81,82 C86,76 87,68 87,58" fill="none" stroke="rgb(255,255,255)" stroke-opacity=".72" stroke-width="6.5" stroke-linecap="round"/>
+              <line x1="51" y1="126" x2="51" y2="245" stroke="rgb(255,255,255)" stroke-opacity=".68" stroke-width="6" stroke-linecap="round"/>
+              <line x1="59" y1="130" x2="59" y2="236" stroke="rgb(255,255,255)" stroke-opacity=".34" stroke-width="2" stroke-linecap="round"/>
+              <path d="M174,122 L174,244" fill="none" stroke="rgb(255,255,255)" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M44,263 C55,274 165,274 176,263" fill="none" stroke="rgb(255,255,255)" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
             </g>
-            <path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M51 12V31A27 5 0 0 0 105 31V12Z" fill="rgb(140,91,181)"/>
-            <path d="M51 12V31A27 5 0 0 0 105 31V12Z" fill="url(#mdEShade)"/>
-            <path d="M56 12V31M61 12V31M66 12V31M71 12V31M76 12V31M81 12V31M86 12V31M91 12V31M96 12V31" stroke="#16201C" stroke-width="1.3" opacity=".22"/>
-            <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="rgb(140,91,181)"/>
-            <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="url(#mdETop)"/>
-            <path d="M51 12V31A27 5 0 0 0 105 31V12" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-            <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="none" stroke="#16201C" stroke-width="2.5"/>
-          </g>
+            <path d="M77,51 Q110,54 143,51" fill="none" stroke="rgb(43,43,46)" stroke-width="1.4" opacity=".22"/>
+            <path d="M78,58 Q110,61 142,58" fill="none" stroke="rgb(43,43,46)" stroke-width="1.2" opacity=".16"/>
+            <path d="M78,48 L142,48 L142,67 C142,80 186,96 186,118 L186,249 C186,267 171,278 153,278 L67,278 C49,278 34,267 34,249 L34,118 C34,96 78,80 78,67 Z" fill="none" stroke="#232326" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z" fill="none" stroke="rgb(35,35,38)" stroke-opacity=".12" stroke-width="1.1" pointer-events="none"/>
+            <rect x="72" y="10" width="76" height="32" rx="7" fill="rgb(140,91,181)"/>
+            <rect x="72" y="10" width="76" height="32" rx="7" fill="url(#gbECap)"/>
+            <g stroke="rgb(35,35,38)" stroke-width="1.25" stroke-linecap="round" opacity=".28"><line x1="80" y1="15" x2="80" y2="34"/><line x1="87.5" y1="15" x2="87.5" y2="34"/><line x1="95" y1="15" x2="95" y2="34"/><line x1="102.5" y1="15" x2="102.5" y2="34"/><line x1="110" y1="15" x2="110" y2="34"/><line x1="117.5" y1="15" x2="117.5" y2="34"/><line x1="125" y1="15" x2="125" y2="34"/><line x1="132.5" y1="15" x2="132.5" y2="34"/><line x1="140" y1="15" x2="140" y2="34"/></g>
+            <rect x="72" y="10" width="76" height="32" rx="7" fill="none" stroke="#232326" stroke-width="2.3"/>
+            <rect x="68" y="38" width="84" height="10" rx="4" fill="rgb(118,74,155)"/>
+            <rect x="68" y="38" width="84" height="10" rx="4" fill="url(#gbECap)"/>
+            <rect x="68" y="38" width="84" height="10" rx="4" fill="none" stroke="#232326" stroke-width="2.2"/>
         </svg>
           <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
           <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Work out what to weigh and pipette for a medium or buffer, and how much solvent tops it up.</div>
@@ -206,44 +199,43 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </sc-if>
       </section>
 
-      <div style="display:flex;justify-content:center;flex:0 0 auto;padding:2px 0">
-        <svg width="156" height="206" viewBox="0 0 156 206" role="img" aria-label="{{bottleAria}}" style="overflow:visible">
-          <defs><linearGradient id="mdGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DCE6EE"/><stop offset=".32" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F2F6F9"/><stop offset="1" stop-color="#C9D5DF"/></linearGradient><linearGradient id="mdShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".24"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient><linearGradient id="mdTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFF" stop-opacity=".1"/></linearGradient></defs>
-          <clipPath id="mdIn"><path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z"/></clipPath>
-          <ellipse cx="78" cy="196" rx="52" ry="5" fill="#16201C" opacity=".10"/>
-          <g class="figA" style="animation-name:figWob;transform-origin:78px 192px">
-            <path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z" fill="url(#mdGlass)"/>
-            <g clip-path="url(#mdIn)">
-              <g class="figA" style="animation-name:figWobL;transform-origin:78px 192px">
-                <sc-for list="{{bands}}" as="b" hint-placeholder-count="3">
-                  <rect class="liq" x="10" y="{{b.y}}" width="136" height="{{b.h}}" fill="{{b.col}}"/>
-                </sc-for>
-                <g class="figA" style="animation-name:figSlosh;animation-delay:-.7s">
-                  <ellipse class="liq" cx="78" cy="{{surfY}}" rx="60" ry="5" fill="rgb(255,255,255)" opacity=".42"/>
-                </g>
-                <sc-for list="{{bands}}" as="b" hint-placeholder-count="3">
-                  <sc-if value="{{b.showLabel}}" hint-placeholder-val="{{true}}">
-                    <text x="78" y="{{b.ty}}" text-anchor="middle" font-size="11" font-weight="600" fill="rgb(22,32,28)" font-family="Figtree,sans-serif">{{b.name}}</text>
-                  </sc-if>
-                </sc-for>
-              </g>
-              <rect x="24" y="28" width="108" height="170" fill="url(#mdShade)"/>
-              <g class="figA" style="animation-name:figShine">
-                <rect x="35" y="84" width="5.5" height="92" rx="2.75" fill="rgb(255,255,255)" opacity=".7"/>
-                <rect x="43.5" y="90" width="2" height="70" rx="1" fill="rgb(255,255,255)" opacity=".5"/>
-              </g>
-              <path d="M30 176A48 9 0 0 0 126 176" fill="none" stroke="#16201C" stroke-width="1.5" opacity=".18"/>
+      <div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:2px 0">
+        <div class="bwrap {{shakeCls}}"><svg width="196" height="266" viewBox="0 0 220 292" role="img" aria-label="{{bottleAria}}" style="overflow:visible">
+            <defs>
+              <clipPath id="gbIn"><path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z"/></clipPath>
+              <linearGradient id="gbTint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E3EAF2"/><stop offset=".16" stop-color="#F5F8FC"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset=".86" stop-color="#F2F6FA"/><stop offset="1" stop-color="#DCE4EE"/></linearGradient>
+              <linearGradient id="gbCap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(0,0,0)" stop-opacity=".06"/><stop offset=".26" stop-color="rgb(255,255,255)" stop-opacity=".22"/><stop offset=".42" stop-color="rgb(255,255,255)" stop-opacity=".05"/><stop offset="1" stop-color="rgb(0,0,0)" stop-opacity=".1"/></linearGradient>
+            </defs>
+            <ellipse cx="110" cy="284" rx="76" ry="5" fill="rgb(22,32,28)" opacity=".10"/>
+            <path d="M78,48 L142,48 L142,67 C142,80 186,96 186,118 L186,249 C186,267 171,278 153,278 L67,278 C49,278 34,267 34,249 L34,118 C34,96 78,80 78,67 Z" fill="url(#gbTint)"/>
+            <path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z" fill="#F8FAFC"/>
+            <g clip-path="url(#gbIn)"><sc-for list="{{bands}}" as="b" hint-placeholder-count="3"><sc-if value="{{b.isTop}}" hint-placeholder-val="{{true}}"><path d="{{b.d}}" fill="{{b.col}}" onClick="{{b.tap}}"/><path d="{{b.edge}}" fill="none" stroke="rgb(35,35,38)" stroke-opacity=".45" stroke-width="1.2" pointer-events="none"/></sc-if><sc-if value="{{b.flat}}" hint-placeholder-val="{{false}}"><rect x="40" y="{{b.y}}" width="140" height="{{b.h}}" fill="{{b.col}}" onClick="{{b.tap}}"/><line x1="40" y1="{{b.y}}" x2="180" y2="{{b.y}}" stroke="rgb(35,35,38)" stroke-opacity="{{b.dop}}" stroke-width="1.1" pointer-events="none"/></sc-if></sc-for><sc-if value="{{swirlOn}}" hint-placeholder-val="{{false}}"><g opacity="{{swirlOp}}" fill="none" stroke="rgb(255,255,255)" stroke-linecap="round" pointer-events="none"><path d="{{sw1}}" stroke-width="5"/><path d="{{sw2}}" stroke-width="4"/></g></sc-if></g>
+            <g clip-path="url(#gbIn)" pointer-events="none"><sc-for list="{{bands}}" as="b" hint-placeholder-count="3"><sc-if value="{{b.showLabel}}" hint-placeholder-val="{{true}}"><text x="110" y="{{b.ty}}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="{{b.fs}}" font-weight="700" fill="rgb(43,43,46)" opacity="{{b.lop}}" pointer-events="none">{{b.name}}</text></sc-if></sc-for><sc-if value="{{mixShow}}" hint-placeholder-val="{{false}}"><g opacity="{{mixOp}}"><text x="110" y="{{mixY1}}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="11.5" font-weight="800" fill="rgb(35,35,38)">{{mixTitle}}</text><text x="110" y="{{mixY2}}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="9.5" font-weight="700" fill="rgb(90,90,94)">MIXED</text></g></sc-if></g>
+            <g pointer-events="none">
+              <path d="M51,123 C51,107 69,96 81,82 C86,76 87,68 87,58" fill="none" stroke="rgb(255,255,255)" stroke-opacity=".72" stroke-width="6.5" stroke-linecap="round"/>
+              <line x1="51" y1="126" x2="51" y2="245" stroke="rgb(255,255,255)" stroke-opacity=".68" stroke-width="6" stroke-linecap="round"/>
+              <line x1="59" y1="130" x2="59" y2="236" stroke="rgb(255,255,255)" stroke-opacity=".34" stroke-width="2" stroke-linecap="round"/>
+              <path d="M174,122 L174,244" fill="none" stroke="rgb(255,255,255)" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M44,263 C55,274 165,274 176,263" fill="none" stroke="rgb(255,255,255)" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
             </g>
-            <path d="M54 32V46C54 56 30 62 30 80V178A14 14 0 0 0 44 192H112A14 14 0 0 0 126 178V80C126 62 102 56 102 46V32Z" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M51 12V31A27 5 0 0 0 105 31V12Z" fill="{{cap}}"/>
-            <path d="M51 12V31A27 5 0 0 0 105 31V12Z" fill="url(#mdShade)"/>
-            <path d="M56 12V31M61 12V31M66 12V31M71 12V31M76 12V31M81 12V31M86 12V31M91 12V31M96 12V31" stroke="#16201C" stroke-width="1.3" opacity=".22"/>
-            <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="{{cap}}"/>
-            <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="url(#mdTop)"/>
-            <path d="M51 12V31A27 5 0 0 0 105 31V12" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-            <ellipse cx="78" cy="12" rx="27" ry="5.5" fill="none" stroke="#16201C" stroke-width="2.5"/>
-          </g>
-        </svg>
+            <path d="M77,51 Q110,54 143,51" fill="none" stroke="rgb(43,43,46)" stroke-width="1.4" opacity=".22"/>
+            <path d="M78,58 Q110,61 142,58" fill="none" stroke="rgb(43,43,46)" stroke-width="1.2" opacity=".16"/>
+            <path d="M78,48 L142,48 L142,67 C142,80 186,96 186,118 L186,249 C186,267 171,278 153,278 L67,278 C49,278 34,267 34,249 L34,118 C34,96 78,80 78,67 Z" fill="none" stroke="#232326" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M84,56 L136,56 L136,68 C136,81 178,96 178,116 L178,246 C178,260 166,269 151,269 L69,269 C54,269 42,260 42,246 L42,116 C42,96 84,81 84,68 Z" fill="none" stroke="rgb(35,35,38)" stroke-opacity=".12" stroke-width="1.1" pointer-events="none"/>
+            <rect x="72" y="10" width="76" height="32" rx="7" fill="{{cap}}"/>
+            <rect x="72" y="10" width="76" height="32" rx="7" fill="url(#gbCap)"/>
+            <g stroke="rgb(35,35,38)" stroke-width="1.25" stroke-linecap="round" opacity=".28"><line x1="80" y1="15" x2="80" y2="34"/><line x1="87.5" y1="15" x2="87.5" y2="34"/><line x1="95" y1="15" x2="95" y2="34"/><line x1="102.5" y1="15" x2="102.5" y2="34"/><line x1="110" y1="15" x2="110" y2="34"/><line x1="117.5" y1="15" x2="117.5" y2="34"/><line x1="125" y1="15" x2="125" y2="34"/><line x1="132.5" y1="15" x2="132.5" y2="34"/><line x1="140" y1="15" x2="140" y2="34"/></g>
+            <rect x="72" y="10" width="76" height="32" rx="7" fill="none" stroke="#232326" stroke-width="2.3"/>
+            <rect x="68" y="38" width="84" height="10" rx="4" fill="{{collar}}"/>
+            <rect x="68" y="38" width="84" height="10" rx="4" fill="url(#gbCap)"/>
+            <rect x="68" y="38" width="84" height="10" rx="4" fill="none" stroke="#232326" stroke-width="2.2"/>
+        </svg></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px">
+          <button class="press" onClick="{{doShake}}" aria-label="{{shakeAria}}" style="min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #16201C;background:{{shakeBg}};font:inherit;font-size:14px;font-weight:700;color:#16201C;display:inline-flex;align-items:center;gap:8px"><span>{{shakeLabel}}</span><span style="display:inline-flex;gap:3px" aria-hidden="true"><sc-for list="{{pips}}" as="p" hint-placeholder-count="3"><span style="width:7px;height:7px;border-radius:50%;background:{{p.bg}};transform:scale({{p.sc}});transition:background .12s,transform .12s"></span></sc-for></span></button>
+          <sc-if value="{{canUnmix}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{doUnmix}}" style="min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C">Separate layers</button></sc-if>
+          <sc-if value="{{needMotion}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{enableMotion}}" style="min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C">Turn on shake sensor</button></sc-if>
+        </div>
+        <sc-if value="{{overflow}}" hint-placeholder-val="{{false}}"><div role="status" style="margin-top:6px;padding:6px 12px;border-radius:12px;border:2px solid #B0272F;background:#FBE7E8;color:#8E1F26;font-size:13.5px;font-weight:700;text-align:center">Component volumes exceed the final volume</div></sc-if>
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
@@ -436,7 +428,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
             </sc-for>
           </div>
           <sc-for list="{{lib}}" as="cp" hint-placeholder-count="6">
-            <button class="press" onClick="{{cp.pick}}" style="min-height:58px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:7px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
+            <button class="press" onClick="{{cp.pick}}" style="flex:0 0 auto;min-height:58px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:7px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
           </sc-for>
           <sc-if value="{{libEmpty}}" hint-placeholder-val="{{false}}"><div style="padding:16px 0;text-align:center;color:#5A6862">No match. Type the molecular weight in yourself instead.</div></sc-if>
         </sc-if>
@@ -519,15 +511,9 @@ const AU_VOL = ['nL', 'µL', 'mL', 'L'];
 const fmtVol = (mL, d, force) => { let u = force; if (!u || u === 'Auto') u = Math.abs(mL) >= 1000 ? 'L' : Math.abs(mL) >= 1 ? 'mL' : Math.abs(mL) >= 1e-3 ? 'µL' : 'nL'; return fmt(mL / VU[u], d) + ' ' + u; };
 const fmtMass = (g, d, force) => { let u = force; if (!u || u === 'Auto') u = Math.abs(g) >= 1 ? 'g' : Math.abs(g) >= 1e-3 ? 'mg' : Math.abs(g) >= 1e-6 ? 'µg' : 'ng'; const f = { g: 1, mg: 1e-3, 'µg': 1e-6, ng: 1e-9 }[u] || 1; return fmt(g / f, d) + ' ' + u; };
 const VOL_CYCLE = ['Auto', 'nL', 'µL', 'mL', 'L'], MASS_CYCLE = ['Auto', 'ng', 'µg', 'mg', 'g'];
-const LIBCATS = [['all', 'All'], ['buffers', 'Buffers & pH'], ['salts', 'Salts & ions'], ['acids', 'Acids & bases'], ['sugars', 'Sugars'], ['molbio', 'Molecular biology'], ['antibiotics', 'Antibiotics']];
-const LIB = [
-  ['Tris base', 'C4H11NO3', 121.14, 'buffers'], ['Tris-HCl', 'C4H11NO3·HCl', 157.60, 'buffers'], ['HEPES', 'C8H18N2O4S', 238.30, 'buffers'], ['MOPS', 'C7H15NO4S', 209.26, 'buffers'], ['MES', 'C6H13NO4S', 195.24, 'buffers'], ['PIPES', 'C8H18N2O6S2', 302.37, 'buffers'], ['Bis-Tris', 'C8H19NO5', 209.24, 'buffers'], ['Glycine', 'C2H5NO2', 75.07, 'buffers'],
-  ['Sodium chloride', 'NaCl', 58.44, 'salts'], ['Potassium chloride', 'KCl', 74.55, 'salts'], ['Magnesium chloride', 'MgCl2', 95.21, 'salts'], ['Magnesium chloride hexahydrate', 'MgCl2·6H2O', 203.30, 'salts'], ['Calcium chloride dihydrate', 'CaCl2·2H2O', 147.01, 'salts'], ['Disodium phosphate', 'Na2HPO4', 141.96, 'salts'], ['Monopotassium phosphate', 'KH2PO4', 136.09, 'salts'], ['Ammonium sulfate', '(NH4)2SO4', 132.14, 'salts'], ['Sodium acetate', 'C2H3NaO2', 82.03, 'salts'],
-  ['Sodium hydroxide', 'NaOH', 40.00, 'acids'], ['Potassium hydroxide', 'KOH', 56.11, 'acids'], ['Hydrochloric acid', 'HCl', 36.46, 'acids'], ['Acetic acid', 'C2H4O2', 60.05, 'acids'], ['Citric acid', 'C6H8O7', 192.12, 'acids'], ['Boric acid', 'H3BO3', 61.83, 'acids'],
-  ['Glucose', 'C6H12O6', 180.16, 'sugars'], ['Sucrose', 'C12H22O11', 342.30, 'sugars'], ['Glycerol', 'C3H8O3', 92.09, 'sugars'], ['Mannitol', 'C6H14O6', 182.17, 'sugars'],
-  ['EDTA (free acid)', 'C10H16N2O8', 292.24, 'molbio'], ['EDTA disodium dihydrate', 'C10H14N2Na2O8·2H2O', 372.24, 'molbio'], ['EGTA', 'C14H24N2O10', 380.35, 'molbio'], ['DTT', 'C4H10O2S2', 154.25, 'molbio'], ['IPTG', 'C9H18O5S', 238.31, 'molbio'], ['SDS', 'C12H25NaO4S', 288.38, 'molbio'], ['Urea', 'CH4N2O', 60.06, 'molbio'], ['Sodium azide', 'NaN3', 65.01, 'molbio'], ['Imidazole', 'C3H4N2', 68.08, 'molbio'],
-  ['Ampicillin sodium', 'C16H18N3NaO4S', 371.39, 'antibiotics'], ['Kanamycin sulfate', 'C18H36N4O11·H2SO4', 582.58, 'antibiotics'], ['Chloramphenicol', 'C11H12Cl2N2O5', 323.13, 'antibiotics'], ['Tetracycline HCl', 'C22H24N2O8·HCl', 480.90, 'antibiotics']
-];
+// one shared list for Molarity, Medium / Buffer, Dilution and the periodic table: docs/js/reagents.js (tools/reagents)
+const REAG = window.BenchReagents;
+const LIBCATS = [['all', 'All']].concat(REAG.cats);
 let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
 const KINDS = [['stock', 'Stock', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4'], ['solid', 'Solid', 'M5 19l7-14 7 14z'], ['fixed', 'Fixed', 'M4 7h16v12H4zM8 7V4h8v3']];
@@ -554,6 +540,8 @@ const GUIDE = [
 
 // liquid and cap colours stay true in dark mode (the app's dark mode recolours hex values only)
 const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// a slightly darker shade of a #hex colour (the bottle collar)
+const dk = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16), f = 0.86; return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => Math.round(c * f).toString(16).padStart(2, '0')).join(''); };
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -562,10 +550,10 @@ class Component extends DCLogic {
       descOpen: false, gear: false, noteFor: null, unitFor: null, libFor: null, libQ: '', libCat: 'all', disp: {}, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', toast: null, last: null, lastGen: 0,
       newName: '', newPreset: 'pbs', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
-  componentWillUnmount() { clearTimeout(this.tt); }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.pipT); if (this.bl && this.bl.raf) cancelAnimationFrame(this.bl.raf); try { window.removeEventListener('devicemotion', this.motionFn); } catch (e) {} }
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
-  save(it, extra) { it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
   edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
@@ -579,6 +567,141 @@ class Component extends DCLogic {
     const m = key.match(/^(conc|stock|mw|amt|inVol)(.+)$/);
     if (m) { this.edit(n => { const c = n.comps.find(x => x.id === m[2]); c[m[1]] = val; if (m[1] === 'mw') c.mwName = ''; }, { pad: null }); return; }
     this.setState({ pad: null });
+  }
+  /* Gemini bottle engine (22 Dec): layers are level bands, solvent at the bottom, first component on top.
+     Heights are shares of the final volume, so a half-made recipe shows a half-full bottle. With no volume yet the
+     bottle is split evenly. Bands glide to new heights and the top surface ripples once on every change.
+     Shake to mix: the layers blend into one colour, a swirl crosses the liquid and the bottle shakes. A firm
+     shake of the phone (three sharp jolts inside 0.7 s) does the same; gentle rocking and walking do not. */
+  blStack(it, comps, calcs, finalML, liquidML, solventML, even) {
+    const TOP = 114, BOT = 269, MH = BOT - TOP, out = []; let y = BOT;
+    const nm = (c, i) => c.name || 'Component ' + (i + 1);
+    const push = (id, label, col, h, txt) => { out.push({ id, label, col, tb: y, tt: y - h, txt }); y -= h; };
+    const solvName = it.solvent || 'Solvent';
+    if (even || !(finalML > 0 || liquidML > 0)) {
+      const n = comps.length, sh = MH * (n >= 2 ? 0.22 : 0.5), ch = (MH - sh) / Math.max(1, n);
+      push('solv', solvName, n >= 2 ? '#F3F6F9' : SOLVENT_COL, sh, '');
+      for (let i = n - 1; i >= 0; i--) push(comps[i].id, nm(comps[i], i), COLS[comps[i].col % COLS.length][0], ch, '');
+    } else {
+      const den = Math.max(finalML, liquidML, 1e-9);
+      push('solv', solvName, SOLVENT_COL, Math.max(0, solventML) / den * MH, solventML >= 0 ? fmtVol(solventML, 2) : '');
+      for (let i = comps.length - 1; i >= 0; i--) push(comps[i].id, nm(comps[i], i), COLS[comps[i].col % COLS.length][0], calcs[i].err ? 0 : calcs[i].vol / den * MH, calcs[i].out);
+    }
+    return out;
+  }
+  blRgb(h) { const n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  blMixHex(stack) {
+    let r = 0, g = 0, b = 0, w = 0;
+    stack.forEach(l => { const k = Math.max(0, l.tb - l.tt); if (k <= 0.1) return; const c = this.blRgb(l.col); r += c[0] * k; g += c[1] * k; b += c[2] * k; w += k; });
+    return w ? [r / w, g / w, b / w] : [185, 226, 242];
+  }
+  blReduced() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  blKick() {
+    const B = this.bl; if (!B || B.raf) return;
+    if (this.blReduced()) { B.layers.forEach(l => { l.cb = l.tb; l.ct = l.tt; }); B.amp = 0; B.mix = B.mixT; B.swirl = 0; return; }
+    B.last = performance.now();
+    const step = now => {
+      B.raf = 0; if (this.bl !== B || (this.__host && this.__host.dead)) return;
+      const dt = Math.min(0.05, (now - B.last) / 1000); B.last = now;
+      const k = 1 - Math.exp(-9.2 * dt); let moving = false;
+      B.layers.forEach(l => {
+        l.cb += (l.tb - l.cb) * k; l.ct += (l.tt - l.ct) * k;
+        if (Math.abs(l.tb - l.cb) > 0.05 || Math.abs(l.tt - l.ct) > 0.05) moving = true; else { l.cb = l.tb; l.ct = l.tt; }
+      });
+      B.mix += (B.mixT - B.mix) * (1 - Math.exp(-3.4 * dt)); if (Math.abs(B.mixT - B.mix) < 0.002) B.mix = B.mixT; else moving = true;
+      B.swirl *= Math.pow(0.18, dt); if (B.swirl < 0.02) B.swirl = 0;
+      B.ph += dt * 7.5; B.amp *= Math.pow(0.08, dt); if (B.amp < 0.04) B.amp = 0;
+      if (this.__host) this.__host.schedule();
+      if (moving || B.amp > 0 || B.swirl > 0) B.raf = requestAnimationFrame(step);
+    };
+    B.raf = requestAnimationFrame(step);
+  }
+  blBands(it, comps, calcs, finalML, liquidML, solventML) {
+    const target = this.blStack(it, comps, calcs, finalML, liquidML, solventML, false).filter(l => isFinite(l.tb) && isFinite(l.tt)); // amounts too big to draw are left out of the picture
+    const sig = JSON.stringify(target.map(l => [l.id, Math.round(l.tb * 10), Math.round(l.tt * 10)]));
+    let B = this.bl;
+    if (!B || B.id !== it.id) {
+      if (B && B.raf) cancelAnimationFrame(B.raf);
+      const em = new Map(this.blStack(it, comps, calcs, finalML, liquidML, solventML, true).map(l => [l.id, l]));
+      B = this.bl = { id: it.id, amp: 1.8, ph: 0, sig, raf: 0, mix: it.mixed ? 1 : 0, mixT: it.mixed ? 1 : 0, swirl: 0, layers: target.map(t => { const e = em.get(t.id); return Object.assign({}, t, { cb: e ? e.tb : t.tb, ct: e ? e.tt : t.tb }); }) };
+      this.blKick();
+    } else {
+      const prev = new Map(B.layers.map(l => [l.id, l]));
+      B.layers = target.map(t => { const p = prev.get(t.id); return Object.assign({}, t, p ? { cb: p.cb, ct: p.ct } : { cb: t.tb, ct: t.tb }); });
+      if (sig !== B.sig) { B.sig = sig; B.amp = Math.max(B.amp, 1.4); this.blKick(); }
+      const want = it.mixed ? 1 : 0; if (B.mixT !== want) { B.mixT = want; this.blKick(); }
+    }
+    B.mixRgb = this.blMixHex(target);
+    let topIdx = -1, botY = 269;
+    for (let i = B.layers.length - 1; i >= 0; i--) if (B.layers[i].cb - B.layers[i].ct > 0.5) { topIdx = i; break; }
+    const f = n => n.toFixed(2), r1 = Math.sin(B.ph) * B.amp, out = [], dop = Math.max(0, 1 - B.mix * 1.25);
+    const shown = (c) => { const a = this.blRgb(c), m = B.mixRgb, t = B.mix; return 'rgb(' + Math.round(a[0] + (m[0] - a[0]) * t) + ',' + Math.round(a[1] + (m[1] - a[1]) * t) + ',' + Math.round(a[2] + (m[2] - a[2]) * t) + ')'; };
+    B.layers.forEach((l, idx) => {
+      const h = l.cb - l.ct; if (h < 0.4) return;
+      const yT = l.ct, yB = l.cb, isTop = idx === topIdx;
+      const edge = 'M 40,' + f(yT - 2.2 + r1 * 0.5) + ' Q 47,' + f(yT + 0.5) + ' 62,' + f(yT + 0.5 - r1 * 0.4) + ' Q 110,' + f(yT + 0.5 + r1) + ' 158,' + f(yT + 0.5 - r1 * 0.4) + ' Q 173,' + f(yT + 0.5) + ' 180,' + f(yT - 2.2 + r1 * 0.5);
+      const fs = h < 12 ? 7.2 : h < 18 ? 9.5 : 11.8, nmL = l.label.length > 16 ? l.label.slice(0, 15) + '…' : l.label;
+      const tip = B.mix > 0.65 ? 'Mixed: ' + (it.name || 'recipe') : l.label + (l.txt ? ' · ' + l.txt : '');
+      out.push({ isTop, flat: !isTop, y: f(yT), h: f(h + 0.6), d: isTop ? edge + ' L 180,' + f(yB) + ' L 40,' + f(yB) + ' Z' : '', edge: isTop ? edge : '',
+        col: shown(l.col), dop: f(0.42 * dop), showLabel: h >= 7.5 && dop > 0.05, ty: f((yT + yB) / 2 + fs * 0.34), fs, lop: f((h < 8.5 ? 0.85 : 1) * dop), name: nmL,
+        tap: () => { hap(6); this.say(tip); } });
+    });
+    return out;
+  }
+  /* values the figure and the Shake row bind to */
+  blExtras(it) {
+    const B = this.bl, v = {}, s = this.state, nTop = B.layers.filter(l => l.cb - l.ct > 0.5);
+    const top = nTop.length ? nTop[nTop.length - 1].ct : 200, bot = nTop.length ? nTop[0].cb : 269, mid = (top + bot) / 2, name = it.name || 'Mixed';
+    v.mixShow = B.mix > 0.35 && nTop.length > 0; v.mixOp = Math.min(1, (B.mix - 0.35) / 0.5).toFixed(3);
+    v.mixY1 = (mid - 3).toFixed(1); v.mixY2 = (mid + 11).toFixed(1); v.mixTitle = name.length > 16 ? name.slice(0, 15) + '…' : name;
+    const sw = B.swirl > 0.03, dy = Math.sin(B.ph * 1.1) * 14, sx = Math.cos(B.ph * 0.9) * 12;
+    v.swirlOn = sw; v.swirlOp = (B.swirl * 0.62).toFixed(2);
+    v.sw1 = 'M ' + (58 + sx).toFixed(1) + ',' + (178 + dy).toFixed(1) + ' Q 110,' + (145 - dy).toFixed(1) + ' ' + (162 - sx).toFixed(1) + ',' + (186 + dy * 0.5).toFixed(1);
+    v.sw2 = 'M ' + (64 - sx).toFixed(1) + ',' + (212 - dy * 0.6).toFixed(1) + ' Q 112,' + (238 + dy * 0.7).toFixed(1) + ' ' + (158 + sx).toFixed(1) + ',' + (205 - dy).toFixed(1);
+    v.shakeCls = s.shakeN ? (s.shakeN % 2 ? 'shkA' : 'shkB') : '';
+    v.shakeLabel = it.mixed ? 'Mixed · Shake again' : 'Shake to mix';
+    v.shakeBg = it.mixed ? '#DFF6E4' : '#EFE8F6';
+    v.shakeAria = (it.mixed ? 'Mixed. Shake again' : 'Shake to mix') + '. You can also shake your phone firmly.';
+    v.pips = [0, 1, 2].map(i => ({ bg: i < (s.pips || 0) ? '#7F5EC9' : '#C7C7D2', sc: i < (s.pips || 0) ? 1.25 : 1 }));
+    v.canUnmix = !!it.mixed; v.needMotion = !!this.motionAsk;
+    v.doShake = () => this.doMix();
+    v.doUnmix = () => { hap(8); this.edit(n => { n.mixed = false; }); this.bl.amp = Math.max(this.bl.amp, 1.8); this.say('Separated layers'); };
+    v.enableMotion = () => this.askMotion();
+    return v;
+  }
+  doMix() {
+    const it = this.item(), B = this.bl; if (!it || !B) return;
+    if (!it.mixed) this.edit(n => { n.mixed = true; });
+    B.mixT = 1; B.swirl = 1; B.amp = Math.max(B.amp, 4); this.blKick();
+    try { if (navigator.vibrate) navigator.vibrate([25, 35, 25]); } catch (e) {}
+    this.setState({ shakeN: (this.state.shakeN || 0) + 1 });
+    this.say('Mixed thoroughly!');
+  }
+  /* phone shake: three sharp jolts inside 0.7 s, linear acceleration above 15.5 m/s² (gravity removed) */
+  onMotion(e) {
+    const s = this.state; if (s.screen !== 'count' || s.sheet || s.pad || !this.item()) return;
+    let ax, ay, az; const a = e.acceleration, g = e.accelerationIncludingGravity, G = this.grav || (this.grav = { x: 0, y: 0, z: 0 });
+    if (a && (a.x != null || a.y != null || a.z != null)) { ax = a.x || 0; ay = a.y || 0; az = a.z || 0; }
+    else if (g) { G.x = 0.8 * G.x + 0.2 * (g.x || 0); G.y = 0.8 * G.y + 0.2 * (g.y || 0); G.z = 0.8 * G.z + 0.2 * (g.z || 0); ax = (g.x || 0) - G.x; ay = (g.y || 0) - G.y; az = (g.z || 0) - G.z; }
+    else return;
+    const mag = Math.hypot(ax, ay, az), now = performance.now(), M = this.mot || (this.mot = { peaks: [], last: 0, fired: 0 });
+    if (mag > 15.5 && now - M.last > 115 && now - M.fired > 1300) {
+      M.last = now; M.peaks = M.peaks.filter(t => now - t <= 700); M.peaks.push(now);
+      this.setState({ pips: M.peaks.length }); clearTimeout(this.pipT); this.pipT = setTimeout(() => this.setState({ pips: 0 }), 800);
+      if (M.peaks.length >= 3) { M.peaks = []; M.fired = now; this.setState({ pips: 3 }); this.doMix(); }
+    }
+  }
+  askMotion() {
+    const D = window.DeviceMotionEvent; if (!D || typeof D.requestPermission !== 'function') return;
+    D.requestPermission().then(r => { if (r === 'granted') { this.motionAsk = false; this.say('Shake sensor on'); } else this.say('Motion permission denied'); this.setState({}); }).catch(() => this.say('Could not turn on the shake sensor'));
+  }
+  componentDidMount() {
+    this.motionFn = e => this.onMotion(e);
+    try {
+      const D = window.DeviceMotionEvent; if (!D) return;
+      if (typeof D.requestPermission === 'function') { this.motionAsk = true; this.setState({}); }
+      window.addEventListener('devicemotion', this.motionFn);
+    } catch (e) {}
   }
   renderVals() {
     const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
@@ -615,11 +738,11 @@ class Component extends DCLogic {
     v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], nc = x.comps.length, ml = (x.vol || 0) * VU[x.volU || 'mL'];
       const bands = x.comps.slice(0, 4).map((c, j) => ({ bg: COLS[c.col % COLS.length][0] })).concat([{ bg: SOLVENT_COL }]);
-      const unit = Math.round(150 / bands.length);
-      return { name: x.name, sub: fmt(x.vol, 1) + ' ' + x.volU + ' · ' + nc + (nc === 1 ? ' component' : ' components'), delay: Math.min(k, 8) * 40,
-        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64, cols: nc, clip: 'bc' + x.id, cap: KC((PRESETS[x.preset] || PRESETS.custom).cap),
+      const unit = Math.round(155 / bands.length);
+      return { name: x.name, sub: fmt(x.vol, 1) + ' ' + x.volU + ' · ' + nc + (nc === 1 ? ' component' : ' components') + (x.mixed ? ' · Mixed' : ''), delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64, cols: nc, clip: 'bc' + x.id, cap: KC((PRESETS[x.preset] || PRESETS.custom).cap), collar: KC(dk((PRESETS[x.preset] || PRESETS.custom).cap)),
         bg: on ? '#EFE8F6' : '#FFFFFF', border: on ? '#8C5BB5' : '#16201C',
-        mini: bands.map((b, j) => ({ bg: KC(b.bg), y: 40 + j * unit, h: unit + 2 })),
+        mini: bands.map((b, j) => ({ bg: KC(b.bg), y: 114 + j * unit, h: unit + 2 })),
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#8C5BB5' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
         open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, descOpen: false }); },
@@ -694,7 +817,7 @@ class Component extends DCLogic {
       const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
         const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
         let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > 12) return; this.setState({ [f]: nv, padFresh: false }); };
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
       v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
       v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
         if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
@@ -717,9 +840,9 @@ class Component extends DCLogic {
     // ---------- molar mass library ----------
     v.isLibSheet = sh === 'lib'; v.libQ = s.libQ; v.setLibQ = e => this.setState({ libQ: e.target.value });
     const q = (s.libQ || '').trim().toLowerCase(), cat = s.libCat || 'all';
-    v.libCats = LIBCATS.map(lc => ({ name: lc[1], bg: cat === lc[0] ? '#FBF3E3' : '#FFFFFF', line: cat === lc[0] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(6); this.setState({ libCat: lc[0] }); } }));
-    const libL = LIB.filter(c => (cat === 'all' || c[3] === cat) && (!q || c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q)));
-    v.lib = libL.map(c => ({ name: c[0], formula: c[1], mw: c[2], bg: '#FFFFFF', line: '#C4CDC9',
+    v.libCats = LIBCATS.map(lc => ({ name: lc[1], bg: !q && cat === lc[0] ? '#FBF3E3' : '#FFFFFF', line: !q && cat === lc[0] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(6); this.setState({ libCat: lc[0], libQ: '' }); } }));
+    const libL = REAG.find(q, q ? null : cat);
+    v.lib = libL.map(c => ({ name: c[0], formula: REAG.pretty(c[1]), mw: REAG.show(c[2]), bg: '#FFFFFF', line: '#C4CDC9',
       pick: () => { hap(10); const cid = s.libFor; this.edit(n => { const x = n.comps.find(y => y.id === cid); x.mw = c[2]; x.mwName = c[0]; if (!x.name) x.name = c[0]; }, { sheet: null }); } }));
     v.libEmpty = !libL.length;
     // ---------- new-recipe sheet ----------
@@ -776,15 +899,11 @@ class Component extends DCLogic {
     const calcs = comps.map(calcOne);
     const liquidML = calcs.reduce((a, o) => a + (o.err ? 0 : o.vol), 0);
     const solventML = finalML - liquidML;
-    // bottle bands
-    const H = 150, top = 40;
-    const bandsSrc = comps.map((c, i) => ({ name: c.name || 'Component', col: COLS[c.col % COLS.length][0], ml: calcs[i].err ? 0 : calcs[i].vol }))
-      .filter(b => b.ml > 0).concat(solventML > 0 ? [{ name: it.solvent || 'Solvent', col: SOLVENT_COL, ml: solventML, solvent: true }] : []);
-    const totForBands = bandsSrc.reduce((a, b) => a + b.ml, 0) || 1;
-    let yy = top + H;
-    v.bands = bandsSrc.map(b => { const h = Math.max(10, Math.round(b.ml / totForBands * H)); yy -= h; const nm = b.name.length > 13 ? b.name.slice(0, 11) + '…' : b.name; return { y: yy, h, col: KC(b.col), name: nm, ty: yy + h / 2 + 4, showLabel: h >= 17 }; });
-    v.surfY = v.bands.length ? v.bands[v.bands.length - 1].y : 260;
-    v.cap = KC((PRESETS[it.preset] || PRESETS.custom).cap);
+    // bottle layers (Gemini engine, see med_anim.js)
+    v.bands = this.blBands(it, comps, calcs, finalML, liquidML, solventML);
+    v.overflow = finalML > 0 && liquidML > finalML + 1e-9;
+    Object.assign(v, this.blExtras(it));
+    v.cap = KC((PRESETS[it.preset] || PRESETS.custom).cap); v.collar = KC(dk((PRESETS[it.preset] || PRESETS.custom).cap));
     
     v.bottleAria = it.name + ', ' + fmtVol(finalML, dec) + ' with ' + comps.length + ' components';
     // summary

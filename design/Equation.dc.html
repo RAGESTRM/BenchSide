@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Custom equations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#FBE8D6;border-bottom:2px solid #D07A22;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D07A22" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
+        <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Custom equations</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+      <button class="press" aria-label="Rename this equation" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A4E0E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+      </button>
+    </sc-if>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <!-- ===================== LIST ===================== -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;gap:10px;flex:0 0 auto">
+          <button class="press" onClick="{{openNew}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New equation</button>
+          <button class="press" aria-label="New folder" onClick="{{openFolder}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+          <sc-if value="{{hasTrash}}" hint-placeholder-val="{{true}}">
+            <button class="press" aria-label="{{trashLabel}}" onClick="{{openTrash}}" style="position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto;animation:popIn 240ms cubic-bezier(.2,1.4,.4,1) backwards"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#C8323C;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{trashCount}}</span></button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;animation:rise 220ms ease backwards">
+          <span style="font-size:15px;font-weight:600;color:#5A6862">{{selCountLabel}}</span>
+          <div style="display:flex;gap:8px">
+            <button class="press" onClick="{{cancelSelect}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+            <button class="press" onClick="{{moveSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;opacity:{{selOpacity}}">Move</button>
+            <button class="press" onClick="{{deleteSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF;opacity:{{selOpacity}}">Delete</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{inFolder}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;flex:0 0 auto">
+          <button class="press" onClick="{{goHome}}" style="height:40px;border-radius:12px;border:0;background:transparent;font:inherit;color:#8A4E0E;display:flex;align-items:center;gap:6px;padding:0 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5"/></svg>Home</button>
+          <span style="color:#8A958F">›</span><span>{{folderName}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasFolders}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto">
+          <sc-for list="{{folders}}" as="f" hint-placeholder-count="1">
+            <button class="press" onClick="{{f.open}}" aria-label="{{f.aria}}" style="border:0;background:transparent;padding:0;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 22h88" stroke="#16201C" stroke-width="2" opacity=".35"/></svg>
+              <span style="font-size:15px;font-weight:600;max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{f.name}}</span>
+              <span style="font-size:13px;color:#5A6862;margin-top:-4px">{{f.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <div style="flex:0 0 auto;width:{{it.mapW}}px;height:52px;border-radius:10px;border:2px solid #16201C;background:#FBE8D6;display:grid;place-items:center;overflow:hidden;padding:0 4px;box-sizing:border-box">
+                <span style="font-size:{{it.resFs}}px;font-weight:700;color:#16201C;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{it.res}}</span>
+              </div>
+              <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
+                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{it.name}}</div>
+                <div style="font-size:14px;color:#5A6862;font-variant-numeric:tabular-nums">{{it.sub}}</div>
+              </div>
+              <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
+                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+              </sc-if>
+              <sc-if value="{{it.showCheck}}" hint-placeholder-val="{{false}}">
+                <span aria-hidden="true" style="position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
+          <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="14" y="18" width="122" height="74" rx="14" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M36 48h40M36 62h40" stroke="#16201C" stroke-width="4" stroke-linecap="round"/><rect x="86" y="36" width="40" height="38" rx="9" fill="#F3D2AE" stroke="#16201C" stroke-width="2.5"/></svg>
+          <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
+          <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Save the formulas you use again and again. Type the numbers, lock the ones that stay put, or ask for any variable instead of the result.</div>
+          <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #D07A22;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example equation<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#FBE8D6;border:1.5px solid #D07A22;font-size:12px;font-weight:700;color:#8A4E0E;display:grid;place-items:center">Recommended</span></button>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+
+  <!-- ===================== EQUATION PAGE ===================== -->
+  <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <button class="press" aria-label="Edit the formula" onClick="{{openExpr}}" style="flex:0 0 auto;min-height:56px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;padding:10px 14px;font:inherit;text-align:left;color:#16201C;display:flex;align-items:center;gap:10px">
+        <span style="flex:1;min-width:0;font-size:19px;font-weight:600;overflow-wrap:anywhere;line-height:1.3">{{exprShow}}</span>
+        <span aria-hidden="true" style="flex:0 0 auto;color:#8A4E0E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></span>
+      </button>
+      <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}">
+        <div role="alert" style="flex:0 0 auto;border-radius:14px;border:2px solid #C8323C;background:#FDECEE;color:#8A1F28;padding:10px 14px;font-size:15px;font-weight:600">{{errText}}</div>
+      </sc-if>
+      <sc-if value="{{hasVars}}" hint-placeholder-val="{{true}}">
+        <section style="flex:0 0 auto;border-radius:22px;border:2px solid #D07A22;background:#FBE8D6;padding:12px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:17px;font-weight:700;color:#8A4E0E">Values</span>
+            <button class="press" aria-label="Clear the unlocked values" onClick="{{resetVals}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #D07A22;background:#FFFFFF;display:grid;place-items:center;color:#8A4E0E;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button></div>
+          <sc-if value="{{solving}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="flex:0 0 96px;min-width:0;font-size:15px;font-weight:700;overflow-wrap:anywhere">{{resName}}</span>
+              <button class="press" aria-label="{{tgtAria}}" onClick="{{padTarget}}" style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;font-variant-numeric:tabular-nums">{{tgtShow}}</button>
+              <span style="flex:0 0 auto;font-size:14px;color:#5A6862;min-width:30px">{{resUnit}}</span>
+            </div>
+          </sc-if>
+          <sc-for list="{{vrows}}" as="r" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <button class="press" aria-label="{{r.unitAria}}" onClick="{{r.openUnit}}" style="flex:0 0 96px;min-width:0;min-height:48px;border:0;background:transparent;padding:0;font:inherit;text-align:left;color:#16201C;display:flex;flex-direction:column;justify-content:center">
+                  <span style="font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.15">{{r.name}}</span>
+                  <span style="font-size:12.5px;color:#8A4E0E;font-weight:600">{{r.unit}}</span>
+                </button>
+                <sc-if value="{{r.solved}}" hint-placeholder-val="{{false}}">
+                  <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #965A0B;background:#FFF4DE;display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:#16201C"><span style="font-size:12.5px;font-weight:700;color:#965A0B">SOLVED</span>{{r.val}}</div>
+                </sc-if>
+                <sc-if value="{{r.entered}}" hint-placeholder-val="{{true}}">
+                  <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px">
+                    <button class="press" aria-label="Lower {{r.name}}" onClick="{{r.dec}}" style="flex:0 0 44px;height:48px;border-radius:13px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:22px;font-weight:600;color:#16201C;padding:0;opacity:{{r.stepOp}}">‹</button>
+                    <button class="press" aria-label="{{r.valAria}}" onClick="{{r.pad}}" style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:{{r.valInk}};font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap">{{r.val}}</button>
+                    <button class="press" aria-label="Raise {{r.name}}" onClick="{{r.inc}}" style="flex:0 0 44px;height:48px;border-radius:13px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:22px;font-weight:600;color:#16201C;padding:0;opacity:{{r.stepOp}}">›</button>
+                  </div>
+                  <button class="press" role="switch" aria-checked="{{r.locked}}" aria-label="{{r.lockAria}}" onClick="{{r.lock}}" style="flex:0 0 48px;height:48px;border-radius:13px;border:2px solid {{r.lockLine}};background:{{r.lockBg}};display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.lockPath}}"/></svg></button>
+                </sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </section>
+      </sc-if>
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
+        <sc-if value="{{hasVars}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:13px;font-weight:700;color:#5A6862">Find</span>
+            <div role="radiogroup" aria-label="What to find" style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{finds}}" as="f" hint-placeholder-count="3"><button class="press" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}" style="min-height:44px;padding:0 14px;border-radius:14px;border:2px solid {{f.line}};background:{{f.bg}};font:inherit;font-size:15px;font-weight:600;color:#16201C;max-width:100%;overflow-wrap:anywhere">{{f.label}}</button></sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <div style="display:flex;align-items:flex-end;gap:10px">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:13px;font-weight:700;color:#5A6862;overflow-wrap:anywhere">{{outName}}</span>
+            <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:{{bigSz}}px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:{{bigInk}}">{{bigText}}</span><button class="press" aria-label="{{outUnitAria}}" onClick="{{openOutUnit}}" style="min-height:44px;padding:0 12px;border-radius:12px;border:2px dashed #C4CDC9;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#5A6862">{{outUnitLabel}}</button></div>
+          </div>
+          <button class="press" aria-label="Rounding: {{rndLabel}}" onClick="{{openRound}}" style="flex:0 0 auto;min-width:48px;height:48px;padding:0 12px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C">{{rndLabel}}</button>
+        </div>
+        <sc-if value="{{hasWorking}}" hint-placeholder-val="{{true}}"><div style="font-size:14px;color:#5A6862;overflow-wrap:anywhere;line-height:1.4">{{working}}</div></sc-if>
+        <sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;font-weight:600;color:#8A4E0E;line-height:1.4">{{note}}</div></sc-if>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{copyResult}}" style="flex:1;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy result</button>
+          <button class="press" onClick="{{copySummary}}" style="flex:1;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Share summary</button>
+        </div>
+      </section>
+      <label style="flex:0 0 auto;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Notes</span><textarea aria-label="Equation notes" rows="3" onChange="{{setNotes}}" style="width:100%;box-sizing:border-box;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;padding:12px 14px;font:inherit;font-size:16px;color:#16201C;resize:none;line-height:1.4">{{notes}}</textarea></label>
+    </main>
+  </sc-if>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+
+  <!-- ===================== POPUPS ===================== -->
+  <sc-if value="{{popScrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closePops}}" style="position:absolute;inset:0;z-index:40;border:0;padding:0;background:transparent;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isNewSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Equation name" value="{{newName}}" placeholder="Equation" onChange="{{setNewName}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Start from</span>
+          <div role="radiogroup" aria-label="Start from" style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{tpls}}" as="t" hint-placeholder-count="6">
+              <button class="press" role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="min-height:62px;border-radius:15px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;text-align:left;padding:8px 12px;color:#16201C;display:flex;align-items:center;gap:12px;flex:0 0 auto">
+                <span style="flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#16201C;opacity:{{t.dot}}"></span></span>
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere">{{t.name}}</span><span style="display:block;font-size:13px;color:#5A6862;overflow-wrap:anywhere;line-height:1.3">{{t.sub}}</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="position:sticky;bottom:0;background:#FFFFFF;padding:10px 0 4px;flex:0 0 auto"><button class="press" onClick="{{createNew}}" style="width:100%;height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Create equation</button></div>
+        </sc-if>
+
+
+        <sc-if value="{{isRenameSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{renameLabel}}</span><input class="fld" aria-label="{{renameLabel}}" value="{{renameVal}}" onChange="{{setRename}}"></label>
+          <button class="press" onClick="{{saveRename}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Save</button>
+        </sc-if>
+
+        <sc-if value="{{isFolderSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Folder name</span><input class="fld" aria-label="Folder name" value="{{folderTxt}}" onChange="{{setFolderTxt}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="6">
+              <button class="press" aria-label="{{sw.name}}" aria-pressed="{{sw.on}}" onClick="{{sw.pick}}" style="width:48px;height:48px;border-radius:14px;border:{{sw.ring}};background:{{sw.hex}};box-sizing:border-box"></button>
+            </sc-for>
+          </div>
+          <button class="press" onClick="{{createFolder}}" style="height:58px;margin-top:4px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;opacity:{{folderOk}}">Create folder</button>
+        </sc-if>
+
+        <sc-if value="{{isMoveSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{moveTargets}}" as="mt" hint-placeholder-count="2">
+            <button class="press" onClick="{{mt.go}}" style="min-height:56px;border-radius:16px;border:2px solid {{mt.line}};background:{{mt.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:12px;padding:0 14px"><span style="width:26px;height:20px;border-radius:5px;background:{{mt.color}};border:2px solid #16201C;box-sizing:border-box"></span><span style="flex:1;text-align:left">{{mt.name}}</span><span style="color:#8A4E0E;opacity:{{mt.tick}}">✓</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isTrashSheet}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{trashFull}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:14px;color:#5A6862;line-height:1.4">Deleted equations stay here until you empty the trash.</div>
+            <button class="press" onClick="{{askEmpty}}" style="height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Empty trash</button>
+            <sc-for list="{{trash}}" as="tr" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:60px;border-radius:16px;border:2px solid #16201C;padding:6px 8px 6px 14px">
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{tr.name}}</span><span style="font-size:13px;color:#5A6862">{{tr.when}}</span></span>
+                <button class="press" aria-label="{{tr.restoreAria}}" onClick="{{tr.restore}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+                <button class="press" aria-label="{{tr.killAria}}" onClick="{{tr.kill}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#C8323C;display:grid;place-items:center;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{trashEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding:20px 0 10px;text-align:center;font-size:16px;color:#5A6862">Nothing here. Deleted equations show up in this list.</div>
+          </sc-if>
+        </sc-if>
+
+                <sc-if value="{{isRoundSheet}}" hint-placeholder-val="{{false}}">
+          <button class="press" role="radio" aria-checked="{{rndAuto}}" onClick="{{pickAuto}}" style="min-height:56px;border-radius:14px;border:2px solid {{autoLine}};background:{{autoBg}};font:inherit;text-align:left;padding:0 14px;color:#16201C"><span style="display:block;font-size:16px;font-weight:700">Full precision</span><span style="font-size:13px;color:#5A6862">Up to 10 significant digits, nothing rounded</span></button>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Decimal places</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{dpChips}}" as="c" hint-placeholder-count="7"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Significant figures</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{sfChips}}" as="c" hint-placeholder-count="6"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
+        </sc-if>
+        <sc-if value="{{isUnitSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Unit for {{unitName}}</span><input class="fld" aria-label="Unit" value="{{unitTxt}}" placeholder="none" onChange="{{setUnitTxt}}" autocapitalize="off"></label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{unitChips}}" as="c" hint-placeholder-count="12"><button class="press" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height:48px;min-width:56px;padding:0 14px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
+          <button class="press" onClick="{{saveUnit}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;flex:0 0 auto">Save unit</button>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#FBE8D6;border:2px solid #D07A22;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Your formulas, ready to fill in.</b> Write a formula once, keep it in a folder, and get the answer in a couple of taps. Ask for any variable, not only the result.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <!-- shared number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#965A0B;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- equation editor -->
+  <sc-if value="{{exOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close the formula editor" onClick="{{exDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="Formula editor" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 16px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="press" onClick="{{exToggle}}" aria-label="{{exToggleAria}}" style="flex:0 0 auto;height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">{{exToggleLabel}}</button>
+        <div style="flex:1;min-width:0;min-height:48px;max-height:76px;overflow:auto;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;align-items:center;padding:6px 12px;box-sizing:border-box">
+          <sc-if value="{{exKeys}}" hint-placeholder-val="{{true}}"><span style="font-size:18px;font-weight:600;overflow-wrap:anywhere;line-height:1.3"><span>{{exBefore}}</span><span style="display:inline-block;width:2px;height:20px;background:#965A0B;vertical-align:-3px"></span><span>{{exAfter}}</span></span></sc-if>
+          <sc-if value="{{exAbc}}" hint-placeholder-val="{{false}}"><input aria-label="Type the formula" value="{{exFull}}" onChange="{{exType}}" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:18px;font-weight:600;color:#16201C;padding:0"></sc-if>
+        </div>
+        <button class="press" onClick="{{exDone}}" style="flex:0 0 auto;height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <sc-if value="{{exErrShow}}" hint-placeholder-val="{{false}}"><div style="font-size:13.5px;font-weight:600;color:#8A1F28;padding:0 4px">{{exErr}}</div></sc-if>
+      <sc-if value="{{exVarChips}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{exVars}}" as="c" hint-placeholder-count="3"><button class="press" aria-label="Insert {{c.name}}" onClick="{{c.ins}}" style="min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #D07A22;background:#FBE8D6;font:inherit;font-size:15px;font-weight:700;color:#8A4E0E">{{c.name}}</button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{exKeys}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
+          <sc-for list="{{exKeyList}}" as="k" hint-placeholder-count="30">
+            <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="grid-column:span {{k.span}};height:46px;border-radius:13px;border:2px solid {{k.line}};background:{{k.bg}};font:inherit;font-size:{{k.fs}}px;font-weight:600;color:#16201C;padding:0">{{k.label}}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// ---------- equation engine: parse once, evaluate, solve for any variable ----------
+const EQ_FUNCS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, log2: Math.log2, sqrt: Math.sqrt, exp: Math.exp, abs: Math.abs };
+const eqNorm = raw => String(raw || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/·/g, '*');
+function eqTokens(src) {
+  const out = []; let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      let s = ''; while (i < src.length && /[0-9.]/.test(src[i])) s += src[i++];
+      if ((src[i] === 'e' || src[i] === 'E') && (/[0-9]/.test(src[i + 1] || '') || (/[+-]/.test(src[i + 1] || '') && /[0-9]/.test(src[i + 2] || '')))) { s += src[i++]; if (/[+-]/.test(src[i])) s += src[i++]; while (/[0-9]/.test(src[i] || '')) s += src[i++]; }
+      if (!isFinite(Number(s))) throw new Error('“' + s + '” is not a number.');
+      out.push({ t: 'num', v: Number(s) }); continue;
+    }
+    if (/[A-Za-z_π\u00B5\u03BC]/.test(ch)) { let s = ''; while (i < src.length && /[A-Za-z0-9_π\u00B5\u03BC]/.test(src[i])) s += src[i++]; out.push({ t: 'id', v: s }); continue; }
+    if ('+-*/^()%='.includes(ch)) { out.push({ t: ch }); i++; continue; }
+    throw new Error('Unexpected symbol “' + ch + '”.');
+  }
+  return out;
+}
+function eqParse(raw) {
+  try {
+    const src = eqNorm(raw).trim();
+    if (!src) return { ok: false, err: 'Type an equation.', vars: [], lhs: null };
+    if ((src.match(/=/g) || []).length > 1) return { ok: false, err: 'Use at most one = sign.', vars: [], lhs: null };
+    let lhs = null, rhs = src;
+    if (src.includes('=')) { const p = src.split('='); lhs = p[0].trim(); rhs = p[1].trim(); if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(lhs)) return { ok: false, err: 'Put one output name before the = sign, or leave it out.', vars: [], lhs: null }; if (!rhs) return { ok: false, err: 'Type the formula after the = sign.', vars: [], lhs }; }
+    const tk = eqTokens(rhs), toks = [], vars = [];
+    const isFn = (t, nx) => t.t === 'id' && nx && nx.t === '(' && EQ_FUNCS[t.v.toLowerCase()];
+    for (let i = 0; i < tk.length; i++) {
+      const a = tk[i], b = tk[i + 1]; toks.push(a);
+      if (!b) break;
+      const aEnd = a.t === 'num' || a.t === ')' || a.t === '%' || (a.t === 'id' && !isFn(a, b)), bStart = b.t === 'num' || b.t === 'id' || b.t === '(';
+      if (aEnd && bStart) {
+        if (a.t === 'id' && (b.t === 'id' || b.t === 'num')) throw new Error('Missing operator between ' + a.v + ' and ' + (b.t === 'id' ? b.v : b.v) + '.');
+        if (a.t === 'num' && b.t === 'num') throw new Error('Missing operator between ' + a.v + ' and ' + b.v + '.');
+        if (a.t === ')' && b.t === 'num') throw new Error('Missing operator after ).');
+        if (a.t === '%' && b.t === 'num') throw new Error('Missing operator after %.');
+        toks.push({ t: '*' });
+      }
+    }
+    let k = 0;
+    const peek = () => toks[k], eat = () => toks[k++];
+    const add = () => { let l = mul(); while (peek() && (peek().t === '+' || peek().t === '-')) { const o = eat().t; l = { b: o, l, r: mul() }; } return l; };
+    const mul = () => { let l = un(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = eat().t; l = { b: o, l, r: un() }; } return l; };
+    const un = () => { if (peek() && peek().t === '-') { eat(); return { u: un() }; } if (peek() && peek().t === '+') { eat(); return un(); } return pw(); };
+    const pw = () => { const b = post(); if (peek() && peek().t === '^') { eat(); return { b: '^', l: b, r: un() }; } return b; };
+    const post = () => { let v = atom(); while (peek() && peek().t === '%') { eat(); v = { p: v }; } return v; };
+    const atom = () => {
+      const t = eat();
+      if (!t) throw new Error('The formula ends too soon.');
+      if (t.t === 'num') return { n: t.v };
+      if (t.t === '(') { const v = add(); if (!peek() || peek().t !== ')') throw new Error('Brackets do not match.'); eat(); return v; }
+      if (t.t === 'id') {
+        const nx = peek();
+        if (isFn(t, nx)) { eat(); const a = add(); if (!peek() || peek().t !== ')') throw new Error('Brackets do not match.'); eat(); return { f: t.v.toLowerCase(), a }; }
+        if (t.v === 'pi' || t.v === 'π') return { n: Math.PI };
+        if (t.v === 'e') return { n: Math.E };
+        if (!vars.includes(t.v)) vars.push(t.v);
+        return { v: t.v };
+      }
+      throw new Error('The formula ends too soon.');
+    };
+    const ast = add();
+    if (k < toks.length) throw new Error(toks[k].t === ')' ? 'Brackets do not match.' : 'Something is out of place after ' + (toks[k - 1].v != null ? toks[k - 1].v : toks[k - 1].t) + '.');
+    return { ok: true, err: '', ast, vars: vars.filter(x => x !== lhs || true), lhs };
+  } catch (e) { return { ok: false, err: e.message, vars: [], lhs: null }; }
+}
+function eqEval(n, vals) {
+  if (n.n !== undefined) return n.n;
+  if (n.v !== undefined) { const x = vals[n.v]; if (x === null || x === undefined || x === '' || !isFinite(x)) throw new Error('Enter “' + n.v + '”.'); return +x; }
+  if (n.u) return -eqEval(n.u, vals);
+  if (n.p) return eqEval(n.p, vals) / 100;
+  if (n.f) { const r = EQ_FUNCS[n.f](eqEval(n.a, vals)); if (!isFinite(r)) throw new Error('That value is outside what ' + n.f + ' can take.'); return r; }
+  const l = eqEval(n.l, vals), r = eqEval(n.r, vals);
+  if (n.b === '+') return l + r; if (n.b === '-') return l - r; if (n.b === '*') return l * r;
+  if (n.b === '/') { if (r === 0) throw new Error('Cannot divide by zero.'); return l / r; }
+  const p = Math.pow(l, r); if (!isFinite(p)) throw new Error('That power is not a real number.'); return p;
+}
+// find x so that the formula equals target (other variables fixed): Newton first, then a sign-change scan with bisection
+function eqSolve(ast, vals, name, target) {
+  const g = x => { const o = Object.assign({}, vals); o[name] = x; try { const r = eqEval(ast, o) - target; return isFinite(r) ? r : NaN; } catch (e) { return NaN; } };
+  const tol = 1e-12 * Math.max(Math.abs(target), 1e-3);
+  const cur = vals[name] !== '' && vals[name] != null && isFinite(vals[name]) ? +vals[name] : null;
+  const starts = [cur, 1, 0.1, 10, 100, 0.01, 1000].filter(x => x != null && x !== 0);
+  const roots = [];
+  const addRoot = x => { if (isFinite(x) && !roots.some(r => Math.abs(r - x) <= 1e-6 * Math.max(1e-9, Math.abs(x)))) roots.push(x); };
+  for (const s of starts) {
+    let x = s;
+    for (let i = 0; i < 100; i++) { const y = g(x); if (!isFinite(y)) break; if (Math.abs(y) <= tol) { addRoot(x); break; } const h = Math.max(1e-7, Math.abs(x) * 1e-7), d = (g(x + h) - g(x - h)) / (2 * h); if (!isFinite(d) || d === 0) break; let st = y / d, nx = x - st; for (let q = 0; q < 30 && !isFinite(g(nx)); q++) { st /= 2; nx = x - st; } if (!isFinite(g(nx)) || nx === x) break; x = nx; }
+    if (roots.length) break;
+  }
+  const grid = [0]; for (let k = -9; k <= 12; k += 0.05) { grid.push(Math.pow(10, k)); grid.push(-Math.pow(10, k)); }
+  grid.sort((a, b) => a - b);
+  let py = NaN, px = NaN;
+  for (const x of grid) {
+    const y = g(x);
+    if (isFinite(y) && isFinite(py) && ((py < 0 && y > 0) || (py > 0 && y < 0))) { let lo = px, hi = x, flo = py; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, fm = g(m); if (!isFinite(fm)) break; if ((flo < 0) === (fm < 0)) { lo = m; flo = fm; } else hi = m; } const mid = (lo + hi) / 2, gm = g(mid); if (isFinite(gm) && Math.abs(gm) <= 1e-6 * Math.max(Math.abs(target), 1e-3)) addRoot(mid); }
+    else if (isFinite(y) && Math.abs(y) <= tol) addRoot(x);
+    px = x; py = y;
+  }
+  if (!roots.length) throw new Error('No value of ' + name + ' gives that result.');
+  roots.sort((a, b) => (Math.abs(a) - Math.abs(b)));
+  const pos = roots.filter(r => r > 0), pick = pos.length ? pos[0] : roots[0];
+  return { x: pick, many: roots.length > 1 };
+}
+// number formatting: auto keeps up to 10 significant digits, otherwise decimals or significant figures
+function eqFmt(val, rnd) {
+  if (val === null || val === undefined || !isFinite(val)) return '—';
+  const a = Math.abs(val), m = rnd && rnd.mode, n = rnd && rnd.n;
+  let s;
+  if (m === 'dp') s = val.toFixed(Math.max(0, Math.min(10, n)));
+  else if (m === 'sf') s = String(+val.toPrecision(Math.max(1, Math.min(10, n))));
+  else s = String(+val.toPrecision(10));
+  if (m !== 'dp' && a !== 0 && (a >= 1e9 || a < 1e-5)) { const [mm, ee] = val.toExponential(m === 'sf' ? Math.max(0, n - 1) : 4).split('e'); return (m === 'sf' ? mm : String(parseFloat(mm))) + '×10' + sup(parseInt(ee, 10)); }
+  if (/e/.test(s)) { const [mm, ee] = Number(s).toExponential(4).split('e'); return String(parseFloat(mm)) + '×10' + sup(parseInt(ee, 10)); }
+  return s;
+}
+// ---------- custom equations ----------
+const TEMPLATES = [
+  { id: 'dil', name: 'Dilution (C₁V₁ = C₂V₂)', expr: 'V1 = C2 * V2 / C1', vals: { C1: 10, C2: 1, V2: 100 }, units: { C1: 'mM', C2: 'mM', V2: 'mL', result: 'mL' }, notes: 'Volume of stock (V1) to dilute to the final concentration (C2) and volume (V2).' },
+  { id: 'insert', name: 'Insert mass for ligation', expr: 'insert_ng = vector_ng * (insert_bp / vector_bp) * ratio', vals: { vector_ng: 50, vector_bp: 3000, insert_bp: 1000, ratio: 3 }, units: { vector_ng: 'ng', vector_bp: 'bp', insert_bp: 'bp', result: 'ng' }, notes: 'Insert needed for a chosen insert : vector molar ratio. The lengths matter, not just the mass.' },
+  { id: 'molar', name: 'Mass to weigh from molarity', expr: 'mass_g = M * V_L * MW', vals: { M: 0.05, V_L: 0.5, MW: 58.44 }, units: { M: 'M', V_L: 'L', MW: 'g/mol', result: 'g' }, notes: 'Molarity × volume in litres × molar mass.' },
+  { id: 'pct', name: 'Percent (w/v) solution', expr: 'mass_g = pct / 100 * vol_mL', vals: { pct: 5, vol_mL: 500 }, units: { pct: '%', vol_mL: 'mL', result: 'g' }, notes: 'Grams of solute for a w/v percentage, assuming a water-like solution.' },
+  { id: 'a260', name: 'DNA concentration from A260', expr: 'conc = A260 * 50 * dilution', vals: { A260: 0.4, dilution: 10 }, units: { result: 'ng/µL' }, notes: 'Double-stranded DNA: an A260 of 1 is about 50 ng/µL. Use 40 for RNA, 33 for single-stranded DNA.' },
+  { id: 'beer', name: 'Beer–Lambert concentration', expr: 'c = A / (epsilon * path_cm)', vals: { A: 0.5, epsilon: 6000, path_cm: 1 }, units: { epsilon: 'M⁻¹cm⁻¹', path_cm: 'cm', result: 'M' }, notes: 'Concentration from absorbance, extinction coefficient and path length.' },
+  { id: 'cfu', name: 'Colony count to CFU/mL', expr: 'cfu_mL = colonies * dilution_factor / vol_plated_mL', vals: { colonies: 45, dilution_factor: 100000, vol_plated_mL: 0.1 }, units: { vol_plated_mL: 'mL', result: 'CFU/mL' }, notes: 'Dilution factor is how many times the sample was diluted before plating (10⁵ for a 10⁻⁵ plate).' },
+  { id: 'double', name: 'Doubling time', expr: 'Td = t * ln(2) / ln(N / N0)', vals: { t: 24, N: 800000, N0: 100000 }, units: { t: 'h', result: 'h' }, notes: 'Time for the population to double, from two counts taken t apart.' },
+  { id: 'seed', name: 'Cells to seed', expr: 'cells = target_per_mL * vol_mL', vals: { target_per_mL: 200000, vol_mL: 12 }, units: { vol_mL: 'mL', result: 'cells' }, notes: 'Total cells needed for a target density in the given medium volume.' },
+  { id: 'rcf', name: 'RCF from rpm', expr: 'RCF = 1.118e-5 * r_cm * rpm^2', vals: { r_cm: 8.5, rpm: 4000 }, units: { r_cm: 'cm', result: '× g' }, notes: 'Use your rotor’s maximum radius (r_max, from its manual) for the top force.' },
+  { id: 'blank', name: 'Blank equation', expr: '', vals: {}, units: {}, notes: '' }
+];
+const TPL_SUB = t => t.expr ? t.expr.replace(/\*/g, '×').replace(/\//g, '÷') : 'Start from an empty formula';
+const UNIT_CHIPS = ['', 'µL', 'mL', 'L', 'ng', 'µg', 'mg', 'g', 'µM', 'mM', 'M', '%', 'bp', 'cm', 'rpm', '× g', 'h', 'min', '°C'];
+const blank = (name, tpl) => { const t = tpl || TEMPLATES[TEMPLATES.length - 1]; const vals = {}; Object.keys(t.vals).forEach(k => { vals[k] = String(t.vals[k]); });
+  return { id: nid('eq'), kind: 'equation', name, folder: null, expr: t.expr, unit: (t.units && t.units.result) || '', values: vals, units: Object.assign({}, t.units || {}), locks: {}, solve: null, target: '', rnd: { mode: 'auto', n: 3 }, notes: t.notes || '', edited: Date.now() }; };
+const example = () => blank('Insert mass for ligation', TEMPLATES[1]);
+const numOf = x => { if (x === '' || x == null) return null; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+const decOf = x => { const m = /\.(\d+)/.exec(String(x)); return m ? m[1].length : 0; };
+const NUMV = (A, it) => { const o = {}; (A.vars || []).forEach(k => { o[k] = numOf((it.values || {})[k]); }); return o; };
+// the working, with the typed values put in: 100 × 3 = 300
+const eqShow = (n, vals, pr) => { pr = pr || 0;
+  const wrap = (s, p) => p < pr ? '(' + s + ')' : s;
+  if (n.n !== undefined) return n.n === Math.PI ? 'π' : n.n === Math.E ? 'e' : String(+n.n.toPrecision(10));
+  if (n.v !== undefined) return vals[n.v] != null ? String(vals[n.v]) : n.v;
+  if (n.u) return wrap('−' + eqShow(n.u, vals, 3), 3);
+  if (n.p) return eqShow(n.p, vals, 5) + '%';
+  if (n.f) return n.f + '(' + eqShow(n.a, vals, 0) + ')';
+  if (n.b === '+' || n.b === '-') return wrap(eqShow(n.l, vals, 1) + (n.b === '+' ? ' + ' : ' − ') + eqShow(n.r, vals, 2), 1);
+  if (n.b === '*' || n.b === '/') return wrap(eqShow(n.l, vals, 2) + (n.b === '*' ? ' × ' : ' ÷ ') + eqShow(n.r, vals, 3), 2);
+  return wrap(eqShow(n.l, vals, 5) + '^' + eqShow(n.r, vals, 4), 4); };
+const GUIDE = [
+  ['What is this tool for?', 'Save a formula you use again and again, then fill in the numbers. Variables are the names you type, so C1 * V1 / C2 asks for C1, V1 and C2.'],
+  ['How do I write a formula?', 'Use + − × ÷ ^ and brackets, with sqrt, ln, log, exp, sin, cos, tan and abs. Put one output name before = if you want it labelled (mass_g = M * V_L * MW). The letters pi and e are the constants; any other name, including E or PI, is a variable.'],
+  ['Can I solve for a different variable?', 'Yes. Under Result, tap the variable you want to find. BenchSide asks for the result you are aiming for and works the unknown out. If two answers fit (a square, say) it tells you.'],
+  ['What does the padlock do?', 'A locked value cannot be nudged, typed over or cleared by Reset values. Lock things that should not change, like a molar mass.'],
+  ['What do the arrows do?', 'The arrows change the last digit you typed: 100 steps by 1, 2.5 by 0.1, 0.05 by 0.01.'],
+  ['What goes in the copied summary?', 'Copy result gives the number alone. Share summary gives the formula, every value with its unit, and the result.']
+];
+
+const pretty = t => String(t || '').replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+// one place that works everything out: the result, a solved variable, the working line and any note
+const eqCalc = it => {
+  const A = eqParse(it.expr), rnd = it.rnd || { mode: 'auto', n: 3 };
+  const o = { A, solveV: null, name: A.lhs || 'Result', text: '—', unit: it.unit || '', note: '', working: '', ok: false, num: null };
+  if (!A.ok) return o;
+  const sv = A.vars.includes(it.solve) ? it.solve : null; o.solveV = sv;
+  const vals = NUMV(A, it);
+  try {
+    if (!sv) { const r = eqEval(A.ast, vals); o.num = r; o.text = eqFmt(r, rnd); o.working = eqShow(A.ast, vals) + ' = ' + o.text; o.ok = true; }
+    else {
+      o.name = sv; o.unit = (it.units || {})[sv] || '';
+      const tg = numOf(it.target);
+      if (tg == null) { o.note = 'Enter the result you want to reach.'; return o; }
+      const miss = A.vars.find(k => k !== sv && vals[k] == null); if (miss) { o.note = 'Enter “' + miss + '”.'; return o; }
+      const r = eqSolve(A.ast, vals, sv, tg); o.num = r.x; o.text = eqFmt(r.x, rnd); o.ok = true;
+      o.working = (A.lhs || 'Result') + ' = ' + eqFmt(tg, { mode: 'auto' }) + ' when ' + sv + ' = ' + o.text;
+      if (r.many) o.note = 'More than one value fits. Showing the smallest positive one.';
+    }
+  } catch (e) { o.note = e.message; }
+  return o;
+};
+const eqSummary = it => {
+  const c = eqCalc(it), A = c.A, lines = [it.name, pretty(it.expr)], U = it.units || {};
+  A.vars.forEach(k => { if (k === c.solveV) return; const x = numOf((it.values || {})[k]); lines.push(k + ' = ' + (x == null ? '—' : eqFmt(x, { mode: 'auto' })) + (U[k] ? ' ' + U[k] : '')); });
+  if (c.solveV) { const tg = numOf(it.target); lines.push((A.lhs || 'Result') + ' = ' + (tg == null ? '—' : eqFmt(tg, { mode: 'auto' })) + (it.unit ? ' ' + it.unit : '')); }
+  lines.push(c.name + ' = ' + c.text + (c.unit ? ' ' + c.unit : ''));
+  if (it.notes) lines.push('', it.notes);
+  return lines.join('\n');
+};
+const stepOf = str => { const n = parseFloat(str); if (/e/i.test(String(str)) && isFinite(n) && n !== 0) return Math.pow(10, Math.floor(Math.log10(Math.abs(n)))); return Math.pow(10, -decOf(str)); };
+const LOCK_ON = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2', LOCK_OFF = 'M7 11V8a5 5 0 0 1 9.6-1.6M5 11h14v10H5z';
+const KEYS = [['sin','cos','tan','ln','log'],['sqrt','exp','π','e','%'],['(',')','^','=','⌫'],['7','8','9','×','÷'],['4','5','6','−','‹'],['1','2','3','+','›']];
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const items = APP() ? APP().list('equation') : [];
+    this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
+      hist: [], toast: null, last: null, lastGen: 0, exOpen: false, exAbc: false, exCur: 0, unitFor: null, unitTxt: '', pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '',
+      newName: '', newTpl: 0, renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  bsOpen(o) { const s = this.state; if (!o) return;
+    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
+    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' equations moved to trash'); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: true }); }
+  padWrite(key, val) {
+    if (key.startsWith('val:')) { const k = key.slice(4); this.edit(n => { n.values = n.values || {}; n.values[k] = val == null ? '' : String(val); }, { pad: null }); return; }
+    if (key === 'tgt') { this.edit(n => { n.target = val == null ? '' : String(val); }, { pad: null }); return; }
+    this.setState({ pad: null }); }
+  renderVals() {
+    const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
+    const anim = (s.dir > 0 ? 'inR' : 'inL') + (s.gen % 2 ? 'B' : 'A');
+    const W = 350;
+    const v = { isList, isCount: isCount, pageAnim: anim, titleAnim: s.gen ? 'rise' : 'none', noop: () => {}, toast: s.toast, toastPos: s.sheet || s.screen === 'count' ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (s.focus) return; if (isCount) { this.go('list'); return; } if (s.selecting) { this.setState({ selecting: false, sel: {} }); return; } if (s.folder) { this.setState({ folder: null, gen: s.gen + 1, dir: -1 }); return; } if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#FBE8D6' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } }))
+    };
+
+    // ---------- list ----------
+    const inFolder = !!s.folder, fold = s.folders.find(f => f.id === s.folder);
+    let list = s.items.filter(i => (i.folder || null) === (s.folder || null));
+    list = list.slice().sort((a, b) => s.sort === 'name' ? a.name.localeCompare(b.name) : b.edited - a.edited);
+    const grid = s.view === 'grid';
+    v.selecting = s.selecting; v.notSelecting = !s.selecting;
+    const selN = Object.keys(s.sel).filter(k => s.sel[k]).length;
+    v.selCountLabel = selN === 0 ? 'Tap equations to select them' : selN + ' selected'; v.selOpacity = selN ? 1 : .45;
+    v.cancelSelect = () => this.setState({ selecting: false, sel: {} });
+    v.moveSelected = () => { if (!selN) return; this.setState({ sheet: 'move', moveIds: Object.keys(s.sel).filter(k => s.sel[k]) }); };
+    v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this equation' : ids.length + ' equations') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
+    v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
+    v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
+    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newTpl: 0 }); };
+    v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    const folders = inFolder ? [] : s.folders;
+    v.hasFolders = folders.length > 0;
+    v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' equation' : ' equations'), aria: 'Folder ' + f.name + ', ' + n + ' equations', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
+    v.hasItems = list.length > 0; v.isEmpty = !list.length && !folders.length;
+    v.emptyTitle = inFolder ? 'This folder is empty' : 'No equations yet';
+    v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
+    v.items = list.map((x, k) => {
+      const on = !!s.sel[x.id], r = eqCalc(x).text;
+      return { name: x.name, sub: (x.expr || '').trim() ? pretty(x.expr) : 'No formula yet', delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64, res: r, resFs: r.length > 9 ? 12 : r.length > 6 ? 15 : 20,
+        bg: on ? '#FBE8D6' : '#FFFFFF', border: on ? '#D07A22' : '#16201C',
+        aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
+        showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#D07A22' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, exOpen: false }); },
+        more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
+    });
+    v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, exOpen: false }); this.say('Example equation added'); };
+
+    // ---------- menus ----------
+    let menu = [], menuTop = 84;
+    if (s.menuFor) {
+      const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
+      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
+      if (x) menu = [
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('eq'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
+        { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this equation?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
+      ];
+    } else if (s.kebab) {
+      menuTop = 84;
+      menu = isCount ? [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
+        { label: 'Share summary', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = eqSummary(it); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { try { navigator.clipboard.writeText(t); } catch (e) {} this.say('Summary copied'); } } },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this equation?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
+      ] : [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: s.sort === 'edited' ? 'Sort by name' : 'Sort by last edited', icon: IC.sort, color: '#16201C', go: () => this.setState({ kebab: false, sort: s.sort === 'edited' ? 'name' : 'edited' }) },
+        { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
+      ].concat(inFolder ? [
+        { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The equations inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+      ] : []);
+    }
+    v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+
+    // ---------- sheets ----------
+    const sh = s.sheet;
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = { new: 'New equation', round: 'Rounding', unit: 'Unit', rename: 'Rename equation', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Custom equations guide' }[sh] || '';
+    v.sheetMax = sh === 'guide' || sh === 'new' ? 760 : 620;
+    v.isNewSheet = sh === 'new'; v.newName = s.newName; v.setNewName = e => this.setState({ newName: e.target.value });
+    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; v.setRename = e => this.setState({ renameVal: e.target.value });
+    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; }, { sheet: null }); hap(10); this.say('Renamed'); };
+    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '' }); };
+    v.isFolderSheet = sh === 'folder'; v.folderTxt = s.folderTxt; v.setFolderTxt = e => this.setState({ folderTxt: e.target.value }); v.folderOk = s.folderTxt.trim() ? 1 : .45;
+    v.swatches = FCOL.map((c, i) => ({ name: c[0], hex: c[1], on: s.folderCol === i, ring: s.folderCol === i ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => this.setState({ folderCol: i }) }));
+    v.createFolder = () => { const t = s.folderTxt.trim(); if (!t) return; const f = { id: nid('f'), name: t, color: FCOL[s.folderCol][1] }; hap(14); this.setState({ folders: s.folders.concat([f]), sheet: null }); this.say('Folder created'); };
+    v.isMoveSheet = sh === 'move';
+    const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
+    v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#FBE8D6' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
+      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+    v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
+    v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
+    v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted equations will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+
+    // ---------- dialog ----------
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+
+    // ---------- shared number pad ----------
+    v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
+    if (s.pad) {
+      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
+      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
+      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
+      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
+        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
+        if (val != null) val = +val.toPrecision(12);
+        this.padWrite(s.pad, val); };
+    }
+
+    // ---------- equation page ----------
+    v.popScrim = false; v.closePops = () => {};
+    v.isRoundSheet = sh === 'round'; v.isUnitSheet = sh === 'unit';
+    const mix0 = { rnd: { mode: 'auto', n: 3 } };
+    // sheets: rounding
+    const rd = (it && it.rnd) || mix0.rnd;
+    const setRnd = r => { this.edit(n => { n.rnd = r; }, { sheet: null }); hap(10); };
+    v.rndAuto = rd.mode === 'auto'; v.autoLine = v.rndAuto ? '#16201C' : '#C4CDC9'; v.autoBg = v.rndAuto ? '#FBE8D6' : '#FFFFFF';
+    v.pickAuto = () => setRnd({ mode: 'auto', n: 3 });
+    const chip = (mode, n, label) => { const on = rd.mode === mode && rd.n === n; return { label, on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#FBE8D6' : '#FFFFFF', pick: () => setRnd({ mode, n }) }; };
+    v.dpChips = [0, 1, 2, 3, 4, 5, 6, 7].map(n => chip('dp', n, String(n)));
+    v.sfChips = [1, 2, 3, 4, 5, 6, 7, 8].map(n => chip('sf', n, String(n)));
+    // sheets: unit
+    const uf = s.unitFor, ufName = uf === '__result' ? ((it && eqParse(it.expr).lhs) || 'the result') : uf;
+    v.unitName = ufName || ''; v.unitTxt = s.unitTxt || ''; v.setUnitTxt = e => this.setState({ unitTxt: e.target.value });
+    v.unitChips = UNIT_CHIPS.map(c => { const on = (s.unitTxt || '') === c; return { label: c || 'None', aria: c ? 'Unit ' + c : 'No unit', line: on ? '#16201C' : '#C4CDC9', bg: on ? '#FBE8D6' : '#FFFFFF', pick: () => { hap(6); this.setState({ unitTxt: c }); } }; });
+    v.saveUnit = () => { const t = (s.unitTxt || '').trim(); this.edit(n => { if (uf === '__result') n.unit = t; else { n.units = n.units || {}; n.units[uf] = t; } }, { sheet: null }); hap(10); };
+    const openUnit = key => { const cur = key === '__result' ? (it.unit || '') : ((it.units || {})[key] || ''); hap(8); this.setState({ sheet: 'unit', unitFor: key, unitTxt: cur }); };
+    // sheets: new equation
+    v.isCreating = sh === 'new';
+    const ti = s.newTpl == null ? 0 : s.newTpl;
+    v.tpls = TEMPLATES.map((t, i) => ({ name: t.name, sub: TPL_SUB(t), on: ti === i, line: ti === i ? '#16201C' : '#C4CDC9', bg: ti === i ? '#FBE8D6' : '#FFFFFF', dot: ti === i ? 1 : 0, pick: () => { hap(8); this.setState({ newTpl: i }); } }));
+    v.createNew = () => { const t = TEMPLATES[ti], nm = (s.newName || '').trim() || (t.id === 'blank' ? 'Equation ' + (s.items.length + s.trash.length + 1) : t.name); const b = blank(nm, t); b.folder = s.folder; if (APP()) APP().put(b); hap(14); this.go('count', { items: [b].concat(s.items), cur: b.id, sheet: null, exOpen: t.id === 'blank' }); if (t.id === 'blank') this.setState({ exCur: 0 }); };
+    // defaults so every binding exists
+    Object.assign(v, { exOpen: false, exKeys: true, exAbc: false, exVarChips: false, exVars: [], exKeyList: [], exErrShow: false, exErr: '', exBefore: '', exAfter: '', exFull: '', exToggleLabel: 'ABC', exToggleAria: 'Use the phone keyboard', exToggle: () => {}, exDone: () => {}, exType: () => {},
+      vrows: [], finds: [], hasVars: false, solving: false, hasErr: false, errText: '', exprShow: '', openExpr: () => {}, resetVals: () => {}, resName: '', resUnit: '', tgtAria: '', tgtShow: '', padTarget: () => {},
+      outName: '', bigText: '', bigSz: 44, bigInk: '#16201C', outUnitLabel: 'unit', outUnitAria: '', openOutUnit: () => {}, rndLabel: 'Auto', openRound: () => {}, hasWorking: false, working: '', hasNote: false, note: '', copyResult: () => {}, copySummary: () => {}, notes: '', setNotes: () => {} });
+    if (!isCount) { return v; }
+    v.curName = it.name;
+    const c = eqCalc(it), A = c.A, U = it.units || {}, L = it.locks || {}, vals = it.values || {};
+    v.hasErr = !A.ok && !!(it.expr || '').trim(); v.errText = A.err;
+    v.exprShow = (it.expr || '').trim() ? pretty(it.expr) : 'Tap to write a formula';
+    v.openExpr = () => { hap(8); this.setState({ exOpen: true, exAbc: false, exCur: (it.expr || '').length }); };
+    v.hasVars = A.ok && A.vars.length > 0; v.solving = !!c.solveV;
+    v.resName = A.lhs || 'Result'; v.resUnit = it.unit || '';
+    v.tgtShow = numOf(it.target) == null ? 'Enter ' + v.resName : eqFmt(numOf(it.target), { mode: 'auto' });
+    v.tgtAria = 'Result to reach: ' + v.tgtShow + '. Tap to change';
+    v.padTarget = () => this.openPad('tgt', it.target, 'Result to reach (' + v.resName + ')');
+    v.resetVals = () => { const free = A.vars.filter(k => !L[k] && (vals[k] || '') !== ''); if (!free.length) { this.say(A.vars.some(k => L[k]) ? 'Unlock a value to clear it' : 'Nothing to clear'); return; }
+      this.ask('Clear the unlocked values?', 'Locked values stay. The formula and units are kept.', 'Clear values', () => { this.edit(n => { free.forEach(k => { n.values[k] = ''; }); }, {}); hap(14); this.say('Values cleared'); }); };
+    v.vrows = A.ok ? A.vars.map(k => { const raw = vals[k] == null ? '' : String(vals[k]), x = numOf(raw), solved = c.solveV === k, locked = !!L[k];
+      const setVal = nv => this.edit(n => { n.values = n.values || {}; n.values[k] = nv; }, {});
+      const nudge = dir => () => { if (locked) { hap(30); this.say(k + ' is locked'); return; } hap(8); const cur = x == null ? 0 : x, st = x == null ? 1 : stepOf(raw), nx = cur + dir * st, dec = x == null ? 0 : decOf(raw); setVal(/e/i.test(raw) ? String(+nx.toPrecision(12)) : nx.toFixed(dec)); };
+      return { name: k, unit: U[k] ? U[k] : 'set unit', unitAria: 'Unit of ' + k + (U[k] ? ': ' + U[k] : ': none') + '. Tap to change', openUnit: () => openUnit(k),
+        solved, entered: !solved, val: solved ? c.text : (x == null ? '—' : eqFmt(x, { mode: 'auto' })), valInk: x == null ? '#7C8782' : '#16201C',
+        valAria: k + ': ' + (x == null ? 'empty' : raw) + (locked ? ', locked' : '') + '. Tap to change', pad: () => { if (locked) { hap(30); this.say(k + ' is locked. Unlock it to change it'); return; } this.openPad('val:' + k, raw, k + (U[k] ? ' (' + U[k] + ')' : '')); },
+        dec: nudge(-1), inc: nudge(1), stepOp: locked ? .4 : 1, locked, lockAria: (locked ? 'Unlock ' : 'Lock ') + k, lockLine: locked ? '#965A0B' : '#C4CDC9', lockBg: locked ? '#FBE8D6' : '#FFFFFF', lockPath: locked ? LOCK_ON : LOCK_OFF,
+        lock: () => { hap(10); this.edit(n => { n.locks = n.locks || {}; if (n.locks[k]) delete n.locks[k]; else n.locks[k] = true; }, {}); } }; }) : [];
+    const pickFind = k => () => { hap(8); this.edit(n => { n.solve = k; if (k && (n.target === '' || n.target == null) && c.num != null && !c.solveV) n.target = String(+c.num.toPrecision(10)); }, {}); };
+    v.finds = [{ label: v.resName, on: !c.solveV, pick: pickFind(null) }].concat(A.vars.map(k => ({ label: k, on: c.solveV === k, pick: pickFind(k) })))
+      .map(f => Object.assign(f, { line: f.on ? '#16201C' : '#C4CDC9', bg: f.on ? '#FBE8D6' : '#FFFFFF' }));
+    v.outName = c.name; v.bigText = c.text; v.bigSz = c.text.length > 14 ? 26 : c.text.length > 9 ? 34 : 44; v.bigInk = c.ok ? '#16201C' : '#7C8782';
+    v.outUnitLabel = c.unit || 'unit'; v.outUnitAria = 'Unit of ' + c.name + (c.unit ? ': ' + c.unit : ': none') + '. Tap to change'; v.openOutUnit = () => openUnit(c.solveV || '__result');
+    v.rndLabel = rd.mode === 'auto' ? 'Auto' : rd.n + (rd.mode === 'dp' ? ' dp' : ' sf'); v.openRound = () => { hap(8); this.setState({ sheet: 'round' }); };
+    v.hasWorking = !!c.working; v.working = c.working; v.hasNote = !!c.note; v.note = c.note;
+    const clip = (t, msg) => { try { navigator.clipboard.writeText(t); } catch (e) {} this.say(msg); };
+    v.copyResult = () => { if (!c.ok) { hap(30); this.say(c.note || 'Nothing to copy yet'); return; } hap(10); clip(c.text.replace(/×10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/, (m, g) => 'e' + g.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, ch => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(ch)])), 'Result copied'); };
+    v.copySummary = () => { hap(10); const t = eqSummary(it); if (APP() && APP().shareText) APP().shareText(it.name, t); else clip(t, 'Summary copied'); };
+    v.notes = it.notes || ''; v.setNotes = e => this.edit(n => { n.notes = e.target.value; }, {});
+    // ---------- formula editor ----------
+    const ex = (it.expr || ''), cur = Math.max(0, Math.min(ex.length, s.exCur == null ? ex.length : s.exCur)), pe = pretty(ex);
+    v.exOpen = !!s.exOpen; v.exAbc = !!s.exAbc; v.exKeys = !s.exAbc;
+    v.exBefore = pe.slice(0, cur) || ' '; v.exAfter = pe.slice(cur); v.exFull = ex;
+    v.exToggleLabel = s.exAbc ? '123' : 'ABC'; v.exToggleAria = s.exAbc ? 'Back to the formula keypad' : 'Use the phone keyboard for names';
+    v.exToggle = () => { hap(8); this.setState({ exAbc: !s.exAbc }); };
+    v.exDone = () => { hap(8); this.setState({ exOpen: false, exAbc: false }); };
+    v.exType = e => { const t = e.target.value; this.edit(n => { n.expr = t; }, { exCur: t.length }); };
+    v.exErrShow = !!ex.trim() && !A.ok; v.exErr = A.err;
+    const ins = (text, back) => () => { hap(5); const nx = ex.slice(0, cur) + text + ex.slice(cur); this.edit(n => { n.expr = nx; }, { exCur: cur + text.length - (back || 0) }); };
+    const del = () => { hap(5); if (!cur) return; this.edit(n => { n.expr = ex.slice(0, cur - 1) + ex.slice(cur); }, { exCur: cur - 1 }); };
+    const move = d => () => { hap(5); this.setState({ exCur: Math.max(0, Math.min(ex.length, cur + d)) }); };
+    const names = A.ok ? (A.lhs ? [A.lhs] : []).concat(A.vars) : [];
+    v.exVarChips = names.length > 0; v.exVars = names.map(n => ({ name: n, ins: ins(n) }));
+    const FN = ['sin', 'cos', 'tan', 'ln', 'log', 'sqrt', 'exp'], MAP = { '×': '*', '÷': '/', '−': '-', 'π': 'pi' };
+    const kdef = (t, span) => { const fn = FN.includes(t), isOp = '×÷−+^=(),'.includes(t) || t === '%', nav = t === '‹' || t === '›' || t === '⌫';
+      return { label: t === 'sqrt' ? '√' : t, aria: { '⌫': 'Delete', '‹': 'Cursor left', '›': 'Cursor right', '×': 'Times', '÷': 'Divide', '−': 'Minus', '+': 'Plus', '^': 'Power', '=': 'Equals', 'π': 'Pi', '%': 'Percent', '(': 'Open bracket', ')': 'Close bracket', sqrt: 'Square root' }[t] || (fn ? t + ' function' : t === '.' ? 'Decimal point' : t),
+        press: t === '⌫' ? del : t === '‹' ? move(-1) : t === '›' ? move(1) : fn ? ins(t + '(') : ins(MAP[t] || t), span: span || 1, fs: fn ? 15 : 19,
+        line: nav ? '#16201C' : '#C4CDC9', bg: fn ? '#FBE8D6' : isOp || nav ? '#F0F2F1' : '#FFFFFF' }; };
+    v.exKeyList = KEYS.reduce((a, r) => a.concat(r.map(t => kdef(t))), []).concat([kdef('0', 2), kdef('.'), kdef('x'), kdef('y')]);
+    return v;
+
+  }
+}
+</script>
+</body>
+</html>

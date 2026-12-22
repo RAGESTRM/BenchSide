@@ -13,9 +13,9 @@
     // ---------- molar mass library ----------
     v.isLibSheet = sh === 'lib'; v.libQ = s.libQ; v.setLibQ = e => this.setState({ libQ: e.target.value });
     const q = (s.libQ || '').trim().toLowerCase(), cat = s.libCat || 'all';
-    v.libCats = LIBCATS.map(lc => ({ name: lc[1], bg: cat === lc[0] ? '#FBF3E3' : '#FFFFFF', line: cat === lc[0] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(6); this.setState({ libCat: lc[0] }); } }));
-    const libL = LIB.filter(c => (cat === 'all' || c[3] === cat) && (!q || c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q)));
-    v.lib = libL.map(c => ({ name: c[0], formula: c[1], mw: c[2], bg: '#FFFFFF', line: '#C4CDC9',
+    v.libCats = LIBCATS.map(lc => ({ name: lc[1], bg: !q && cat === lc[0] ? '#FBF3E3' : '#FFFFFF', line: !q && cat === lc[0] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(6); this.setState({ libCat: lc[0], libQ: '' }); } }));
+    const libL = REAG.find(q, q ? null : cat);
+    v.lib = libL.map(c => ({ name: c[0], formula: REAG.pretty(c[1]), mw: REAG.show(c[2]), bg: '#FFFFFF', line: '#C4CDC9',
       pick: () => { hap(10); const cid = s.libFor; this.edit(n => { const x = n.comps.find(y => y.id === cid); x.mw = c[2]; x.mwName = c[0]; if (!x.name) x.name = c[0]; }, { sheet: null }); } }));
     v.libEmpty = !libL.length;
     // ---------- new-recipe sheet ----------
@@ -72,15 +72,11 @@
     const calcs = comps.map(calcOne);
     const liquidML = calcs.reduce((a, o) => a + (o.err ? 0 : o.vol), 0);
     const solventML = finalML - liquidML;
-    // bottle bands
-    const H = 150, top = 40;
-    const bandsSrc = comps.map((c, i) => ({ name: c.name || 'Component', col: COLS[c.col % COLS.length][0], ml: calcs[i].err ? 0 : calcs[i].vol }))
-      .filter(b => b.ml > 0).concat(solventML > 0 ? [{ name: it.solvent || 'Solvent', col: SOLVENT_COL, ml: solventML, solvent: true }] : []);
-    const totForBands = bandsSrc.reduce((a, b) => a + b.ml, 0) || 1;
-    let yy = top + H;
-    v.bands = bandsSrc.map(b => { const h = Math.max(10, Math.round(b.ml / totForBands * H)); yy -= h; const nm = b.name.length > 13 ? b.name.slice(0, 11) + '…' : b.name; return { y: yy, h, col: b.col, name: nm, ty: yy + h / 2 + 4, showLabel: h >= 17 }; });
-    v.surfY = v.bands.length ? v.bands[v.bands.length - 1].y : 260;
-    v.cap = (PRESETS[it.preset] || PRESETS.custom).cap;
+    // bottle layers (Gemini engine, see med_anim.js)
+    v.bands = this.blBands(it, comps, calcs, finalML, liquidML, solventML);
+    v.overflow = finalML > 0 && liquidML > finalML + 1e-9;
+    Object.assign(v, this.blExtras(it));
+    v.cap = KC((PRESETS[it.preset] || PRESETS.custom).cap); v.collar = KC(dk((PRESETS[it.preset] || PRESETS.custom).cap));
     
     v.bottleAria = it.name + ', ' + fmtVol(finalML, dec) + ' with ' + comps.length + ' components';
     // summary

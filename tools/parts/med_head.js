@@ -24,15 +24,9 @@ const AU_VOL = ['nL', 'µL', 'mL', 'L'];
 const fmtVol = (mL, d, force) => { let u = force; if (!u || u === 'Auto') u = Math.abs(mL) >= 1000 ? 'L' : Math.abs(mL) >= 1 ? 'mL' : Math.abs(mL) >= 1e-3 ? 'µL' : 'nL'; return fmt(mL / VU[u], d) + ' ' + u; };
 const fmtMass = (g, d, force) => { let u = force; if (!u || u === 'Auto') u = Math.abs(g) >= 1 ? 'g' : Math.abs(g) >= 1e-3 ? 'mg' : Math.abs(g) >= 1e-6 ? 'µg' : 'ng'; const f = { g: 1, mg: 1e-3, 'µg': 1e-6, ng: 1e-9 }[u] || 1; return fmt(g / f, d) + ' ' + u; };
 const VOL_CYCLE = ['Auto', 'nL', 'µL', 'mL', 'L'], MASS_CYCLE = ['Auto', 'ng', 'µg', 'mg', 'g'];
-const LIBCATS = [['all', 'All'], ['buffers', 'Buffers & pH'], ['salts', 'Salts & ions'], ['acids', 'Acids & bases'], ['sugars', 'Sugars'], ['molbio', 'Molecular biology'], ['antibiotics', 'Antibiotics']];
-const LIB = [
-  ['Tris base', 'C4H11NO3', 121.14, 'buffers'], ['Tris-HCl', 'C4H11NO3·HCl', 157.60, 'buffers'], ['HEPES', 'C8H18N2O4S', 238.30, 'buffers'], ['MOPS', 'C7H15NO4S', 209.26, 'buffers'], ['MES', 'C6H13NO4S', 195.24, 'buffers'], ['PIPES', 'C8H18N2O6S2', 302.37, 'buffers'], ['Bis-Tris', 'C8H19NO5', 209.24, 'buffers'], ['Glycine', 'C2H5NO2', 75.07, 'buffers'],
-  ['Sodium chloride', 'NaCl', 58.44, 'salts'], ['Potassium chloride', 'KCl', 74.55, 'salts'], ['Magnesium chloride', 'MgCl2', 95.21, 'salts'], ['Magnesium chloride hexahydrate', 'MgCl2·6H2O', 203.30, 'salts'], ['Calcium chloride dihydrate', 'CaCl2·2H2O', 147.01, 'salts'], ['Disodium phosphate', 'Na2HPO4', 141.96, 'salts'], ['Monopotassium phosphate', 'KH2PO4', 136.09, 'salts'], ['Ammonium sulfate', '(NH4)2SO4', 132.14, 'salts'], ['Sodium acetate', 'C2H3NaO2', 82.03, 'salts'],
-  ['Sodium hydroxide', 'NaOH', 40.00, 'acids'], ['Potassium hydroxide', 'KOH', 56.11, 'acids'], ['Hydrochloric acid', 'HCl', 36.46, 'acids'], ['Acetic acid', 'C2H4O2', 60.05, 'acids'], ['Citric acid', 'C6H8O7', 192.12, 'acids'], ['Boric acid', 'H3BO3', 61.83, 'acids'],
-  ['Glucose', 'C6H12O6', 180.16, 'sugars'], ['Sucrose', 'C12H22O11', 342.30, 'sugars'], ['Glycerol', 'C3H8O3', 92.09, 'sugars'], ['Mannitol', 'C6H14O6', 182.17, 'sugars'],
-  ['EDTA (free acid)', 'C10H16N2O8', 292.24, 'molbio'], ['EDTA disodium dihydrate', 'C10H14N2Na2O8·2H2O', 372.24, 'molbio'], ['EGTA', 'C14H24N2O10', 380.35, 'molbio'], ['DTT', 'C4H10O2S2', 154.25, 'molbio'], ['IPTG', 'C9H18O5S', 238.31, 'molbio'], ['SDS', 'C12H25NaO4S', 288.38, 'molbio'], ['Urea', 'CH4N2O', 60.06, 'molbio'], ['Sodium azide', 'NaN3', 65.01, 'molbio'], ['Imidazole', 'C3H4N2', 68.08, 'molbio'],
-  ['Ampicillin sodium', 'C16H18N3NaO4S', 371.39, 'antibiotics'], ['Kanamycin sulfate', 'C18H36N4O11·H2SO4', 582.58, 'antibiotics'], ['Chloramphenicol', 'C11H12Cl2N2O5', 323.13, 'antibiotics'], ['Tetracycline HCl', 'C22H24N2O8·HCl', 480.90, 'antibiotics']
-];
+// one shared list for Molarity, Medium / Buffer, Dilution and the periodic table: docs/js/reagents.js (tools/reagents)
+const REAG = window.BenchReagents;
+const LIBCATS = [['all', 'All']].concat(REAG.cats);
 let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
 const KINDS = [['stock', 'Stock', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4'], ['solid', 'Solid', 'M5 19l7-14 7 14z'], ['fixed', 'Fixed', 'M4 7h16v12H4zM8 7V4h8v3']];
@@ -56,3 +50,8 @@ const GUIDE = [
   ['How is the solvent worked out?', 'Everything you add as a liquid is added up and taken off the final volume. Solids take up almost no volume, so they are ignored. The summary shows “Fill up to” your final volume, with the solvent volume beside it.'],
   ['Why is a stock concentration refused?', 'A stock has to be more concentrated than the final solution, otherwise it cannot be diluted into it. The component turns red and says so, and that component is left out of the totals until you fix it.']
 ];
+
+// liquid and cap colours stay true in dark mode (the app's dark mode recolours hex values only)
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// a slightly darker shade of a #hex colour (the bottle collar)
+const dk = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16), f = 0.86; return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => Math.round(c * f).toString(16).padStart(2, '0')).join(''); };

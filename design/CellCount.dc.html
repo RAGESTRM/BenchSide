@@ -47,7 +47,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </div>
     </sc-if>
     <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
-      <button class="press" aria-label="Rename this count" onClick="{{openRename}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+      <button class="press" aria-label="Rename this count" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
         <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2C7547" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
       </button>
@@ -464,7 +464,7 @@ class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.tt); }
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
-  save(it, extra) { it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
   edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }

@@ -1,0 +1,30 @@
+/* gel labeller only */
+#gelRoot .gl-item{border-radius:16px;min-height:52px}
+#gelRoot .gl-box,#gelRoot .gl-meas{border-radius:20px}
+#gelRoot .gl-tools button{border-radius:14px;border-color:var(--line)}
+#gelRoot .gl-tools button[aria-pressed="true"]{background:var(--on);color:var(--ink);border-color:var(--edge)}
+#gelRoot .gl-two .gl-btn{min-height:48px;border-radius:14px;border-color:var(--line);font-size:15px}
+#gelRoot .gl-wheel .frame{border-radius:16px}
+#gelRoot .gl-foot{border-top-color:var(--line)}
+#gelRoot .gl-foot .gl-ib{border-color:var(--edge2)}
+#gelRoot .gl-foot .main{min-height:46px}
+#gelRoot .gl-cats{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:10px}
+#gelRoot .gl-cats button{min-height:46px;padding:0 6px;white-space:nowrap;border:2px solid var(--line);border-radius:14px;font-weight:600;font-size:15px;background:var(--surface)}
+#gelRoot .gl-cats button[aria-pressed="true"]{border-color:var(--edge);background:var(--on)}
+#gelRoot .gl-lad{flex:none;width:100%;min-height:92px;border:2px solid var(--edge);border-radius:20px;background:var(--surface);padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left}
+#gelRoot .gl-lad.on{background:var(--on)}
+#gelRoot .gl-lad>i{flex:0 0 40px;height:72px;border-radius:10px;border:1.5px solid #16201C;background:#ECF0EF;position:relative;overflow:hidden}
+#gelRoot .gl-lad>i u{position:absolute;left:5px;right:5px;border-radius:2px;transform:translateY(-50%)}
+#gelRoot .gl-lad>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#gelRoot .gl-lad b{font-size:16.5px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+#gelRoot .gl-lad small{font-size:13.5px;color:var(--muted);line-height:1.3}
+#gelRoot .gl-lad em{font-style:normal;display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+#gelRoot .gl-lad em strong{font-weight:700;color:var(--ink);border:1.5px solid var(--edge);border-radius:8px;background:var(--on);padding:2px 8px}
+#gelRoot .gl-lad em q{quotes:none;font-weight:700;color:#8A4E0E}
+#gelRoot.gl-dark .gl-lad em q{color:#E2A048}
+#gelRoot .gl-sl{grid-template-columns:116px 1fr 58px}
+#gelRoot .gl-namehead{display:flex;align-items:center;gap:10px;min-height:46px;width:100%;text-align:left}
+#gelRoot .gl-namehead b{font-weight:700;font-size:16px}
+#gelRoot .gl-namehead span{flex:1;text-align:right;font-size:14px;color:var(--muted)}
+#gelRoot .gl-box.open .gl-sl.b{grid-template-columns:96px 1fr 40px 46px}
+#gelRoot .gl-box.open .gl-sl{grid-template-columns:96px 1fr 48px}

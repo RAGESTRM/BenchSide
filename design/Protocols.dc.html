@@ -41,7 +41,10 @@ a{color:#965A0B}a:hover{color:#6E4208}
 <div data-bs-root="protocols" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
 
   <header style="background:#FBE9EC;border-bottom:2px solid #C2415A;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <sc-if value="{{showBack}}" hint-placeholder-val="{{true}}">
     <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    </sc-if>
+    <sc-if value="{{noBack}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width:48px;height:48px;flex:0 0 auto"></span></sc-if>
     <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
       <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2415A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>
@@ -49,7 +52,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </div>
     </sc-if>
     <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
-      <button class="press" aria-label="Rename this protocol" onClick="{{openRename}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+      <button class="press" aria-label="Rename this protocol" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
         <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A2740" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
       </button>
@@ -68,6 +71,13 @@ a{color:#965A0B}a:hover{color:#6E4208}
             <button class="press" aria-label="{{trashLabel}}" onClick="{{openTrash}}" style="position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto;animation:popIn 240ms cubic-bezier(.2,1.4,.4,1) backwards"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#C8323C;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{trashCount}}</span></button>
           </sc-if>
         </div>
+      </sc-if>
+      <sc-if value="{{showImport}}" hint-placeholder-val="{{true}}">
+        <button class="press" onClick="{{openImport}}" aria-label="Import a protocol with AI. From a PDF, a photo or pasted text." style="flex:0 0 auto;width:100%;min-height:84px;border-radius:20px;border:2px solid #16201C;background:linear-gradient(135deg,#FBE9EC,#F6D3BE);font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left">
+          <svg width="64" height="52" viewBox="0 0 64 52" aria-hidden="true" style="flex:0 0 auto"><rect x="3" y="8" width="22" height="30" rx="4" fill="#FFFFFF" stroke="#16201C" stroke-width="2"/><path d="M8 17h12M8 22h12M8 27h8" stroke="#8A2740" stroke-width="2" stroke-linecap="round"/><path d="M29 24h10M35 19l5 5-5 5" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="6" width="19" height="9" rx="4.5" fill="#BFE3CB" stroke="#16201C" stroke-width="1.8"/><rect x="42" y="19" width="19" height="9" rx="4.5" fill="#BFDCF0" stroke="#16201C" stroke-width="1.8"/><rect x="42" y="32" width="19" height="9" rx="4.5" fill="#F3E3A6" stroke="#16201C" stroke-width="1.8"/></svg>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:17px;line-height:1.2">Import a protocol with AI</span><span style="font-size:14px;color:#5A6862;line-height:1.3">Turn a PDF, a photo or pasted text into steps.</span></span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </sc-if>
       <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
         <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;animation:rise 220ms ease backwards">
@@ -91,7 +101,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto">
           <sc-for list="{{folders}}" as="f" hint-placeholder-count="1">
             <button class="press" onClick="{{f.open}}" aria-label="{{f.aria}}" style="border:0;background:transparent;padding:0;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;gap:4px">
-              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 22h88" stroke="#16201C" stroke-width="2" opacity=".35"/></svg>
+              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 26a6 6 0 0 1 6-6h76a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#FFFFFF" fill-opacity=".38" stroke="#16201C" stroke-width="2"/><path d="M14 34h30" stroke="#16201C" stroke-width="2" stroke-linecap="round" opacity=".35"/></svg>
               <span style="font-size:15px;font-weight:600;max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{f.name}}</span>
               <span style="font-size:13px;color:#5A6862;margin-top:-4px">{{f.sub}}</span>
             </button>
@@ -102,19 +112,17 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
         <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
           <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
-            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
-              <div style="flex:0 0 auto;width:{{it.mapW}}px;display:flex;justify-content:center">
-                <svg width="46" height="62" viewBox="0 0 46 62" aria-hidden="true">
-                  <rect x="5" y="6" width="36" height="54" rx="6" fill="#FFFFFF" stroke="#16201C" stroke-width="2"/>
-                  <sc-for list="{{it.mini}}" as="m" hint-placeholder-count="3">
-                    <rect x="11" y="{{m.y}}" width="{{m.w}}" height="7" rx="3.5" fill="{{m.bg}}" stroke="#16201C" stroke-width="1.4"/>
-                  </sc-for>
-                  <rect x="15" y="1.5" width="16" height="8" rx="3" fill="{{it.cap}}" stroke="#16201C" stroke-width="2"/>
-                </svg>
-              </div>
-              <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
-                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{it.name}}</div>
-                <div style="font-size:14px;color:#5A6862;font-variant-numeric:tabular-nums">{{it.sub}}</div>
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;margin-top:14px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <span aria-hidden="true" style="position:absolute;z-index:1;top:-14px;left:16px;width:58px;height:17px;box-sizing:border-box;border:2px solid {{it.border}};border-bottom:0;border-radius:10px 10px 0 0;background:{{it.bg}}"></span>
+              <div style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:6px 20px 20px 20px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;min-height:104px">
+                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2;padding-right:34px;padding-left:{{it.nameInset}}px">{{it.name}}</div>
+                <sc-if value="{{it.hasDesc}}" hint-placeholder-val="{{true}}">
+                  <div style="font-size:14px;color:#33413B;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere">{{it.desc}}</div>
+                </sc-if>
+                <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#33413B;font-variant-numeric:tabular-nums"><span>{{it.sub}}</span><span style="font-weight:700;color:{{it.ink}}">{{it.progLabel}}</span></div>
+                <sc-if value="{{it.hasProg}}" hint-placeholder-val="{{true}}">
+                  <div aria-hidden="true" style="height:8px;border-radius:4px;background:rgba(22,32,28,.14);overflow:hidden"><div style="height:100%;width:{{it.progW}}%;background:{{it.ink}};border-radius:4px"></div></div>
+                </sc-if>
               </div>
               <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
                 <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -777,7 +785,7 @@ const LTOOLS = [
   { g: 'Lab', id: 'mix', name: 'Master Mix', hue: '#C99A1E', tint: '#F6EED8', icon: 'M6 3h12M8 3v4.5L4.5 17A3 3 0 0 0 7.3 21h9.4a3 3 0 0 0 2.8-4L16 7.5V3', items: ['Example PCR mix', 'qPCR SYBR 20 µL'] },
   { g: 'Lab', id: 'buf', name: 'Medium / Buffer', hue: '#8C5BB5', tint: '#EFE8F6', icon: 'M9 3h6M10 3v5l-5 9v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2l-5-9V3', items: ['DMEM + 10% FBS', 'TAE 50×'] },
   { g: 'Lab', id: 'dil', name: 'Dilution', hue: '#2A6E93', tint: '#DFEDF5', icon: 'M7 3h10M9 3v6l-4 7v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3l-4-7V3', items: ['Working stock 1:10'] },
-  { g: 'Lab', id: 'plate', name: 'Plate labelling', hue: '#C2415A', tint: '#FBE9EC', icon: 'M4 5h16v14H4zM8 5v14M12 5v14M16 5v14M4 9.7h16M4 14.4h16', items: ['Dose-response layout', 'Plate map 2'] },
+  { g: 'Lab', id: 'plate', name: 'Plate maps', hue: '#C2415A', tint: '#FBE9EC', icon: 'M4 5h16v14H4zM8 5v14M12 5v14M16 5v14M4 9.7h16M4 14.4h16', items: ['Dose-response layout', 'Plate map 2'] },
   { g: 'Lab', id: 'cult', name: 'Cell Culture', hue: '#C2415A', tint: '#FBE9EC', icon: 'M9 3h6M10 3v6l-4 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l-4-8V3', items: ['HEK293', 'Cell line 2'] },
   { g: 'Lab', id: 'count', name: 'Cell Counter', hue: '#3E9B5C', tint: '#E5F1E9', icon: 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16', items: ['HEK293 · after trypsin'] },
   { g: 'Lab', id: 'blood', name: 'Blood Cell Counter', hue: '#C8323C', tint: '#FBE6E7', icon: 'M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z', items: [] },
@@ -785,8 +793,12 @@ const LTOOLS = [
   { g: 'General', id: 'note', name: 'Notes', hue: '#5A6862', tint: '#ECEFEE', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4', items: ['Example notes'] }
 ];
 // in the app the pickers list the items really saved in each tool
+const LTB = APP() && APP().linkTools; // in the app: every tool
 const LKIND = { mix: 'mix', buf: 'recipe', plate: 'plate', cult: 'culture', count: 'cellcount', blood: 'bloodcount', note: 'note' };
 if (APP() && APP().names) LTOOLS.forEach(t => { t.items = LKIND[t.id] ? APP().names(LKIND[t.id]) : []; });
+if (LTB) { const all = APP().linkTools(LTOOLS); LTOOLS.length = 0; all.forEach(t => LTOOLS.push(t)); }
+const linkNm = x => (x.itemId && APP() && APP().linkName && APP().linkName(x.itemId)) || x.item;
+const linkIn = x => (x.itemId && APP() && APP().linkInfo && APP().linkInfo(x.itemId)) || '';
 const fmtMs = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0'); };
 const fmtLong = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
@@ -871,7 +883,7 @@ class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.tt); clearInterval(this.iv); clearInterval(this.wv); }
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
-  save(it, extra) { it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
   edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
@@ -952,12 +964,16 @@ class Component extends DCLogic {
     v.hasItems = list.length > 0; v.isEmpty = !list.length && !folders.length;
     v.emptyTitle = inFolder ? 'This folder is empty' : 'No protocols yet';
     v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
+    v.showBack = !isList || s.selecting || !!s.folder; v.noBack = !v.showBack;
+    v.showImport = !s.selecting && !inFolder;
+    v.openImport = () => { hap(8); if (APP() && APP().go) APP().go('scan'); else this.say('Import is in the app'); };
     v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], st = (x.nodes || []).filter(n => n.kind === 'step'), ng = (x.nodes || []).length - st.length;
-      return { name: x.name, sub: st.length ? st.length + (st.length === 1 ? ' step' : ' steps') + (ng ? ' · ' + ng + (ng === 1 ? ' group' : ' groups') : '') : 'No steps yet', delay: Math.min(k, 8) * 40,
-        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64, cap: SCOL[(x.col || 0) % SCOL.length][1],
-        mini: st.slice(0, 5).map((b, j) => ({ bg: SCOL[(b.col || 0) % SCOL.length][1], y: 15 + j * 9, w: [24, 18, 22, 15, 20][j] })),
-        bg: on ? '#FBE9EC' : '#FFFFFF', border: on ? '#C2415A' : '#16201C',
+      const pr = APP() && APP().runProgress ? APP().runProgress(x.id) : null, ink = SCOL[(x.col || 0) % SCOL.length][2], desc = (x.desc || '').trim();
+      return { name: x.name, desc: desc, hasDesc: !!desc, sub: st.length ? st.length + (st.length === 1 ? ' step' : ' steps') + (ng ? ' · ' + ng + (ng === 1 ? ' group' : ' groups') : '') : 'No steps yet', delay: Math.min(k, 8) * 40,
+        ink: ink, hasProg: !!pr, progW: pr ? Math.round(pr.done / Math.max(1, pr.total) * 100) : 0, progLabel: pr ? 'Run open · ' + pr.done + '/' + pr.total + ' done' : '',
+        nameInset: s.selecting ? 34 : 0,
+        bg: SCOL[(x.col || 0) % SCOL.length][1], border: on ? '#C2415A' : '#16201C',
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#C2415A' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
         open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, descOpen: false, pmode: 'edit' }); },
@@ -969,7 +985,7 @@ class Component extends DCLogic {
     let menu = [], menuTop = 84;
     if (s.menuFor) {
       const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
-      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
+      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 150 : idx * 130) + (v.hasFolders ? 110 : 0) + 96);
       if (x) menu = [
         { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('p'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
         { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
@@ -983,7 +999,9 @@ class Component extends DCLogic {
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
         { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('p'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
         { label: 'Clear ticks', icon: IC.reset, color: '#16201C', go: () => { this.edit(n => { n.mats.forEach(m => { m.done = false; }); n.nodes.forEach(y => y.items.forEach(x => { (x.rows || []).forEach(r => { r.done = false; }); })); }, { kebab: false }); hap(14); this.say('Ticks cleared'); } },
-      ].concat(APP() && APP().exportProtocol ? [
+      ].concat(APP() && APP().planProtocol ? [
+        { label: 'Plan in the calendar', icon: 'M4 6h16v14H4zM8 3v4M16 3v4M4 10h16M12 13v4M10 15h4', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().planProtocol(it.id); } }
+      ] : [], APP() && APP().exportProtocol ? [
         { label: 'Export as PDF', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9 14l3 3 3-3', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().exportProtocol(it); } }
       ] : [], [
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this protocol?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
@@ -1039,7 +1057,7 @@ class Component extends DCLogic {
     const stepNo = {}; seqAll.forEach((n, i) => { stepNo[n.id] = i + 1; });
     const editItem = (sid, iid, f) => this.edit(m => { const t = m.nodes.find(y => y.id === sid); const y = t && t.items.find(z => z.id === iid); if (y) f(y); });
     const pushItem = (sid, x, msg) => { this.edit(m => { const t = m.nodes.find(y => y.id === sid); t.items.push(x); t.open = true; }, { sheet: null }); hap(14); if (msg) this.say(msg); };
-    const openLink = (L, item) => { hap(8); if (APP() && APP().openTool) { APP().openTool(L.id, item || null); return; } this.say('Opens ' + (item ? '“' + item + '” in ' : '') + L.name); };
+    const openLink = (L, item, id) => { hap(8); if (APP() && APP().openTool) { APP().openTool(L.id, item || null, null, id || null); return; } this.say('Opens ' + (item ? '“' + item + '” in ' : '') + L.name); };
     v.curName = p.name;
     v.isEdit = pm === 'edit'; v.isReorder = pm === 'reorder'; v.isRun = pm === 'run'; v.isDone = pm === 'done';
     v.toastPos = s.sheet ? 'top:88px' : 'bottom:178px';
@@ -1109,7 +1127,7 @@ class Component extends DCLogic {
         addRow: () => { hap(8); editItem(n.id, x.id, y => { y.rows.push({ id: nid('t'), t: '', done: false }); }); } });
       if (x.k === 'samples') Object.assign(o, { sub: 'One tick per sample in the run (' + ns + (ns === 1 ? ' sample' : ' samples') + ')' });
       if (x.k === 'link') { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
-        Object.assign(o, { label: x.item || L.name, sub: x.item ? L.name + ' · saved item' : 'Opens ' + L.name, icon: L.icon, hue: L.hue, tint: L.tint, aria: 'Open ' + (x.item || L.name), open: () => openLink(L, x.item) }); }
+        const nm = linkNm(x), inf = linkIn(x); Object.assign(o, { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : ' · saved item') : 'Opens ' + L.name, icon: L.icon, hue: L.hue, tint: L.tint, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }); }
       return o;
     };
     const openMenu = (e, id) => { this.grab(e); hap(10); let y = 220;
@@ -1196,8 +1214,8 @@ class Component extends DCLogic {
     // ---------- tool-link sheet ----------
     v.isLinkSheet = sh === 'link'; v.linkQ = s.linkQ; v.setLinkQ = e => this.setState({ linkQ: e.target.value });
     if (sh === 'link') { const q = (s.linkQ || '').trim().toLowerCase();
-      const addLink = (t, item) => pushItem(s.linkFor, { id: nid('i'), k: 'link', tool: t.id, item: item || null }, 'Linked to ' + (item || t.name));
-      v.linkGroups = ['Lab', 'General'].map(g => ({ name: g, tools: LTOOLS.filter(t => t.g === g).map(t => { const tm = !q || t.name.toLowerCase().includes(q), its = t.items.filter(i => tm || i.toLowerCase().includes(q));
+      const addLink = (t, item) => pushItem(s.linkFor, { id: nid('i'), k: 'link', tool: t.id, item: item || null, itemId: item && APP() && APP().linkId ? APP().linkId(t.id, item) : null }, 'Linked to ' + (item || t.name));
+      v.linkGroups = ['Lab', 'Calculators', 'General', 'Library'].map(g => ({ name: g, tools: LTOOLS.filter(t => t.g === g).map(t => { const tm = !q || t.name.toLowerCase().includes(q), its = t.items.filter(i => tm || i.toLowerCase().includes(q));
         return tm || its.length ? { name: t.name, sub: t.items.length ? 'Link the tool, or one saved item below' : 'Link the tool', tint: t.tint, hue: t.hue, icon: t.icon, aria: 'Link ' + t.name,
           pick: () => addLink(t), items: its.map(i => ({ name: i, aria: 'Link “' + i + '” in ' + t.name, pick: () => addLink(t, i) })) } : null; }).filter(Boolean) })).filter(g => g.tools.length);
       v.linkNone = !v.linkGroups.length; }
@@ -1280,7 +1298,7 @@ class Component extends DCLogic {
         this.setState({ clocks: cl }); };
       v.resetClocks = () => { const cl = Object.assign({}, s.clocks); keys.forEach(k => { delete cl[k.key]; }); hap(12); this.setState({ clocks: cl }); this.say('Timers reset'); };
       v.runLinks = n.items.filter(x => x.k === 'link').map(x => { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
-        return { label: x.item || L.name, sub: x.item ? L.name : 'Open the tool', tint: L.tint, hue: L.hue, icon: L.icon, aria: 'Open ' + (x.item || L.name), open: () => openLink(L, x.item) }; });
+        const nm = linkNm(x), inf = linkIn(x); return { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : '') : 'Open the tool', tint: L.tint, hue: L.hue, icon: L.icon, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }; });
       v.hasRunLinks = v.runLinks.length > 0;
       v.prevOp = i ? 1 : .35;
       v.prevStep = e => { if (!i) { hap(20); this.say('This is the first step'); return; } hap(8); this.toTop(e); this.setState({ runIdx: i - 1, runDir: -1, runGen: s.runGen + 1 }); };

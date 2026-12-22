@@ -16,7 +16,7 @@ const LTOOLS = [
   { g: 'Lab', id: 'mix', name: 'Master Mix', hue: '#C99A1E', tint: '#F6EED8', icon: 'M6 3h12M8 3v4.5L4.5 17A3 3 0 0 0 7.3 21h9.4a3 3 0 0 0 2.8-4L16 7.5V3', items: ['Example PCR mix', 'qPCR SYBR 20 µL'] },
   { g: 'Lab', id: 'buf', name: 'Medium / Buffer', hue: '#8C5BB5', tint: '#EFE8F6', icon: 'M9 3h6M10 3v5l-5 9v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2l-5-9V3', items: ['DMEM + 10% FBS', 'TAE 50×'] },
   { g: 'Lab', id: 'dil', name: 'Dilution', hue: '#2A6E93', tint: '#DFEDF5', icon: 'M7 3h10M9 3v6l-4 7v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3l-4-7V3', items: ['Working stock 1:10'] },
-  { g: 'Lab', id: 'plate', name: 'Plate labelling', hue: '#C2415A', tint: '#FBE9EC', icon: 'M4 5h16v14H4zM8 5v14M12 5v14M16 5v14M4 9.7h16M4 14.4h16', items: ['Dose-response layout', 'Plate map 2'] },
+  { g: 'Lab', id: 'plate', name: 'Plate maps', hue: '#C2415A', tint: '#FBE9EC', icon: 'M4 5h16v14H4zM8 5v14M12 5v14M16 5v14M4 9.7h16M4 14.4h16', items: ['Dose-response layout', 'Plate map 2'] },
   { g: 'Lab', id: 'cult', name: 'Cell Culture', hue: '#C2415A', tint: '#FBE9EC', icon: 'M9 3h6M10 3v6l-4 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l-4-8V3', items: ['HEK293', 'Cell line 2'] },
   { g: 'Lab', id: 'count', name: 'Cell Counter', hue: '#3E9B5C', tint: '#E5F1E9', icon: 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16', items: ['HEK293 · after trypsin'] },
   { g: 'Lab', id: 'blood', name: 'Blood Cell Counter', hue: '#C8323C', tint: '#FBE6E7', icon: 'M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z', items: [] },
@@ -24,8 +24,12 @@ const LTOOLS = [
   { g: 'General', id: 'note', name: 'Notes', hue: '#5A6862', tint: '#ECEFEE', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4', items: ['Example notes'] }
 ];
 // in the app the pickers list the items really saved in each tool
+const LTB = APP() && APP().linkTools; // in the app: every tool
 const LKIND = { mix: 'mix', buf: 'recipe', plate: 'plate', cult: 'culture', count: 'cellcount', blood: 'bloodcount', note: 'note' };
 if (APP() && APP().names) LTOOLS.forEach(t => { t.items = LKIND[t.id] ? APP().names(LKIND[t.id]) : []; });
+if (LTB) { const all = APP().linkTools(LTOOLS); LTOOLS.length = 0; all.forEach(t => LTOOLS.push(t)); }
+const linkNm = x => (x.itemId && APP() && APP().linkName && APP().linkName(x.itemId)) || x.item;
+const linkIn = x => (x.itemId && APP() && APP().linkInfo && APP().linkInfo(x.itemId)) || '';
 const fmtMs = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0'); };
 const fmtLong = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;

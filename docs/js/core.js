@@ -480,7 +480,7 @@
   }
   const NN = { "AA/TT": [-7.9, -22.2], "AT/TA": [-7.2, -20.4], "TA/AT": [-7.2, -21.3], "CA/GT": [-8.5, -22.7], "GT/CA": [-8.4, -22.4], "CT/GA": [-7.8, -21.0], "GA/CT": [-8.2, -22.2], "CG/GC": [-10.6, -27.2], "GC/CG": [-9.8, -24.4], "GG/CC": [-8.0, -19.9] };
   // Nearest-neighbour Tm (Allawi & SantaLucia 1997 table, Na+ salt correction on ΔS), matching Biopython Tm_NN defaults.
-  function tmNN(seq, { naMM = 50, primerNM = 25 } = {}) {
+  function tmNN(seq, { naMM = 50, primerNM = 25, mgMM = 0, dntpMM = 0 } = {}) {
     const s = cleanSeq(seq, "dna").replace(/N/g, "");
     if (s.length < 2) return NaN;
     const c = s.split("").map(b => COMP[b]).join("");
@@ -491,7 +491,9 @@
       const k = s.slice(i, i + 2) + "/" + c.slice(i, i + 2), r = k.split("").reverse().join("");
       const v = NN[k] || NN[r]; dh += v[0]; ds += v[1];
     }
-    ds += 0.368 * (s.length - 1) * Math.log(naMM / 1000);
+    // free Mg2+ (dNTPs bind it one to one) counts as extra Na+: von Ahsen 2001, as in Biopython
+    const mono = naMM + (mgMM > dntpMM ? 120 * Math.sqrt(mgMM - dntpMM) : 0);
+    ds += 0.368 * (s.length - 1) * Math.log(mono / 1000);
     const k = (primerNM - primerNM / 2) * 1e-9;
     return (1000 * dh) / (ds + 1.987 * Math.log(k)) - 273.15;
   }
@@ -503,7 +505,9 @@
     const W = { A: 331.2218, C: 307.1971, G: 347.2212, T: 322.2085 }, water = 18.0153;
     let ss = 0; for (const b of "ACGT") ss += W[b] * cnt[b];
     ss = n ? ss - (n - cnt.N - 1) * water : NaN;
-    return { length: n, counts: cnt, gc, mwSingle: ss, tmWallace: 2 * (cnt.A + cnt.T) + 4 * (cnt.G + cnt.C) };
+    // The weights above carry a 5' phosphate (as after a restriction digest). Ordered primers end in 5'-OH: one HPO3 (79.98) lighter.
+    const dd = n ? ss + W.A * cnt.T + W.T * cnt.A + W.C * cnt.G + W.G * cnt.C - (n - cnt.N - 1) * water : NaN;
+    return { length: n, counts: cnt, gc, mwSingle: ss, mwOligo: ss - 79.9799, mwDouble: dd, tmWallace: 2 * (cnt.A + cnt.T) + 4 * (cnt.G + cnt.C) };
   }
   const PKPOS = { Nterm: 7.5, K: 10.0, R: 12.0, H: 5.98 }, PKNEG = { Cterm: 3.55, D: 4.05, E: 4.45, C: 9.0, Y: 10.0 };
   const PKN = { A: 7.59, M: 7.0, S: 6.93, P: 8.36, T: 6.82, V: 7.44, E: 7.7 }, PKC = { D: 4.55, E: 4.75 };
@@ -526,6 +530,42 @@
       pi = pH; charge7 = charge(7);
     }
     return { length: n, counts: cnt, unknown, mw, ext280: ext, pi, chargeAt7: charge7 };
+  }
+  // Letters that cleanSeq had to leave out, so a tool can say so instead of quietly changing the sequence.
+  function readSeq(raw, alphabet) {
+    const text = String(raw || ""), recs = text.split(/^(?=>)/m).filter(r => r.trim()), first = recs[0] || "";
+    const body = first.replace(/^>.*$/gm, ""), name = (/^>\s*(.*)$/m.exec(first) || [0, ""])[1].trim(), up = body.toUpperCase();
+    const bad = {}; for (const c of up.replace(/[\s\d*.\-]/g, "")) if (alphabet === "dna" ? !/[ACGTUN]/.test(c) : !/[A-Z]/.test(c)) bad[c] = (bad[c] || 0) + 1;
+    return { seq: cleanSeq(body, alphabet), name, records: recs.length, dropped: Object.keys(bad), droppedN: Object.values(bad).reduce((a, b) => a + b, 0), rna: alphabet === "dna" && /U/.test(up) && !/T/.test(up) };
+  }
+  // Longest run of base pairs between two strands lying head to tail (a dimer), and the longest run that uses a 3' end.
+  function dimerRun(a, b) {
+    const x = cleanSeq(a, "dna"), y = cleanSeq(b, "dna").split("").reverse().join(""); let best = 0, end3 = 0;
+    for (let sh = -(y.length - 1); sh < x.length; sh++) { let run = 0;
+      for (let i = Math.max(0, sh); i < Math.min(x.length, sh + y.length); i++) { const ok = x[i] !== "N" && COMP[x[i]] === y[i - sh]; run = ok ? run + 1 : 0; if (run > best) best = run;
+        if (ok && i === x.length - 1 && run > end3) end3 = run; if (ok && i - run + 1 === sh && run > end3) end3 = run; } }
+    return { run: best, end3 };
+  }
+  // Longest stem the strand can fold into, with at least 3 bases in the loop.
+  function hairpinStem(a) {
+    const x = cleanSeq(a, "dna"), n = x.length; let best = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 4; j < n; j++) { let k = 0; while (j - k - (i + k) > 3 && x[i + k] !== "N" && COMP[x[i + k]] === x[j - k]) k++; if (k > best) best = k; }
+    return best;
+  }
+  // Open reading frames, ATG to stop, in all six frames. start and end are positions on the strand you pasted, counted from 1.
+  function findORFs(seq, minAA = 30) {
+    const d = cleanSeq(seq, "dna"), n = d.length, out = [];
+    [[d, 1], [revComp(d), -1]].forEach(([s, dir]) => { for (let f = 0; f < 3; f++) { let from = -1;
+      for (let i = f; i + 3 <= n; i += 3) { const c = s.slice(i, i + 3); if (from < 0 && c === "ATG") from = i;
+        else if (from >= 0 && CODONS[c] === "*") { const aa = (i - from) / 3; if (aa >= minAA) out.push({ frame: dir * (f + 1), start: dir > 0 ? from + 1 : n - from, end: dir > 0 ? i + 3 : n - i - 2, aa, protein: translate(s.slice(from, i)) }); from = -1; } }
+      if (from >= 0) { const p = translate(s.slice(from)); if (p.length >= minAA) out.push({ frame: dir * (f + 1), start: dir > 0 ? from + 1 : n - from, end: dir > 0 ? from + p.length * 3 : n - from - p.length * 3 + 1, aa: p.length, protein: p, open: true }); } } });
+    return out.sort((a, b) => b.aa - a.aa);
+  }
+  // Kyte-Doolittle: the average (GRAVY) and a sliding-window profile.
+  function hydropathy(seq, win = 9) {
+    const v = cleanSeq(seq, "protein").replace(/\*/g, "").split("").map(a => AA_KD[a]); if (!v.length || v.some(x => x == null)) return { gravy: NaN, profile: [] };
+    const profile = []; for (let i = 0; i + win <= v.length; i++) { let t = 0; for (let k = 0; k < win; k++) t += v[i + k]; profile.push(t / win); }
+    return { gravy: v.reduce((a, b) => a + b, 0) / v.length, profile };
   }
   // Gel band sizing: fit log10(size) vs migration distance through the ladder bands you measured.
   function bandSize(points, distance) {
@@ -550,6 +590,6 @@
     solveDilution, solveMolarity,
     betaInc, tTwoSidedP, fUpperP, tCritical, welchT, pairedT, anova1, pairwiseWelchHolm, quadFit, standardCurve,
     ELEMENTS, NO_STD_WEIGHT, elementCategory, elementPosition, formulaMass, AA, AA_MW, AA_KD, AA_PKR, AA_PI, CODONS,
-    cleanSeq, revComp, translate, tmNN, dnaStats, proteinStats, bandSize, equationVariables
+    cleanSeq, readSeq, dimerRun, hairpinStem, findORFs, hydropathy, revComp, translate, tmNN, dnaStats, proteinStats, bandSize, equationVariables
   };
 })(typeof window !== "undefined" ? window : globalThis);

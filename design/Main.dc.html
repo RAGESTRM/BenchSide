@@ -208,7 +208,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <button class="press" onClick="{{savePreset}}" style="height:56px;border-radius:16px;border:2px dashed #965A0B;background:#FBF6EC;font:inherit;font-size:16px;font-weight:600;color:#6E4208;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) backwards">+ Save current molar mass ({{curMW}} g/mol) as a preset</button>
         </sc-if>
         <sc-for list="{{lib}}" as="it" hint-placeholder-count="6">
-          <button class="press" onClick="{{it.pick}}" style="min-height:68px;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;text-align:left;color:#16201C;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) {{it.delay}}ms backwards">
+          <button class="press" onClick="{{it.pick}}" style="flex:0 0 auto;min-height:68px;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;text-align:left;color:#16201C;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) {{it.delay}}ms backwards">
             <span style="flex:0 0 14px;height:14px;border-radius:50%;background:{{it.hue}}"></span>
             <span style="flex:1;min-width:0;line-height:1.25"><span style="display:block;font-weight:700;font-size:17px">{{it.name}}</span><span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;color:#5A6862">{{it.formula}}</span></span>
             <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;white-space:nowrap">{{it.mw}}<span style="font-size:13px;color:#5A6862"> g/mol</span></span>
@@ -275,23 +275,10 @@ const F = {
 };
 const TOK = { m:['m',46], M:['M',48], MW:['MW',70], V:['V',44], n:['n',44], c:['c',44], eq:['=',22], x1:['×',22], x2:['×',22], dv:['/',16], lp:['(',12], rp:[')',12] };
 const TOK_IDS = Object.keys(TOK);
-const CATS = [
-  ['recent','Recent',''], ['presets','My presets',''], ['buffers','Buffers & pH','#2F7FB0'], ['salts','Salts','#3A9C9A'], ['acids','Acids & bases','#C1532C'],
-  ['sugars','Sugars & polyols','#C99A1E'], ['amino','Amino acids','#3E9B5C'], ['proteins','Proteins','#965A0B'], ['antibiotics','Antibiotics','#8C5BB5'],
-  ['molbio','Molecular biology','#C24A84'], ['solvents','Solvents & denaturants','#6B7280'], ['elements','Elements','#16201C']
-];
-const LIB = [
-  ['Tris base','C4H11NO3',121.14,'buffers'],['Tris-HCl','C4H11NO3·HCl',157.60,'buffers'],['HEPES','C8H18N2O4S',238.30,'buffers'],['MOPS','C7H15NO4S',209.26,'buffers'],['MES (anhydrous)','C6H13NO4S',195.24,'buffers'],['PIPES','C8H18N2O6S2',302.37,'buffers'],['Bis-Tris','C8H19NO5',209.24,'buffers'],['Tricine','C6H13NO5',179.17,'buffers'],['Bicine','C6H13NO4',163.17,'buffers'],
-  ['Sodium chloride','NaCl',58.44,'salts'],['Potassium chloride','KCl',74.55,'salts'],['Magnesium chloride','MgCl2',95.21,'salts'],['Magnesium chloride hexahydrate','MgCl2·6H2O',203.30,'salts'],['Calcium chloride dihydrate','CaCl2·2H2O',147.01,'salts'],['Magnesium sulfate heptahydrate','MgSO4·7H2O',246.47,'salts'],['Disodium phosphate','Na2HPO4',141.96,'salts'],['Monosodium phosphate','NaH2PO4',119.98,'salts'],['Potassium dihydrogen phosphate','KH2PO4',136.09,'salts'],['Sodium bicarbonate','NaHCO3',84.01,'salts'],['Ammonium sulfate','(NH4)2SO4',132.14,'salts'],['Sodium acetate','C2H3NaO2',82.03,'salts'],
-  ['Sodium hydroxide','NaOH',40.00,'acids'],['Potassium hydroxide','KOH',56.11,'acids'],['Hydrochloric acid','HCl',36.46,'acids'],['Acetic acid','C2H4O2',60.05,'acids'],['Citric acid','C6H8O7',192.12,'acids'],['Boric acid','H3BO3',61.83,'acids'],
-  ['Glucose','C6H12O6',180.16,'sugars'],['Sucrose','C12H22O11',342.30,'sugars'],['Trehalose (anhydrous)','C12H22O11',342.30,'sugars'],['Glycerol','C3H8O3',92.09,'sugars'],['Mannitol','C6H14O6',182.17,'sugars'],['Sorbitol','C6H14O6',182.17,'sugars'],
-  ['Glycine','C2H5NO2',75.07,'amino'],['Alanine','C3H7NO2',89.09,'amino'],['Serine','C3H7NO3',105.09,'amino'],['Proline','C5H9NO2',115.13,'amino'],['Valine','C5H11NO2',117.15,'amino'],['Cysteine','C3H7NO2S',121.16,'amino'],['Leucine','C6H13NO2',131.17,'amino'],['Glutamine','C5H10N2O3',146.15,'amino'],['Lysine','C6H14N2O2',146.19,'amino'],['Glutamic acid','C5H9NO4',147.13,'amino'],['Histidine','C6H9N3O2',155.15,'amino'],['Arginine','C6H14N4O2',174.20,'amino'],['Tryptophan','C11H12N2O2',204.23,'amino'],
-  ['Lysozyme (hen egg white)','~14.3 kDa',14307,'proteins'],['Bovine serum albumin','~66.4 kDa',66430,'proteins'],['Insulin (human)','~5.8 kDa',5808,'proteins'],
-  ['Ampicillin sodium','C16H18N3NaO4S',371.39,'antibiotics'],['Carbenicillin disodium','C17H16N2Na2O6S',422.36,'antibiotics'],['Kanamycin sulfate','C18H36N4O11·H2SO4',582.58,'antibiotics'],['Chloramphenicol','C11H12Cl2N2O5',323.13,'antibiotics'],['Tetracycline HCl','C22H24N2O8·HCl',480.90,'antibiotics'],['Hygromycin B','C20H37N3O13',527.52,'antibiotics'],
-  ['EDTA (free acid)','C10H16N2O8',292.24,'molbio'],['EDTA disodium dihydrate','C10H14N2Na2O8·2H2O',372.24,'molbio'],['EGTA','C14H24N2O10',380.35,'molbio'],['DTT','C4H10O2S2',154.25,'molbio'],['IPTG','C9H18O5S',238.30,'molbio'],['SDS','C12H25NaO4S',288.38,'molbio'],['Ammonium persulfate','(NH4)2S2O8',228.20,'molbio'],['Imidazole','C3H4N2',68.08,'molbio'],['PMSF','C7H7FO2S',174.19,'molbio'],
-  ['Urea','CH4N2O',60.06,'solvents'],['Guanidine hydrochloride','CH5N3·HCl',95.53,'solvents'],['DMSO','C2H6OS',78.13,'solvents'],['Ethanol','C2H6O',46.07,'solvents'],['Methanol','CH4O',32.04,'solvents'],['Isopropanol','C3H8O',60.10,'solvents'],
-  ['Hydrogen','H',1.008,'elements'],['Carbon','C',12.011,'elements'],['Nitrogen','N',14.007,'elements'],['Oxygen','O',15.999,'elements'],['Sodium','Na',22.990,'elements'],['Magnesium','Mg',24.305,'elements'],['Phosphorus','P',30.974,'elements'],['Sulfur','S',32.06,'elements'],['Chlorine','Cl',35.45,'elements'],['Potassium','K',39.098,'elements'],['Calcium','Ca',40.078,'elements']
-];
+// one shared list for Molarity, Medium / Buffer, Dilution and the periodic table: docs/js/reagents.js (tools/reagents)
+const REAG = window.BenchReagents;
+const CATS = [['recent', 'Recent', ''], ['presets', 'My presets', '']].concat(REAG.cats);
+const LIB = REAG.list;
 const HUE = {}; CATS.forEach(c => { HUE[c[0]] = c[2]; });
 const fmtFormula = f => f.replace(/([A-Za-z\)])(\d+)/g, (m, a, d) => a + d.split('').map(x => SUB[+x]).join(''));
 const showNum = s => { const i = s.indexOf('e'); if (i < 0) return s === '' ? ' ' : s; const ex = s.slice(i + 1); return s.slice(0, i) + '×10' + (ex ? ex.split('').map(c => SUP[c] || c).join('') : 'ˣ'); };
@@ -344,7 +331,7 @@ class Component extends DCLogic {
     this.setState({ mode, seg: i, segPrev: s.seg, gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, s.unknown[s.mode]), focus: null, pop: null });
   }
   setUnknown(k) {
-    const s = this.state, cur = s.unknown[s.mode]; if (k === cur) return;
+    const s = this.state, cur = s.unknown[s.mode]; if (k === cur || !F[s.mode][k]) return; // a letter that belongs to another formula
     const x = this.solve(s.mode, cur), vals = Object.assign({}, s.vals);
     if (isFinite(x) && x > 0) vals[cur] = clean(x);
     this.setState({ vals, unknown: Object.assign({}, s.unknown, { [s.mode]: k }), gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, cur), focus: null, pop: null });
@@ -372,7 +359,7 @@ class Component extends DCLogic {
     this.say(item[0] + ' · ' + item[2] + ' g/mol');
   }
   renderVals() {
-    const s = this.state, mode = s.mode, unk = s.unknown[mode];
+    const s = this.state, mode = F[s.mode] ? s.mode : 'mass', unk = F[mode][s.unknown[mode]] ? s.unknown[mode] : Object.keys(F[mode])[0];
     const f = F[mode][unk], ids = f[0];
     // formula tokens: union of all ids, absent ones fade at their last position
     const gap = 6; let total = 0; ids.forEach((id, i) => { total += TOK[id][1] + (i ? gap : 0); });
@@ -414,7 +401,7 @@ class Component extends DCLogic {
     const segRight = s.seg > s.segPrev, navRight = s.nav > s.navPrev;
     const query = s.query.trim().toLowerCase();
     let list;
-    if (query) list = LIB.filter(it => it[0].toLowerCase().includes(query) || it[1].toLowerCase().replace(/[·()]/g, '').includes(query.replace(/[·()]/g, '')));
+    if (query) list = REAG.find(query, null, s.presets);
     else if (s.cat === 'recent') list = s.recent.map(n => LIB.find(it => it[0] === n) || s.presets.find(it => it[0] === n)).filter(Boolean);
     else if (s.cat === 'presets') list = s.presets;
     else list = LIB.filter(it => it[3] === s.cat);

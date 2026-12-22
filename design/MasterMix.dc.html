@@ -56,7 +56,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </div>
     </sc-if>
     <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
-      <button class="press" aria-label="Rename this count" onClick="{{openRename}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+      <button class="press" aria-label="Rename this mix" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
         <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E520C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
       </button>
@@ -132,40 +132,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
       <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
         <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
-          <svg width="96" height="124" viewBox="0 0 150 196" aria-hidden="true" style="overflow:visible">
-          <defs><linearGradient id="mxEGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DCE6EE"/><stop offset=".32" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F2F6F9"/><stop offset="1" stop-color="#C9D5DF"/></linearGradient><linearGradient id="mxEShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".24"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient><linearGradient id="mxETop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFF" stop-opacity=".1"/></linearGradient></defs>
-          <clipPath id="mxEIn"><path d="M52 38V124L71 162Q75 168 79 162L98 124V38Z"/></clipPath>
-          <ellipse cx="75" cy="186" rx="30" ry="4.5" fill="#16201C" opacity=".10"/>
-          <g transform="rotate(-10 75 100)">
-            <g class="figA" style="animation-name:figRock;transform-origin:75px 100px">
-              <path d="M52 38V124L71 162Q75 168 79 162L98 124V38Z" fill="url(#mxEGlass)"/>
-              <g clip-path="url(#mxEIn)">
-                <g transform="rotate(10 75 100)">
-                  <g class="figA" style="animation-name:figLevel;transform-origin:75px 100px">
-                    <rect class="liq" x="0" y="78" width="150" height="200" fill="rgb(246,238,216)"/>
-                    <g class="figA" style="animation-name:figSlosh;animation-delay:-.7s">
-                      <ellipse class="liq" cx="75" cy="78" rx="40" ry="4.5" fill="rgb(255,255,255)" opacity=".42"/>
-                    </g>
-                  </g>
-                </g>
-                <rect x="40" y="30" width="70" height="150" fill="url(#mxEShade)"/>
-                <g class="figA" style="animation-name:figShine">
-                  <rect x="58" y="44" width="5" height="96" rx="2.5" fill="rgb(255,255,255)" opacity=".75"/>
-                  <rect x="66" y="44" width="2" height="80" rx="1" fill="rgb(255,255,255)" opacity=".55"/>
-                </g>
-              </g>
-              <path d="M86 58h9M89 72h6M86 86h9M89 100h6M86 114h9" stroke="#16201C" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>
-              <path d="M52 38V124L71 162Q75 168 79 162L98 124V38" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M46 17V38A29 6 0 0 0 104 38V17Z" fill="rgb(201,154,30)"/>
-              <path d="M46 17V38A29 6 0 0 0 104 38V17Z" fill="url(#mxEShade)"/>
-              <path d="M52 19V38M58 19V38M64 19V38M70 19V38M76 19V38M82 19V38M88 19V38M94 19V38M100 19V38" stroke="#16201C" stroke-width="1.3" opacity=".22"/>
-              <ellipse cx="75" cy="17" rx="29" ry="6" fill="rgb(201,154,30)"/>
-              <ellipse cx="75" cy="17" rx="29" ry="6" fill="url(#mxETop)"/>
-              <path d="M46 17V38A29 6 0 0 0 104 38V17" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="75" cy="17" rx="29" ry="6" fill="none" stroke="#16201C" stroke-width="2.5"/>
-            </g>
-          </g>
-        </svg>
+          <bench-tube color="rgb(201,154,30)" level="0.62" aria-hidden="true" style="height:124px"></bench-tube>
           <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
           <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Scale a reaction mix for many tubes: set the count and volume, add overage, and copy a pipetting table for the bench.</div>
           <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #C99A1E;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example mix<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#F6EED8;border:1.5px solid #C99A1E;font-size:12px;font-weight:700;color:#6E520C;display:grid;place-items:center">Recommended</span></button>
@@ -191,40 +158,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </section>
 
       <div style="display:flex;justify-content:center;flex:0 0 auto;padding:4px 0 0">
-        <svg width="150" height="196" viewBox="0 0 150 196" role="img" aria-label="{{tubeAria}}" style="overflow:visible">
-          <defs><linearGradient id="mxGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DCE6EE"/><stop offset=".32" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F2F6F9"/><stop offset="1" stop-color="#C9D5DF"/></linearGradient><linearGradient id="mxShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".24"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient><linearGradient id="mxTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFF" stop-opacity=".1"/></linearGradient></defs>
-          <clipPath id="mxIn"><path d="M52 38V124L71 162Q75 168 79 162L98 124V38Z"/></clipPath>
-          <ellipse cx="75" cy="186" rx="30" ry="4.5" fill="#16201C" opacity=".10"/>
-          <g transform="rotate(-10 75 100)">
-            <g class="figA" style="animation-name:figRock;transform-origin:75px 100px">
-              <path d="M52 38V124L71 162Q75 168 79 162L98 124V38Z" fill="url(#mxGlass)"/>
-              <g clip-path="url(#mxIn)">
-                <g transform="rotate(10 75 100)">
-                  <g class="figA" style="animation-name:figLevel;transform-origin:75px 100px">
-                    <rect class="liq" x="0" y="{{liqY}}" width="150" height="200" fill="{{fill}}"/>
-                    <g class="figA" style="animation-name:figSlosh;animation-delay:-.7s">
-                      <ellipse class="liq" cx="75" cy="{{liqY}}" rx="40" ry="4.5" fill="rgb(255,255,255)" opacity=".42"/>
-                    </g>
-                  </g>
-                </g>
-                <rect x="40" y="30" width="70" height="150" fill="url(#mxShade)"/>
-                <g class="figA" style="animation-name:figShine">
-                  <rect x="58" y="44" width="5" height="96" rx="2.5" fill="rgb(255,255,255)" opacity=".75"/>
-                  <rect x="66" y="44" width="2" height="80" rx="1" fill="rgb(255,255,255)" opacity=".55"/>
-                </g>
-              </g>
-              <path d="M86 58h9M89 72h6M86 86h9M89 100h6M86 114h9" stroke="#16201C" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>
-              <path d="M52 38V124L71 162Q75 168 79 162L98 124V38" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M46 17V38A29 6 0 0 0 104 38V17Z" fill="{{cap}}"/>
-              <path d="M46 17V38A29 6 0 0 0 104 38V17Z" fill="url(#mxShade)"/>
-              <path d="M52 19V38M58 19V38M64 19V38M70 19V38M76 19V38M82 19V38M88 19V38M94 19V38M100 19V38" stroke="#16201C" stroke-width="1.3" opacity=".22"/>
-              <ellipse cx="75" cy="17" rx="29" ry="6" fill="{{cap}}"/>
-              <ellipse cx="75" cy="17" rx="29" ry="6" fill="url(#mxTop)"/>
-              <path d="M46 17V38A29 6 0 0 0 104 38V17" fill="none" stroke="#16201C" stroke-width="2.5" stroke-linejoin="round"/>
-              <ellipse cx="75" cy="17" rx="29" ry="6" fill="none" stroke="#16201C" stroke-width="2.5"/>
-            </g>
-          </g>
-        </svg>
+        <bench-tube color="{{cap}}" level="{{tubeLevel}}" role="img" aria-label="{{tubeAria}}" style="height:230px"></bench-tube>
       </div>
 
       <section style="background:{{setupBg}};border:2px solid #16201C;border-radius:22px;overflow:hidden;flex:0 0 auto">
@@ -389,6 +323,16 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
         <sc-if value="{{isRenameSheet}}" hint-placeholder-val="{{false}}">
           <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{renameLabel}}</span><input class="fld" aria-label="{{renameLabel}}" value="{{renameVal}}" onChange="{{setRename}}"></label>
+          <sc-if value="{{tubeColOn}}" hint-placeholder-val="{{false}}">
+            <span style="font-size:15px;font-weight:600;color:#5A6862">Tube colour</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <sc-for list="{{tubeSw}}" as="tc" hint-placeholder-count="8">
+                <button class="press" aria-label="{{tc.name}}" aria-pressed="{{tc.on}}" onClick="{{tc.pick}}" style="width:48px;height:48px;border-radius:14px;border:{{tc.ring}};background:{{tc.hex}};box-sizing:border-box"></button>
+              </sc-for>
+              <label aria-label="Any colour" style="position:relative;width:48px;height:48px;border-radius:14px;border:2px solid #16201C;overflow:hidden;box-sizing:border-box;background:conic-gradient(#C2415A,#C99A1E,#9ACD79,#2F7FB0,#8C5BB5,#C2415A)"><input type="color" value="{{tubeAny}}" onChange="{{setTubeAny}}" aria-label="Any colour" style="position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);opacity:0;cursor:pointer;border:0;padding:0"></label>
+            </div>
+            <button class="press" onClick="{{tubeReset}}" style="align-self:flex-start;min-height:44px;padding:0 6px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#965A0B;opacity:{{tubeResetOp}}">Use the preset colour</button>
+          </sc-if>
           <button class="press" onClick="{{saveRename}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Save</button>
         </sc-if>
 
@@ -472,6 +416,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
+        <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
         <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
         <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
           <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
@@ -500,6 +445,7 @@ const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z', copy: 'M8 8h12v12H8zM4 16V4h12' };
+const TUBE_COLS = [['Green','#9ACD79'],['Amber','#C99A1E'],['Violet','#8C5BB5'],['Blue','#2F7FB0'],['Rose','#C2415A'],['Coral','#C9502F'],['Teal','#1F7A6B'],['Grey','#6B7280']];
 const FCOL = [['Butter','#F3E3A6'],['Mint','#BFE3CB'],['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Peach','#F6D3BE'],['Rose','#F2C7D8']];
 const COLS = [['#F6EED8','#C99A1E'],['#E5F1E9','#3E9B5C'],['#EFE8F6','#8C5BB5'],['#E2EEF6','#2F7FB0'],['#F6E5DE','#C1532C'],['#F6E3EC','#C24A84'],['#E0F1F0','#3A9C9A'],['#ECEDEF','#6B7280']];
 // volume units, in µL
@@ -532,13 +478,13 @@ class Component extends DCLogic {
     super(p);
     const items = APP() ? APP().list('mix') : [];
     this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
-      descOpen: false, setupOpen: true, gear: false, noteFor: null, unitFor: null, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', toast: null, last: null, lastGen: 0,
+      renameTube: '', descOpen: false, setupOpen: true, gear: false, noteFor: null, unitFor: null, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', toast: null, last: null, lastGen: 0,
       newName: '', newPreset: 'taq', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
   componentWillUnmount() { clearTimeout(this.tt); }
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
-  save(it, extra) { it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
   edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
@@ -616,7 +562,7 @@ class Component extends DCLogic {
       menuTop = 84;
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
-        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
+        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name, renameTube: it.tube || '' }) },
         { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('m'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
         { label: 'Clear ticks', icon: IC.reset, color: '#16201C', go: () => { this.edit(n => { n.done = {}; }, { kebab: false }); hap(14); this.say('Pipetting ticks cleared'); } },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this mix?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
@@ -637,9 +583,9 @@ class Component extends DCLogic {
     v.sheetTitle = { new: 'New mix', rename: 'Rename mix', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Master mix guide', unit: s.unitFor && s.unitFor.kind === 'vol' ? 'Volume unit' : 'Stock unit' }[sh] || '';
     v.sheetMax = sh === 'guide' || sh === 'new' ? 740 : 620;
     v.isNewSheet = sh === 'new'; v.newName = s.newName; v.setNewName = e => this.setState({ newName: e.target.value });
-    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; v.setRename = e => this.setState({ renameVal: e.target.value });
-    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; }, { sheet: null }); hap(10); this.say('Renamed'); };
-    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '' }); };
+    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; { const cur = (s.renameTube || (it && (PRESETS[it.preset] || PRESETS.custom).cap) || '#6B7280').toLowerCase(); v.tubeColOn = sh === 'rename'; v.tubeAny = /^#[0-9a-f]{6}$/.test(cur) ? cur : '#6b7280'; v.tubeResetOp = s.renameTube ? 1 : .4; v.setTubeAny = e => this.setState({ renameTube: e.target.value }); v.tubeReset = () => { hap(8); this.setState({ renameTube: '' }); }; v.tubeSw = TUBE_COLS.map(c => { const on = c[1].toLowerCase() === cur; return { name: c[0], hex: KC(c[1]), on, ring: on ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => { hap(8); this.setState({ renameTube: c[1] }); } }; }); } v.setRename = e => this.setState({ renameVal: e.target.value });
+    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; if (s.renameTube) n.tube = s.renameTube; else delete n.tube; }, { sheet: null }); hap(10); this.say('Renamed'); };
+    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '', renameTube: it && it.tube || '' }); };
     v.isFolderSheet = sh === 'folder'; v.folderTxt = s.folderTxt; v.setFolderTxt = e => this.setState({ folderTxt: e.target.value }); v.folderOk = s.folderTxt.trim() ? 1 : .45;
     v.swatches = FCOL.map((c, i) => ({ name: c[0], hex: c[1], on: s.folderCol === i, ring: s.folderCol === i ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => this.setState({ folderCol: i }) }));
     v.createFolder = () => { const t = s.folderTxt.trim(); if (!t) return; const f = { id: nid('f'), name: t, color: FCOL[s.folderCol][1] }; hap(14); this.setState({ folders: s.folders.concat([f]), sheet: null }); this.say('Folder created'); };
@@ -659,16 +605,17 @@ class Component extends DCLogic {
     v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
 
     // ---------- shared number pad ----------
-    v.padOpen = !!s.pad;
+    v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
     if (s.pad) {
       v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
       v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
       v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
       v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
       const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
         const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
         let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > 12) return; this.setState({ [f]: nv, padFresh: false }); };
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
       v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
       v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
         if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
@@ -708,7 +655,7 @@ class Component extends DCLogic {
     // tube
     const fillFrac = Math.max(.08, Math.min(1, rxVolUL ? Math.min(1, usedUL / rxVolUL) * .78 + .12 : .4));
     const H = 118, lh = Math.round(H * fillFrac);
-    v.liqY = 164 - lh; v.fill = KC((PRESETS[it.preset] || PRESETS.custom).col); v.cap = KC((PRESETS[it.preset] || PRESETS.custom).cap);
+    v.tubeLevel = +fillFrac.toFixed(3); v.liqY = 164 - lh; v.fill = KC((PRESETS[it.preset] || PRESETS.custom).col); v.cap = KC(it.tube || (PRESETS[it.preset] || PRESETS.custom).cap);
     v.tubeAria = 'Tube holding ' + fmt(effRx * rxVolUL / 1000, dec) + ' mL of mix';
     // setup
     v.setupBg = '#F6EED8'; v.setupOpen = s.setupOpen; v.setupRot = s.setupOpen ? 180 : 0; v.toggleSetup = () => this.setState({ setupOpen: !s.setupOpen });

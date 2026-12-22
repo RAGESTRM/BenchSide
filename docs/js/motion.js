@@ -20,13 +20,17 @@
     el.classList.add(cls);
   }
 
+  /* The screen that just arrived moves in; its blocks follow one after the other. The class goes away afterwards, so a later
+     redraw of the same screen (a tick, a timer) never plays it again. */
+  let pageT = 0;
   function page(dir) {
-    const main = document.getElementById("main");
-    if (!main || reduced()) return;
-    const cls = dir === "push" ? "pg-push" : dir === "pop" ? "pg-pop" : "pg-fade";
-    main.classList.remove("pg-push", "pg-pop", "pg-fade");
-    void main.offsetWidth;
-    main.classList.add(cls);
+    if (reduced()) return;
+    const cls = dir === "push" ? "pg-push" : dir === "pop" ? "pg-pop" : "pg-fade", all = ["pg-push", "pg-pop", "pg-fade", "pg-in"];
+    const board = document.body.classList.contains("board"), el = board ? document.querySelector("#bsScreen > .bs-board, #bsScreen > .bs-lab") : document.getElementById("main");
+    if (!el) return;
+    document.querySelectorAll(".pg-push,.pg-pop,.pg-fade").forEach(x => x.classList.remove(...all));
+    void el.offsetWidth; el.classList.add(cls, "pg-in");
+    clearTimeout(pageT); pageT = setTimeout(() => el.classList.remove(...all), 900);
   }
 
   /* Stretchy pill. A .seg holds buttons; the selected one has aria-pressed or aria-selected="true".
@@ -43,7 +47,7 @@
     const key = group.dataset.seg || "";
     const tgt = group.dataset.segTarget ? on.querySelector(group.dataset.segTarget) || on : on;
     const gr = group.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
-    if (!tr.width) return;
+    if (!tr.width || !gr.width) return;
     const to = { l: Math.round(tr.left - gr.left + group.scrollLeft - group.clientLeft), t: Math.round(tr.top - gr.top + group.scrollTop - group.clientTop), w: Math.round(tr.width), h: Math.round(tr.height) };
     const from = key && lastPos[key];
     const set = p => { pill.style.left = p.l + "px"; pill.style.top = p.t + "px"; pill.style.width = p.w + "px"; pill.style.height = p.h + "px"; };

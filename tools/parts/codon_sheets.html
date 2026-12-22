@@ -1,0 +1,12 @@
+        <sc-if value="{{isCodeSheet}}" hint-placeholder-val="{{false}}">
+          <div role="radiogroup" aria-label="Genetic code" style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{codeRows}}" as="c" hint-placeholder-count="5">
+              <button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="width:100%;text-align:left;min-height:64px;border-radius:16px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;color:#16201C;padding:10px 14px;display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:16px;font-weight:700;line-height:1.25">{{c.name}}</span>
+                <span style="font-size:13.5px;color:#3D4944;line-height:1.35">{{c.note}}</span>
+                <span style="font-size:12.5px;font-weight:600;color:#5A6862">Code {{c.id}} · start {{c.starts}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="font-size:13px;color:#5A6862;line-height:1.4">Five of the codes met most often. NCBI lists many more, such as ciliate and yeast mitochondrial, which are not included here.</div>
+        </sc-if>

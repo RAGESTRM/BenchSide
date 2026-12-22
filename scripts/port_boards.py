@@ -32,6 +32,16 @@ BOARDS = [
     "Timer",
     "CellCulture",
     "PlateMaps",
+    "Counter",
+    "Equation",
+    "Notes",
+    "Unit",
+    "Amino",
+    "Ptable",
+    "Codon",
+    "Ladders",
+    "Sequence",
+    "Curve",
     "Nav",
 ]
 

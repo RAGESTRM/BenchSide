@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#EFEAE2;border-bottom:2px solid #8A7352;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A7352" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l4 4v12H6zM14 4v5h5M9 13h7M9 17h5"/></svg>
+        <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Notes</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+      <button class="press" aria-label="Rename this note" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#54442C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+      </button>
+    </sc-if>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <!-- ===================== LIST ===================== -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;gap:10px;flex:0 0 auto">
+          <button class="press" onClick="{{openNew}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New note</button>
+          <button class="press" aria-label="New folder" onClick="{{openFolder}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+          <sc-if value="{{hasTrash}}" hint-placeholder-val="{{true}}">
+            <button class="press" aria-label="{{trashLabel}}" onClick="{{openTrash}}" style="position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto;animation:popIn 240ms cubic-bezier(.2,1.4,.4,1) backwards"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#C8323C;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{trashCount}}</span></button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;animation:rise 220ms ease backwards">
+          <span style="font-size:15px;font-weight:600;color:#5A6862">{{selCountLabel}}</span>
+          <div style="display:flex;gap:8px">
+            <button class="press" onClick="{{cancelSelect}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+            <button class="press" onClick="{{moveSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;opacity:{{selOpacity}}">Move</button>
+            <button class="press" onClick="{{deleteSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF;opacity:{{selOpacity}}">Delete</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{inFolder}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;flex:0 0 auto">
+          <button class="press" onClick="{{goHome}}" style="height:40px;border-radius:12px;border:0;background:transparent;font:inherit;color:#54442C;display:flex;align-items:center;gap:6px;padding:0 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5"/></svg>Home</button>
+          <span style="color:#8A958F">›</span><span>{{folderName}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasFolders}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto">
+          <sc-for list="{{folders}}" as="f" hint-placeholder-count="1">
+            <button class="press" onClick="{{f.open}}" aria-label="{{f.aria}}" style="border:0;background:transparent;padding:0;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 22h88" stroke="#16201C" stroke-width="2" opacity=".35"/></svg>
+              <span style="font-size:15px;font-weight:600;max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{f.name}}</span>
+              <span style="font-size:13px;color:#5A6862;margin-top:-4px">{{f.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <div style="flex:0 0 auto;width:{{it.mapW}}px;height:52px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 9px;box-sizing:border-box">
+                <span style="height:3px;border-radius:2px;background:#16201C;width:90%"></span><span style="height:3px;border-radius:2px;background:#8A7352;width:70%"></span><span style="height:3px;border-radius:2px;background:#C4CDC9;width:50%"></span>
+              </div>
+              <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
+                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{it.name}}</div>
+                <div style="font-size:14px;color:#5A6862;font-variant-numeric:tabular-nums">{{it.sub}}</div>
+              </div>
+              <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
+                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+              </sc-if>
+              <sc-if value="{{it.showCheck}}" hint-placeholder-val="{{false}}">
+                <span aria-hidden="true" style="position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
+          <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="34" y="10" width="82" height="92" rx="12" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M48 34h54M48 50h54M48 66h34" stroke="#16201C" stroke-width="4" stroke-linecap="round"/><rect x="48" y="78" width="16" height="12" rx="3" fill="#DED4C3" stroke="#16201C" stroke-width="2"/></svg>
+          <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
+          <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Bench notes made of lines: text, headings, to-dos, bullets, numbered steps and small tables. Undo is always one tap away.</div>
+          <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #8A7352;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example note<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#EFEAE2;border:1.5px solid #8A7352;font-size:12px;font-weight:700;color:#54442C;display:grid;place-items:center">Recommended</span></button>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+
+  <!-- ===================== NOTE PAGE ===================== -->
+  <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+    <main class="noscroll" style="flex:1;overflow:auto;padding:14px 12px 220px;display:flex;flex-direction:column;gap:4px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <sc-for list="{{blocks}}" as="b" hint-placeholder-count="4">
+        <div style="flex:0 0 auto;display:flex;align-items:flex-start;border-radius:14px;background:{{b.rowBg}};padding:0 6px;min-height:44px">
+          <sc-if value="{{b.isTodo}}" hint-placeholder-val="{{false}}">
+            <button class="press" role="checkbox" aria-checked="{{b.done}}" aria-label="{{b.todoAria}}" onClick="{{b.toggle}}" style="flex:0 0 48px;height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center"><span style="width:26px;height:26px;border-radius:8px;border:2.5px solid #16201C;background:{{b.todoBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:{{b.todoOp}}"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></button>
+          </sc-if>
+          <sc-if value="{{b.isBullet}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex:0 0 30px;height:44px;display:grid;place-items:center;font-size:22px;font-weight:700;color:#54442C">•</span></sc-if>
+          <sc-if value="{{b.isNumber}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex:0 0 38px;height:44px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#54442C">{{b.num}}</span></sc-if>
+          <sc-if value="{{b.isText}}" hint-placeholder-val="{{true}}">
+            <textarea aria-label="{{b.aria}}" rows="{{b.rows}}" placeholder="{{b.ph}}" data-af="{{b.af}}" onClick="{{b.focus}}" onChange="{{b.set}}" style="{{b.ta}}">{{b.text}}</textarea>
+          </sc-if>
+          <sc-if value="{{b.isTable}}" hint-placeholder-val="{{false}}">
+            <div style="flex:1;min-width:0;padding:4px 0 8px;display:flex;flex-direction:column;gap:8px">
+              <div class="noscroll" style="overflow-x:auto">
+                <div style="display:grid;grid-template-columns:repeat({{b.cols}},minmax(92px,1fr));border:2px solid #16201C;border-radius:12px;overflow:hidden;background:#FFFFFF;min-width:100%;box-sizing:border-box">
+                  <sc-for list="{{b.cells}}" as="c" hint-placeholder-count="9">
+                    <input aria-label="{{c.aria}}" value="{{c.v}}" onClick="{{c.focus}}" onChange="{{c.set}}" style="{{c.st}}">
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{b.ctl}}" hint-placeholder-val="{{false}}">
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+                  <sc-for list="{{b.ctls}}" as="k" hint-placeholder-count="4"><button class="press" aria-label="{{k.aria}}" onClick="{{k.go}}" style="min-height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;padding:0 2px;opacity:{{k.op}}">{{k.label}}</button></sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <button class="press" aria-label="Add a line at the end" onClick="{{addEnd}}" style="flex:0 0 auto;min-height:52px;margin-top:6px;border-radius:14px;border:2px dashed #C4CDC9;background:transparent;font:inherit;font-size:16px;font-weight:600;color:#5A6862">+ Add a line</button>
+    </main>
+    <sc-if value="{{barOpen}}" hint-placeholder-val="{{false}}">
+      <div role="toolbar" aria-label="Note tools" style="position:absolute;left:0;right:0;bottom:0;z-index:66;background:#FFFFFF;border-top:2px solid #16201C;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(22,32,28,.12);padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:2px">
+        <sc-for list="{{bar}}" as="t" hint-placeholder-count="8">
+          <button class="press" aria-label="{{t.aria}}" aria-pressed="{{t.on}}" onClick="{{t.go}}" style="flex:0 0 44px;height:44px;border-radius:12px;border:2px solid {{t.line}};background:{{t.bg}};display:grid;place-items:center;color:#16201C;padding:0;opacity:{{t.op}};font:inherit;font-size:15px;font-weight:700"><span style="display:grid;place-items:center"><span>{{t.glyph}}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:{{t.svgShow}}"><path d="{{t.path}}"/></svg></span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </sc-if>
+
+
+<sc-if value="{{navShow}}" hint-placeholder-val="{{true}}">
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+</sc-if>
+
+  <!-- ===================== POPUPS ===================== -->
+  <sc-if value="{{popScrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closePops}}" style="position:absolute;inset:0;z-index:40;border:0;padding:0;background:transparent;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+
+
+        <sc-if value="{{isRenameSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{renameLabel}}</span><input class="fld" aria-label="{{renameLabel}}" value="{{renameVal}}" onChange="{{setRename}}"></label>
+          <button class="press" onClick="{{saveRename}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Save</button>
+        </sc-if>
+
+        <sc-if value="{{isFolderSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Folder name</span><input class="fld" aria-label="Folder name" value="{{folderTxt}}" onChange="{{setFolderTxt}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="6">
+              <button class="press" aria-label="{{sw.name}}" aria-pressed="{{sw.on}}" onClick="{{sw.pick}}" style="width:48px;height:48px;border-radius:14px;border:{{sw.ring}};background:{{sw.hex}};box-sizing:border-box"></button>
+            </sc-for>
+          </div>
+          <button class="press" onClick="{{createFolder}}" style="height:58px;margin-top:4px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;opacity:{{folderOk}}">Create folder</button>
+        </sc-if>
+
+        <sc-if value="{{isMoveSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{moveTargets}}" as="mt" hint-placeholder-count="2">
+            <button class="press" onClick="{{mt.go}}" style="min-height:56px;border-radius:16px;border:2px solid {{mt.line}};background:{{mt.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:12px;padding:0 14px"><span style="width:26px;height:20px;border-radius:5px;background:{{mt.color}};border:2px solid #16201C;box-sizing:border-box"></span><span style="flex:1;text-align:left">{{mt.name}}</span><span style="color:#54442C;opacity:{{mt.tick}}">✓</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isTrashSheet}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{trashFull}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:14px;color:#5A6862;line-height:1.4">Deleted notes stay here until you empty the trash.</div>
+            <button class="press" onClick="{{askEmpty}}" style="height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Empty trash</button>
+            <sc-for list="{{trash}}" as="tr" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:60px;border-radius:16px;border:2px solid #16201C;padding:6px 8px 6px 14px">
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{tr.name}}</span><span style="font-size:13px;color:#5A6862">{{tr.when}}</span></span>
+                <button class="press" aria-label="{{tr.restoreAria}}" onClick="{{tr.restore}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+                <button class="press" aria-label="{{tr.killAria}}" onClick="{{tr.kill}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#C8323C;display:grid;place-items:center;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{trashEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding:20px 0 10px;text-align:center;font-size:16px;color:#5A6862">Nothing here. Deleted notes show up in this list.</div>
+          </sc-if>
+        </sc-if>
+
+                <sc-if value="{{isStyleSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:13px;font-weight:700;color:#5A6862">Line type</span>
+          <div role="radiogroup" aria-label="Line type" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <sc-for list="{{typeTiles}}" as="t" hint-placeholder-count="8"><button class="press" role="radio" aria-checked="{{t.on}}" aria-label="{{t.label}}" onClick="{{t.pick}}" style="min-height:64px;border-radius:14px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;color:#16201C;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:20px;font-weight:700">{{t.glyph}}</span><span style="font-size:13px;font-weight:600">{{t.label}}</span></button></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Whole line</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <sc-for list="{{fmtBtns}}" as="f" hint-placeholder-count="4"><button class="press" aria-pressed="{{f.on}}" aria-label="{{f.label}}" onClick="{{f.go}}" style="height:52px;border-radius:14px;border:2px solid {{f.line}};background:{{f.bg}};font:inherit;font-size:20px;color:#16201C;{{f.st}}">{{f.glyph}}</button></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Text colour</span>
+          <div role="radiogroup" aria-label="Text colour" style="display:flex;flex-wrap:wrap;gap:10px">
+            <sc-for list="{{colBtns}}" as="c" hint-placeholder-count="6"><button class="press" role="radio" aria-checked="{{c.on}}" aria-label="{{c.name}}" onClick="{{c.go}}" style="width:48px;height:48px;border-radius:50%;border:{{c.ring}};background:{{c.hex}};padding:0"></button></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">This line</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{lineBtns}}" as="l" hint-placeholder-count="3"><button class="press" aria-label="{{l.aria}}" onClick="{{l.go}}" style="min-height:52px;border-radius:14px;border:2px solid {{l.line}};background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:{{l.ink}};opacity:{{l.op}};padding:0 4px">{{l.label}}</button></sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#EFEAE2;border:2px solid #8A7352;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Notes that behave like the bench.</b> Every note is a stack of lines you can type, tick, indent into lists or turn into a small table.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// ---------- notes ----------
+const NCOL = [['Ink', '#16201C'], ['Green', '#2C7547'], ['Amber', '#B4690E'], ['Rose', '#C2415A'], ['Blue', '#2F7FB0'], ['Plum', '#7A4FA3']];
+const BT = [['text', 'Aa', 'Text'], ['h1', 'H1', 'Heading 1'], ['h2', 'H2', 'Heading 2'], ['h3', 'H3', 'Heading 3'], ['todo', '☑', 'To-do'], ['bullet', '•', 'Bullets'], ['number', '1.', 'Numbered'], ['table', '⊞', 'Table']];
+const T_MAXC = 5, T_MAXR = 12;
+const mkB = (type, text, extra) => Object.assign({ id: nid('b'), type: type || 'text', text: text || '', done: false, bold: false, italic: false, under: false, strike: false, color: '#16201C' },
+  type === 'table' ? { rows: 3, cols: 3, cells: ['', '', '', '', '', '', '', '', ''] } : {}, extra || {});
+const blank = name => ({ id: nid('n'), kind: 'note', name, folder: null, blocks: [mkB('text', '')], edited: Date.now() });
+const example = () => ({ id: nid('n'), kind: 'note', name: 'Western blot, run 3', folder: null, edited: Date.now(), blocks: [
+  mkB('h2', 'Transfer'), mkB('text', 'Wet transfer at 100 V for 60 min on ice. Ponceau looked even across the membrane.'),
+  mkB('todo', 'Block in 5% milk for 1 h'), mkB('todo', 'Primary antibody overnight at 4 °C'), mkB('todo', 'Wash 3 × 10 min', { done: true }),
+  mkB('h3', 'Loading'), mkB('table', '', { rows: 3, cols: 3, cells: ['Lane', 'Sample', 'µg', '1', 'Control', '20', '2', 'Treated', '20'] }),
+  mkB('bullet', 'Ladder in lane 1 of the next gel'), mkB('bullet', 'Re-probe for the loading control')] });
+const GUIDE = [
+  ['What is this tool for?', 'Quick bench notes, checklists and small tables in one place. Each note is a stack of lines, and every line can be text, a heading, a to-do, a bullet, a numbered step or a table.'],
+  ['How do I format a line?', 'Tap a line, then use the bar at the bottom. Aa opens the style sheet with the line type, bold, italic, underline, strike-through and colour. Formatting applies to the whole line, not to selected words.'],
+  ['How do lines work?', 'Press Enter to start a new line. On a list line, Enter on an empty item turns it back into plain text. Pasting several lines splits them into separate lines.'],
+  ['What about mistakes?', 'Undo and redo in the bar bring back typing, formatting, moves and deleted lines or tables, for as long as the note is open.'],
+  ['How do tables work?', 'A table goes up to 5 columns and 12 rows. Tap a table to show the buttons that add or remove a row or column. The first row is styled as the header.'],
+  ['How do I keep notes organised?', 'Tap the title to rename a note, put notes in folders from the list, and share a note as plain text from the ⋮ menu.']
+];
+const bPlain = b => { if (b.type === 'table') { const out = []; for (let r = 0; r < b.rows; r++) out.push(b.cells.slice(r * b.cols, (r + 1) * b.cols).join('\t')); return out.join('\n'); }
+  return (b.type === 'todo' ? (b.done ? '[x] ' : '[ ] ') : b.type === 'bullet' ? '• ' : '') + b.text; };
+const noteText = it => { let n = 0; return (it.blocks || []).map(b => { n = b.type === 'number' ? n + 1 : 0; return (b.type === 'number' ? n + '. ' : '') + bPlain(b); }).join('\n'); };
+const noteSnippet = it => { const b = (it.blocks || []).find(x => x.type !== 'table' && (x.text || '').trim()) || (it.blocks || []).find(x => x.type === 'table'); return b ? (b.type === 'table' ? 'Table' : b.text.trim().slice(0, 70)) : 'Empty note'; };
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const items = APP() ? APP().list('note') : [];
+    this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
+      hist: [], toast: null, last: null, lastGen: 0, act: null, focusId: null, focusAt: 'end', undo: [], redo: [], tkey: null, tt: 0,
+      newName: '', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  bsOpen(o) { const s = this.state; if (!o) return;
+    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
+    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' notes moved to trash'); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  renderVals() {
+    const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
+    const anim = (s.dir > 0 ? 'inR' : 'inL') + (s.gen % 2 ? 'B' : 'A');
+    const W = 350;
+    const v = { isList, isCount: isCount, pageAnim: anim, titleAnim: s.gen ? 'rise' : 'none', noop: () => {}, toast: s.toast, toastPos: s.sheet || s.screen === 'count' ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (s.focus) return; if (isCount) { this.go('list'); return; } if (s.selecting) { this.setState({ selecting: false, sel: {} }); return; } if (s.folder) { this.setState({ folder: null, gen: s.gen + 1, dir: -1 }); return; } if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#EFEAE2' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } }))
+    };
+
+    // ---------- list ----------
+    const inFolder = !!s.folder, fold = s.folders.find(f => f.id === s.folder);
+    let list = s.items.filter(i => (i.folder || null) === (s.folder || null));
+    list = list.slice().sort((a, b) => s.sort === 'name' ? a.name.localeCompare(b.name) : b.edited - a.edited);
+    const grid = s.view === 'grid';
+    v.selecting = s.selecting; v.notSelecting = !s.selecting;
+    const selN = Object.keys(s.sel).filter(k => s.sel[k]).length;
+    v.selCountLabel = selN === 0 ? 'Tap notes to select them' : selN + ' selected'; v.selOpacity = selN ? 1 : .45;
+    v.cancelSelect = () => this.setState({ selecting: false, sel: {} });
+    v.moveSelected = () => { if (!selN) return; this.setState({ sheet: 'move', moveIds: Object.keys(s.sel).filter(k => s.sel[k]) }); };
+    v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this note' : ids.length + ' notes') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
+    v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
+    v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
+    v.openNew = () => { hap(8); const b = blank('Note ' + (s.items.length + s.trash.length + 1)); b.folder = s.folder; if (APP()) APP().put(b); this.go('count', { items: [b].concat(s.items), cur: b.id, act: b.blocks[0].id, focusId: b.blocks[0].id, focusAt: 'end', undo: [], redo: [] }); };
+    v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    const folders = inFolder ? [] : s.folders;
+    v.hasFolders = folders.length > 0;
+    v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' note' : ' notes'), aria: 'Folder ' + f.name + ', ' + n + ' notes', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
+    v.hasItems = list.length > 0; v.isEmpty = !list.length && !folders.length;
+    v.emptyTitle = inFolder ? 'This folder is empty' : 'No notes yet';
+    v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
+    v.items = list.map((x, k) => {
+      const on = !!s.sel[x.id], nb = (x.blocks || []).length;
+      return { name: x.name, sub: noteSnippet(x), delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 64,
+        bg: on ? '#EFEAE2' : '#FFFFFF', border: on ? '#8A7352' : '#16201C',
+        aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
+        showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#8A7352' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, act: null, focusId: null, undo: [], redo: [] }); },
+        more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
+    });
+    v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, act: null, focusId: null, undo: [], redo: [] }); this.say('Example note added'); };
+
+    // ---------- menus ----------
+    let menu = [], menuTop = 84;
+    if (s.menuFor) {
+      const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
+      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
+      if (x) menu = [
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('n'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
+        { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this note?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
+      ];
+    } else if (s.kebab) {
+      menuTop = 84;
+      menu = isCount ? [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
+        { label: 'Share note', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = noteText(it); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { try { navigator.clipboard.writeText(t); } catch (e) {} this.say('Note copied'); } } },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this note?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
+      ] : [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: s.sort === 'edited' ? 'Sort by name' : 'Sort by last edited', icon: IC.sort, color: '#16201C', go: () => this.setState({ kebab: false, sort: s.sort === 'edited' ? 'name' : 'edited' }) },
+        { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
+      ].concat(inFolder ? [
+        { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The notes inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+      ] : []);
+    }
+    v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+
+    // ---------- sheets ----------
+    const sh = s.sheet;
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = { new: 'New note', style: 'Style', rename: 'Rename note', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Notes guide' }[sh] || '';
+    v.sheetMax = sh === 'guide' || sh === 'style' ? 760 : 620;
+    v.isNewSheet = sh === 'new'; v.newName = s.newName; v.setNewName = e => this.setState({ newName: e.target.value });
+    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; v.setRename = e => this.setState({ renameVal: e.target.value });
+    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; }, { sheet: null }); hap(10); this.say('Renamed'); };
+    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '' }); };
+    v.isFolderSheet = sh === 'folder'; v.folderTxt = s.folderTxt; v.setFolderTxt = e => this.setState({ folderTxt: e.target.value }); v.folderOk = s.folderTxt.trim() ? 1 : .45;
+    v.swatches = FCOL.map((c, i) => ({ name: c[0], hex: c[1], on: s.folderCol === i, ring: s.folderCol === i ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => this.setState({ folderCol: i }) }));
+    v.createFolder = () => { const t = s.folderTxt.trim(); if (!t) return; const f = { id: nid('f'), name: t, color: FCOL[s.folderCol][1] }; hap(14); this.setState({ folders: s.folders.concat([f]), sheet: null }); this.say('Folder created'); };
+    v.isMoveSheet = sh === 'move';
+    const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
+    v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#EFEAE2' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
+      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+    v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
+    v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
+    v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted notes will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+
+    // ---------- dialog ----------
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+
+    // ---------- note page ----------
+    v.popScrim = false; v.closePops = () => {};
+    v.isStyleSheet = sh === 'style'; v.navShow = !(isCount && s.act && !sh);
+    Object.assign(v, { blocks: [], barOpen: false, bar: [], typeTiles: [], fmtBtns: [], colBtns: [], lineBtns: [], addEnd: () => {} });
+    if (!isCount) return v;
+    v.curName = it.name;
+    const bl = it.blocks || [], act = s.act, ai = bl.findIndex(b => b.id === act), AB = ai >= 0 ? bl[ai] : null;
+    const mut = (f, extra, key) => { const now = Date.now(), co = !!key && s.tkey === key && now - (s.tt || 0) < 1500;
+      this.edit(n => { f(n.blocks); }, Object.assign({ undo: co ? s.undo : (s.undo || []).concat([JSON.stringify(bl)]).slice(-60), redo: co ? s.redo : [], tkey: key || null, tt: now }, extra || {})); };
+    const where = (afterIdx, blocks, extra) => mut(b => { b.splice.apply(b, [afterIdx + 1, 0].concat(blocks)); }, Object.assign({ act: blocks[blocks.length - 1].id, focusId: blocks[blocks.length - 1].id, focusAt: 'end' }, extra || {}));
+    const CPL = { h1: 17, h2: 22, h3: 27, text: 30, todo: 27, bullet: 28, number: 27 }, FS = { h1: 26, h2: 21, h3: 18 }, LISTY = ['todo', 'bullet', 'number'];
+    let numc = 0;
+    v.blocks = bl.map((b, i) => {
+      numc = b.type === 'number' ? numc + 1 : 0;
+      const isT = b.type === 'table', fs = FS[b.type] || 17, fw = FS[b.type] ? 700 : 400;
+      const dec = [b.under ? 'underline' : '', (b.strike || (b.type === 'todo' && b.done)) ? 'line-through' : ''].join(' ').trim() || 'none';
+      const lines = (b.text || '').split('\n').reduce((a, t) => a + Math.max(1, Math.ceil(t.length / (CPL[b.type] || 30))), 0);
+      const base = { rowBg: b.id === act ? '#F5F1EA' : 'transparent', isTodo: b.type === 'todo', isBullet: b.type === 'bullet', isNumber: b.type === 'number', num: numc + '.', isTable: isT, isText: !isT,
+        done: !!b.done, todoAria: (b.done ? 'Mark not done: ' : 'Mark done: ') + (b.text || 'empty item'), todoBg: b.done ? '#54442C' : '#FFFFFF', todoOp: b.done ? 1 : 0,
+        toggle: () => { hap(8); mut(x => { x[i].done = !x[i].done; }); },
+        focus: () => { if (s.act !== b.id || s.focusId) this.setState({ act: b.id, focusId: null }); } };
+      if (isT) {
+        const R = b.rows, C = b.cols, ctl = b.id === act;
+        const reshape = (nr, nc, msg) => () => { if (nr < 1 || nc < 1) { hap(30); this.say('A table needs at least one row and one column'); return; } if (nr > T_MAXR || nc > T_MAXC) { hap(30); this.say(nc > T_MAXC ? 'Up to ' + T_MAXC + ' columns' : 'Up to ' + T_MAXR + ' rows'); return; }
+          hap(8); mut(x => { const t = x[i], cells = []; for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) cells.push(r < t.rows && c < t.cols ? t.cells[r * t.cols + c] : ''); t.rows = nr; t.cols = nc; t.cells = cells; }); };
+        return Object.assign(base, { cols: C, ctl, aria: '',
+          cells: b.cells.map((txt, k) => ({ v: txt, aria: 'Row ' + (Math.floor(k / C) + 1) + ', column ' + (k % C + 1), focus: base.focus,
+            st: 'width:100%;box-sizing:border-box;min-height:48px;border:0;border-right:1.5px solid #C4CDC9;border-bottom:1.5px solid #C4CDC9;padding:0 10px;font:inherit;font-size:16px;color:#16201C;outline:0;background:' + (k < C ? '#DED4C3' : '#FFFFFF') + ';font-weight:' + (k < C ? 700 : 500),
+            set: e => { const val = e.target.value; mut(x => { x[i].cells[k] = val; }, {}, 'c' + b.id + k); } })),
+          ctls: [['− Column', 'Remove a column', reshape(R, C - 1), C <= 1], ['+ Column', 'Add a column', reshape(R, C + 1), C >= T_MAXC], ['− Row', 'Remove a row', reshape(R - 1, C), R <= 1], ['+ Row', 'Add a row', reshape(R + 1, C), R >= T_MAXR]].map(k => ({ label: k[0], aria: k[1], go: k[2], op: k[3] ? .4 : 1 })) });
+      }
+      return Object.assign(base, { rows: Math.max(1, lines), ph: bl.length === 1 && !b.text ? 'Write a note…' : b.type[0] === 'h' ? 'Heading' : b.type === 'todo' ? 'To-do' : LISTY.includes(b.type) ? 'List item' : '', text: b.text, aria: BT.find(t => t[0] === b.type)[2] + ' ' + (i + 1),
+        af: s.focusId === b.id && !sh ? (s.focusAt || 'end') : '',
+        ta: 'flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;padding:10px 4px;font:inherit;font-size:' + fs + 'px;font-weight:' + fw + ';font-style:' + (b.italic ? 'italic' : 'normal') + ';text-decoration:' + dec + ';color:' + (b.type === 'todo' && b.done ? '#7C8782' : b.color) + ';line-height:1.35;overflow:hidden;box-sizing:border-box;field-sizing:content',
+        set: e => { const val = e.target.value;
+          if (val.indexOf('\n') < 0) { mut(x => { x[i].text = val; }, {}, 'k' + b.id); return; }
+          const parts = val.split('\n'), rest = parts.slice(1), listy = LISTY.includes(b.type);
+          if (listy && parts[0] === '' && rest.length === 1 && rest[0] === '') { hap(8); mut(x => { x[i].type = 'text'; x[i].done = false; }, { act: b.id, focusId: b.id, focusAt: 'end' }); return; }
+          const nt = listy || b.type === 'text' ? b.type : 'text', news = rest.map(t => mkB(nt, t, { bold: b.bold, italic: b.italic, under: b.under, strike: b.strike, color: b.color }));
+          mut(x => { x[i].text = parts[0]; x.splice.apply(x, [i + 1, 0].concat(news)); }, { act: news[news.length - 1].id, focusId: news[news.length - 1].id, focusAt: rest.length === 1 ? 'start' : 'end' }); } });
+    });
+    v.addEnd = () => { hap(8); where(bl.length - 1, [mkB('text', '')]); };
+    // ---------- bottom bar ----------
+    v.barOpen = !!AB && !sh;
+    const setT = t => () => { hap(8); mut(x => { const b = x[ai]; if (b.type === t) b.type = 'text'; else if (b.type !== 'table') { b.type = t; b.done = false; } }); };
+    const tbtn = (aria, path, go, on, op, glyph) => ({ aria, path: path || '', glyph: glyph || '', svgShow: path ? 'block' : 'none', go, on: !!on, line: on ? '#16201C' : 'transparent', bg: on ? '#DED4C3' : 'transparent', op: op == null ? 1 : op });
+    v.bar = AB ? [
+      tbtn('Undo', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', () => { if (!(s.undo || []).length) { hap(30); return; } hap(8); const prev = JSON.parse(s.undo[s.undo.length - 1]); this.edit(n => { n.blocks = prev; }, { undo: s.undo.slice(0, -1), redo: (s.redo || []).concat([JSON.stringify(bl)]).slice(-60), tkey: null, act: prev.some(b => b.id === act) ? act : null, focusId: null }); }, false, (s.undo || []).length ? 1 : .4),
+      tbtn('Redo', 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', () => { if (!(s.redo || []).length) { hap(30); return; } hap(8); const nx = JSON.parse(s.redo[s.redo.length - 1]); this.edit(n => { n.blocks = nx; }, { redo: s.redo.slice(0, -1), undo: (s.undo || []).concat([JSON.stringify(bl)]).slice(-60), tkey: null, act: nx.some(b => b.id === act) ? act : null, focusId: null }); }, false, (s.redo || []).length ? 1 : .4),
+      tbtn('Style, line type and colour', '', () => { hap(8); this.setState({ sheet: 'style', focusId: null }); }, false, 1, 'Aa'),
+      tbtn('To-do list', 'M4 5h16v14H4zM8 12l3 3 5-6', setT('todo'), AB.type === 'todo'),
+      tbtn('Bulleted list', 'M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01', setT('bullet'), AB.type === 'bullet'),
+      tbtn('Insert a table', 'M4 5h16v14H4zM4 10h16M4 14.5h16M9.5 5v14M15 5v14', () => { hap(10); where(ai, [mkB('table', '')]); }, false),
+      tbtn('Add a line below', 'M12 5v14M5 12h14', () => { hap(8); where(ai, [mkB('text', '')]); }, false),
+      tbtn('Done editing', 'M5 12.5l4.5 4.5L19 7', () => { hap(8); try { const a = this.__host.root.activeElement; if (a && a.blur) a.blur(); } catch (e) {} this.setState({ act: null, focusId: null }); }, false)
+    ] : [];
+    // ---------- style sheet ----------
+    if (AB) {
+      const isTbl = AB.type === 'table';
+      v.typeTiles = BT.map(t => { const on = AB.type === t[0]; return { glyph: t[1], label: t[2], on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#DED4C3' : '#FFFFFF', pick: () => { hap(8);
+        mut(x => { const b = x[ai]; if (t[0] === 'table') { if (b.type !== 'table') { const txt = b.text; b.type = 'table'; b.rows = 3; b.cols = 3; b.cells = ['', '', '', '', '', '', '', '', '']; b.cells[0] = txt; b.text = ''; b.done = false; } }
+          else { if (b.type === 'table') { b.text = b.cells.find(c => c) || ''; delete b.rows; delete b.cols; delete b.cells; } b.type = t[0]; if (t[0] !== 'todo') b.done = false; } }); } }; });
+      const F = [['bold', 'B', 'Bold', 'font-weight:800'], ['italic', 'I', 'Italic', 'font-style:italic;font-weight:600'], ['under', 'U', 'Underline', 'text-decoration:underline;font-weight:600'], ['strike', 'S', 'Strike-through', 'text-decoration:line-through;font-weight:600']];
+      v.fmtBtns = F.map(f => { const on = !!AB[f[0]]; return { glyph: f[1], label: f[2], on, st: f[3], line: on ? '#16201C' : '#C4CDC9', bg: on ? '#DED4C3' : '#FFFFFF', go: () => { hap(8); mut(x => { x[ai][f[0]] = !x[ai][f[0]]; }); } }; });
+      v.colBtns = NCOL.map(c => { const on = AB.color === c[1]; return { name: c[0], hex: c[1], on, ring: on ? '3px solid #16201C' : '2px solid #C4CDC9', go: () => { hap(8); mut(x => { x[ai].color = c[1]; }); } }; });
+      v.lineBtns = [
+        { label: 'Move up', aria: 'Move this line up', op: ai === 0 ? .4 : 1, line: '#C4CDC9', ink: '#16201C', go: () => { if (ai === 0) { hap(30); return; } hap(8); mut(x => { const t = x[ai]; x[ai] = x[ai - 1]; x[ai - 1] = t; }); } },
+        { label: 'Move down', aria: 'Move this line down', op: ai === bl.length - 1 ? .4 : 1, line: '#C4CDC9', ink: '#16201C', go: () => { if (ai === bl.length - 1) { hap(30); return; } hap(8); mut(x => { const t = x[ai]; x[ai] = x[ai + 1]; x[ai + 1] = t; }); } },
+        { label: isTbl ? 'Delete table' : 'Delete line', aria: isTbl ? 'Delete this table' : 'Delete this line', op: 1, line: '#C8323C', ink: '#C8323C', go: () => { hap(14); const keep = bl.length > 1; const nxt = keep ? (bl[ai - 1] || bl[ai + 1]).id : null;
+          mut(x => { if (x.length > 1) x.splice(ai, 1); else x[0] = mkB('text', ''); }, { sheet: null, act: nxt || bl[0].id, focusId: null }); this.say(isTbl ? 'Table deleted. Undo brings it back' : 'Line deleted. Undo brings it back'); } }
+      ];
+    }
+    return v;
+
+  }
+}
+</script>
+</body>
+</html>

@@ -32,3 +32,6 @@ const GUIDE = [
   ['What does overage do?', 'Pipetting loses a little at every step, so a mix made for exactly n reactions runs short. Overage makes extra: “% extra” adds a percentage, “+ reactions” makes whole spare reactions. The pipetting table shows the effective number of reactions.'],
   ['What is the final concentration column?', 'Stock concentration × volume per reaction ÷ total reaction volume. It tells you what each reagent ends up at in the tube, so you can check a preset against your protocol. Leave the stock blank if you do not need it.']
 ];
+
+// liquid and cap colours stay true in dark mode (the app's dark mode recolours hex values only)
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };

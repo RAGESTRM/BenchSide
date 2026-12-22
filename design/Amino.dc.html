@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amino acids</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="amino" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#F3E4F4;border-bottom:2px solid #A24BB0;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A24BB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5M12 8l-5 3v6l5 3 5-3v-6zM7 11l5 3 5-3"/></svg>
+      <span style="font-weight:700;font-size:20px">Amino acids</span>
+    </div>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div style="flex:0 0 auto;position:relative">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:15px;pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input class="fld" aria-label="Search amino acids" placeholder="Name, code or property" value="{{q}}" onChange="{{setQ}}" style="padding-left:44px;padding-right:52px">
+      <sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Clear the search" onClick="{{clearQ}}" style="position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+    </div>
+    <sc-if value="{{none}}" hint-placeholder-val="{{false}}"><div style="padding:24px 8px;text-align:center;font-size:16px;color:#5A6862">Nothing matches “{{q}}”. Try a name, a letter, or a word like aromatic or sulfur.</div></sc-if>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;overflow:hidden">
+        <button class="press" aria-expanded="{{g.open}}" onClick="{{g.toggle}}" style="width:100%;min-height:56px;border:0;background:{{g.bg}};font:inherit;color:rgb(22,32,28);padding:0 14px;display:flex;align-items:center;gap:10px;text-align:left">
+          <span style="flex:1;min-width:0;font-size:16px;font-weight:700;overflow-wrap:anywhere">{{g.title}}</span>
+          <span style="flex:0 0 auto;font-size:14px;font-weight:700;color:{{g.ink}}">{{g.count}}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg)"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <sc-if value="{{g.open}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+              <button class="press" aria-label="{{r.aria}}" onClick="{{r.open}}" style="width:100%;min-height:68px;border:0;border-top:1.5px solid #E4E6E5;background:#FFFFFF;font:inherit;color:#16201C;padding:8px 14px;display:flex;align-items:center;gap:12px;text-align:left">
+                <span style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:{{r.bg}};display:grid;place-items:center;font-size:24px;font-weight:700;color:rgb(22,32,28)">{{r.one}}</span>
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:17px;font-weight:700">{{r.name}}</span><span style="display:block;font-size:14px;color:#5A6862">{{r.sub}}</span></span>
+                <span style="flex:0 0 auto;text-align:right"><span style="display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{r.mass}}</span><span style="display:block;font-size:12.5px;color:#5A6862">g/mol</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </section>
+    </sc-for>
+  </main>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isAaSheet}}" hint-placeholder-val="{{false}}">
+          <div style="border-radius:18px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;padding:8px 0">
+            <svg width="100%" viewBox="0 0 168 84" aria-label="Skeletal formula of {{aaName}}" role="img" style="max-width:340px;display:block"><g transform="translate({{aaTx}},0)">
+              <sc-for list="{{aaLines}}" as="l" hint-placeholder-count="10"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" stroke="#16201C" stroke-width="1.9" stroke-linecap="round"/></sc-for>
+              <sc-for list="{{aaPolys}}" as="p" hint-placeholder-count="1"><polygon points="{{p.pts}}" fill="#16201C"/></sc-for>
+              <sc-for list="{{aaLabels}}" as="t" hint-placeholder-count="4"><text x="{{t.x}}" y="{{t.y}}" text-anchor="{{t.a}}" font-family="Figtree,sans-serif" font-size="11" font-weight="600" fill="#16201C">{{t.t}}</text></sc-for>
+            </g></svg>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px"><span style="flex:0 0 56px;height:56px;border-radius:16px;border:2px solid #16201C;background:{{aaBg}};display:grid;place-items:center;font-size:28px;font-weight:700;color:rgb(22,32,28)">{{aaOne}}</span><span style="flex:1;min-width:0"><span style="display:block;font-size:20px;font-weight:700">{{aaName}}</span><span style="display:block;font-size:14px;color:#5A6862">{{aaSub}}</span></span></div>
+          <div style="font-size:15px;line-height:1.45;color:#3D4944">{{aaNote}}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <sc-for list="{{aaFacts}}" as="f" hint-placeholder-count="9"><div style="border-radius:14px;border:2px solid #E4E6E5;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{f.k}}</span><span style="font-size:16px;font-weight:700;overflow-wrap:anywhere">{{f.v}}</span></div></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862">Codons (DNA)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{aaCodons}}" as="c" hint-placeholder-count="4"><span style="min-height:40px;padding:0 12px;border-radius:12px;border:2px solid #16201C;background:{{aaBg}};display:grid;place-items:center;font-size:16px;font-weight:700;letter-spacing:.5px;color:rgb(22,32,28)">{{c.t}}</span></sc-for></div>
+          <div style="display:flex;gap:10px"><button class="press" onClick="{{copyFormula}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy formula</button><button class="press" onClick="{{copyAa}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy details</button></div>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#F3E4F4;border:2px solid #A24BB0;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>The 20 standard amino acids, offline.</b> Masses, charges, codons and a drawing of each, grouped by side chain.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+const Ln = (x1, y1, x2, y2) => ({ x1: +x1.toFixed(1), y1: +y1.toFixed(1), x2: +x2.toFixed(1), y2: +y2.toFixed(1) });
+const Dbl = (x1, y1, x2, y2, o = 1.7) => {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len * o, ny = dx / len * o;
+  return [Ln(x1 + nx, y1 + ny, x2 + nx, y2 + ny), Ln(x1 - nx, y1 - ny, x2 - nx, y2 - ny)];
+};
+const Wedge = (x1, y1, x2, y2, hw = 2.7) => {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len * hw, ny = dx / len * hw;
+  return `${x1.toFixed(1)},${y1.toFixed(1)} ${(x2 + nx).toFixed(1)},${(y2 + ny).toFixed(1)} ${(x2 - nx).toFixed(1)},${(y2 - ny).toFixed(1)}`;
+};
+const Dash = (x1, y1, x2, y2, cnt = 4, hw = 2.5) => {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len, out = [];
+  for (let i = 1; i <= cnt; i++) {
+    const f = i / cnt, cx = x1 + dx * f, cy = y1 + dy * f, r = hw * f;
+    out.push(Ln(cx - nx * r, cy - ny * r, cx + nx * r, cy + ny * r));
+  }
+  return out;
+};
+const Tx = (x, y, t, a = 'middle') => ({ x: +x.toFixed(1), y: +y.toFixed(1), t, a });
+const BB = (ax = 118, ay = 48) => {
+  const cx = ax + 14, cy = ay - 8;
+  return {
+    lines: Dbl(cx, cy - 2, cx, cy - 15).concat([Ln(ax, ay, cx, cy), Ln(cx, cy, cx + 11, cy + 6.5)]),
+    polys: [Wedge(ax, ay, ax, ay + 13, 2.7)],
+    labels: [Tx(cx, cy - 19, 'O'), Tx(cx + 13, cy + 10.5, 'OH', 'start'), Tx(ax, ay + 24, 'NH₂')]
+  };
+};
+const withBB = (tx, extraL = [], extraP = [], extraT = [], ax = 118, ay = 48) => {
+  const b = BB(ax, ay);
+  return { tx, lines: b.lines.concat(extraL), polys: b.polys.concat(extraP), labels: b.labels.concat(extraT) };
+};
+const PHE_RING = [
+  Ln(90, 48, 83, 35.9), Ln(83, 35.9, 69, 35.9), Ln(69, 35.9, 62, 48),
+  Ln(62, 48, 69, 60.1), Ln(69, 60.1, 83, 60.1), Ln(83, 60.1, 90, 48),
+  Ln(86.6, 48, 81.3, 38.8), Ln(70.7, 38.8, 65.4, 48), Ln(70.7, 57.2, 81.3, 57.2)
+];
+
+const STRUCT_SRC = [
+  { g: 'basic', name: 'Arginine', c3: 'Arg', c1: 'R', formula: 'C₆H₁₄N₄O₂', mw: '174.20',
+    s: withBB(-3, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,76,40), Ln(76,40,67,45), Ln(57,45,48,40), Ln(48,40,36,47)].concat(Dbl(48,40,48,26)), [], [Tx(62,51,'N'), Tx(62,64.5,'H'), Tx(48,22,'NH'), Tx(34,51,'H₂N','end')]),
+    note: 'Guanidinium side chain; positively charged at neutral pH.' },
+  { g: 'basic', name: 'Histidine', c3: 'His', c1: 'H', formula: 'C₆H₉N₃O₂', mw: '155.15',
+    s: withBB(-27, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,84.5,40), Ln(76,36.8,66,40), Ln(66,40,66,51), Ln(71,57.6,81,61), Ln(81,61,90,48), Ln(86.5,48.3,79.8,57.5), Ln(76,39.8,69.5,42)], [], [Tx(81,39,'N'), Tx(66,60,'N'), Tx(66,70,'H')]),
+    note: 'Imidazole ring; pKa near neutral pH, common in active sites and His-tags.' },
+  { g: 'basic', name: 'Lysine', c3: 'Lys', c1: 'K', formula: 'C₆H₁₄N₂O₂', mw: '146.19',
+    s: withBB(-10, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,76,40), Ln(76,40,62,48), Ln(62,48,50,41)], [], [Tx(48,44,'H₂N','end')]),
+    note: 'Primary ε-amine side chain; positively charged at neutral pH.' },
+  { g: 'acidic', name: 'Aspartic acid', c3: 'Asp', c1: 'D', formula: 'C₄H₇NO₄', mw: '133.10',
+    s: withBB(-26, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,78,41)].concat(Dbl(90,48,90,62)), [], [Tx(90,72,'O'), Tx(76,44,'HO','end')]),
+    note: 'β-Carboxyl side chain; negatively charged (aspartate) at neutral pH.' },
+  { g: 'acidic', name: 'Glutamic acid', c3: 'Glu', c1: 'E', formula: 'C₅H₉NO₄', mw: '147.13',
+    s: withBB(-19, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,76,40), Ln(76,40,64,47)].concat(Dbl(76,40,76,26)), [], [Tx(76,22,'O'), Tx(62,51,'HO','end')]),
+    note: 'γ-Carboxyl side chain; negatively charged (glutamate) at neutral pH.' },
+  { g: 'polar', name: 'Serine', c3: 'Ser', c1: 'S', formula: 'C₃H₇NO₃', mw: '105.09',
+    s: withBB(-33, [Ln(118,48,104,40), Ln(104,40,92,47)], [], [Tx(90,51,'HO','end')]),
+    note: 'Primary hydroxyl side chain; polar and a common phosphorylation site.' },
+  { g: 'polar', name: 'Threonine', c3: 'Thr', c1: 'T', formula: 'C₄H₉NO₃', mw: '119.12',
+    s: withBB(-31, [Ln(118,48,104,40), Ln(104,40,92,47)], [Wedge(104,40,104,26,2.5)], [Tx(104,22,'OH'), Tx(90,51,'H₃C','end')]),
+    note: 'Secondary hydroxyl side chain with a second chiral centre (2S,3R).' },
+  { g: 'polar', name: 'Asparagine', c3: 'Asn', c1: 'N', formula: 'C₄H₈N₂O₃', mw: '132.12',
+    s: withBB(-24, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,78,41)].concat(Dbl(90,48,90,62)), [], [Tx(90,72,'O'), Tx(76,44,'H₂N','end')]),
+    note: 'Amide derivative of aspartic acid; polar and uncharged.' },
+  { g: 'polar', name: 'Glutamine', c3: 'Gln', c1: 'Q', formula: 'C₅H₁₀N₂O₃', mw: '146.15',
+    s: withBB(-17, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,76,40), Ln(76,40,64,47)].concat(Dbl(76,40,76,26)), [], [Tx(76,22,'O'), Tx(62,51,'H₂N','end')]),
+    note: 'Amide derivative of glutamic acid; common media supplement.' },
+  { g: 'special', name: 'Cysteine', c3: 'Cys', c1: 'C', formula: 'C₃H₇NO₂S', mw: '121.16',
+    s: withBB(-34, [Ln(118,48,104,40), Ln(104,40,92,47)], [], [Tx(90,51,'HS','end')]),
+    note: 'Thiol side chain; can form disulfide bonds between pairs of cysteines.' },
+  { g: 'special', name: 'Glycine', c3: 'Gly', c1: 'G', formula: 'C₂H₅NO₂', mw: '75.07',
+    s: { tx: -24, lines: Dbl(118,38,118,25).concat([Ln(104,48,118,40), Ln(118,40,129,46.5), Ln(104,48,92,41)]), polys: [], labels: [Tx(118,21,'O'), Tx(131,50.5,'OH','start'), Tx(90,44,'H₂N','end')] },
+    note: 'No side chain (R = H); achiral and gives backbones extra flexibility.' },
+  { g: 'special', name: 'Proline', c3: 'Pro', c1: 'P', formula: 'C₅H₉NO₂', mw: '115.13',
+    s: { tx: -40, lines: Dbl(130,36,130,23).concat([Ln(116,46,130,38), Ln(130,38,141,44.5), Ln(116,46,111,31), Ln(111,31,95,31), Ln(95,31,90,46), Ln(90,46,98,53)]), polys: [Wedge(116,46,108,53,2.3)], labels: [Tx(130,19,'O'), Tx(143,48.5,'OH','start'), Tx(103,60,'N'), Tx(103,71,'H')] },
+    note: 'Cyclic pyrrolidine ring locks the backbone angle; secondary amine.' },
+  { g: 'hydrophobic', name: 'Alanine', c3: 'Ala', c1: 'A', formula: 'C₃H₇NO₂', mw: '89.09',
+    s: withBB(-38, [Ln(118,48,106,41)], [], [Tx(104,44,'H₃C','end')]),
+    note: 'Small methyl side chain; simple nonpolar residue.' },
+  { g: 'hydrophobic', name: 'Valine', c3: 'Val', c1: 'V', formula: 'C₅H₁₁NO₂', mw: '117.15',
+    s: withBB(-31, [Ln(118,48,104,40), Ln(104,40,104,26), Ln(104,40,92,47)], [], [Tx(104,22,'CH₃'), Tx(90,51,'H₃C','end')]),
+    note: 'Branched β-carbon isopropyl side chain; hydrophobic.' },
+  { g: 'hydrophobic', name: 'Isoleucine', c3: 'Ile', c1: 'I', formula: 'C₆H₁₃NO₂', mw: '131.17',
+    s: withBB(-24, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,78,41)].concat(Dash(104,40,104,26,4,2.5)), [], [Tx(104,22,'CH₃'), Tx(76,44,'H₃C','end')]),
+    note: 'Branched sec-butyl side chain with a second chiral centre (2S,3S).' },
+  { g: 'hydrophobic', name: 'Leucine', c3: 'Leu', c1: 'L', formula: 'C₆H₁₃NO₂', mw: '131.17',
+    s: withBB(-24, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,90,62), Ln(90,48,78,41)], [], [Tx(90,72,'CH₃'), Tx(76,44,'H₃C','end')]),
+    note: 'Isobutyl side chain; isomer of isoleucine with the same molar mass.' },
+  { g: 'hydrophobic', name: 'Methionine', c3: 'Met', c1: 'M', formula: 'C₅H₁₁NO₂S', mw: '149.21',
+    s: withBB(-16, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(90,48,81,43), Ln(71,43,62,48)], [], [Tx(76,44,'S'), Tx(60,51,'H₃C','end')]),
+    note: 'Thioether side chain; encoded by the standard start codon (AUG).' },
+  { g: 'hydrophobic', name: 'Phenylalanine', c3: 'Phe', c1: 'F', formula: 'C₉H₁₁NO₂', mw: '165.19',
+    s: withBB(-27, [Ln(118,48,104,40), Ln(104,40,90,48)].concat(PHE_RING), [], []),
+    note: 'Aromatic phenyl ring; hydrophobic and absorbs weakly at 257 nm.' },
+  { g: 'hydrophobic', name: 'Tyrosine', c3: 'Tyr', c1: 'Y', formula: 'C₉H₁₁NO₃', mw: '181.19',
+    s: withBB(-12, [Ln(118,48,104,40), Ln(104,40,90,48), Ln(62,48,49,48)].concat(PHE_RING), [], [Tx(47,52,'HO','end')]),
+    note: 'Aromatic phenol ring; absorbs near 275 nm and can be phosphorylated.' },
+  { g: 'hydrophobic', name: 'Tryptophan', c3: 'Trp', c1: 'W', formula: 'C₁₁H₁₂N₂O₂', mw: '204.23',
+    s: withBB(-9, [
+      Ln(106,42,92,32), Ln(92,32,74,36.7),
+      Ln(60.7,41,48.6,34), Ln(48.6,34,36.5,41), Ln(36.5,41,36.5,55),
+      Ln(36.5,55,48.6,62), Ln(48.6,62,60.7,55), Ln(60.7,55,60.7,41),
+      Ln(48.6,37.4,39.5,42.7), Ln(39.5,53.3,48.6,58.6), Ln(57.7,42.7,57.7,53.3),
+      Ln(60.7,41,74,36.7), Ln(74,36.7,82.2,48), Ln(82.2,48,77.5,54.5), Ln(60.7,55,69,57.7),
+      Ln(72.8,40,78.6,48)
+    ], [], [Tx(74,62.5,'N'), Tx(74,75.5,'H')], 106, 42),
+    note: 'Aromatic indole ring; strongest contributor to protein A280 absorbance.' }
+];
+
+
+const STRUCT = {}; STRUCT_SRC.forEach(a => { STRUCT[a.c1] = a.s; });
+// ---------- amino acids ----------
+// [one, three, name, group, formula, free mass, pI, pKa COOH, pKa NH3+, side-chain pKa, Kyte-Doolittle, note]
+const AAD = [
+  ['A', 'Ala', 'Alanine', 'nonpolar', 'C₃H₇NO₂', 89.0932, 6.01, 2.34, 9.69, null, 1.8, 'The smallest chiral side chain, a single methyl group.'],
+  ['G', 'Gly', 'Glycine', 'nonpolar', 'C₂H₅NO₂', 75.0666, 5.97, 2.34, 9.60, null, -0.4, 'No side chain (R = H). Achiral, and it gives a backbone extra flexibility.'],
+  ['V', 'Val', 'Valine', 'nonpolar', 'C₅H₁₁NO₂', 117.1463, 5.97, 2.32, 9.62, null, 4.2, 'Isopropyl side chain, branched at the β-carbon.'],
+  ['L', 'Leu', 'Leucine', 'nonpolar', 'C₆H₁₃NO₂', 131.1729, 5.98, 2.36, 9.60, null, 3.8, 'Isobutyl side chain. It has the same mass as isoleucine.'],
+  ['I', 'Ile', 'Isoleucine', 'nonpolar', 'C₆H₁₃NO₂', 131.1729, 6.02, 2.36, 9.68, null, 4.5, 'Branched side chain with a second chiral centre. Same mass as leucine.'],
+  ['M', 'Met', 'Methionine', 'nonpolar', 'C₅H₁₁NO₂S', 149.2113, 5.74, 2.28, 9.21, null, 1.9, 'Thioether side chain. AUG, its codon, is the usual start codon.'],
+  ['P', 'Pro', 'Proline', 'nonpolar', 'C₅H₉NO₂', 115.1305, 6.48, 1.99, 10.96, null, -1.6, 'The side chain loops back onto the backbone nitrogen, which fixes the backbone angle.'],
+  ['F', 'Phe', 'Phenylalanine', 'aromatic', 'C₉H₁₁NO₂', 165.1891, 5.48, 1.83, 9.13, null, 2.8, 'Phenyl ring. It absorbs only weakly near 257 nm.'],
+  ['Y', 'Tyr', 'Tyrosine', 'aromatic', 'C₉H₁₁NO₃', 181.1885, 5.66, 2.20, 9.11, 10.07, -1.3, 'Phenol ring with a hydroxyl group. It can be phosphorylated, and it adds to A280.'],
+  ['W', 'Trp', 'Tryptophan', 'aromatic', 'C₁₁H₁₂N₂O₂', 204.2252, 5.89, 2.38, 9.39, null, -0.9, 'Indole ring. The largest contributor to a protein’s absorbance at 280 nm.'],
+  ['S', 'Ser', 'Serine', 'polar', 'C₃H₇NO₃', 105.0926, 5.68, 2.21, 9.15, null, -0.8, 'Primary hydroxyl group. A common phosphorylation site.'],
+  ['T', 'Thr', 'Threonine', 'polar', 'C₄H₉NO₃', 119.1192, 5.87, 2.11, 9.62, null, -0.7, 'Secondary hydroxyl group and a second chiral centre.'],
+  ['C', 'Cys', 'Cysteine', 'polar', 'C₃H₇NO₂S', 121.1582, 5.07, 1.96, 10.28, 8.18, 2.5, 'Thiol group. Pairs of cysteines can form disulfide bonds. Some tables class it as nonpolar.'],
+  ['N', 'Asn', 'Asparagine', 'polar', 'C₄H₈N₂O₃', 132.1179, 5.41, 2.02, 8.80, null, -3.5, 'Amide of aspartic acid. Polar and uncharged.'],
+  ['Q', 'Gln', 'Glutamine', 'polar', 'C₅H₁₀N₂O₃', 146.1445, 5.65, 2.17, 9.13, null, -3.5, 'Amide of glutamic acid. Polar and uncharged.'],
+  ['D', 'Asp', 'Aspartic acid', 'acidic', 'C₄H₇NO₄', 133.1027, 2.77, 1.88, 9.60, 3.65, -3.5, 'Carboxylate side chain. It carries a negative charge at neutral pH.'],
+  ['E', 'Glu', 'Glutamic acid', 'acidic', 'C₅H₉NO₄', 147.1293, 3.22, 2.19, 9.67, 4.25, -3.5, 'Carboxylate side chain, one carbon longer than Asp. Negative at neutral pH.'],
+  ['K', 'Lys', 'Lysine', 'basic', 'C₆H₁₄N₂O₂', 146.1876, 9.74, 2.18, 8.95, 10.53, -3.9, 'Primary amine on a four-carbon chain. Positive at neutral pH.'],
+  ['R', 'Arg', 'Arginine', 'basic', 'C₆H₁₄N₄O₂', 174.2010, 10.76, 2.17, 9.04, 12.48, -4.5, 'Guanidinium group. Positive across nearly all physiological pH.'],
+  ['H', 'His', 'Histidine', 'basic', 'C₆H₉N₃O₂', 155.1546, 7.59, 1.82, 9.17, 6.00, -3.2, 'Imidazole ring with a side-chain pKa near 6, so it is mostly neutral at pH 7.4. Often found in active sites and His-tags.']
+];
+const E280 = { W: [5500, 'Trp'], Y: [1490, 'Tyr'], C: [125, 'cystine (a disulfide pair)'] };
+const GRP = [
+  { id: 'nonpolar', title: 'Nonpolar, aliphatic', bg: '#F3E3A6', ink: '#6A5410' },
+  { id: 'aromatic', title: 'Aromatic', bg: '#DCCDF0', ink: '#5E3A80' },
+  { id: 'polar', title: 'Polar, uncharged', bg: '#BFDCF0', ink: '#1F5F86' },
+  { id: 'acidic', title: 'Acidic side chain', bg: '#F6C2C6', ink: '#8E1F27' },
+  { id: 'basic', title: 'Basic side chain', bg: '#BFE3CB', ink: '#1F6A3E' }
+];
+const KEYW = { C: 'sulfur thiol disulfide', M: 'sulfur thioether start', Y: 'hydroxyl phenol', S: 'hydroxyl', T: 'hydroxyl', N: 'amide', Q: 'amide', D: 'charged negative', E: 'charged negative', K: 'charged positive', R: 'charged positive', H: 'charged imidazole partly', G: 'smallest achiral', P: 'cyclic', W: 'indole', F: 'phenyl' };
+// codons from the standard genetic code (NCBI table 1), DNA letters
+const CODE = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG', BASES = 'TCAG';
+const codonsOf = a => { const out = []; for (let i = 0; i < 64; i++) if (CODE[i] === a) out.push(BASES[i >> 4] + BASES[(i >> 2) & 3] + BASES[i & 3]); return out; };
+const GUIDE = [
+  ['What is this tool for?', 'An offline reference for the 20 standard amino acids: names, one- and three-letter codes, groups, masses, pI and pKa values, hydropathy, codons and a skeletal drawing of each.'],
+  ['How do I find one?', 'Type a name, a code, or a property such as aromatic, sulfur, charged, hydroxyl or amide. Matching groups open by themselves. Tap a group title to fold or unfold it.'],
+  ['What is residue mass?', 'The free amino acid mass minus 18.02 (one water). It is the mass an amino acid adds to a chain, so add up residue masses and then add 18.02 once for the whole peptide.'],
+  ['Why is histidine under Basic?', 'Its side chain has a pKa near 6, so it is mostly neutral at pH 7.4 and only partly positive. It sits with the basic residues because it can take a proton, but it is not charged in the way Lys and Arg are. Tyr is listed with the aromatics.'],
+  ['Where do the numbers come from?', 'Masses are the average free amino acid values. pI and pKa values are textbook (Lehninger) values. Hydropathy is Kyte–Doolittle. ε₂₈₀ is from Pace et al. (1995), per residue. pKa values shift inside folded proteins.'],
+  ['What do the drawings show?', 'The neutral L-amino acid as a skeletal formula. The charge on a real molecule depends on pH.']
+];
+function TOOL_STATE() { return { q: '', closed: {}, aa: null }; }
+const SHEET_TITLES = { aa: 'Amino acid' }, SHEET_MAX = { aa: 800 };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = Object.assign({ sheet: null, menuFor: null, kebab: false, dlg: null, toast: null, guideOpen: 0 }, TOOL_STATE());
+    this.boardKey = 'amino';
+  }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  clip(t, msg) { const no = () => this.say('Could not copy. Select the text and copy it by hand.'); try { navigator.clipboard.writeText(t).then(() => this.say(msg), no); } catch (e) { no(); } }
+  renderVals() {
+    const s = this.state, sh = s.sheet;
+    const v = { noop: () => {}, toast: s.toast, toastPos: sh ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#F3E4F4' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } })) };
+    const extra = this.tool(v, s) || [];
+    const menu = [{ label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) }].concat(extra.map(m => ({ label: m.label, icon: m.icon, color: m.color || '#16201C', go: () => { this.setState({ kebab: false }); m.go(); } })));
+    v.menuOpen = !!s.kebab; v.menu = menu; v.menuTop = 84; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = Object.assign({ guide: 'Amino acids guide' }, SHEET_TITLES)[sh] || ''; v.sheetMax = sh === 'guide' ? 700 : (SHEET_MAX[sh] || 620);
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+    return v;
+  }
+
+  tool(v, s) {
+    const sh = s.sheet, q = (s.q || '').trim().toLowerCase(), GW = { nonpolar: 'nonpolar hydrophobic aliphatic', aromatic: 'aromatic hydrophobic', polar: 'polar uncharged', acidic: 'acidic charged negative', basic: 'basic charged positive' };
+    const match = a => !q || (q.length === 1 ? (a[0].toLowerCase() === q || a[2].toLowerCase().startsWith(q)) : [a[0], a[1], a[2], GW[a[3]], KEYW[a[0]] || ''].join(' ').toLowerCase().includes(q));
+    v.q = s.q; v.hasQ = !!q; v.setQ = e => this.setState({ q: e.target.value }); v.clearQ = () => { hap(8); this.setState({ q: '' }); };
+    const kd = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+    const WATER = 18.0153, SUB = '₀₁₂₃₄₅₆₇₈₉', unsub = f => f.replace(/[₀-₉]/g, c => SUB.indexOf(c));
+    const resF = f => { const c = {}; f.replace(/([A-Z][a-z]?)([₀-₉]*)/g, (m, el, n) => { c[el] = (c[el] || 0) + (n ? parseInt(unsub(n), 10) : 1); return m; }); c.H -= 2; c.O -= 1;
+      const order = ['C', 'H', 'N', 'O', 'S']; return order.filter(e => c[e]).map(e => e + (c[e] > 1 ? String(c[e]).replace(/\d/g, d => SUB[d]) : '')).join(''); };
+    let shown = 0;
+    v.groups = GRP.map(g => {
+      const rows = AAD.filter(a => a[3] === g.id && match(a)); shown += rows.length;
+      const open = q ? true : !s.closed[g.id];
+      return { title: g.title, count: rows.length, bg: KC(g.bg), ink: KC(g.ink), open, rot: open ? 180 : 0, hide: !rows.length, rows: rows.map(a => ({ one: a[0], name: a[2], sub: a[1] + ' · hydropathy ' + kd(a[10]), mass: a[5].toFixed(2), bg: KC(g.bg), aria: a[2] + ', ' + a[1] + ', ' + a[0] + '. Tap for details',
+        open: () => { hap(8); this.setState({ sheet: 'aa', aa: a[0] }); } })),
+        toggle: () => { hap(8); if (q) { this.say('Clear the search to fold groups'); return; } this.setState({ closed: Object.assign({}, s.closed, { [g.id]: open }) }); } };
+    }).filter(g => !g.hide);
+    v.none = shown === 0;
+    v.isAaSheet = sh === 'aa';
+    Object.assign(v, { aaName: '', aaTx: 0, aaLines: [], aaPolys: [], aaLabels: [], aaBg: '#FFFFFF', aaOne: '', aaSub: '', aaNote: '', aaFacts: [], aaCodons: [], copyFormula: () => {}, copyAa: () => {} });
+    const a = sh === 'aa' ? AAD.find(x => x[0] === s.aa) : null;
+    if (a) {
+      const g = GRP.find(x => x.id === a[3]), st = STRUCT[a[0]] || { tx: 0, lines: [], polys: [], labels: [] }, res = a[5] - WATER, e = E280[a[0]], cod = codonsOf(a[0]);
+      v.aaName = a[2]; v.aaTx = st.tx; v.aaLines = st.lines; v.aaPolys = st.polys.map(p => ({ pts: p })); v.aaLabels = st.labels; v.aaBg = KC(g.bg); v.aaOne = a[0]; v.aaSub = a[1] + ' · ' + a[0] + ' · ' + g.title; v.aaNote = a[11];
+      v.aaFacts = [['Formula', a[4]], ['Free mass', a[5].toFixed(2) + ' g/mol'], ['Residue mass', res.toFixed(2) + ' g/mol'], ['Residue formula', resF(a[4])], ['pI', a[6].toFixed(2)], ['pKa α-COOH', a[7].toFixed(2)], ['pKa α-NH₃⁺', a[8].toFixed(2)]]
+        .concat(a[9] != null ? [['pKa side chain', a[9].toFixed(2)]] : []).concat([['Hydropathy (KD)', kd(a[10])]]).concat(e ? [['ε₂₈₀ (' + e[1] + ')', e[0].toLocaleString('en-US') + ' M⁻¹cm⁻¹']] : []).map(f => ({ k: f[0], v: f[1] }));
+      v.aaCodons = cod.map(c => ({ t: c }));
+      const plain = unsub(a[4]).replace(/[₀-₉]/g, '');
+      v.copyFormula = () => { hap(10); this.clip(unsub(a[4]), 'Formula copied'); };
+      v.copyAa = () => { hap(10); this.clip([a[2] + ' (' + a[1] + ', ' + a[0] + ')', 'Formula ' + unsub(a[4]), 'Free mass ' + a[5].toFixed(2) + ' g/mol', 'Residue mass ' + res.toFixed(2) + ' g/mol', 'pI ' + a[6].toFixed(2), 'pKa COOH ' + a[7].toFixed(2) + ', NH3+ ' + a[8].toFixed(2) + (a[9] != null ? ', side chain ' + a[9].toFixed(2) : ''), 'Hydropathy (KD) ' + kd(a[10]), 'Codons ' + cod.join(' ')].join('\n'), 'Details copied'); };
+    }
+    return [{ label: 'Open all groups', icon: IC.sel, go: () => { hap(8); this.setState({ closed: {} }); } }, { label: 'Fold all groups', icon: IC.move, go: () => { hap(8); const c = {}; GRP.forEach(g => { c[g.id] = true; }); this.setState({ closed: c }); } }];
+
+  }
+}
+</script>
+</body>
+</html>

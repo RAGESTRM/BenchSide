@@ -35,7 +35,7 @@ img{max-width:100%}
 :root{
   --bg:#F2F2F0; --surface:#FFFFFF; --surface-2:#E7EBE9; --ink:#16201C; --muted:#5A6862; --line:#D2D9D6;
   --accent:#965A0B; --accent-ink:#FFFFFF; --accent-soft:#F5E6CC; --live:#25764A; --dead:#AE3434; --info:#2B5F8C; --warn-soft:#FBEFD9;
-  --g1:#2F7FB0; --g2:#C1532C; --g3:#3E9B5C; --g4:#8C5BB5; --g5:#C99A1E; --g6:#C24A84; --g7:#3A9C9A; --g8:#6B7280;
+  --g1:#2F7FB0; --g2:#C1532C; --g3:#3E9B5C; --g4:#8C5BB5; --g5:#C99A1E; --g6:#C24A84; --g7:#3A9C9A; --g8:#6B7280; --g9:#8A7352; --g10:#7F9A1C; --g11:#D07A22; --g12:#5B6F8F; --g13:#A24BB0; --g14:#2A8CA6;--g15:#2F55A4;
   --f-display:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -190,6 +190,63 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .hist{display:flex;flex-direction:column}
 .hist button{display:flex;justify-content:space-between;gap:10px;border:0;background:transparent;padding:7px 2px;border-bottom:1px dashed var(--line);font-family:var(--f-mono);font-size:13px;text-align:left;min-width:0}
 .hist button span:first-child{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---------- scientific calculator ---------- */
+.calc2{gap:10px}
+.calcbar{padding:0 0 2px;gap:6px}
+.calcbar .chip{padding-left:11px;padding-right:11px}
+.calcdisp{position:relative;min-width:0}
+.calcdisp input{width:100%;min-height:44px}
+.calcprev{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;padding:0 2px;font-family:var(--f-mono);font-size:13px;color:var(--muted);text-align:left;min-height:44px}
+.calc2 .chips .chip{min-width:44px}
+.calcprev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.calcprev b{font-weight:600;white-space:nowrap;color:var(--ink)}
+.calcres.live{opacity:.62}
+.calcsub{font-size:15px;color:var(--muted);text-align:right;overflow-wrap:anywhere;min-height:0}
+.calcsub:empty{display:none}
+.calcres .cells{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;font-size:24px}
+.matgrid{margin-left:auto;border-collapse:separate;border-spacing:14px 4px;font-size:22px}
+.matgrid td{text-align:right}
+.keys.k6{grid-template-columns:repeat(6,1fr)}
+.keys.k5{grid-template-columns:repeat(5,1fr)}
+.calcnav .key{min-height:46px;font-size:14px}
+.drawer{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:var(--surface-2)}
+.drawer[hidden]{display:none}
+.drawer .key{min-height:46px;font-size:13px;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calchint{min-height:20px}
+.key[disabled]{opacity:.35}
+.key.eq{font-weight:700}
+.storelist{display:flex;flex-direction:column;gap:6px}
+.storerow{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center}
+.storerow .btn.sm{min-height:44px}
+.basetbl{width:100%;border-collapse:collapse;font-size:15px}
+.basetbl th{text-align:left;font-weight:600;color:var(--muted);padding:6px 8px 6px 0;width:64px}
+.basetbl td{padding:6px 4px;text-align:left;overflow-wrap:anywhere}
+.calcsub .basetbl{font-size:13px;margin-top:4px}
+.card.flat{background:var(--surface-2);border-color:transparent}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-width:100%}
+.tblwrap.tall{max-height:46vh}
+.stattbl{border-collapse:collapse;width:100%}
+.stattbl th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--muted);padding:6px 8px;text-align:left}
+.stattbl td,.stattbl tbody th{padding:2px 4px;border-top:1px solid var(--line)}
+.stattbl td.bad{color:var(--dead);font-size:12px}
+.stattbl input{width:100%;min-height:44px;border:0;background:transparent;font-family:var(--f-mono);font-size:16px;padding:0 6px}
+.valtbl td{padding:8px 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.eqsys,.eqpoly,.matedit{display:grid;gap:6px}
+.eqsys input,.eqpoly input,.matedit input{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 8px;font-family:var(--f-mono);font-size:16px;text-align:center}
+.iconbtn.big{width:44px;height:44px;font-size:20px}
+.hist2{display:flex;flex-direction:column}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-bottom:1px dashed var(--line)}
+.hrow button{border:0;background:transparent;min-height:46px;font-family:var(--f-mono);font-size:14px;text-align:left;padding:4px 2px;min-width:0}
+.hrow .hexpr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.hrow .hres{font-weight:700;text-align:right;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guide h3{font-size:15px;margin:14px 0 4px}
+.guide p{margin:0 0 6px;font-size:14px;line-height:1.5}
+.f.row2{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:10px}
+.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
+.seg.seg3 button{white-space:nowrap}
+.calcbar .chip.ic{min-width:44px;padding:0;justify-content:center;font-size:18px}
+
 /* data */
 .grid-wrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.grid{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
@@ -233,6 +290,24 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
 .searchbar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted);text-decoration:none;font-size:15px}
 .searchbar svg{width:20px;height:20px;flex:0 0 auto}
 input.searchbar{color:var(--ink);width:100%}
+.hero{padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),color-mix(in srgb,var(--g4) 11%,var(--surface)));border:1.5px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.hero h1{font-size:30px;margin:2px 0 4px}
+.home .searchbar{min-height:48px}
+.home .sechead h2{display:flex;align-items:center;gap:8px}
+.home .sechead h2::before{content:"";width:10px;height:10px;border-radius:4px;background:var(--dot,var(--accent));flex:0 0 auto}
+.toolrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 4px}
+.toolrow::-webkit-scrollbar{display:none}
+.toolrow .tile{flex:0 0 138px;min-height:100px;scroll-snap-align:start;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 17%,var(--surface)),color-mix(in srgb,var(--c) 6%,var(--surface)))}
+.tipcard{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--g4) 11%,var(--surface));border:1.5px solid color-mix(in srgb,var(--g4) 34%,transparent)}
+.tipcard .tag{flex:0 0 auto}
+.tipcard p{margin:0;font-size:14.5px;line-height:1.4}
+.grouplab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin:8px 4px -6px;letter-spacing:.2px}
+.grouplab::before{content:"";width:10px;height:10px;border-radius:4px;background:var(--c,var(--accent))}
+.set .sh{display:flex;align-items:center;gap:10px}
+.set .shi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:var(--c)}
+.set .shi svg{width:20px;height:20px}
+.set select,.set .btn,.set input:not([type=checkbox]):not([type=file]){min-height:48px}
+.set .iconbtn{min-width:48px;min-height:48px}
 .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sechead h2{font-size:20px}
 .sechead a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
@@ -407,11 +482,22 @@ nav.tabs a[data-tab="quick"] svg{color:var(--c,currentColor)}
 .menu .mi svg{width:22px;height:22px}
 .menu .danger{color:var(--dead)}
 .menu .danger .mi{color:var(--dead)}
+.swbg{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.28)}
+.swpop{position:fixed;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-radius:22px;padding:6px 6px 10px;box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 1px var(--line)}
+.swhint{font-size:12.5px;color:var(--muted);padding:10px 12px 6px}
+.swlab{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
+.swrow{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 12px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:17px;font-weight:600;text-align:left;cursor:pointer}
+.swrow:active,.swrow:hover{background:var(--surface-2)}
+.swrow[aria-current="true"]{background:var(--accent-soft)}
+.swic{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;color:var(--ink)}
+.swic svg{width:26px;height:26px}
+.swt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swpin{flex:none;font-size:12px;font-weight:700;color:var(--accent)}
 .switchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
-.switchgrid a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border-radius:16px;text-align:center;font-size:13px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;
+.switchgrid a,.switchgrid button{font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border-radius:16px;text-align:center;font-size:13px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;
   background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
-.switchgrid a svg{width:26px;height:26px;color:var(--c)}
-.switchgrid a[aria-current="page"]{border-color:var(--ink)}
+.switchgrid a svg,.switchgrid button svg{width:26px;height:26px;color:var(--c)}
+.switchgrid a[aria-current="page"],.switchgrid button[aria-current="true"]{border-color:var(--ink);border-width:2.5px}
 details.faq{border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--surface)}
 details.faq>summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;cursor:pointer;list-style:none}
 details.faq>summary::-webkit-details-marker{display:none}
@@ -454,6 +540,9 @@ details.faq p{margin:0 0 14px;color:var(--muted);font-size:15px}
 .setrow:last-of-type{border-bottom:0}
 .setrow b{display:block;font-weight:600}
 .setrow .small{display:block;margin-top:2px}
+button.setrow{width:100%;min-height:56px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;justify-content:flex-start}
+button.setrow:last-of-type{border-bottom:0}
+button.setrow[aria-current="true"]{background:var(--accent-soft);border-radius:12px;border-bottom-color:transparent;box-shadow:inset 3px 0 0 var(--accent)}
 .seg[role=radiogroup] button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
 .hdrleft{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
 .hdrleft .brand{min-width:0}
@@ -482,13 +571,35 @@ input[type=file]::file-selector-button{min-height:52px;padding:0 18px;margin-rig
 /* run mode 2.7 */
 .samplerow{display:flex;align-items:center;gap:8px}
 .runfinish .stat b{font-size:20px}
-.toast .undo{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.toast .undo{background:transparent;color:inherit;border:1.5px solid currentColor}
 .toast button{min-height:44px;padding:8px 14px}
 
 /* ===== 2.8 motion (see NEXT_BUILD.md, motion spec). Everything below stops under Reduce Motion. ===== */
-#main.pg-push{animation:pgPush 340ms cubic-bezier(.2,.9,.25,1)}
-#main.pg-pop{animation:pgPop 340ms cubic-bezier(.2,.9,.25,1)}
-#main.pg-fade{animation:fadein 220ms ease-out}
+.pg-push{animation:pgPush 340ms cubic-bezier(.2,.9,.25,1)}
+.pg-pop{animation:pgPop 340ms cubic-bezier(.2,.9,.25,1)}
+.pg-fade{animation:fadein 220ms ease-out}
+@media (min-width:700px){.pg-push{animation-name:pgRise}.pg-pop{animation-name:pgSink}}
+@keyframes pgRise{from{opacity:0;transform:translateY(22px) scale(.985)}}
+@keyframes pgSink{from{opacity:0;transform:scale(1.015)}}
+/* blocks of a page arrive one after the other */
+#main.pg-in>.stack>*,#main.pg-in .hcol>*{animation:rise 420ms cubic-bezier(.2,1,.3,1) backwards}
+#main.pg-in>.stack>:nth-child(2),#main.pg-in .hcol>:nth-child(2){animation-delay:45ms}
+#main.pg-in>.stack>:nth-child(3),#main.pg-in .hcol>:nth-child(3){animation-delay:90ms}
+#main.pg-in>.stack>:nth-child(4),#main.pg-in .hcol>:nth-child(4){animation-delay:135ms}
+#main.pg-in>.stack>:nth-child(n+5),#main.pg-in .hcol>:nth-child(n+5){animation-delay:170ms}
+#main.pg-in .toolrow .tile{animation:popin 380ms cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(120ms + var(--i,0) * 28ms)}
+/* Home: a new greeting is written word by word; a ticked job gets a pop and a line through it */
+.herolink h1 .gw{display:inline-block;white-space:pre}
+.herolink h1.say .gw{animation:gword 420ms cubic-bezier(.2,1.2,.3,1) backwards;animation-delay:calc(var(--i) * 45ms)}
+@keyframes gword{from{opacity:0;transform:translateY(12px) rotate(2deg)}}
+.heroshuf:active svg{transform:rotate(180deg)}.heroshuf svg{transition:transform 320ms cubic-bezier(.3,1.4,.5,1)}
+.strow.just .stchk i{animation:bump 320ms cubic-bezier(.3,1.6,.5,1)}
+.strow.done .sttext{text-decoration-thickness:2px}
+.strow.just.done .sttext{text-decoration:none}.strow.just.done .sttext>span{background:linear-gradient(currentColor,currentColor) no-repeat 0 52%/100% 2px;text-decoration:none;animation:strike 320ms ease-out}
+@keyframes strike{from{background-size:0 2px}}
+.strow.new{animation:rise 320ms cubic-bezier(.2,1.2,.3,1)}
+.oops{animation:pmIn 260ms cubic-bezier(.2,1.25,.4,1)}.oops svg{animation:tring 700ms 200ms ease-out}
+.updatebar{animation:rise 360ms cubic-bezier(.2,1.2,.3,1)}
 @keyframes pgPush{from{opacity:0;transform:translateX(42px)}}
 @keyframes pgPop{from{opacity:0;transform:translateX(-42px)}}
 .hdrtitle{position:relative}
@@ -680,7 +791,10 @@ nav.tabs .in{height:72px;align-items:center}
 nav.tabs a{height:58px;margin:0 2px;border-radius:16px;border:2px solid transparent;font-size:12.5px;font-weight:600;color:#5A6862;gap:3px;transition:background-color 220ms,border-color 220ms}
 nav.tabs a svg{width:24px;height:24px;padding:0;background:none!important}
 nav.tabs a[aria-current="page"]{color:#16201C;background:var(--navTint,#F4E9D2);border-color:#16201C}
-nav.tabs .in>.seg-pill{display:none}
+nav.tabs .in>.seg-pill{display:block;box-sizing:border-box;border-radius:16px;background:var(--navTint,#F4E9D2);border:2px solid var(--ink);box-shadow:none}
+nav.tabs .in[data-seg-bound] a[aria-current="page"]{background:transparent;border-color:transparent}
+nav.tabs a[aria-current="page"] svg{animation:tabPop 380ms cubic-bezier(.2,1.5,.4,1)}
+@keyframes tabPop{0%{transform:scale(.82)}55%{transform:scale(1.14)}100%{transform:none}}
 nav.tabs a span.lbl{max-width:70px;padding:0}
 header.top{background:var(--hdrTint,#E7E9E8);border-bottom:2px solid var(--hdrLine,#5A6862);border-radius:0 0 24px 24px}
 header.top #hdr{min-height:76px;align-items:center}
@@ -690,12 +804,169 @@ header.top #hdr{min-height:76px;align-items:center}
 label.f input,label.f select,label.f textarea{min-height:52px;font-size:17px}
 body{font-size:16px}
 .wrap#main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.wrap#main.calcbleed{max-width:430px;padding-inline:0;padding-top:0}
+.calcshell{display:block}
 .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px));border-radius:14px;font-size:15px;z-index:60}
 .scrim,.sheetwrap{z-index:50}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+/* Tablets and wide windows. --rail is the room the side menu takes; everything else sits to the right of it and fills the rest.
+   Portrait tablets keep the bottom bar. A phone on its side gets the slim side menu too, because height is what it lacks.
+   The same two rules are in js/boards-wide.js (rail, short). */
+:root{--col:100vw;--rail:0px}
+@media (min-width:600px){:root{--col:calc(100vw - var(--rail))}}
+@media (min-width:900px){:root{--rail:92px}}
+@media (min-width:640px) and (max-height:520px){:root{--rail:72px}}
+.wrap{max-width:min(var(--col),1180px)}
+#bsScreen{left:var(--rail);max-width:none;margin:0;box-shadow:none}
+body:not(.board) nav.tabs{left:50%;right:auto;width:min(calc(100vw - 24px),660px);transform:translateX(-50%)}
+@media (min-width:600px){#bsScreen nav.tabs{left:50%;right:auto;width:min(calc(100% - 24px),660px);transform:translateX(-50%)}}
+#runBanner a{max-width:min(calc(100vw - var(--rail) - 24px),660px)}
+.toast{max-width:min(560px,calc(100vw - 32px));left:calc(50% + var(--rail) / 2);right:auto;transform:translateX(-50%);width:max-content;min-width:min(280px,calc(100vw - 32px))}
+@media (max-width:400px){nav.tabs a span.lbl{font-size:11px}nav.tabs a{margin:0 1px}}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){
+  body{padding-left:var(--rail)}
+  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{position:fixed;left:0;right:auto;top:0;bottom:0;width:var(--rail);transform:none;border-radius:0;padding:calc(12px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:none;border-right:2px solid color-mix(in srgb,var(--line) 80%,transparent);z-index:24}
+  nav.tabs .in{display:flex;flex-direction:column;height:100%;justify-content:center;gap:10px}
+  nav.tabs a{flex:0 0 auto;width:100%;height:66px;margin:0}
+  .wrap#main{padding-bottom:40px}
+  .toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  #runBanner{left:var(--rail)}
+}
+.hcol{display:contents}
+@media (min-width:700px){
+  .home{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:20px!important;align-items:start}
+  .hcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .home .toolrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow:visible}.home .toolrow .tile{width:auto;min-width:0}
+  .home .recent{flex-wrap:wrap;overflow:visible}
+  .hprot{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px!important}.hprot>*{min-width:0}
+  #main>.set2.stack{display:block;columns:2;column-gap:20px}
+  #main>.set2.stack>*{margin:0 0 14px;break-inside:avoid}#main>.set2.stack>.sgrplbl{margin:6px 4px 8px;break-after:avoid}
+  body[data-r=sync] #main>.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}body[data-r=sync] #main>.stack>h1{grid-column:1/-1}
+  body[data-r=ask] #main>*,body[data-r=scan] #main>*,body[data-r=search] #main>*,body[data-r=seq] #main>*,body[data-r=colonies] #main>*,body[data-r=bin] #main>*{max-width:860px;margin-left:auto;margin-right:auto}
+  .wrap#main.calcbleed{max-width:880px}
+}
+@media (min-width:640px) and (max-height:520px){nav.tabs .in{gap:4px}nav.tabs a{height:min(58px,calc((100vh - 48px) / 5))}nav.tabs a span.lbl{display:none}header.top #hdr{min-height:56px}}
+#protoBack{position:fixed;z-index:40;left:calc(50% + var(--rail) / 2);bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;max-width:calc(100vw - var(--rail) - 40px);background:var(--ink);color:var(--bg);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:protoIn 380ms cubic-bezier(.2,1.3,.4,1)}
+@keyframes protoIn{from{opacity:0;transform:translate(-50%,24px) scale(.94)}}
+#protoBack button{border:0;background:none;color:inherit;font:inherit;font-weight:600;font-size:15px;min-height:46px;display:flex;align-items:center;gap:6px;padding:0 4px 0 12px;min-width:0}
+#protoBack .pbgo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#protoBack .pbx{padding:0 14px;opacity:.75;flex:none}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){#protoBack{bottom:22px}}
+body.labedit #protoBack{display:none}
+.bs-oops{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:24px;background:var(--bg)}
+#bsScreen .bs-oops{position:absolute;z-index:1}
+.oops{max-width:380px;text-align:center;color:var(--ink)}
+.oops h2{font-size:24px;margin:10px 0 6px}.oops p{margin:0 0 18px;color:var(--muted);font-size:16px;line-height:1.45}
+.oopsb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.oopsb .btn{min-height:48px}
+/* ---------- 2.9 shell: Home, Settings, pinned tab ---------- */
+.hero{position:relative;overflow:hidden;padding:16px 18px 14px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--g2) 20%,var(--surface)),color-mix(in srgb,var(--g5) 18%,var(--surface)) 55%,color-mix(in srgb,var(--g6) 14%,var(--surface)));border:1.5px solid color-mix(in srgb,var(--g2) 32%,transparent)}
+.hero::after{content:"";position:absolute;right:-26px;top:-30px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--g5) 26%,transparent);pointer-events:none}
+.greetbtn{display:block;width:100%;min-height:48px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;z-index:1}
+.greetbtn h1{font-size:28px;line-height:1.14;margin:2px 0 6px;overflow-wrap:anywhere}
+.sticky{position:relative;padding:12px 14px 10px;border-radius:6px 6px 18px 6px;background:color-mix(in srgb,var(--g5) 24%,var(--surface));border:1.5px solid color-mix(in srgb,var(--g5) 55%,transparent);box-shadow:0 6px 14px -8px rgba(60,40,0,.35)}
+.sticky::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:16px;margin-left:-35px;border-radius:4px;background:color-mix(in srgb,var(--g5) 42%,var(--surface));opacity:.85;transform:rotate(-2deg)}
+.sthead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.sthead b{font-size:17px;font-family:var(--f-display)}
+.sthead{color:inherit;text-decoration:none;min-height:44px;align-items:center}
+.stgo{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent)}
+.sthead .small{flex:0 1 auto}
+.stevs{display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none;min-height:44px;justify-content:center;padding:4px 0 6px;border-bottom:1px dashed color-mix(in srgb,var(--g5) 50%,transparent);margin-bottom:2px}
+.stev{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.stev i{width:8px;height:8px;border-radius:50%;flex:none}
+.stevt{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.6em;font-size:13px}
+.stevn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stev.more{color:var(--muted);font-size:12.5px;padding-left:16px}
+.hero{position:relative}
+.herolink{display:block;min-height:48px;padding-right:52px;color:inherit;text-decoration:none}
+.herolink h1{font-size:28px;line-height:1.14;margin:2px 0 6px;overflow-wrap:anywhere}
+.herosub{padding-right:52px}
+.heroshuf{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);padding:0}
+.heroshuf svg{width:20px;height:20px}
+.strow{display:flex;align-items:center;gap:2px;min-height:48px;border-bottom:1px dashed color-mix(in srgb,var(--g5) 50%,transparent)}
+.stchk{flex:0 0 44px;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.stchk i{width:24px;height:24px;border-radius:8px;border:2px solid var(--ink);background:var(--surface);display:block;position:relative}
+.stchk[aria-checked="true"] i{background:var(--g3);border-color:var(--g3)}
+.stchk[aria-checked="true"] i::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.sttext{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere;line-height:1.3;padding:6px 0}
+.strow.done .sttext{text-decoration:line-through;color:var(--muted)}
+.stbtn{flex:0 0 44px;width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:12px;padding:0}
+.stbtn svg{width:20px;height:20px}
+.stbtn:active{background:color-mix(in srgb,var(--g5) 30%,transparent)}
+.stadd{display:flex;align-items:center;gap:4px;margin-top:4px}
+.stadd input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:inherit;font-size:16px;padding:0 4px;outline:none;color:inherit}
+.stadd input::placeholder{font-style:italic}
+.stplus{color:var(--ink);background:color-mix(in srgb,var(--g5) 38%,var(--surface));border:1.5px solid color-mix(in srgb,var(--g5) 70%,transparent)}
+.stcarry{display:block;width:100%;min-height:44px;margin:6px 0 2px;border:1.5px dashed color-mix(in srgb,var(--g5) 70%,transparent);border-radius:12px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer}
+.tipcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px 16px 12px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--g4) 15%,var(--surface)),color-mix(in srgb,var(--g1) 10%,var(--surface)));border:1.5px solid color-mix(in srgb,var(--g4) 34%,transparent)}
+.tipcard .tiptop{display:flex;align-items:center;gap:8px}
+.tipcard .tiptop b{font-size:16px}
+.tipcard .tiptext{font-size:14.5px;line-height:1.4;color:var(--muted)}
+.tipcard .dots{display:flex;gap:6px;margin-top:2px}
+.tipcard .dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--g4) 30%,var(--line))}
+.tipcard .dots i.on{width:20px;border-radius:4px;background:var(--g4)}
+.sechead h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:8px;background:var(--dot,var(--accent))}
+.toolrow .tile{position:relative;gap:8px;justify-content:space-between}
+.toolrow .tile .tic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}
+.toolrow .tile .tic svg{width:20px;height:20px;color:#fff;stroke:#fff}
+.toolrow .tile .pinmark{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface);color:var(--c)}
+.ptab{display:block;position:relative;margin-top:16px;text-decoration:none;color:#16201C}
+.ptabtop{position:absolute;top:-14px;left:16px;width:58px;height:17px;box-sizing:border-box;border:2px solid #16201C;border-bottom:0;border-radius:10px 10px 0 0;background:var(--pf)}
+.ptabbody{display:flex;flex-direction:column;gap:5px;padding:14px 16px 12px;border-radius:6px 20px 20px 20px;background:var(--pf);border:2px solid #16201C}
+.ptabbody b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.ptabbody .pdesc{font-size:14px;color:#33413B;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ptabbody .pmeta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#33413B}
+.ptabbody .pprog{font-weight:700;color:var(--pi)}
+.ptabbody .pbar{height:8px;border-radius:4px;background:rgba(22,32,28,.14);overflow:hidden}
+.ptabbody .pbar i{display:block;height:100%;background:var(--pi);border-radius:4px}
+/* Settings */
+header.top.plain #sync,header.top.plain #hdrAsk{display:none}
+.hdrcenter{flex:1;justify-content:center;text-align:center}
+.set2{--sbd:#C4CDC9;--sdiv:#E4E8E6;--strk:#E2E6E4;--spill:#E3E8F8;--stint:#E2EEF6;--stinti:#16201C;--stints:#3D515E;--sblue:#1F5F86;--ssurf2:#F7F8F7;--spri:#965A0B}
+:root[data-theme="dark"] .set2{--sbd:#444444;--sdiv:#2E2E2E;--strk:#333333;--spill:#2A344D;--stint:#1E2F3A;--stinti:#EDEDED;--stints:#A9BCC8;--sblue:#7DB8DC;--ssurf2:#222222}
+.set2 .profcard{background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.set2 .avatarbtn{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:50%;border:2.5px solid var(--ink);background:var(--spill);display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--ink);padding:0;overflow:visible;cursor:pointer;font-family:inherit}
+.set2 .avatarbtn img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.set2 .avcam{position:absolute;right:-3px;bottom:-3px;width:23px;height:23px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);display:grid;place-items:center;color:var(--ink)}
+.set2 .profcard .nm{font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.set2 .profcard .em{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.sgrplbl{font-size:13px;font-weight:700;color:var(--muted);margin:2px 4px -6px}
+.set2 .sgroup{background:var(--surface);border:2px solid var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;padding:0;gap:0}
+.set2 .sgroup.tint{background:var(--stint);color:var(--stinti)}
+.set2 .sgroup.pad{padding:13px 14px;gap:10px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;border-bottom:1.5px solid var(--sdiv);background:transparent;font:inherit;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.set2 .sgroup>.srow:last-child{border-bottom:0}
+.srow .grow{flex:1;min-width:0}
+.srowt{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
+.srows{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.srows a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.set2 .sgroup.tint .srows{color:var(--stints)}
+.srow .sic{flex:0 0 auto;display:grid;place-items:center;color:var(--muted)}
+.srow .sic svg,.srow .chv svg{display:block}
+.srow .chv{flex:0 0 auto;color:var(--muted);display:grid;place-items:center}
+.set2 .sgroup.tint .srow .sic, .set2 .sgroup.tint .srow .chv{color:var(--sblue)}
+.sctrl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.pillsel{flex:0 0 104px;width:104px;height:44px;min-width:0;padding:0 28px 0 12px;border-radius:10px;border:1.5px solid var(--sbd);background:var(--ssurf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235A6862' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink)}
+.miniplay{flex:0 0 44px;min-width:44px;width:44px;height:44px;border-radius:11px;border:2px solid var(--ink);background:var(--ssurf2);display:grid;place-items:center;color:var(--ink);padding:0;cursor:pointer}
+input.sw2,input[type=checkbox].sw2{-webkit-appearance:none;appearance:none;flex:0 0 48px;width:48px;min-width:48px;height:28px;margin:0;border-radius:14px;border:2px solid var(--ink);background:var(--strk);position:relative;cursor:pointer;transition:background .16s}
+input.sw2::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;transition:left .16s}
+input.sw2:checked{background:var(--spri)}
+input.sw2:checked::after{left:22px}
+input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--strk)}
+.segbtn{min-height:44px;border-radius:12px;border:2px solid transparent;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.segbtn[aria-checked="true"]{background:var(--surface);border-color:var(--ink);color:var(--ink)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sbtn{min-height:44px;padding:0 14px;border-radius:13px;border:2px solid var(--ink);background:var(--surface);font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none}
+.sbtn.pri{background:var(--spri);border-color:#16201C;color:#FFFFFF}
+.sbtn.red{border-color:#C8323C;color:#C8323C}
+.sbtn[disabled]{opacity:.55}
+.sfld{display:flex;flex-direction:column;gap:4px}
+.sfld>span{font-size:13px;font-weight:600;color:var(--muted)}
+.sfld input,.sfld select{height:46px;border-radius:13px;border:2px solid var(--sbd);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0 12px;width:100%;outline:none}
+.sfld input:focus,.sfld select:focus{border-color:var(--ink)}
+.sdiv{border-top:1.5px solid var(--sdiv);padding-top:2px}
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.8.2";
+<script>window.BENCHSIDE_VERSION = "2.9.0";
 /* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
 (function () {
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -708,13 +979,27 @@ body{font-size:16px}
   window.applyTheme = apply; apply();
   if (mq && mq.addEventListener) mq.addEventListener("change", apply);
 })();</script>
+<script src="js/safety.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/core.js"></script>
+<script src="js/reagents.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/calc-math.js"></script>
+<script src="js/calc-skin.js"></script>
+<script src="js/calc-ui.js"></script>
+<script src="js/calc-host.js"></script>
+<script src="js/calendar.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/drive.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/visuals.js"></script>
+<script src="js/bench-tube.js"></script>
+<script src="js/flask.js"></script>
+<script src="js/gel.js"></script>
+<script src="js/photo-measure.js"></script>
+<script src="js/labtools.js"></script>
+<script src="js/boards-wide.js"></script>
 <script src="js/boards.js"></script>
 <script src="js/boards-gen.js"></script>
 </head>
@@ -733,7 +1018,7 @@ body{font-size:16px}
 <main class="wrap" id="main"></main>
 <div id="bsScreen"></div>
 
-<nav class="tabs" aria-label="Sections"><div class="in" data-seg="nav" data-seg-target="svg">
+<nav class="tabs" aria-label="Sections"><div class="in" data-seg="nav">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span class="lbl">Home</span></a>
   <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="lbl">Protocols</span></a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span class="lbl">Tools</span></a>
@@ -802,12 +1087,35 @@ function copyText(text, btn) {
 const LS = "benchside.items.v1";
 const Store = {
   items: {}, col: null, pending: {}, writing: {}, subs: new Set(),
-  loadLocal() { try { this.items = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch { this.items = {}; } },
-  saveLocal() { try { localStorage.setItem(LS, JSON.stringify(this.items)); } catch {} },
+  // Data lives in localStorage (fast) with a second copy in IndexedDB (BSSafe.vault). The newer copy wins at start-up, so a
+  // damaged or full localStorage never costs the user anything.
+  loadLocal() {
+    let raw = null, bad = false; this.items = {};
+    try { raw = localStorage.getItem(LS); const v = JSON.parse(raw || "{}"); if (v && typeof v === "object" && !Array.isArray(v)) this.items = this.tidy(v); else bad = !!raw; } catch { bad = !!raw; }
+    if (bad) { BSSafe.note("storage", "saved data could not be read"); try { localStorage.setItem(LS + ".damaged", raw); } catch {} }
+    this.at = bad ? 0 : Number(pref("itemsAt", 0)) || 0; this.ready = this.fromVault(bad);
+  },
+  // an item without an id or a kind cannot be shown or synced; one that is not an object breaks every list
+  tidy(v) { const o = {}; Object.keys(v).forEach(k => { const i = v[k]; if (i && typeof i === "object" && typeof i.kind === "string") { if (i.id !== k) i.id = k; o[k] = BSSafe.fix(i); } }); return o; },
+  async fromVault(bad) {
+    const v = await BSSafe.vault.load(), had = Object.keys(this.items).length;
+    if (v && v.json && ((v.at || 0) > this.at + 1000 || (bad && !this.touched) || (!had && !this.at && !this.touched))) {
+      try { const mine = this.items, items = this.tidy(JSON.parse(v.json)); if (this.touched) Object.keys(mine).forEach(k => { if (!items[k] || (mine[k].updatedAt || 0) > (items[k].updatedAt || 0)) items[k] = mine[k]; });
+        this.items = items; this.saveLocal(); this.emit(); if (bad) toast("Your data was damaged on this phone. BenchSide brought it back from its second copy."); return; } catch (e) { BSSafe.note("vault", e); }
+    }
+    if (had) BSSafe.vault.save(this.items, this.at || Date.now());
+  },
+  saveLocal() {
+    const at = Date.now(); this.touched = true;
+    try { localStorage.setItem(LS, JSON.stringify(this.items)); localStorage.setItem("benchside.itemsAt", String(at)); this.at = at; }
+    catch (e) { if (!this.full) { this.full = true; BSSafe.note("storage", e); BSSafe.vault.save(this.items, at); BSSafe.vault.flush().then(ok => { if (!ok) toast("This phone has no space left for BenchSide. Export a backup in Settings, then free some space."); }); } }
+    BSSafe.vault.save(this.items, at);
+  },
   list(kind) { return Object.values(this.items).filter(i => i && i.kind === kind && !i.binnedAt).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
   get(id) { return this.items[id]; },
-  put(item, quiet) { item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); Drive.touch(item.id); if (!quiet) this.emit(); },
-  remove(id) { const kind = this.items[id] && this.items[id].kind; delete this.items[id]; Drive.removed(id, kind); this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
+  put(item, quiet) { if (item.kind === "calevent" || item.kind === "calconfig") planCalendar();
+    item.updatedAt = Date.now(); this.items[item.id] = item; this.saveLocal(); this.queue(item.id); Drive.touch(item.id); if (!quiet) this.emit(); },
+  remove(id) { const kind = this.items[id] && this.items[id].kind; if (kind === "calevent") planCalendar(); delete this.items[id]; Drive.removed(id, kind); this.saveLocal(); clearTimeout(this.pending[id]); if (this.col) this.col.doc(id).delete().catch(() => {}); this.emit(); },
   queue(id) { if (!this.col) return; clearTimeout(this.pending[id]); this.pending[id] = setTimeout(() => this.flush(id), 900); },
   async flush(id) {
     if (!this.col) return;
@@ -820,7 +1128,7 @@ const Store = {
       else if (e && e.code === "quota_exceeded") toast("Cloud storage is full. Delete old protocols or plate maps.");
     } finally { this.writing[id] = false; }
   },
-  emit() { this.subs.forEach(f => f()); },
+  emit() { this.subs.forEach(f => { try { f(); } catch (e) { console.error(e); BSSafe.note(route(), e); } }); },
   async connect() {
     if (!window.claude || !claude.use) return;
     try {
@@ -836,7 +1144,7 @@ const Store = {
         snap.docs.forEach(d => {
           const r = d.data(); if (!r || !r.kind) return;
           const l = this.items[d.id];
-          if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) { this.items[d.id] = clone(r); changed = true; }
+          if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) { this.items[d.id] = BSSafe.fix(clone(r)); changed = true; }
         });
         if (!snap.metadata.fromCache) {
           clearTimeout(t); setSync("synced");
@@ -957,8 +1265,20 @@ async function scheduleTimerNotif(p, t) {
     let perm = await LN.checkPermissions();
     if (perm.display !== "granted") perm = await LN.requestPermissions();
     if (perm.display !== "granted") { toast("Notifications are off, so timers can't alert you while the phone is locked."); return; }
-    await LN.schedule({ notifications: [{ id: notifId(t.id), title: "Timer done: " + (t.label || "Timer"), body: p.title || "BenchSide", schedule: { at: new Date(t.endAt), allowWhileIdle: true } }] });
+    await notifChannel(LN);
+    await LN.schedule({ notifications: [{ id: notifId(t.id), title: "Timer done: " + (t.label || "Timer"), body: p.title || "BenchSide", channelId: CHANNEL, extra: { route: p.kind === "protocol" ? "protocols" : "timer" }, schedule: { at: new Date(t.endAt), allowWhileIdle: true } }] });
   } catch (e) { console.warn("notification", e); }
+}
+// One channel that pops up, sounds and vibrates (Android's default channel only shows a quiet icon). Tapping a notification opens
+// the screen it is about.
+const CHANNEL = "benchside-alerts"; let channelReady = null;
+function notifChannel(LN) {
+  if (!channelReady) channelReady = Promise.resolve(LN.createChannel ? LN.createChannel({ id: CHANNEL, name: "Timers and reminders", description: "Timers, alarms, split timers and calendar reminders", importance: 5, visibility: 1, vibration: true, lights: true }) : null).catch(e => console.warn("channel", e));
+  return channelReady;
+}
+function listenNotifs() {
+  const LN = Native.plugin("LocalNotifications"); if (!LN || !LN.addListener) return;
+  try { LN.addListener("localNotificationActionPerformed", a => { const x = a && a.notification && a.notification.extra; if (x && x.route) go(x.route); }); } catch (e) { console.warn("notification", e); }
 }
 function cancelTimerNotif(t) {
   const LN = Native.plugin("LocalNotifications"); if (!LN) return;
@@ -1022,22 +1342,53 @@ document.addEventListener("click", e => {
 /* ---------- routing ---------- */
 const state = { editing: null, calcTab: pref("calcTab", "sci"), plateId: null, dataId: null, dataImport: false, runStep: {}, moreOpen: new Set(), q: "", pFilter: "" };
 function route() { return (location.hash || "#home").slice(1) || "home"; }
+/* How many BenchSide screens lie behind this one. history.length also counts pages from before the app was opened, and going
+   back to those would leave it, so each history entry carries its own number. */
+let navAt = 0, navKeep = false;
+function navDepth() { const st = history.state; return st && st.bsAt !== undefined ? st.bsAt : st && st.benchLab ? navAt + 1 : 0; }
+function navMark() {
+  const st = history.state;
+  if (st && st.bsAt !== undefined) navAt = st.bsAt;
+  else { if (!navKeep) navAt++; try { history.replaceState(Object.assign({}, st, { bsAt: navAt }), ""); } catch (e) { /* sandboxed frame */ } }
+  navKeep = false;
+}
+// A tool opened from a protocol step shows the way back to that step.
+function paintProtoBack() {
+  const f = state.protoFrom, r = route(); let b = $("#protoBack");
+  if (["protocols", "home", "settings"].includes(r)) { if (r === "protocols") setTimeout(() => { state.protoFrom = null; }, 0); else state.protoFrom = null; if (b) b.remove(); return; }
+  if (!f || !Store.get(f.id)) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "protoBack"; b.innerHTML = '<button type="button" class="pbgo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span></span></button><button type="button" class="pbx" aria-label="Hide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    b.querySelector(".pbgo").onclick = () => { haptic("tap"); go("protocols"); }; b.querySelector(".pbx").onclick = () => { state.protoFrom = null; b.remove(); }; document.body.appendChild(b); }
+  b.querySelector("span").textContent = (f.step ? "Step " + f.step + " · " : "") + f.name;
+}
+function swapTo(h) { navKeep = true; location.replace("#" + h); } // take the place of this screen instead of going one deeper
+// A screen that fails to draw shows a card with a way out, never an empty page.
 function render() {
-  const r = route();
-  if (r.startsWith("ds-")) { state.dataId = r.slice(3); state.dataImport = false; location.replace("#data"); return; }
-  if (r.startsWith("pl-")) { state.plateId = r.slice(3); if (window.BSBoards && BSBoards.has("PlateMaps")) boardOpen = { open: r.slice(3) }; location.replace("#plates"); return; }
-  if ((r.startsWith("p-") || r.startsWith("run-")) && window.BSBoards && BSBoards.has("Protocols")) { boardOpen = { open: r.slice(r.indexOf("-") + 1) }; location.replace("#protocols"); return; }
-  if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; location.replace("#lib-ptable"); return; }
+  const old = $("#oops"); if (old) old.remove();
+  try { renderRoute(); paintProtoBack(); if (window.BSMotion) BSMotion.seg($("nav.tabs")); }
+  catch (e) {
+    console.error(e); BSSafe.note(route(), e);
+    const w = BSSafe.card(document.body, { retry: render, home: () => { if (route() === "home") location.reload(); else go("home"); } }); w.id = "oops";
+  }
+}
+function renderRoute() {
+  const r = route(); const prevRoute = state.lastRoute; state.lastRoute = r;
+  if (r.startsWith("ds-")) { state.dataId = r.slice(3); state.dataImport = false; swapTo("data"); return; }
+  if (r.startsWith("pl-")) { state.plateId = r.slice(3); if (window.BSBoards && BSBoards.has("PlateMaps")) boardOpen = { open: r.slice(3) }; swapTo("plates"); return; }
+  if ((r.startsWith("p-") || r.startsWith("run-")) && window.BSBoards && BSBoards.has("Protocols")) { boardOpen = { open: r.slice(r.indexOf("-") + 1) }; swapTo("protocols"); return; }
+  if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; if (window.BSBoards && BSBoards.has("Ptable")) boardOpen = { open: state.elZ }; swapTo("lib-ptable"); return; }
+  if (r.startsWith("note-") && window.BSBoards && BSBoards.has("Notes")) { boardOpen = { open: r.slice(5) }; swapTo("notes"); return; }
   if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
   const tool = toolForRoute(r);
-  if (tool) rememberQuick(tool, r);
+  if (tool) { rememberQuick(tool, r); rememberRecent(tool); }
   const TAB_OF = { sync: "settings", scan: "protocols", bin: "protocols", ask: "tools", search: "home" };
-  const tab = tool ? "quick" : r.startsWith("p-") || r.startsWith("run-") || r.startsWith("rec-") ? "protocols" : (r in TAB_OF ? TAB_OF[r] : r);
+  const tab = tool ? (tool.id === pinnedId() ? "quick" : "tools") : r.startsWith("p-") || r.startsWith("run-") || r.startsWith("rec-") ? "protocols" : (r in TAB_OF ? TAB_OF[r] : r);
   paintQuickTab();
   $$("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
   closeSheet();
-  const main = $("#main");
-  main.onclick = main.oninput = main.onchange = main.ontouchstart = main.ontouchend = null;
+  document.body.dataset.r = r.split("-")[0];
+  const main = $("#main"); main.classList.remove("calcbleed");
+  main.onclick = main.oninput = main.onchange = main.onsubmit = main.ontouchstart = main.ontouchend = null;
   if (showBoard(r)) { paintHeader(r, tool); return; }
   if (r.startsWith("p-")) renderProtocol(r.slice(2));
   else if (r.startsWith("run-")) renderRunMode(r.slice(4));
@@ -1053,6 +1404,7 @@ function render() {
   else if (r === "seq") renderSeqTools();
   else if (r === "counter") renderCounters();
   else if (r === "eq") renderEquations();
+  else if (r === "calendar") renderCalendar();
   else if (r === "notes") renderNotes();
   else if (r.startsWith("note-")) renderNote(r.slice(5));
   else if (r === "colonies") renderColonies();
@@ -1090,6 +1442,7 @@ function routeMotion(from, to) {
   return b > a ? "push" : b < a ? "pop" : "fade";
 }
 window.addEventListener("hashchange", () => {
+  navMark();
   if (state.editing && route() !== "p-" + state.editing) state.editing = null;
   const to = route(), dir = routeMotion(prevRoute, to); prevRoute = to;
   render(); window.scrollTo(0, 0);
@@ -1099,29 +1452,33 @@ Store.subs.add(() => render());
 
 
 /* ---------- 2.8.1: approved boards as screens (js/boards.js) ---------- */
-const HUE_HEX = { g1: "#2F7FB0", g2: "#C1532C", g3: "#3E9B5C", g4: "#8C5BB5", g5: "#C99A1E", g6: "#C24A84", g7: "#3A9C9A", g8: "#6B7280" };
-const HUE_TINT = { g1: "#E2EEF6", g2: "#F6E5DE", g3: "#E5F1E9", g4: "#EFE8F6", g5: "#F6EED8", g6: "#F6E3EC", g7: "#E0F1F0", g8: "#ECEDEF" };
-const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5: "#6E520C", g6: "#8A2F5B", g7: "#236E6C", g8: "#4B5160" };
+const HUE_HEX = { g1: "#2F7FB0", g2: "#C1532C", g3: "#3E9B5C", g4: "#8C5BB5", g5: "#C99A1E", g6: "#C24A84", g7: "#3A9C9A", g8: "#6B7280", g9: "#8A7352", g10: "#7F9A1C", g11: "#D07A22", g12: "#5B6F8F", g13: "#A24BB0", g14: "#2A8CA6", g15: "#2F55A4" };
+const HUE_TINT = { g1: "#E2EEF6", g2: "#F6E5DE", g3: "#E5F1E9", g4: "#EFE8F6", g5: "#F6EED8", g6: "#F6E3EC", g7: "#E0F1F0", g8: "#ECEDEF", g9: "#EFEAE2", g10: "#EEF3D3", g11: "#FBE8D6", g12: "#E7EBF1", g13: "#F3E4F4", g14: "#DDF1F6", g15: "#E1E8F5" };
+const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5: "#6E520C", g6: "#8A2F5B", g7: "#236E6C", g8: "#4B5160", g9: "#54442C", g10: "#4D5F0B", g11: "#8A4E0E", g12: "#34445F", g13: "#6B2A76", g14: "#14566A", g15: "#1D3B7A" };
 const TOOL_PATH = {
   colonies: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 9h.01M14 8h.01M10 14h.01M15 13h.01M12 11h.01", cells: "M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
   culture: "M3 8h13l3 3v6H3zM16 8v9M19 11h2v4h-2", blood: "M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z", plates: "M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M7 14h.01M12 14h.01M17 14h.01",
   mix: "M8 3h8M9 3v4l-4 6v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6l-4-6V3M5 14h14", buffer: "M9 3h6v4l3 3v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l3-3zM6 13h12",
   dilution: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9", serial: "M5 4v13a2 2 0 0 0 4 0V4M15 4v13a2 2 0 0 0 4 0V4M4 4h6M14 4h6M5 12h4M15 14h4",
   molarity: "M12 3v3M5 21h14M12 6l-7 3M12 6l7 3M5 9l-2.5 6a3 3 0 0 0 5 0zM19 9l-2.5 6a3 3 0 0 0 5 0z", convert: "M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8",
+  gel: "M4 4h16v16H4zM7.500 8h2M7.500 12h2M7.500 16h2M13 10h1.500M13 15h1.500M17 12.500h.5", measure: "M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2",
   aa: "M6 18l6-12 6 12M8.5 13h7", codon: "M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16", ladder: "M6 3v18M18 3v18M6 7h12M6 11h12M6 15h12M6 19h12",
   ptable: "M3 4h6v6H3zM9 4h6v6H9zM15 4h6v6h-6zM3 10h6v6H3zM9 10h6v6H9zM15 10h6v6h-6z", seqt: "M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8 7h8M8 17h8",
-  timer: "M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", counter: "M5 5v14M9 5v14M13 5v14M17 5v14M3 15L21 9", eq: "M5 8h14M5 16h14M9 4l-2 16M17 4l-2 16",
-  notes: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5", sci: "M5 3h14v18H5zM8 7h8v3H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01",
+  timer: "M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", counter: "M5 5v14M9 5v14M13 5v14M17 5v14M3 15L21 9", eq: "M5 8h14M5 16h14M9 4l-2 16M17 4l-2 16", curve: "M4 4v16h16M7 16c3 0 4-3 6-6s3-3 5-4",
+  notes: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5",
+  calendar: "M4 6.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM8 2.5v3M16 2.5v3M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01", sci: "M5 3h14v18H5zM8 7h8v3H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01",
   data: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8", scan: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8",
   ask: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z", settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
 };
 const SEC_NAME = { lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
 window.BSApp = {
-  back() { haptic("tap"); if (history.length > 1) history.back(); else go("tools"); },
+  back() { haptic("tap"); if (navDepth() > 0) history.back(); else swapTo(TAB_ROUTES.has(route()) ? "home" : "tools"); },
   menu() { haptic("tap"); openMenu(); },
+  swap(el) { haptic("tap"); openSwitcher(el); },
+  swappable() { const r = route(), x = toolForRoute(r === "calc-serial" ? "calc-dilution" : r); return !!x && !NOT_QUICK.has(x.id); },
   go(r) { haptic("tap"); go(r); },
   tools() {
-    return TOOLS.map(t => ({ id: t.id, name: t.hdr || t.title, sec: SEC_NAME[t.sec] || t.sec, hue: HUE_HEX[t.hue] || "#6B7280", tint: HUE_TINT[t.hue] || "#ECEDEF", ink: HUE_INK[t.hue] || "#4B5160", hdr: HUE_TINT[t.hue], href: t.href, blurb: t.text, rows: [], resLabel: "", res: "" }));
+    return TOOLS.filter(t => !t.hidden).map(t => ({ id: t.id, name: t.hdr || t.title, sec: SEC_NAME[t.sec] || t.sec, hue: HUE_HEX[t.hue] || "#6B7280", tint: HUE_TINT[t.hue] || "#ECEDEF", ink: HUE_INK[t.hue] || "#4B5160", hdr: HUE_TINT[t.hue], href: t.href, blurb: t.text, kw: t.kw || "", rows: [], resLabel: "", res: "" }));
   },
   list(kind) { return Store.list(kind).slice().sort(byRecent); },
   protocol(pid) {
@@ -1176,7 +1533,7 @@ window.BSApp = {
  * and saved with the old fields too, so a phone still on 2.8.1 keeps showing them. */
 const SHELL_PERSIST = ["folders", "trash", "view", "sort", "screen", "cur"];
 const BOARD_OF = {
-  "tools": { b: "Nav", tint: "#E7E9E8", persist: [] },
+  "tools": { b: "Nav", tint: "#E7E9E8", persist: ["tab"] },
   "calc-molarity": { b: "Main", tint: "#DCEDE1", persist: ["mode", "unknown", "vals", "units", "dp", "showCalc", "recent", "presets", "seg", "segPrev"] },
   "calc-dilution": { b: "Dilution", tint: "#E2EEF6", persist: ["mode", "v", "dec", "showCalc", "saved"] },
   "calc-serial": { b: "Dilution", tint: "#E2EEF6", persist: ["mode", "v", "dec", "showCalc", "saved"], mode: "serial" },
@@ -1187,7 +1544,17 @@ const BOARD_OF = {
   "culture": { b: "CellCulture", tint: "#FCE8E2", persist: SHELL_PERSIST.concat(["ctab"]), kind: "culture" },
   "plates": { b: "PlateMaps", tint: "#E3E8F8", persist: SHELL_PERSIST.concat(["pl"]), kind: "plate" },
   "protocols": { b: "Protocols", tint: "#FBE9EC", persist: SHELL_PERSIST.concat(["pmode", "runIdx", "runStart", "runEnd", "clocks", "sampTicks", "sampDraft"]), kind: "protocol" },
-  "timer": { b: "Timer", tint: "#DDEFEB", persist: ["tab", "timers", "wStart", "wAcc", "laps", "alarms", "sound"] }
+  "timer": { b: "Timer", tint: "#DDEFEB", persist: ["tab", "timers", "wStart", "wAcc", "laps", "alarms", "sound"] },
+  "counter": { b: "Counter", tint: "#EEF3D3", persist: SHELL_PERSIST, kind: "counter" },
+  "eq": { b: "Equation", tint: "#FBE8D6", persist: SHELL_PERSIST, kind: "equation" },
+  "curve": { b: "Curve", tint: "#E1E8F5", persist: SHELL_PERSIST.concat(["tab"]), kind: "curve" },
+  "notes": { b: "Notes", tint: "#EFEAE2", persist: SHELL_PERSIST, kind: "note" },
+  "calc-convert": { b: "Unit", tint: "#E7EBF1", persist: ["mode", "data", "mw", "rnd", "rotors", "rot", "customR", "rpm", "rcf", "solve"] },
+  "lib-aa": { b: "Amino", tint: "#F3E4F4", persist: ["q", "closed"] },
+  "lib-codon": { b: "Codon", tint: "#EFE8F6", persist: ["view", "na", "code", "zoom"] },
+  "lib-ladder": { b: "Ladders", tint: "#E2EEF6", persist: ["cat", "cur", "screen", "dist", "unk"] },
+  "seq": { b: "Sequence", tint: "#F6E3EC", persist: ["tab", "seq", "mate", "na", "mg", "dntp", "oligo", "nmol", "stock", "strand", "frame", "minAA", "a280", "path", "cys"] },
+  "lib-ptable": { b: "Ptable", tint: "#DDF1F6", persist: ["view", "q", "cat", "formula", "ccat"] }
 };
 const KIND_BOARD = {}; Object.values(BOARD_OF).forEach(d => { if (d.kind) KIND_BOARD[d.kind] = d.b; });
 let boardOpen = null; // {open: id or name} or {create: name}, handed to the next board that mounts
@@ -1200,8 +1567,27 @@ let boardRoute = null;
 const boardKey = d => "benchside.board." + d.b;
 function readSaved(key) { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { return {}; } }
 function writeSaved(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* storage off */ } }
+/* Gel / Blot and Photo Measure: full screens of their own (js/labtools.js), in the same layer as the boards */
+const LAB_ROUTES = { gel: ["gel", "g6"], "photo-measure": ["measure", "g14"] };
+function showLabTool(r) {
+  const d = LAB_ROUTES[r], nav = $("nav.tabs"), scr = $("#bsScreen");
+  if (!d) { if (BenchLab.current()) { BenchLab.unmount(); document.body.classList.remove("labedit"); } return false; }
+  if (boardRoute) { BSBoards.unmount(); boardRoute = null; } scr.querySelectorAll(".bs-board").forEach(n => n.remove());
+  document.body.classList.add("board"); document.documentElement.style.setProperty("--navTint", BSBoards.color(HUE_TINT[d[1]]));
+  if (nav.parentNode !== scr) scr.appendChild(nav);
+  if (BenchLab.current() === d[0]) return true; // the store changed behind an open tool: leave it alone
+  BenchLab.mount(scr, d[0], {
+    back: () => BSApp.back(), swap: el => BSApp.swap(el), haptic,
+    nav: on => { nav.style.display = on ? "" : "none"; document.body.classList.toggle("labedit", !on && $("#bsScreen .bs-lab") !== null && BenchLab.editing()); },
+    saveFile: async (name, b64, mime) => { const ok = await saveFile(name, b64, mime, true); return ok === false ? false : Native.cap() ? "shared" : true; },
+    ladders: () => Store.list("ladder"), saveLadder: item => Store.put(item, true)
+  });
+  return true;
+}
 function showBoard(r) {
+  if (showLabTool(r)) return true;
   const d = boardFor(r);
+  { const nv0 = $("nav.tabs"); if (nv0 && !(d && d.b === "Notes")) nv0.style.display = ""; }
   document.body.classList.toggle("board", !!d);
   document.documentElement.style.setProperty("--navTint", BSBoards.color(d ? d.tint : (state.navTint || "#F4E9D2")));
   // the bar sits inside the board's layer so a board's own sheets and pop-ups cover it, as on the boards
@@ -1214,7 +1600,7 @@ function showBoard(r) {
     const key = boardKey(d), sv = readSaved(key);
     if (d.persist.includes("screen")) {
       // a tool opens on its list, unless a protocol run is in progress or something asked for an item
-      const running = d.b === "Protocols" && sv.pmode === "run" && sv.cur && Store.get(sv.cur);
+      const back = d.b === "Protocols" && state.protoFrom && state.protoFrom.id === sv.cur && Store.get(sv.cur), running = back || d.b === "Protocols" && sv.pmode === "run" && sv.cur && Store.get(sv.cur);
       if (!running) { sv.screen = "list"; sv.cur = null; if (d.b === "Protocols") sv.pmode = "edit"; }
     }
     if (d.kind) sv.folders = boardFolders(d.b, sv.folders);
@@ -1245,6 +1631,8 @@ function boardSaver(d) {
       else if (js !== lastFolders) { lastFolders = js; const m = Store.get("meta-" + d.b) || { id: "meta-" + d.b, kind: "boardmeta", board: d.b }; m.folders = st.folders; Store.put(m, true); }
     }
     notifyPlan(d.b, st);
+    // while a note line is being edited its toolbar takes the place of the bottom bar
+    if (d.b === "Notes") { const nv = $("nav.tabs"); if (nv) nv.style.display = st.screen === "count" && st.act && !st.sheet ? "none" : ""; }
   };
 }
 /* ---- notifications: whatever the board has counting down ---- */
@@ -1261,14 +1649,15 @@ function planFor(b, st) {
   }
   return out;
 }
-function notifyPlan(b, st) {
-  if (!["Timer", "CellCulture", "Protocols"].includes(b)) return;
-  const plan = planFor(b, st), js = JSON.stringify(plan);
+function notifyPlan(b, st) { if (["Timer", "CellCulture", "Protocols"].includes(b)) syncPlan(b, planFor(b, st)); }
+const PLAN_ROUTE = { Timer: "timer", CellCulture: "culture", Protocols: "protocols", Calendar: "calendar" };
+function syncPlan(b, plan) {
+  const js = JSON.stringify(plan);
   if (sentPlan[b] === js) return; sentPlan[b] = js;
   const key = "benchside.notif." + b, before = readSaved(key), after = {};
   plan.forEach(n => { after[n.key] = n.at; });
   Object.keys(before).forEach(k => { if (!(k in after)) cancelNotif(k); });
-  plan.forEach(n => { if (before[n.key] !== n.at) scheduleNotif(n); });
+  plan.forEach(n => { if (before[n.key] !== n.at) scheduleNotif(Object.assign({ route: PLAN_ROUTE[b] }, n)); });
   writeSaved(key, after);
 }
 async function scheduleNotif(n) {
@@ -1276,11 +1665,24 @@ async function scheduleNotif(n) {
   try {
     let perm = await LN.checkPermissions();
     if (perm.display !== "granted") perm = await LN.requestPermissions();
-    if (perm.display !== "granted") { toast("Notifications are off, so timers can't alert you while the phone is locked."); return; }
-    await LN.schedule({ notifications: [{ id: notifId(n.key), title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true } }] });
+    if (perm.display !== "granted") { if (!state.notifTold) { state.notifTold = true; toast("Notifications are off for BenchSide, so it can't alert you while the phone is locked. Turn them on in your phone's settings."); } return; }
+    await notifChannel(LN);
+    await LN.schedule({ notifications: [{ id: notifId(n.key), title: n.title, body: n.body, channelId: CHANNEL, extra: { route: n.route || "home" }, schedule: { at: new Date(n.at), allowWhileIdle: true } }] });
   } catch (e) { console.warn("notification", e); }
 }
 function cancelNotif(key) { const LN = Native.plugin("LocalNotifications"); if (!LN) return; try { LN.cancel({ notifications: [{ id: notifId(key) }] }).catch(() => {}); } catch (e) { /* none */ } }
+/* ---- calendar reminders: planned again after every change, at start and whenever the app comes back ---- */
+let calPlanT = 0;
+function planCalendar(wait = 1200) {
+  clearTimeout(calPlanT);
+  calPlanT = setTimeout(() => { if (!window.BenchCal || !BenchCal.reminders) return; try { state.calDue = BenchCal.reminders(); syncPlan("Calendar", state.calDue); } catch (e) { BSSafe.note("calendar reminders", e); } }, wait);
+}
+// In a browser there are no phone notifications: while BenchSide is open it reminds you itself.
+setInterval(() => {
+  if (Native.plugin("LocalNotifications")) return; const now = Date.now(), due = (state.calDue || []).filter(x => x.at <= now); if (!due.length) return;
+  state.calDue = state.calDue.filter(x => x.at > now); due.filter(x => now - x.at < 180000).slice(0, 1).forEach(x => { alarm(x.title + " · " + x.body); try { if (window.Notification && Notification.permission === "granted") new Notification(x.title, { body: x.body }); } catch (e) { /* not allowed here */ } }); planCalendar();
+}, 10000);
+const LINK_KIND = { mix: "mix", buf: "recipe", plate: "plate", cult: "culture", count: "cellcount", blood: "bloodcount", note: "note", curve: "curve", counter: "counter", eq: "equation", data: "dataset" };
 // timers made in 2.8.1 move into the Timer board once
 function migrateTimers(sv) {
   if (localStorage.getItem("benchside.timersMoved")) return;
@@ -1339,8 +1741,33 @@ function plateLegacy(b) {
   Object.keys(pl.wells || {}).forEach(k => { const w = pl.wells[k]; if (!w || !w.t) return; let gi = names.indexOf(w.t); if (gi < 0) { gi = names.length; names.push(w.t); groups.push({ id: "g" + gi, name: w.t, c: gi % 8 }); } wells[k] = "g" + gi; });
   return { format: fmt ? +fmt : 96, groups, wells, notes: b.notes || "" };
 }
+/* ---- counters, equations and notes from earlier versions ---- */
+function counterToBoard(o) {
+  if (Array.isArray(o.counters)) return o;
+  const g = /^g([1-8])$/.exec(o.color || ""), col = g ? [2, 3, 6, 0, 5, 4, 6, 7][+g[1] - 1] : 0; // old hue → nearest counter colour
+  return Object.assign({}, o, { kind: "counter", name: o.name || "Counter", folder: o.folder || null, ctype: "normal", limit: 0, hist: [], counters: [{ id: nid2("k"), label: "Count", col, n: Math.max(0, Math.round(+o.n || 0)) }], edited: o.updatedAt || o.createdAt || 0 });
+}
+function counterLegacy(b) { return { n: (b.counters || []).reduce((a, c) => a + (c.n || 0), 0) }; }
+function equationToBoard(o) {
+  return Object.assign({ units: {}, locks: {}, solve: null, target: "", rnd: { mode: "auto", n: 3 }, notes: "" }, o, { kind: "equation", name: o.name || "Equation", folder: o.folder || null, values: o.values || {}, edited: o.updatedAt || o.createdAt || o.edited || 0 });
+}
+function noteToBoard(o) {
+  if (Array.isArray(o.blocks)) return Object.assign({}, o, { name: o.name || o.title || "", folder: o.folder || null, edited: o.updatedAt || o.edited || o.createdAt || 0 });
+  const lines = String(o.body || "").split("\n"), blocks = lines.map(t => ({ id: nid2("b"), type: "text", text: t, done: false, bold: false, italic: false, under: false, strike: false, color: "#16201C" }));
+  return Object.assign({}, o, { kind: "note", name: o.title || o.name || "", folder: o.folder || null, blocks, edited: o.updatedAt || o.createdAt || 0 });
+}
+function noteLegacy(b) {
+  let n = 0;
+  const body = (b.blocks || []).map(x => {
+    n = x.type === "number" ? n + 1 : 0;
+    if (x.type === "table") { const r = x.rows || 0, c = x.cols || 0, cells = x.cells || []; return Array.from({ length: r }, (_, i) => cells.slice(i * c, (i + 1) * c).join(" | ")).join("\n"); }
+    const pre = x.type === "todo" ? (x.done ? "[x] " : "[ ] ") : x.type === "bullet" ? "- " : x.type === "number" ? n + ". " : "";
+    return pre + (x.text || "");
+  }).join("\n");
+  return { title: b.name || "", body };
+}
 function fromStore(kind, o) {
-  let x = kind === "protocol" ? protoToBoard(o) : kind === "plate" ? plateToBoard(o) : o;
+  let x = kind === "protocol" ? protoToBoard(o) : kind === "plate" ? plateToBoard(o) : kind === "counter" ? counterToBoard(o) : kind === "equation" ? equationToBoard(o) : kind === "note" ? noteToBoard(o) : o;
   x = Object.assign({}, x);
   const b = KIND_BOARD[kind], m = b && Store.get("meta-" + b);
   if (x.folder && !(m && (m.folders || []).some(f => f.id === x.folder))) {
@@ -1351,19 +1778,51 @@ function fromStore(kind, o) {
 }
 Object.assign(window.BSApp, {
   list(kind) { return Store.list(kind).slice().sort(byRecent).map(o => fromStore(kind, o)); },
+  /* every tool a protocol step can link, with the saved items of each */
+  linkTools(base) {
+    const KIND = { curve: "curve", counter: "counter", eq: "equation" }, G = { lab: "Lab", calc: "Calculators", library: "Library", general: "General" }, have = { mix: 1, buffer: 1, dilution: 1, plates: 1, culture: 1, cells: 1, blood: 1, timer: 1, notes: 1, scan: 1, ask: 1, settings: 1 };
+    const more = TOOLS.filter(t => !have[t.id] && (!t.hidden || t.id === "data")).map(t => ({ g: G[t.sec] || "General", id: t.href, name: t.hdr || t.title, hue: HUE_HEX[t.hue] || "#5A6862", tint: HUE_TINT[t.hue] || "#ECEFEE", icon: TOOL_PATH[t.id] || TOOL_PATH.data,
+      items: KIND[t.id] ? Store.list(KIND[t.id]).sort(byRecent).map(o => o.name || "Untitled") : t.id === "data" ? Store.list("dataset").sort(byRecent).map(o => o.name || "Untitled table") : [] }));
+    const calc = { mix: 1, buf: 1, dil: 1 }; return base.map(t => calc[t.id] ? Object.assign({}, t, { g: "Calculators" }) : t).concat(more);
+  },
+  // links keep the item's id, so renaming it does not break them
+  linkId(tool, name) { const k = LINK_KIND[tool], o = k && Store.list(k).sort(byRecent).find(x => (x.name || x.title) === name); return o ? o.id : null; },
+  linkName(id) { const o = id && Store.get(id); return o ? o.name || o.title || "" : ""; },
+  linkInfo(id) {
+    const o = id && Store.get(id); if (!o) return ""; const n = (a, w) => a + " " + w + (a === 1 ? "" : "s");
+    try {
+      if (o.kind === "mix") return `${o.rx} × ${o.rxVol} ${o.rxVolU} · ${n((o.rows || []).length, "reagent")}`;
+      if (o.kind === "recipe") return `${o.vol} ${o.volU} · ${n((o.comps || []).length, "component")}`;
+      if (o.kind === "plate") { const p = (o.plates || [])[0]; return p ? `${p.rows * p.cols}-well · ${n(Object.keys(p.wells || {}).length, "well")} labelled` : ""; }
+      if (o.kind === "culture") { const p = (o.passages || []).slice(-1)[0]; return [p && "P" + p.n, o.td && o.td + " h doubling"].filter(Boolean).join(" · "); }
+      if (o.kind === "counter" || o.kind === "bloodcount") return n((o.counters || []).reduce((a, c) => a + (c.n || 0), 0), "count") + "ed";
+      if (o.kind === "cellcount") return n(Object.values(o.live || {}).reduce((a, x) => a + (x || 0), 0), "live cell") + " counted";
+      if (o.kind === "equation") return String(o.expr || "").slice(0, 44);
+      if (o.kind === "curve") return n((o.pts || []).length, "standard");
+      if (o.kind === "dataset") return n((o.rows || []).length, "row");
+      if (o.kind === "note") return String(o.body || "").split("\n")[0].slice(0, 44);
+    } catch (e) { /* an older item */ }
+    return "";
+  },
+  planProtocol(id) { haptic("tap"); state.calPlan = id; go("calendar"); },
   names(kind) { return Store.list(kind).slice().sort(byRecent).map(o => o.name || o.title || "Untitled"); },
   put(o) {
     const it = JSON.parse(JSON.stringify(o));
     if (it.kind === "protocol") { Object.assign(it, protoLegacy(it)); it.nodesAt = Date.now(); }
     if (it.kind === "plate") Object.assign(it, plateLegacy(it));
+    if (it.kind === "counter") Object.assign(it, counterLegacy(it));
+    if (it.kind === "note") Object.assign(it, noteLegacy(it));
     const old = Store.get(it.id); if (old && old.createdAt) it.createdAt = old.createdAt; else if (!it.createdAt) it.createdAt = Date.now();
     delete it.binnedAt;
     Store.put(it, true);
   },
   remove(id) { if (Store.get(id)) Store.remove(id); },
-  setQuick(r) { const t = TOOLS.find(x => x.href === r); if (t) { setPref("quick", { id: t.id, route: r }); paintQuickTab(); toast("Set as the quick tool"); } },
+  setQuick(r) { const t = TOOLS.find(x => x.href === r); if (t) { pinTool(t, r); toast("Pinned to the bottom bar"); } },
   // a link from a protocol step or a plate component: open that tool, on the item if one is named
-  openTool(tool, item, create) {
+  openTool(tool, item, create, id) {
+    // from a protocol: remember where, so the tool can offer the way back to that step
+    if (route() === "protocols") { const c = BSBoards.current(), st = c && c.state; if (st && st.cur) { const p = Store.get(st.cur); state.protoFrom = { id: st.cur, name: (p && (p.name || p.title)) || "protocol", step: st.pmode === "run" ? (st.runIdx || 0) + 1 : 0 }; } }
+    if (id && Store.get(id)) { const o = Store.get(id); if (o.kind === "note") { go("note-" + id); return; } if (o.kind === "dataset") { go("ds-" + id); return; } item = id; }
     const R = { mix: "calc-mix", buf: "calc-buffer", dil: "calc-dilution", plate: "plates", cult: "culture", count: "cells", blood: "blood", tim: "timer", note: "notes" }[tool] || tool;
     haptic("tap");
     if (R === "notes" && item) { const n = Store.list("note").find(x => (x.title || x.name) === item); if (n) { go("note-" + n.id); return; } }
@@ -1371,7 +1830,28 @@ Object.assign(window.BSApp, {
     if (route() === R) { boardRoute = null; render(); } else go(R);
   },
   shareText(title, text) { shareTextOut(title, text); },
+  undo(msg, fn) { toast(msg, "Undo", fn); },
+  // the codon tool opens Amino acids filtered to the residue it is showing
+  openAmino(name) { haptic("tap"); const key = boardKey({ b: "Amino" }), sv = readSaved(key); sv.q = String(name || ""); writeSaved(key, sv); go("lib-aa"); },
+  saveFile(name, content, mime, isBase64) { return saveFile(name, content, mime, isBase64); },
+  // the periodic table sends a molar mass to the Molarity calculator as MW (defaults mirror design/Main.dc.html)
+  sendMolarity(mw) {
+    haptic("tap");
+    const key = boardKey({ b: "Main" }), sv = readSaved(key);
+    sv.vals = Object.assign({ m: "4.383", M: "150", MW: "58.44", V: "500", n: "75", c: "8.766" }, sv.vals || {}, { MW: String(+(+mw).toFixed(3)) });
+    sv.units = Object.assign({ m: "g", M: "mM", MW: "g/mol", V: "mL", n: "mmol", c: "mg/mL" }, sv.units || {}, { MW: "g/mol" });
+    sv.mode = "mass"; sv.seg = 0; sv.segPrev = 0;
+    sv.unknown = Object.assign({ mass: "m", molarity: "M", conc: "c" }, sv.unknown || {}); if (sv.unknown.mass === "MW") sv.unknown.mass = "m";
+    writeSaved(key, sv); toast("Molar mass sent to Molarity"); go("calc-molarity");
+  },
   exportPDF(rep) { exportBoardPDF(rep); },
+  // How far an open run has got. The Protocols board keeps one run at a time in its saved state, so only that protocol can report progress.
+  runProgress(pid) {
+    const sv = readSaved("benchside.board.Protocols"), p = Store.get(pid);
+    if (!p || sv.cur !== pid || sv.pmode !== "run" || sv.runEnd) return null;
+    const total = (p.steps || []).length; if (!total) return null;
+    return { done: Math.max(0, Math.min(total, Number(sv.runIdx) || 0)), total };
+  },
   exportProtocol(b) { exportProtocolPDF(Object.assign({}, b, protoLegacy(b))); }
 });
 async function shareTextOut(title, text) {
@@ -1402,7 +1882,8 @@ Store.subs.add(() => {
 const HUES = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"];
 const HUE_NAMES = { g1: "Blue", g2: "Rust", g3: "Green", g4: "Violet", g5: "Mustard", g6: "Pink", g7: "Teal", g8: "Grey" };
 const hashStr = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
-const cv = k => (HUES.includes(k) ? `--c:var(--${k})` : "");
+const XHUES = ["g9", "g10", "g11", "g12", "g13", "g14", "g15"]; // the tool hues of the 2.8.2 boards (not offered as item colours)
+const cv = k => (HUES.includes(k) || XHUES.includes(k) ? `--c:var(--${k})` : "");
 const pHue = p => (HUES.includes(p.color) ? p.color : HUES[hashStr(p.id) % 7]);
 const pEmoji = p => p.emoji || "🧪";
 const P_EMOJI = ["🧪", "🧫", "🧬", "🦠", "🔬", "💉", "🩸", "🧊", "🔥", "⚗️", "🧲", "🌡️", "🫧", "🌱", "🐟", "🐭", "🧠", "💊", "📦", "⭐"];
@@ -1535,9 +2016,9 @@ async function restoreBackup(file) {
     const items = Array.isArray(d && d.items) ? d.items : [];
     let n = 0;
     items.forEach(it => {
-      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["protocol", "plate", "dataset", "run", "timer", "counter", "equation", "note"].includes(it.kind)) return;
+      if (!it || typeof it.id !== "string" || !/^[\w-]{1,40}$/.test(it.id) || !["timer"].concat(BenchSync.SYNCED_KINDS).includes(it.kind)) return;
       const cur = Store.items[it.id];
-      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = it; Store.queue(it.id); Drive.touch(it.id); n++; }
+      if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = BSSafe.fix(it); Store.queue(it.id); Drive.touch(it.id); n++; }
     });
     Store.saveLocal(); Store.emit();
     toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
@@ -2320,16 +2801,6 @@ async function readPdf(file, maxPages) {
 }
 
 /* ---------- calculators ---------- */
-const SCI_KEYS = [
-  [["DEG", "mode", "fn"], ["(", "(", "fn"], [")", ")", "fn"], ["⌫", "back", "fn"], ["AC", "clear", "fn"]],
-  [["sin", "sin(", "fn"], ["cos", "cos(", "fn"], ["tan", "tan(", "fn"], ["ln", "ln(", "fn"], ["log", "log(", "fn"]],
-  [["√", "sqrt(", "fn"], ["x²", "^2", "fn"], ["xʸ", "^", "fn"], ["EE", "E", "fn"], ["π", "π", "fn"]],
-  [["7", "7"], ["8", "8"], ["9", "9"], ["÷", "÷", "op"], ["e", "e", "fn"]],
-  [["4", "4"], ["5", "5"], ["6", "6"], ["×", "×", "op"], ["Ans", "ans", "fn"]],
-  [["1", "1"], ["2", "2"], ["3", "3"], ["−", "−", "op"], ["10ˣ", "10^", "fn"]],
-  [["0", "0"], [".", "."], ["(−)", "−", ""], ["+", "+", "op"], ["=", "eval", "eq"]]
-];
-const SCI_CONSTS = [["Nₐ", "NA", "Avogadro 6.022×10²³ /mol"], ["R", "R", "Gas constant 8.314 J/(mol·K)"], ["F", "F", "Faraday 96485 C/mol"], ["k_B", "kB", "Boltzmann 1.381×10⁻²³ J/K"], ["h", "h", "Planck 6.626×10⁻³⁴ J·s"], ["c", "c", "Speed of light 2.998×10⁸ m/s"]];
 function fmtCalc(v) {
   if (!isFinite(v)) return String(v);
   const a = Math.abs(v);
@@ -2337,60 +2808,10 @@ function fmtCalc(v) {
   return String(Number(v.toPrecision(12)));
 }
 function calcScientific(root) {
-  const S = pref("sci", { expr: "", deg: true, ans: null, hist: [] });
-  const save = () => setPref("sci", S);
-  root.innerHTML = `
-    <div class="card stack">
-      <div class="calcdisp">
-        <input id="sci-expr" inputmode="none" autocomplete="off" spellcheck="false" aria-label="Expression" value="${esc(S.expr)}" placeholder="e.g. 58.44 × 0.15 × 0.5">
-        <div class="calcres mono" id="sci-res" aria-live="polite"></div>
-      </div>
-      <div class="keys">${SCI_KEYS.map(row => row.map(([label, ins, cls]) =>
-        `<button type="button" class="key ${cls || ""}" data-k="${esc(ins)}" ${ins === "mode" ? `aria-pressed="false" id="sci-mode"` : ""}>${label}</button>`).join("")).join("")}</div>
-      <div class="chips">${SCI_CONSTS.map(([l, ins, title]) => `<button type="button" class="chip" data-k="${ins}" title="${esc(title)}">${l}</button>`).join("")}</div>
-      <p class="small muted" style="margin:0">Type with a keyboard too. Functions: sin cos tan asin acos atan ln log log2 exp sqrt cbrt abs round min max, plus % and !. Tap a constant for lab values (Nₐ, R, F…).</p>
-    </div>
-    <div class="card stack"><div class="row between"><h2>History</h2><button class="btn sm ghost" id="sci-hclear">Clear</button></div><div class="hist" id="sci-hist"></div></div>`;
-  const inp = $("#sci-expr"), res = $("#sci-res");
-  const mode = () => { $("#sci-mode").textContent = S.deg ? "DEG" : "RAD"; };
-  const preview = () => {
-    S.expr = inp.value; save();
-    if (!S.expr.trim()) { res.textContent = ""; res.classList.remove("err"); return; }
-    try { res.textContent = "= " + fmtCalc(BenchCore.evaluate(S.expr, { degrees: S.deg, ans: S.ans ?? undefined })); res.classList.remove("err"); }
-    catch { res.textContent = ""; }
-  };
-  const drawHist = () => {
-    $("#sci-hist").innerHTML = S.hist.length ? S.hist.map((h, i) => `<button type="button" data-h="${i}"><span>${esc(h.e)}</span><b>${esc(h.r)}</b></button>`).join("") : `<p class="small muted" style="margin:0">Results you calculate appear here. Tap one to reuse it.</p>`;
-  };
-  const insert = text => {
-    const st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
-    inp.value = inp.value.slice(0, st) + text + inp.value.slice(en);
-    const pos = st + text.length; try { inp.setSelectionRange(pos, pos); } catch {}
-    preview();
-  };
-  const run = () => {
-    if (!inp.value.trim()) return;
-    try {
-      const v = BenchCore.evaluate(inp.value, { degrees: S.deg, ans: S.ans ?? undefined });
-      S.hist.unshift({ e: inp.value, r: fmtCalc(v) }); S.hist = S.hist.slice(0, 15); S.ans = v;
-      inp.value = fmtCalc(v).includes("×") ? String(v) : fmtCalc(v);
-      res.textContent = "= " + fmtCalc(v); res.classList.remove("err"); S.expr = inp.value; save(); drawHist();
-    } catch (e) { res.textContent = e.message; res.classList.add("err"); }
-  };
-  root.onclick = e => {
-    const b = e.target.closest("[data-k],[data-h]"); if (!b) return;
-    if (b.dataset.h !== undefined) { inp.value = S.hist[+b.dataset.h].e; preview(); return; }
-    const k = b.dataset.k;
-    if (k === "mode") { S.deg = !S.deg; mode(); preview(); }
-    else if (k === "clear") { inp.value = ""; preview(); }
-    else if (k === "back") { const st = inp.selectionStart ?? inp.value.length; if (st > 0) { inp.value = inp.value.slice(0, st - 1) + inp.value.slice(st); try { inp.setSelectionRange(st - 1, st - 1); } catch {} } preview(); }
-    else if (k === "eval") run();
-    else insert(k);
-  };
-  inp.oninput = preview;
-  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); run(); } };
-  $("#sci-hclear").onclick = () => { S.hist = []; save(); drawHist(); };
-  mode(); drawHist(); preview();
+  /* The scientific calculator lives in js/calc.js (engine), js/calc-math.js (equation editor) and js/calc-ui.js (screen),
+     shown by js/calc-host.js in an isolated layer. Its guide is the standard tool guide (TOOL_GUIDES.sci). */
+  $("#main").classList.add("calcbleed");
+  BenchCalcHost.mount(root, { esc, pref, setPref, haptic, guide: () => openToolGuide(TOOLS.find(t => t.id === "sci")) });
 }
 const CALCS = [["sci", "Scientific"], ["dilution", "C₁V₁"], ["serial", "Serial"], ["molarity", "Molarity"], ["buffer", "Buffer"], ["mix", "Master mix"], ["convert", "Convert"]];
 const VOL = { "µL": 1e-6, "mL": 1e-3, "L": 1 };
@@ -2821,59 +3242,156 @@ function aiNoteText() {
     ? "Your key is kept on this device and in your own Google Drive's hidden BenchSide folder, which only BenchSide signed in as you can open. It is sent only to the provider you pick. Use a key with a monthly spending limit."
     : "Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.";
 }
+const S_ICO = (d, w = 21, sw = 2) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const S_CHV = `<span class="chv">${S_ICO('<path d="M9 5l7 7-7 7"/>', 18, 2.2)}</span>`;
+const S_CAM = S_ICO('<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/>', 12, 2.4);
+function avatarInner() {
+  const img = pref("avatar", ""), name = userName(), u = Account.user;
+  if (img) return `<img src="${esc(img)}" alt="">`;
+  return esc((name || (u && u.email) || "B").trim().charAt(0).toUpperCase());
+}
+/* A profile photo stays on this device (never synced); it is shrunk to a small square first. */
+function setAvatarFromFile(file) {
+  if (!file || !/^image\//.test(file.type)) { toast("Choose an image file."); return; }
+  const fr = new FileReader();
+  fr.onerror = () => toast("Couldn't read that image.");
+  fr.onload = () => {
+    const im = new Image();
+    im.onerror = () => toast("Couldn't open that image.");
+    im.onload = () => {
+      const S = 192, c = document.createElement("canvas"); c.width = c.height = S;
+      const g = c.getContext("2d"), m = Math.min(im.width, im.height);
+      g.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
+      setPref("avatar", c.toDataURL("image/jpeg", 0.82)); paintAcctCard(); paintAcctSheetAvatar(); toast("Photo updated.");
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function paintAcctCard() {
+  const el = document.getElementById("acctCard"); if (!el) return;
+  const u = Account.user, name = userName();
+  el.innerHTML = `<button type="button" class="avatarbtn" id="avBtn" aria-label="Change profile photo">${avatarInner()}<span class="avcam">${S_CAM}</span></button>
+    <div style="flex:1;min-width:0"><div class="nm">${esc(name || "BenchSide Account")}</div>
+    <div class="em">${u ? esc(u.email || "Signed in") : Drive.connected() ? "Connected with Google Drive" : "On this device only"}</div></div>
+    <input type="file" id="avFile" accept="image/*" hidden>`;
+  document.getElementById("avBtn").onclick = () => document.getElementById("avFile").click();
+  document.getElementById("avFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
+}
+function paintAcctSheetAvatar() { const el = document.getElementById("asAv"); if (el) el.innerHTML = avatarInner(); const r = document.getElementById("asRm"); if (r) r.hidden = !pref("avatar", ""); }
+function openAccountSettings() {
+  const u = Account.user;
+  const sh = openSheet(sheetHead("Account settings", "Display name, photo and sign-in.") + `<div class="set2 stack" style="gap:12px">
+    <div class="sgroup pad">
+      <div class="btnrow" style="gap:12px;flex-wrap:nowrap"><span class="avatarbtn" id="asAv" style="cursor:default" aria-hidden="true">${avatarInner()}</span>
+        <div class="btnrow"><label class="sbtn" style="cursor:pointer">Change photo<input type="file" id="asFile" accept="image/*" hidden></label><button type="button" class="sbtn red" id="asRm" ${pref("avatar", "") ? "" : "hidden"}>Remove</button></div></div>
+      <label class="sfld"><span>Display name</span><input id="as-name" maxlength="30" autocomplete="given-name" value="${esc(String(pref("userName", "") || ""))}" placeholder="e.g. Kristen"></label>
+      <button type="button" class="sbtn pri" id="as-save">Save</button>
+    </div>
+    <div class="sgroup pad">${u ? `<div class="srows" style="margin:0">Signed in as</div><div style="font-weight:700;overflow-wrap:anywhere">${esc(u.email || "your account")}</div><button type="button" class="sbtn red" id="as-out">Sign out</button>`
+      : `<div class="srows" style="margin:0">You are not signed in. Your data stays on this device. An account keeps your preferences in step across devices.</div><button type="button" class="sbtn pri" id="as-in">Sign in or sign up</button>`}</div></div>`, { label: "Account settings" });
+  sh.querySelector("#asFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
+  sh.querySelector("#asRm").onclick = () => { setPref("avatar", ""); paintAcctCard(); paintAcctSheetAvatar(); toast("Photo removed."); };
+  sh.querySelector("#as-save").onclick = () => { setPref("userName", (sh.querySelector("#as-name").value || "").trim().slice(0, 30)); state.greet = null; closeSheet(); paintAcctCard(); toast("Saved."); };
+  sh.querySelector("#as-name").onkeydown = e => { if (e.key === "Enter") sh.querySelector("#as-save").click(); };
+  const out = sh.querySelector("#as-out"); if (out) out.onclick = async () => { await Account.signOut(); closeSheet(); toast("Signed out of your account."); paintAcctCard(); };
+  const inn = sh.querySelector("#as-in"); if (inn) inn.onclick = () => openAccountSheet();
+}
+function openPrivacySheet() {
+  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in your own Google Drive. The optional account keeps only your email and app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div></div>`, { label: "Privacy" });
+}
+function openAccountSheet() {
+  const g = googleMode();
+  const sh = openSheet(sheetHead("Create an account or sign in", "An account keeps your preferences in step across devices. Your research data stays on your device or in your own Google Drive.") + `<div class="stack">
+    ${g ? `<button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Continue with Google</button><div id="sMsg" class="small" aria-live="polite"></div><div class="small muted" style="text-align:center">or</div>` : ""}
+    <section id="syncAcct" class="stack"></section></div>`, { label: "Create account or sign in" });
+  paintAcctBox();
+  return sh;
+}
+function openNameSheet() {
+  const sh = openSheet(sheetHead("Your name", "Shown in the Home greeting. It stays on your devices.") + `<div class="stack"><label class="f">First name or nickname<input id="nm-in" maxlength="30" autocomplete="given-name" value="${esc(String(pref("userName", "") || ""))}" placeholder="e.g. Kristen"></label>
+    <button class="btn primary" id="nm-go" style="justify-content:center">Save</button></div>`, { label: "Your name", focus: "#nm-in" });
+  const go = () => { setPref("userName", ($("#nm-in").value || "").trim().slice(0, 30)); state.greet = null; closeSheet(); paintAcctCard(); toast("Saved."); };
+  sh.onclick = e => { if (e.target.closest("#nm-go")) go(); };
+  $("#nm-in").onkeydown = e => { if (e.key === "Enter") go(); };
+}
 function renderSettings() {
   const s = aiSettings(), al = alertPrefs(), theme = pref("theme", "light");
-  const sw = (id, on, title, sub) => `<label class="setrow"><span class="grow"><b>${title}</b>${sub ? `<span class="small muted">${sub}</span>` : ""}</span><input type="checkbox" class="switch" id="${id}" ${on ? "checked" : ""}></label>`;
+  const sw = (id, on, title, sub) => `<label class="srow"><span class="grow"><span class="srowt">${title}</span>${sub ? `<span class="srows">${sub}</span>` : ""}</span><input type="checkbox" class="sw2" id="${id}" ${on ? "checked" : ""}></label>`;
   const driveOn = Drive.connected();
-  $("#main").innerHTML = `<div class="stack">
-    <h1>Settings</h1>
-    <section class="card stack"><h2>Appearance</h2>
-      <div class="seg" role="radiogroup" aria-label="Theme">${[["light", `${ICON_SUN} Light`], ["dark", `${ICON_MOON} Dark`], ["auto", `${ICON_HALF} Auto`]].map(([k, l]) => `<button role="radio" aria-checked="${theme === k}" data-theme-pick="${k}">${l}</button>`).join("")}</div>
-      <p class="small muted" style="margin:0">Auto follows your phone's light or dark setting.</p>
-    </section>
-    <section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Sound & feel</h2>
-      ${sw("st-haptics", pref("haptics", true), "Haptic feedback", "A gentle click when you press a button, a sharper one for a long press.")}
-      <div class="setrow"><span class="grow"><b>Timer sound</b><span class="small muted">Played when a timer finishes.</span></span>
-        <select id="al-sound" style="width:auto;min-width:110px">${[["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]].map(([k, l]) => `<option value="${k}" ${al.sound === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-        <button class="iconbtn" data-act="al-play" aria-label="Play the timer sound" title="Play">▶</button></div>
-      <div class="setrow"><span class="grow"><b>Repeat</b><span class="small muted">How long the alert keeps sounding.</span></span>
-        <select id="al-repeat" style="width:auto;min-width:130px">${[[1, "Once"], [3, "3 times"], [6, "6 times"], [27, "1 minute"]].map(([k, l]) => `<option value="${k}" ${al.repeat === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+  const opts = (list, cur) => list.map(([k, l]) => `<option value="${k}" ${String(cur) === String(k) ? "selected" : ""}>${l}</option>`).join("");
+  $("#main").innerHTML = `<div class="set2 stack" style="gap:14px">
+    <section class="profcard" id="acctCard" aria-label="Your account"></section>
+
+    <div class="sgroup"><button type="button" class="srow" data-act="acct-sheet"><span class="sic">${S_ICO('<path d="M20 21a8 8 0 10-16 0M12 12a4 4 0 100-8 4 4 0 000 8z"/>')}</span><span class="grow"><span class="srowt">Account settings</span><span class="srows">Display name, photo, sign in and sign out</span></span>${S_CHV}</button></div>
+
+    <div class="sgroup tint"><a class="srow" href="#sync"><span class="sic">${S_ICO('<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', 21, 2.2)}</span><span class="grow"><span class="srowt">Sync, backup &amp; restore</span><span class="srows" id="syncLinkSub"></span></span>${S_CHV}</a></div>
+
+    <div class="sgrplbl">Appearance</div>
+    <div class="sgroup pad">
+      <div class="seg3" role="radiogroup" aria-label="Theme">${[["light", ICON_SUN, "Light"], ["dark", ICON_MOON, "Dark"], ["auto", ICON_HALF, "Auto"]].map(([k, ic, l]) => `<button type="button" class="segbtn" role="radio" aria-checked="${theme === k}" data-theme-pick="${k}">${ic}<span>${l}</span></button>`).join("")}</div>
+      <div class="srows" style="margin:0">Auto follows your phone’s light or dark setting.</div>
+    </div>
+
+    <div class="sgrplbl">App preferences</div>
+    <div class="sgroup">
+      <button type="button" class="srow" data-act="pin-sheet" id="pinRow"><span class="sic">${S_ICO('<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v6"/>')}</span><span class="grow"><span class="srowt">Bottom-bar tool</span><span class="srows" id="pinRowSub">${esc((quickTool() || {}).title || "Calculator")}</span></span>${S_CHV}</button>
+      ${sw("st-haptics", pref("haptics", true), "Haptic feedback", "A gentle click on taps, sharper on long-press.")}
+    </div>
+
+    <div class="sgrplbl">Sound &amp; feel</div>
+    <div class="sgroup">
+      <div class="srow"><span class="grow"><span class="srowt">Timer sound</span><span class="srows">Played when a timer finishes.</span></span>
+        <div class="sctrl"><select id="al-sound" class="pillsel" aria-label="Timer sound">${opts([["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]], al.sound)}</select>
+        <button type="button" class="miniplay" data-act="al-play" aria-label="Play the timer sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>
+      <div class="srow"><span class="grow"><span class="srowt">Repeat</span><span class="srows">How long the alert keeps sounding.</span></span>
+        <div class="sctrl"><select id="al-repeat" class="pillsel" aria-label="Repeat">${opts([[1, "Once"], [3, "3 times"], [6, "6 times"], [27, "1 minute"]], al.repeat)}</select></div></div>
       ${sw("al-vib", al.vibrate, "Vibration", "Buzz when a timer finishes (phones that support it).")}
-      <div class="row" style="padding-top:12px"><button class="btn sm" data-act="al-test">Test full alert</button></div>
-      <p class="small muted" style="margin:8px 0 0">On the Android app a notification also fires when the phone is locked; its sound follows the phone's notification settings.</p>
-    </section>
-    <section class="card stack"><h2>AI assistant</h2>
-      <p class="small muted" style="margin:0">Powers Ask and AI protocol import. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</p>
-      <label class="f">Provider<select id="ai-prov">${Object.entries(BenchAI.PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
-      <label class="f">API key<input type="password" id="ai-key" autocomplete="off" spellcheck="false" value="${esc(s.apiKey)}" placeholder="Paste your key"></label>
-      <label class="f">Model<input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(s.model)}" placeholder=""></label>
-      <label class="f" id="ai-base-wrap">API base URL<input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
-      <div class="row"><button class="btn primary" data-act="save">Save</button><button class="btn" data-act="test">Test connection</button><span class="grow"></span><button class="btn sm danger" data-act="forget">Remove key</button></div>
-      <div id="aiStatus" class="small muted" aria-live="polite"></div>
-      ${HOST === "streamlit" ? "" : sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to the hidden BenchSide folder in your Google Drive (${esc(Drive.email)}), so you type them once.` : `Needs Google Drive sync. <a href="#sync">Connect it</a> and they'll follow you to your other devices.`)}
-      <p class="note" id="aiNote">${aiNoteText()}</p>
-    </section>
-    <a class="tip" href="#sync" style="--c:var(--g1)"><span class="ticon">${ICON_SWAP}</span><div class="grow" style="min-width:0"><b>Sync, backup & restore</b><div class="small muted" id="syncLinkSub"></div></div><span aria-hidden="true">›</span></a>
-    <section class="card stack" id="updCard"><h2>App updates</h2>
-      <div id="updInfo" class="small muted">Checking this build…</div>
-      <div class="row" id="updActions" hidden><button class="btn sm" data-act="upd-check">Check for updates</button><span id="updLink"></span></div>
-      <div id="updStatus" class="small" aria-live="polite"></div>
-    </section>
-    <section class="card stack"><h2>Backup file</h2>
-      <p class="small muted" style="margin:0">Save everything to a file, or restore one, without Google Drive.</p>
-      <div class="row"><button class="btn sm" data-act="export">Export backup</button><label class="btn sm" style="cursor:pointer">Restore backup<input type="file" id="restoreFile2" accept="application/json,.json" hidden></label></div>
-    </section>
-    <section class="card stack"><h2>Privacy</h2>
-      <p class="small muted" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in your own Google Drive. The optional account keeps only your email and app preferences. AI requests go straight from this device to the provider you picked.</p>
-    </section>
-    <section class="card stack"><h2>Help & feedback</h2>
-      <div class="menu">
-        <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener"><span class="mi">✦</span><span class="grow">Request a feature</span><span aria-hidden="true">›</span></a>
-        <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=bug&title=Bug%3A%20&body=${encodeURIComponent(`BenchSide ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})\n\nWhat happened:\n`)}" target="_blank" rel="noopener"><span class="mi">⚑</span><span class="grow">Report a problem</span><span aria-hidden="true">›</span></a>
-      </div>
-    </section>
-    <section class="card stack"><h2>About</h2><p class="small muted" style="margin:0">BenchSide ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</p></section>
+      <div class="srow" style="flex-direction:column;align-items:flex-start;gap:8px"><button type="button" class="sbtn" data-act="al-test">Test full alert</button><span class="srows" style="margin:0">On the Android app a notification also fires when the phone is locked; its sound follows the phone’s notification settings.</span></div>
+    </div>
+
+    <div class="sgrplbl">AI assistant</div>
+    <div class="sgroup pad">
+      <div class="srows" style="margin:0">Powers Ask and AI protocol import. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</div>
+      <label class="sfld"><span>Provider</span><select id="ai-prov">${Object.entries(BenchAI.PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
+      <label class="sfld"><span>API key</span><input type="password" id="ai-key" autocomplete="off" spellcheck="false" value="${esc(s.apiKey)}" placeholder="Paste your API key"></label>
+      <label class="sfld"><span>Model</span><input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(s.model)}" placeholder=""></label>
+      <label class="sfld" id="ai-base-wrap"><span>API base URL</span><input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
+      <div class="btnrow"><button type="button" class="sbtn pri" data-act="save">Save</button><button type="button" class="sbtn" data-act="test">Test connection</button><button type="button" class="sbtn red" data-act="forget" id="aiForget" ${s.apiKey ? "" : "hidden"}>Remove key</button></div>
+      <div id="aiStatus" class="srows" style="margin:0" aria-live="polite"></div>
+      ${HOST === "streamlit" ? "" : `<div class="sdiv">${sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to the hidden BenchSide folder in your Google Drive (${esc(Drive.email)}), so you type them once.` : `Stored only in your own Google Drive app folder. Needs Google Drive sync. <a href="#sync">Connect it</a>`)}</div>`}
+      <div class="srows" id="aiNote" style="margin:0">${aiNoteText()}</div>
+    </div>
+
+    <div class="sgrplbl">App updates</div>
+    <div class="sgroup pad" id="updCard">
+      <div id="updInfo" class="srows" style="margin:0">Checking this build…</div>
+      <div class="btnrow" id="updActions" hidden><button type="button" class="sbtn" data-act="upd-check">Check for updates</button><span id="updLink"></span></div>
+      <div id="updStatus" class="srows" style="margin:0" aria-live="polite"></div>
+    </div>
+
+    <div class="sgrplbl">Backup file</div>
+    <div class="sgroup pad">
+      <div class="srows" style="margin:0">Save everything to a file, or restore one, without Google Drive.</div>
+      <div class="btnrow"><button type="button" class="sbtn" data-act="export">${S_ICO('<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>', 16, 2.2)}Export backup</button><label class="sbtn" style="cursor:pointer">${S_ICO('<path d="M12 14V4M8 8l4-4 4 4M5 19h14"/>', 16, 2.2)}Restore backup<input type="file" id="restoreFile2" accept="application/json,.json" hidden></label></div>
+    </div>
+
+    <div class="sgrplbl">Deleted items</div>
+    <div class="sgroup"><a class="srow" href="#bin"><span class="sic">${S_ICO('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', 20)}</span><span class="grow"><span class="srowt">Bin</span><span class="srows">Deleted items stay for 30 days</span></span>${S_CHV}</a></div>
+
+    <div class="sgrplbl">Privacy</div>
+    <div class="sgroup"><button type="button" class="srow" data-act="priv-sheet"><span class="sic">${S_ICO('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', 20)}</span><span class="grow"><span class="srowt">Privacy</span><span class="srows">No ads, no analytics, no tracking.</span></span>${S_CHV}</button></div>
+
+    <div class="sgrplbl">Help &amp; feedback</div>
+    <div class="sgroup">
+      <a class="srow" href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener"><span class="sic">${S_ICO('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', 19)}</span><span class="grow"><span class="srowt">Request a feature</span></span>${S_CHV}</a>
+      <a class="srow" href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=bug&title=Bug%3A%20&body=${encodeURIComponent(`BenchSide ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})\n\nWhat happened:\n\n\n${BSSafe.log().length ? "Problems the app noticed (you can delete this part):\n" + BSSafe.log().slice(0, 4).map(x => "- " + new Date(x.t).toISOString().slice(0, 16) + " " + x.where.split("?")[0].slice(0, 24) + ": " + x.msg.slice(0, 120) + (x.at ? " [" + x.at.slice(0, 90) + "]" : "")).join("\n") : ""}`)}" target="_blank" rel="noopener"><span class="sic">${S_ICO('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 19)}</span><span class="grow"><span class="srowt">Report a problem</span></span>${S_CHV}</a>
+    </div>
+
+    <div class="sgrplbl">About</div>
+    <div class="sgroup pad"><div class="srows" style="margin:0">BenchSide ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</div></div>
   </div>`;
+  paintAcctCard();
   const syncHints = () => {
     const p = BenchAI.PROVIDERS[$("#ai-prov").value];
     $("#ai-model").placeholder = p.model ? `Default: ${p.model}` : "Model name from your provider's docs";
@@ -2881,26 +3399,40 @@ function renderSettings() {
     $("#ai-base-wrap").hidden = p.kind === "anthropic";
   };
   const read = () => ({ provider: $("#ai-prov").value, apiKey: $("#ai-key").value.trim(), model: $("#ai-model").value.trim(), baseUrl: $("#ai-base").value.trim() });
-  const status = m => ($("#aiStatus").textContent = m);
+  const status = m => { const s = $("#aiStatus"); if (s) s.textContent = m; }; // the answer can arrive after you have left Settings
   $("#ai-prov").onchange = () => { syncHints(); };
   const saveAlert = () => setPref("alert", { sound: $("#al-sound").value, repeat: +$("#al-repeat").value, vibrate: $("#al-vib").checked });
   ["#al-sound", "#al-repeat", "#al-vib"].forEach(sel => ($(sel).onchange = saveAlert));
   $("#st-haptics").onchange = e => { setPref("haptics", e.target.checked); if (e.target.checked) setTimeout(() => haptic("long"), 60); };
   if ($("#ai-sync")) $("#ai-sync").onchange = e => { setPref("aiSync", e.target.checked); $("#aiNote").textContent = aiNoteText(); if (e.target.checked && Drive.engine) Drive.schedule(300); };
-  $$("[data-theme-pick]").forEach(btn => (btn.onclick = () => { setPref("theme", btn.dataset.themePick); applyTheme(); $$("[data-theme-pick]").forEach(x => x.setAttribute("aria-checked", x === btn)); }));
+  $$("[data-theme-pick]").forEach(btn => (btn.onclick = () => { setPref("theme", btn.dataset.themePick); applyTheme(); $$("[data-theme-pick]").forEach(x => x.setAttribute("aria-checked", String(x === btn))); }));
   syncHints();
   $("#main").onclick = async e => {
+    const o = e.target.closest("[data-open]");
+    if (o) {
+      const id = o.dataset.open, open = state.setOpen === id; state.setOpen = open ? null : id;
+      $$("#main [data-open]").forEach(x => x.setAttribute("aria-expanded", String(x.dataset.open === state.setOpen)));
+      $$("#main .spanel").forEach(x => { x.hidden = x.id !== state.setOpen; });
+      if (!open) setTimeout(() => o.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
+      return;
+    }
     const b = e.target.closest("[data-act]"); if (!b) return;
     const a = b.dataset.act;
-    if (a === "save") { setPref("ai", read()); Drive.aiChanged(); status(aiSyncOn() ? "Saved. It will sync to your other devices." : "Saved on this device."); }
-    else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); Drive.aiChanged(); $("#ai-key").value = ""; status(aiSyncOn() ? "Key removed here and, at the next sync, from your other devices." : "Key removed from this device."); }
+    if (a === "acct-in") openAccountSheet();
+    else if (a === "acct-sheet") openAccountSettings();
+    else if (a === "priv-sheet") openPrivacySheet();
+    else if (a === "acct-name") openNameSheet();
+    else if (a === "pin-sheet") openSwitcher(e.target.closest("[data-act]"));
+    else if (a === "acct-out") { await Account.signOut(); toast("Signed out of your account."); paintAcctCard(); }
+    else if (a === "save") { setPref("ai", read()); Drive.aiChanged(); $("#aiForget").hidden = !read().apiKey; status(aiSyncOn() ? "Saved. It will sync to your other devices." : "Saved on this device."); }
+    else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); Drive.aiChanged(); $("#ai-key").value = ""; $("#aiForget").hidden = true; status(aiSyncOn() ? "Key removed here and, at the next sync, from your other devices." : "Key removed from this device."); }
     else if (a === "export") exportBackup();
-    else if (a === "al-test") { ensureAudio(); setTimeout(() => alarm("Test alert"), 50); }
+    else if (a === "al-test") { ensureAudio(); setTimeout(() => alarm("Test alert"), 50); if (Native.plugin("LocalNotifications")) { scheduleNotif({ key: "test-alert", title: "BenchSide test", body: "Notifications work. Timers and reminders will look like this.", at: Date.now() + 6000, route: "settings" }); toast("A test notification comes in 6 seconds. Lock the phone to see it there.", "Dismiss"); } }
     else if (a === "al-play") { const k = $("#al-sound").value; ensureAudio(); setTimeout(() => playAlert(k === "off" ? "beeps" : k), 30); }
     else if (a === "upd-check") {
       b.disabled = true; $("#updStatus").textContent = "Checking…";
       try { const st = await Updates.check(true); paintUpdates(st); showUpdateBar(st); }
-      catch (err) { $("#updStatus").textContent = err.message || "Couldn't reach GitHub. Check your connection."; }
+      catch (err) { const us = $("#updStatus"); if (us) us.textContent = err.message || "Couldn't reach GitHub. Check your connection."; }
       finally { b.disabled = false; }
     }
     else if (a === "test") {
@@ -2920,9 +3452,9 @@ function renderSettings() {
     if (!me) { $("#updInfo").textContent = "This copy has no build number (a local build), so it can't check for updates."; return; }
     $("#updInfo").textContent = `Version ${me.version}, build ${me.build}${me.commit ? " (" + me.commit + ")" : ""}. Checks for new builds automatically every few hours.`;
     $("#updActions").hidden = false;
-    $("#updLink").innerHTML = `<a class="btn sm ghost" href="https://github.com/${esc(me.repo)}/releases">All releases</a>`;
+    $("#updLink").innerHTML = `<a class="sbtn" href="https://github.com/${esc(me.repo)}/releases" target="_blank" rel="noopener">All releases</a>`;
     if (st) $("#updStatus").innerHTML = st.available
-      ? `<b>Build ${st.build} is available.</b> <a class="btn sm primary" href="${esc(st.url)}">Download</a><br><span class="muted">After it downloads, tap the file and choose Update. Your data is kept.</span>`
+      ? `<b>Build ${st.build} is available.</b> <a class="sbtn pri" href="${esc(st.url)}">Download</a><br><span class="muted">After it downloads, tap the file and choose Update. Your data is kept.</span>`
       : `<span class="muted">You have the latest build.</span>`;
   };
   Updates.local().then(() => paintUpdates(Updates.status()));
@@ -2959,7 +3491,7 @@ const ASSISTANT_TOOLS = [
   { name: "sequence_stats", description: "Analyse a DNA/primer or protein sequence. DNA: length, GC fraction, nearest-neighbour Tm (°C; Na+ mM and oligo nM adjustable), Wallace Tm, ssDNA MW, reverse complement, frame-1 translation. Protein: length, MW (Da), pI, net charge at pH 7, ε280 (reduced and all-cystine).",
     parameters: { type: "object", properties: { sequence: { type: "string" }, type: { type: "string", enum: ["dna", "protein"] }, na_mM: { type: "number" }, oligo_nM: { type: "number" } }, required: ["sequence", "type"] },
     run: a => { if (a.type === "protein") { const p = BenchCore.proteinStats(a.sequence); return { length: p.length, mw_da: p.mw, pi: p.pi, charge_ph7: p.chargeAt7, ext280_reduced: p.ext280[0], ext280_cystines: p.ext280[1], nonstandard: p.unknown }; }
-      const d = BenchCore.dnaStats(a.sequence); return { length: d.length, gc_fraction: d.gc, tm_nn_c: BenchCore.tmNN(a.sequence, { naMM: a.na_mM || 50, primerNM: a.oligo_nM || 250 }), tm_wallace_c: d.tmWallace, ssdna_mw: d.mwSingle, reverse_complement: BenchCore.revComp(a.sequence), translation_frame1: BenchCore.translate(a.sequence) }; } },
+      const d = BenchCore.dnaStats(a.sequence); return { length: d.length, gc_fraction: d.gc, tm_nn_c: BenchCore.tmNN(a.sequence, { naMM: a.na_mM || 50, primerNM: a.oligo_nM || 250 }), tm_wallace_c: d.tmWallace, primer_mw_5oh: d.mwOligo, ssdna_mw_5phosphate: d.mwSingle, dsdna_mw: d.mwDouble, reverse_complement: BenchCore.revComp(a.sequence), translation_frame1: BenchCore.translate(a.sequence) }; } },
   { name: "list_tables", description: "List the user's data tables (id, name, columns, row count).", parameters: { type: "object", properties: {} },
     run: () => Store.list("dataset").slice(0, 30).map(d => ({ id: d.id, name: d.name, columns: d.columns, rows: d.rows.length, current: d.id === state.dataId })) },
   { name: "get_table", description: "Read a data table: columns, the first rows, and summary stats (n, mean, SD, SEM, min, max, CV%) for numeric columns. Omit id for the table open in the Data tab.",
@@ -3351,7 +3883,8 @@ function renderData() {
   const ds = state.dataId && Store.get(state.dataId);
   const showImport = !ds || state.dataImport;
   $("#main").innerHTML = `<div class="stack">
-    <div class="row between"><h1>Data</h1><div class="row">${ds ? `<button class="btn" data-act="toggle-import">${showImport ? "Close" : "Import"}</button>` : ""}<button class="btn primary" data-act="blank">New table</button></div></div>
+    <a class="btn sm ghost" href="#curve" style="align-self:flex-start">‹ Calibration curves</a>
+    <div class="row between"><h1>Tables, stats &amp; graphs</h1><div class="row">${ds ? `<button class="btn" data-act="toggle-import">${showImport ? "Close" : "Import"}</button>` : ""}<button class="btn primary" data-act="blank">New table</button></div></div>
     ${list.length > 1 ? `<div class="chips">${list.map(d => `<button class="chip" data-ds="${d.id}" aria-pressed="${ds && d.id === ds.id}">${esc(d.name)}</button>`).join("")}</div>` : ""}
     <section class="card stack" ${showImport ? "" : "hidden"}>
       <h2>Load data</h2>
@@ -3393,7 +3926,7 @@ function renderData() {
       <div id="cmpOut" class="stack" style="gap:8px"></div>
     </section>
     <section class="card stack"><h2>Standard curve</h2>
-      <p class="small muted" style="margin:0">Fit known standards, then read unknown samples' concentrations off the curve (Bradford, BCA, Lowry, DNA standards…).</p>
+      <p class="small muted" style="margin:0">Fit known standards, then read unknown samples' concentrations off the curve (Bradford, BCA, Lowry, DNA standards…). For an S-curve, a formula of your own, or an uncertainty on each unknown, open <a href="#curve">Calibration curves</a>.</p>
       <div class="grid2"><label class="f">Concentration column<select id="cv-x"><option value="-1">Choose…</option>${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<option value="${i}" ${(ds.curve || {}).xCol === i ? "selected" : ""}>${esc(c)}</option>` : "").join("")}</select></label>
         <label class="f">Model<select id="cv-model"><option value="linear">Linear</option><option value="quadratic" ${(ds.curve || {}).model === "quadratic" ? "selected" : ""}>Quadratic</option></select></label></div>
       <div class="stack" style="gap:6px"><span class="eyebrow">Signal columns · replicates are averaged</span><div class="chips">${ds.columns.map((c, i) => i !== (ds.curve || {}).xCol && BenchCore.isNumericColumn(ds, i) ? `<button class="ychip" data-cvy="${i}" aria-pressed="${((ds.curve || {}).yCols || []).includes(i)}">${esc(c)}</button>` : "").join("")}</div></div>
@@ -3420,7 +3953,7 @@ function renderData() {
   let redraw = null;
   const refresh = (grid = false) => {
     clearTimeout(redraw);
-    redraw = setTimeout(() => { if (!ds) return; drawChart(ds); $("#statsBox").innerHTML = statsHTML(ds); if (grid) $("#gridBox").innerHTML = gridHTML(ds); }, grid ? 0 : 350);
+    redraw = setTimeout(() => { if (!ds || !$("#statsBox")) return; drawChart(ds); $("#statsBox").innerHTML = statsHTML(ds); if (grid && $("#gridBox")) $("#gridBox").innerHTML = gridHTML(ds); }, grid ? 0 : 350);
   };
   const setChart = patch => { ds.chart = Object.assign({}, ds.chart || {}, patch); Store.put(ds, true); };
   main.onclick = async e => {
@@ -3539,6 +4072,9 @@ const ICON_RULER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_SWAP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>`;
 const ICON_AA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 11v8M12 11l7-4M12 11L5 7"/></svg>`;
 const ICON_CODON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`;
+const ICON_CURVE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 16c3 0 4-3 6-6s3-3 5-4"/><path d="M7 16h.01M10 13h.01M13 10h.01M18 6h.01" stroke-width="2.6"/></svg>`;
+const ICON_GEL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M7.500 7.500h2M7.500 11h2M7.500 14h2M7.500 17h2M12.500 10h1.500M12.500 15h1.500M17 8h.01M16.500 12.500h1"/></svg>`;
+const ICON_MEASURE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2"/></svg>`;
 const ICON_LADDER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8M8 8.5h8M8 11.5h8M8 15.5h8M9 19h6"/></svg>`;
 const ICON_ATOM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="1.8" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>`;
 const ICON_HELIX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 6.5h7M8.5 17.5h7M10 12h4"/></svg>`;
@@ -3546,29 +4082,35 @@ const ICON_TIMER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_TALLY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 16L20 8"/></svg>`;
 const ICON_FX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4c-2 0-2.5 1.5-3 4l-2 10c-.4 2-1 2.5-2 2.5M4 10h6"/><path d="M14 11l6 7M20 11l-6 7"/></svg>`;
 const ICON_NOTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/></svg>`;
+const ICON_SHUF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3a5 5 0 0 1 4 2l4 6a5 5 0 0 0 4 2h3M18 4l3 3-3 3M3 17h3a5 5 0 0 0 3-1M18 14l3 3-3 3M14 8a5 5 0 0 1 4-1h3"/></svg>`;
+const ICON_CAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>`;
 const ICON_HOME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>`;
 const TOOLS = [
+  { id: "curve", href: "curve", sec: "lab", hue: "g15", icon: ICON_CURVE, title: "Calibration curve", text: "Standard curves, unknowns, tables, stats and graphs.", kw: "standard curve calibration bradford bca elisa 4pl hill linear fit unknown concentration interpolate r2 plot chart graph csv excel table t-test anova statistics data" },
   { id: "colonies", href: "colonies", sec: "lab", hue: "g3", icon: ICON_COLONY, title: "Colony counter", text: "Tap colonies on a plate photo, get CFU/mL.", kw: "cfu bacteria agar plate count" },
   { id: "cells", href: "cells", sec: "lab", hue: "g6", icon: ICON_CELLS, title: "Cell counter", text: "Hemocytometer tally, viability, seeding.", kw: "hemocytometer haemocytometer trypan blue viability seeding density neubauer" },
   { id: "culture", href: "culture", sec: "lab", hue: "g6", icon: ICON_CULTURE, title: "Cell culture", text: "Confluence, growth curve, when to split.", kw: "cell culture passage confluence split doubling time growth flask" },
   { id: "plates", href: "plates", sec: "lab", hue: "g7", icon: ICON_PLATES, title: "Plate maps", text: "Label 6- to 384-well plates.", kw: "96 well layout labelling microplate elisa" },
+  { id: "gel", href: "gel", sec: "lab", hue: "g6", icon: ICON_GEL, title: "Gel / Blot", text: "Name lanes, add the ladder axis, save a figure.", kw: "gel blot western sds-page agarose lane label annotate ladder marker molecular weight band size figure image photo" },
+  { id: "measure", href: "photo-measure", sec: "lab", hue: "g14", icon: ICON_MEASURE, title: "Photo Measure", text: "Lengths, areas and colours in a photo, to scale.", kw: "image measure ruler scale bar length area perimeter seedling root colony wound micrograph microscope photo" },
   { id: "blood", href: "blood", sec: "lab", hue: "g6", icon: ICON_BLOOD, title: "Blood cell counter", text: "Differential counts of a blood smear.", kw: "blood smear differential wbc leukocyte neutrophil lymphocyte monocyte eosinophil basophil haematology hematology" },
   { id: "mix", href: "calc-mix", sec: "calc", hue: "g2", icon: ICON_TUBE, title: "Master mix", text: "PCR and reaction mixes with overage.", kw: "pcr qpcr reaction overage polymerase" },
   { id: "buffer", href: "calc-buffer", sec: "calc", hue: "g5", icon: ICON_FLASK, title: "Medium / buffer", text: "Media and buffers from stocks and solids.", kw: "pbs tris tae tbe recipe stock solution medium media dmem rpmi fbs serum" },
   { id: "dilution", href: "calc-dilution", sec: "calc", hue: "g1", icon: ICON_DROP, title: "Dilution", text: "C₁V₁, serial, reverse, make a solution.", kw: "c1v1 dilute stock working serial series fold log ten-fold reverse make solution" },
   { id: "molarity", href: "calc-molarity", sec: "calc", hue: "g3", icon: ICON_SCALE, title: "Molarity", text: "Mass ↔ concentration ↔ volume.", kw: "molar mass weigh grams mw mol" },
-  { id: "convert", href: "calc-convert", sec: "calc", hue: "g8", icon: ICON_RULER, title: "Unit converter", text: "Concentration, volume and mass units.", kw: "units convert" },
-  { id: "aa", href: "lib-aa", sec: "library", hue: "g3", icon: ICON_AA, title: "Amino acids", text: "Codes, MW, pI, pKa, hydropathy.", kw: "amino acid residue one letter three letter pka hydrophobic" },
-  { id: "codon", href: "lib-codon", sec: "library", hue: "g4", icon: ICON_CODON, title: "Codon table", text: "Standard genetic code, DNA or RNA.", kw: "codon genetic code start stop translation" },
-  { id: "ladder", href: "lib-ladder", sec: "library", hue: "g1", icon: ICON_LADDER, hdr: "Ladders & gels", title: "Ladders & gel sizing", text: "Band sizes; size unknown bands.", kw: "dna ladder marker protein ladder gel agarose sds-page band size generuler pageruler" },
-  { id: "ptable", href: "lib-ptable", sec: "library", hue: "g2", icon: ICON_ATOM, title: "Periodic table", text: "Elements and molar mass from formula.", kw: "element atomic weight formula molar mass molecular weight" },
-  { id: "seqt", href: "seq", sec: "library", hue: "g6", icon: ICON_HELIX, title: "Sequence tools", text: "Primer Tm, GC, reverse complement, protein MW, pI, ε280.", kw: "dna primer tm melting gc reverse complement translate protein pi extinction coefficient a280 concentration" },
+  { id: "convert", href: "calc-convert", sec: "calc", hue: "g12", icon: ICON_RULER, title: "Unit converter", text: "Concentration, volume and mass units.", kw: "units convert" },
+  { id: "aa", href: "lib-aa", sec: "library", hue: "g13", icon: ICON_AA, title: "Amino acids", text: "Codes, MW, pI, pKa, hydropathy.", kw: "amino acid residue one letter three letter pka hydrophobic" },
+  { id: "codon", href: "lib-codon", sec: "library", hue: "g4", icon: ICON_CODON, title: "Codon wheel", hdr: "Codon wheel", text: "Wheel and table for five genetic codes, DNA or RNA.", kw: "codon table genetic code start stop translation wheel mitochondrial amino acid" },
+  { id: "ladder", href: "lib-ladder", sec: "library", hue: "g1", icon: ICON_LADDER, hdr: "Ladders", title: "Ladders", text: "DNA, protein and RNA ladders; size a band; add your own.", kw: "dna ladder marker protein ladder rna ladder gel agarose sds-page band size generuler pageruler neb size unknown band" },
+  { id: "ptable", href: "lib-ptable", sec: "library", hue: "g14", icon: ICON_ATOM, title: "Periodic table", text: "Elements and molar mass from formula.", kw: "element atomic weight formula molar mass molecular weight" },
+  { id: "seqt", href: "seq", sec: "library", hue: "g6", icon: ICON_HELIX, title: "Sequence", text: "Primer Tm and checks, reading frames, protein mass, pI, ε280.", kw: "dna primer tm melting gc reverse complement translate protein pi extinction coefficient a280 concentration" },
   { id: "timer", href: "timer", sec: "general", hue: "g2", icon: ICON_TIMER, title: "Timers", text: "Named timers, stopwatch, alarms.", kw: "timer stopwatch alarm countdown" },
-  { id: "counter", href: "counter", sec: "general", hue: "g7", icon: ICON_TALLY, title: "Counters", text: "Tally counters with big buttons.", kw: "tally counter clicker count" },
-  { id: "eq", href: "eq", sec: "general", hue: "g5", icon: ICON_FX, title: "My equations", text: "Save formulas, fill in values.", kw: "custom equation formula variables" },
-  { id: "notes", href: "notes", sec: "general", hue: "g3", icon: ICON_NOTE, title: "Notes", text: "Quick bench notes.", kw: "notes notebook memo" },
+  { id: "counter", href: "counter", sec: "general", hue: "g10", icon: ICON_TALLY, title: "Counters", text: "Tally counters with big buttons.", kw: "tally counter clicker count" },
+  { id: "eq", href: "eq", sec: "general", hue: "g11", icon: ICON_FX, title: "My equations", text: "Save formulas, fill in values.", kw: "custom equation formula variables" },
+  { id: "notes", href: "notes", sec: "general", hue: "g9", icon: ICON_NOTE, title: "Notes", text: "Quick bench notes.", kw: "notes notebook memo" },
+  { id: "calendar", href: "calendar", sec: "general", hue: "g7", icon: ICON_CAL, title: "Calendar", text: "Plan experiments, bookings and the day's to-dos.", kw: "calendar schedule plan experiment booking event agenda week day planner incubation to-do" },
   { id: "sci", href: "calc-sci", sec: "general", hue: "g1", icon: ICON_CALC, title: "Calculator", text: "Scientific, with lab constants.", kw: "calculator math scientific" },
-  { id: "data", href: "data", sec: "general", hue: "g4", icon: ICON_DATA, title: "Data & graphs", text: "Tables, stats, charts, standard curves.", kw: "plot chart graph csv excel t-test anova standard curve statistics bradford" },
+  { id: "data", href: "data", sec: "general", hue: "g15", hidden: true, icon: ICON_DATA, title: "Tables, stats & graphs", text: "Tables, stats, charts, standard curves.", kw: "plot chart graph csv excel t-test anova standard curve statistics bradford" },
   { id: "scan", href: "scan", sec: "general", hue: "g2", icon: ICON_SCAN, title: "Import protocol", text: "From a PDF, photo or pasted text.", kw: "scan import pdf photo ai ocr" },
   { id: "ask", href: "ask", sec: "general", hue: "g6", icon: ICON_SPARK, title: "Assistant", text: "Ask questions, plot, make protocols.", kw: "ai chat llm question gemini claude" },
   { id: "settings", href: "settings", sec: "general", hue: "g8", icon: ICON_GEAR, title: "Settings", text: "AI key, updates, backup.", kw: "api key backup restore update" }
@@ -3581,9 +4123,9 @@ function renderTools() {
   const secName = { lab: "At the bench", calc: "Calculators", general: "Everyday", library: "Reference" };
   const body = q => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (terms.length) { const hits = TOOLS.filter(t => !["settings", "ask"].includes(t.id) && terms.every(w => `${t.title} ${t.text} ${t.kw}`.toLowerCase().includes(w))); return hits.length ? `<div class="tiles">${hits.map(tileHTML).join("")}</div>` : `<div class="card empty">No tool matches “${esc(q)}”.</div>`; }
+    if (terms.length) { const hits = TOOLS.filter(t => !t.hidden && !["settings", "ask"].includes(t.id) && terms.every(w => `${t.title} ${t.text} ${t.kw}`.toLowerCase().includes(w))); return hits.length ? `<div class="tiles">${hits.map(tileHTML).join("")}</div>` : `<div class="card empty">No tool matches “${esc(q)}”.</div>`; }
     const [, , secs] = TOOL_TABS.find(x => x[0] === tab) || TOOL_TABS[0];
-    return secs.map(k => { const ts = TOOLS.filter(t => t.sec === k && !["settings", "ask"].includes(t.id)); return ts.length ? `<div class="toolsec"><h3>${secName[k]}</h3><div class="tiles">${ts.map(tileHTML).join("")}</div></div>` : ""; }).join("");
+    return secs.map(k => { const ts = TOOLS.filter(t => t.sec === k && !t.hidden && !["settings", "ask"].includes(t.id)); return ts.length ? `<div class="toolsec"><h3>${secName[k]}</h3><div class="tiles">${ts.map(tileHTML).join("")}</div></div>` : ""; }).join("");
   };
   $("#main").innerHTML = `<div class="stack" style="gap:14px"><h1>Tools</h1>
     <a class="tip" href="#${ready ? "ask" : "settings"}" style="--c:var(--g4)"><span class="ticon">${ICON_SPARK}</span><div class="grow"><b>${ready ? "Ask the assistant" : "Set up the assistant"}</b><div class="small muted">${ready ? "Calculations, protocol questions, plots from your tables." : "Add an API key in Settings (a free Gemini key works)."}</div></div><span aria-hidden="true">›</span></a>
@@ -3599,7 +4141,7 @@ function recentProjects() {
   const kinds = { protocol: p => ({ href: "#p-" + p.id, title: p.title || "Untitled", sub: "Protocol", hue: pHue(p), thumb: `<span aria-hidden="true">${esc(pEmoji(p))}</span>` }),
     dataset: d => ({ href: "#ds-" + d.id, title: d.name || "Table", sub: "Table", hue: "g4", thumb: ICON_DATA }),
     plate: pl => ({ href: "#pl-" + pl.id, title: pl.name || "Plate", sub: `${pl.format || 96}-well plate`, hue: "g7", thumb: plateThumb(pl) }),
-    note: n => ({ href: "#note-" + n.id, title: n.title || String(n.body || "").split("\n")[0].slice(0, 60) || "Note", sub: "Note", hue: HUES.includes(n.color) ? n.color : "g3", thumb: ICON_NOTE }) };
+    note: n => ({ href: "#note-" + n.id, title: n.title || n.name || String(n.body || "").split("\n")[0].slice(0, 60) || "Note", sub: "Note", hue: HUES.includes(n.color) ? n.color : "g3", thumb: ICON_NOTE }) };
   return Object.keys(kinds).flatMap(k => Store.list(k).map(it => Object.assign({ at: it.updatedAt || 0 }, kinds[k](it)))).sort((a, b) => b.at - a.at).slice(0, 10);
 }
 function plateThumb(pl) {
@@ -3609,59 +4151,347 @@ function plateThumb(pl) {
   for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) { const g = gi[wells[String.fromCharCode(65 + i) + (j + 1)]]; cells += `<i${g !== undefined ? ` style="background:${GCOL[g % 8]}"` : ""}></i>`; }
   return `<span class="minimap" style="grid-template-columns:repeat(${c},1fr)">${cells}</span>`;
 }
+/* ---------- Home: greeting, today's note, tips ---------- */
+const HOME_TIPS = [
+  ["Keep your go-to tool close", "The fourth tab is yours. Open any tool and tap the swap button at the top left to pin it to the bar."],
+  ["Search finds everything", "One search looks through your protocols, tables, notes and every tool."],
+  ["Works at the bench", "Calculators, timers and the reference tools run without a connection. The assistant and AI import need one."],
+  ["Every tool has a guide", "Open a tool and tap its menu for a short note on how it works and the maths behind it."],
+  ["A note for today", "Jot the day's jobs on the sticky note. Tap the calendar button on a line to give it a time, or tap the note to open the calendar."]
+];
+const userName = () => {
+  const n = String(pref("userName", "") || "").trim();
+  if (n) return n;
+  const m = Account.user && Account.user.user_metadata, full = m && (m.full_name || m.name || m.given_name);
+  return full ? String(full).trim().split(/\s+/)[0] : "";
+};
+const dayKey = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function dayList(key = dayKey()) { return Store.get("day-" + key) || { id: "day-" + key, kind: "daylist", date: key, tasks: [] }; }
+function saveDayList(l) { l.updatedAt = Date.now(); Store.put(l, true); }
+function prevOpenTasks() {
+  const today = dayKey(), prev = Store.list("daylist").filter(l => l.date < today && (l.tasks || []).some(x => !x.done)).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return prev ? prev.tasks.filter(x => !x.done) : [];
+}
+// Greetings: many lines, picked at random for the moment (time of day, weekday, and what's going on in the app).
+let _calSum = null, _calSumAt = 0;
+function calSummary() {
+  if (!window.BenchCal) return { n: 0, events: [], next: null, nextTime: "" };
+  if (!_calSum || Date.now() - _calSumAt > 1500) { try { _calSum = BenchCal.summary(); } catch { _calSum = { n: 0, events: [], next: null, nextTime: "" }; } _calSumAt = Date.now(); }
+  return _calSum;
+}
+function greetCtx() {
+  const d = new Date(), h = d.getHours(), dow = d.getDay(), l = dayList(), tasks = l.tasks || [];
+  const protos = Store.list("protocol").filter(p => !p.binnedAt), today0 = new Date().setHours(0, 0, 0, 0);
+  const last = pref("lastOpen", 0), opens = pref("opens", { d: "", n: 0 });
+  return { h, dow, m: d.getMonth() + 1, d: d.getDate(), name: userName(), protos: protos.length, runs: protos.filter(p => activeRun(p)).length,
+    timers: allTimers().filter(x => x.t.state === "running").length, total: tasks.length, left: tasks.filter(x => !x.done).length,
+    doneToday: Store.list("run").filter(r => r.status === "done" && (r.endedAt || 0) >= today0).length,
+    events: calSummary().n, nextEv: calSummary().next, nextAt: calSummary().nextTime,
+    gap: last ? Math.floor((Date.now() - last) / 864e5) : 0, first: !last, opensToday: opens.d === dayKey() ? opens.n : 0, weekend: dow === 0 || dow === 6 };
+}
+const GREETINGS = [
+  // time of day
+  { w: 1, t: "Still up{n}?", when: c => c.h < 5 }, { w: 1, t: "Night owl mode{n}.", when: c => c.h < 5 }, { w: 1, t: "The cells don't keep office hours{n}.", when: c => c.h < 5 },
+  { w: 1, t: "Quiet hours, good focus{n}.", when: c => c.h < 5 }, { w: 1, t: "Burning the midnight oil{n}?", when: c => c.h < 5 },
+  { w: 1, t: "Early start{n}.", when: c => c.h >= 5 && c.h < 9 }, { w: 1, t: "Up before the incubator{n}.", when: c => c.h >= 5 && c.h < 9 },
+  { w: 1, t: "Coffee first, then cells{n}.", when: c => c.h >= 5 && c.h < 9 }, { w: 1, t: "Early bird, clean bench{n}.", when: c => c.h >= 5 && c.h < 9 },
+  { w: 2, t: "Good morning{n}", when: c => c.h >= 5 && c.h < 12 }, { w: 1, t: "Morning{n}. The bench is ready.", when: c => c.h >= 7 && c.h < 12 },
+  { w: 1, t: "Let's get some science done{n}.", when: c => c.h >= 8 && c.h < 12 }, { w: 1, t: "A good morning for a clean gel{n}.", when: c => c.h >= 8 && c.h < 12 },
+  { w: 1, t: "Morning{n}. What's the plan?", when: c => c.h >= 8 && c.h < 12 },
+  { w: 1, t: "Midday check-in{n}.", when: c => c.h >= 12 && c.h < 14 }, { w: 1, t: "Lunch first, pellets later{n}.", when: c => c.h >= 12 && c.h < 14 },
+  { w: 1, t: "Halfway through the day{n}.", when: c => c.h >= 12 && c.h < 14 },
+  { w: 2, t: "Good afternoon{n}", when: c => c.h >= 12 && c.h < 17 }, { w: 1, t: "Afternoon{n}. Time for another round.", when: c => c.h >= 14 && c.h < 17 },
+  { w: 1, t: "Post-lunch focus{n}. You've got this.", when: c => c.h >= 13 && c.h < 16 }, { w: 1, t: "Prime time for incubations{n}.", when: c => c.h >= 14 && c.h < 17 },
+  { w: 2, t: "Good evening{n}", when: c => c.h >= 17 && c.h < 22 }, { w: 1, t: "Evening shift{n}?", when: c => c.h >= 17 && c.h < 22 },
+  { w: 1, t: "Winding down{n}, or one more run?", when: c => c.h >= 17 && c.h < 22 }, { w: 1, t: "Evening{n}. Label your tubes before you go.", when: c => c.h >= 17 && c.h < 22 },
+  { w: 1, t: "Late session{n}?", when: c => c.h >= 21 }, { w: 1, t: "Last spin of the day{n}?", when: c => c.h >= 21 }, { w: 1, t: "Lights down soon{n}.", when: c => c.h >= 21 },
+  // weekday
+  { w: 1.5, t: "Monday{n}. Small steps count.", when: c => c.dow === 1 }, { w: 1.5, t: "New week, clean slate{n}.", when: c => c.dow === 1 },
+  { w: 1.5, t: "Midweek{n}. Keep going.", when: c => c.dow === 3 }, { w: 1.5, t: "Almost Friday{n}.", when: c => c.dow === 4 },
+  { w: 1.5, t: "Friday{n}. Label everything before the weekend.", when: c => c.dow === 5 }, { w: 1.5, t: "Friday bench{n}. Freeze things down properly.", when: c => c.dow === 5 },
+  { w: 1.5, t: "Weekend bench{n}? Respect.", when: c => c.weekend }, { w: 1.5, t: "Weekend shift{n}. Quiet lab, good light.", when: c => c.weekend },
+  // what's going on in the app
+  { w: 4, t: "Your run is waiting{n}.", when: c => c.runs > 0 }, { w: 4, t: "Run in progress{n}. Pick up where you left off.", when: c => c.runs > 0 },
+  { w: 4, t: "A timer is counting down{n}.", when: c => c.timers > 0 }, { w: 4, t: "Tick, tick{n}. {timers} running.", when: c => c.timers > 0 },
+  { w: 4, t: "Don't forget your tubes{n}.", when: c => c.timers > 0 },
+  { w: 4, t: "Long time no see{n}.", when: c => c.gap >= 3 }, { w: 4, t: "Welcome back{n}. Your protocols kept your place.", when: c => c.gap >= 3 },
+  { w: 4, t: "Been a minute{n}. Ready when you are.", when: c => c.gap >= 3 },
+  { w: 9, t: "Welcome to BenchSide{n}.", when: c => c.first }, { w: 9, t: "Hello{n}. Let's set up your bench.", when: c => c.first },
+  { w: 3, t: "Blank page{n}. Write your first protocol.", when: c => !c.first && c.protos === 0 }, { w: 3, t: "No protocols yet{n}. Try the example?", when: c => !c.first && c.protos === 0 },
+  { w: 3, t: "{protos} protocols deep{n}. Librarian mode.", when: c => c.protos >= 8 },
+  { w: 4, t: "Clean sweep{n}. Today's note is done.", when: c => c.total > 0 && c.left === 0 }, { w: 4, t: "All ticked off{n}. Go enjoy it.", when: c => c.total > 0 && c.left === 0 },
+  { w: 4, t: "{left} left on today's note{n}.", when: c => c.left > 0 }, { w: 4, t: "Today's note has {left} to go{n}.", when: c => c.left > 0 },
+  { w: 4, t: "{left} to go{n}. One at a time.", when: c => c.left > 0 },
+  { w: 2.5, t: "Nothing on today's note yet{n}. Add a line?", when: c => c.total === 0 && c.protos > 0 },
+  { w: 4, t: "Nice run today{n}.", when: c => c.doneToday > 0 }, { w: 4, t: "{doneToday} finished today{n}. Solid.", when: c => c.doneToday > 0 },
+  { w: 3, t: "Back again{n}? The bench missed you.", when: c => c.opensToday >= 5 },
+  // any time: bench humour
+  { w: 0.5, t: "Pipette like nobody's watching{n}.", when: c => true },
+  { w: 0.5, t: "Label it now{n}. Future you says thanks.", when: c => true },
+  { w: 0.5, t: "Trust the process{n}. And the positive control.", when: c => true },
+  { w: 0.5, t: "Controls first{n}. Regrets never.", when: c => true },
+  { w: 0.5, t: "May your pellets be visible{n}.", when: c => true },
+  { w: 0.5, t: "May your bands be sharp{n}.", when: c => true },
+  { w: 0.5, t: "Today's forecast{n}: mostly sterile.", when: c => true },
+  { w: 0.5, t: "Vortex responsibly{n}.", when: c => true },
+  { w: 0.5, t: "Balance your tubes{n}. And your life.", when: c => true },
+  { w: 0.5, t: "Science is 90% labelling{n}.", when: c => true },
+  { w: 0.5, t: "That unlabelled tube is not water{n}. Or is it?", when: c => true },
+  { w: 0.5, t: "Be the enzyme{n}. Lower the barrier.", when: c => true },
+  { w: 0.5, t: "Stay buffered{n}.", when: c => true },
+  { w: 0.5, t: "You've got potential{n}. Mostly membrane.", when: c => true },
+  { w: 0.5, t: "Small volumes, big plans{n}.", when: c => true },
+  { w: 0.5, t: "No hypothesis survives the first replicate{n}.", when: c => true },
+  { w: 0.5, t: "n = 1 is a story{n}. n = 3 is a figure.", when: c => true },
+  { w: 0.5, t: "If it's stupid and has a control, it's science{n}.", when: c => true },
+  { w: 0.5, t: "Keep calm and spin down{n}.", when: c => true },
+  { w: 0.5, t: "Nice to see you{n}. The feeling is reproducible.", when: c => true },
+  { w: 0.5, t: "It's not a mess{n}. It's an unstructured dataset.", when: c => true },
+  { w: 0.5, t: "Somewhere, a tube is waiting for its lid{n}.", when: c => true },
+  { w: 0.5, t: "Gloves on{n}. Doubts off.", when: c => true },
+  { w: 0.5, t: "Aim for significance{n}. Settle for a good error bar.", when: c => true },
+  { w: 0.5, t: "Every expert once forgot the ladder{n}.", when: c => true },
+  { w: 0.5, t: "Do it for the plot{n}. The one with error bars.", when: c => true },
+  { w: 0.5, t: "Ice bucket full{n}? Good start.", when: c => true },
+  { w: 0.5, t: "Negative results are results{n}.", when: c => true },
+  { w: 0.5, t: "The p-value of your charm is under 0.05{n}.", when: c => true },
+  { w: 0.5, t: "You bring the brains{n}. I'll do the C1V1.", when: c => true },
+  { w: 0.5, t: "Fresh tips, fresh start{n}.", when: c => true },
+  { w: 0.5, t: "Write it down{n}. Your memory has no backup.", when: c => true },
+  { w: 0.5, t: "Hope for the best{n}. Aliquot for the rest.", when: c => true },
+  { w: 0.5, t: "Two decimal places of excellence{n}.", when: c => true },
+  { w: 0.5, t: "If in doubt{n}, run it in triplicate.", when: c => true },
+  { w: 0.5, t: "Mind the meniscus{n}.", when: c => true },
+  { w: 0.5, t: "Another day, another buffer{n}.", when: c => true },
+  { w: 0.5, t: "You're the limiting reagent{n}. In a good way.", when: c => true },
+  { w: 0.5, t: "Mostly harmless{n}. Check the SDS anyway.", when: c => true },
+  { w: 0.5, t: "Your bench called{n}. It wants a wipe-down.", when: c => true },
+  { w: 0.5, t: "Reviewer 2 can't reach you here{n}.", when: c => true },
+  { w: 0.5, t: "Great minds pipette alike{n}.", when: c => true },
+  { w: 0.5, t: "Keep your friends close{n}, and your enzymes on ice.", when: c => true },
+  { w: 0.5, t: "Warm media, cold brew{n}.", when: c => true },
+  { w: 0.5, t: "Never trust an atom{n}. They make up everything.", when: c => true },
+  { w: 0.5, t: "Resist everything{n}, except ampicillin.", when: c => true },
+  { w: 0.5, t: "I'd tell you a sodium joke{n}, but Na.", when: c => true },
+  { w: 0.5, t: "Some days you're the pellet{n}. Some days, the supernatant.", when: c => true },
+  { w: 0.5, t: "Good things come to those who incubate{n}.", when: c => true },
+  { w: 0.5, t: "Autoclave your worries{n}. 121 degrees, 15 minutes.", when: c => true },
+  { w: 1.2, t: "The incubator hums. So do you{n}.", when: c => c.h < 5 || c.h >= 23 },
+  { w: 1.2, t: "It's you, me and the minus eighty{n}.", when: c => c.h < 5 || c.h >= 23 },
+  { w: 1.2, t: "Even E. coli takes a lag phase{n}. Sleep soon?", when: c => c.h < 5 || c.h >= 23 },
+  { w: 1.2, t: "The timer said 'overnight'. It meant the cells{n}.", when: c => c.h < 5 || c.h >= 23 },
+  { w: 1, t: "Rise and centrifuge{n}.", when: c => c.h >= 5 && c.h < 12 },
+  { w: 1, t: "Fresh day, fresh aliquots{n}.", when: c => c.h >= 5 && c.h < 12 },
+  { w: 1, t: "Morning{n}. Caffeine: 1X, final.", when: c => c.h >= 5 && c.h < 12 },
+  { w: 1, t: "The water bath is warmer than your bed{n}. Barely.", when: c => c.h >= 5 && c.h < 12 },
+  { w: 1, t: "Morning{n}. Did the cells behave?", when: c => c.h >= 5 && c.h < 12 },
+  { w: 1, t: "Thaw yourself first{n}. Then the reagents.", when: c => c.h >= 5 && c.h < 12 },
+  { w: 1, t: "Afternoon{n}. The gel won't run itself.", when: c => c.h >= 12 && c.h < 17 },
+  { w: 1, t: "Peak pipetting hours{n}.", when: c => c.h >= 12 && c.h < 17 },
+  { w: 1, t: "Second wind{n}? Or second coffee?", when: c => c.h >= 12 && c.h < 17 },
+  { w: 1, t: "Afternoon slump{n}? Try a wash step.", when: c => c.h >= 12 && c.h < 17 },
+  { w: 1, t: "Lunch is a wash step for the mind{n}.", when: c => c.h >= 12 && c.h < 17 },
+  { w: 1, t: "Set it up tonight{n}, thank yourself tomorrow.", when: c => c.h >= 17 && c.h < 23 },
+  { w: 1, t: "Evening{n}. Is it an overnight kind of day?", when: c => c.h >= 17 && c.h < 23 },
+  { w: 1, t: "Lids on, notes done, lights off{n}?", when: c => c.h >= 17 && c.h < 23 },
+  { w: 1, t: "One more run{n}, said everyone, always.", when: c => c.h >= 17 && c.h < 23 },
+  { w: 1, t: "Evening{n}. The minus twenty says goodnight.", when: c => c.h >= 17 && c.h < 23 },
+  { w: 1.5, t: "Monday{n}. Even the centrifuge needs a warm-up.", when: c => c.dow === 1 },
+  { w: 1.5, t: "Monday{n}. Blame the ice machine.", when: c => c.dow === 1 },
+  { w: 1.5, t: "Tuesday{n}. Statistically, a day.", when: c => c.dow === 2 },
+  { w: 1.5, t: "Tuesday{n}. Like Monday, with better controls.", when: c => c.dow === 2 },
+  { w: 1.5, t: "Wednesday{n}. Mid-log phase.", when: c => c.dow === 3 },
+  { w: 1.5, t: "Wednesday{n}. Halfway to a clean bench.", when: c => c.dow === 3 },
+  { w: 1.5, t: "Thursday{n}. Friday's positive control.", when: c => c.dow === 4 },
+  { w: 1.5, t: "Friday{n}. No new cultures you can't babysit.", when: c => c.dow === 5 },
+  { w: 1.5, t: "Friday{n}. Feed the cells, then yourself.", when: c => c.dow === 5 },
+  { w: 1.5, t: "Saturday science hits different{n}.", when: c => c.dow === 6 && c.h < 24 },
+  { w: 1.5, t: "Weekend{n}. The cells didn't get the memo.", when: c => c.weekend },
+  // the calendar on the wall
+  { w: 14, t: "Happy New Year{n}. New year, new notebook.", when: c => c.m === 1 && c.d === 1 },
+  { w: 14, t: "Women and Girls in Science Day{n}. Go make history.", when: c => c.m === 2 && c.d === 11 },
+  { w: 14, t: "Happy Darwin Day{n}. Keep evolving.", when: c => c.m === 2 && c.d === 12 },
+  { w: 14, t: "Roses are red{n}, trypan is blue.", when: c => c.m === 2 && c.d === 14 },
+  { w: 14, t: "National Science Day{n}. Scatter some light.", when: c => c.m === 2 && c.d === 28 },
+  { w: 14, t: "Happy Pi Day{n}. 3.14159 reasons to smile.", when: c => c.m === 3 && c.d === 14 },
+  { w: 14, t: "The gel loaded itself today{n}. April fool.", when: c => c.m === 4 && c.d === 1 },
+  { w: 14, t: "Happy Earth Day{n}. Refill the tip boxes.", when: c => c.m === 4 && c.d === 22 },
+  { w: 14, t: "Happy DNA Day{n}. You're one in 3 billion bases.", when: c => c.m === 4 && c.d === 25 },
+  { w: 14, t: "World Environment Day{n}. Turn off that idle hood.", when: c => c.m === 6 && c.d === 5 },
+  { w: 14, t: "Teachers' Day{n}. Thank whoever taught you to pipette.", when: c => c.m === 9 && c.d === 5 },
+  { w: 14, t: "Happy Mole Day{n}. 6.022 × 10²³ cheers.", when: c => c.m === 10 && c.d === 23 },
+  { w: 14, t: "Something is growing in plate 3{n}. Happy Halloween.", when: c => c.m === 10 && c.d === 31 },
+  { w: 14, t: "Festive aliquots{n}. Wrap them in foil.", when: c => c.m === 12 && c.d === 24 },
+  { w: 14, t: "Merry Christmas{n}. The cells can wait.", when: c => c.m === 12 && c.d === 25 },
+  { w: 14, t: "Last run of the year{n}. Make it a clean one.", when: c => c.m === 12 && c.d === 31 },
+  // more of what is going on in the app
+  { w: 4, t: "Mid-protocol{n}. Don't lose your step.", when: c => c.runs > 0 },
+  { w: 4, t: "Your run missed you{n}.", when: c => c.runs > 0 },
+  { w: 4, t: "Something is about to beep{n}.", when: c => c.timers > 0 },
+  { w: 4, t: "Time flies when you're incubating{n}.", when: c => c.timers > 0 },
+  { w: 4, t: "You were gone. The buffers aged gracefully{n}.", when: c => c.gap >= 3 },
+  { w: 4, t: "Back from the wild{n}? The bench is where you left it.", when: c => c.gap >= 3 },
+  { w: 4, t: "To-do list: extinct{n}.", when: c => c.total > 0 && c.left === 0 },
+  { w: 4, t: "Done and dusted{n}. Even the bench.", when: c => c.total > 0 && c.left === 0 },
+  { w: 3, t: "One run down{n}. Treat yourself to fresh tips.", when: c => c.doneToday > 0 },
+  // calendar
+  { w: 4, t: "{events} on the calendar today{n}.", when: c => c.events > 1 }, { w: 4, t: "One thing on the calendar today{n}.", when: c => c.events === 1 },
+  { w: 5, t: "Next up at {nextAt}{n}.", when: c => !!c.nextEv }, { w: 4, t: "{nextTitle} is next{n}.", when: c => !!c.nextEv },
+  { w: 3, t: "Clear calendar today{n}. Plan something?", when: c => c.events === 0 && c.protos > 0 && c.h < 17 }
+];
+// The last 40 lines shown are remembered, so the same one does not come back for days.
+function pickGreeting(c) {
+  const pool = GREETINGS.filter(g => g.when(c)); let seen = pref("greetSeen", []); if (!Array.isArray(seen)) seen = [];
+  let list = pool.filter(g => !seen.includes(hashStr(g.t))); if (!list.length) { const last = seen[seen.length - 1]; list = pool.filter(g => hashStr(g.t) !== last); if (!list.length) list = pool; }
+  let r = Math.random() * list.reduce((a, g) => a + g.w, 0), g = list[0];
+  for (const x of list) { r -= x.w; if (r <= 0) { g = x; break; } }
+  setPref("greetSeen", seen.concat(hashStr(g.t)).slice(-40));
+  const s = String(g.t).replace("{n}", c.name ? ", " + c.name : "").replace("{timers}", c.timers).replace("{protos}", c.protos).replace("{left}", c.left).replace("{doneToday}", c.doneToday + (c.doneToday === 1 ? " run" : " runs")).replace("{events}", c.events + " things").replace("{nextAt}", c.nextAt || "").replace("{nextTitle}", c.nextEv ? c.nextEv.title : "");
+  return s;
+}
+function homeGreeting(force) {
+  const c = greetCtx(), key = c.name + "|" + c.runs + "|" + c.timers + "|" + c.left + "|" + c.total + "|" + c.protos + "|" + c.events + "|" + c.nextAt;
+  if (!force && state.greet && Date.now() - state.greet.at < 4 * 60000 && state.greet.key === key) return state.greet.text;
+  state.greet = { text: pickGreeting(c), at: Date.now(), key };
+  return state.greet.text;
+}
+function noteOpen() {
+  const o = pref("opens", { d: "", n: 0 }), k = dayKey();
+  setPref("opens", { d: k, n: o.d === k ? o.n + 1 : 1 }); setPref("lastOpen", Date.now());
+}
+function stickyHTML() {
+  const l = dayList(), tasks = l.tasks || [], carry = !tasks.length ? prevOpenTasks() : [];
+  const dt = new Date().toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  const evs = calSummary().events || [], hm = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  return `<section class="sticky" aria-label="Today's note"><a class="sthead" href="#calendar" aria-label="Open the calendar for today"><b>Today</b><span class="small">${esc(dt)}${tasks.length ? ` · ${tasks.filter(x => x.done).length}/${tasks.length} done` : ""}</span><span class="stgo" aria-hidden="true">Calendar ›</span></a>
+    ${evs.length ? `<a class="stevs" href="#calendar" aria-label="Today's calendar events, open the calendar">${evs.slice(0, 3).map(x => `<span class="stev"><i style="background:${cssVarHue(x.color)}" aria-hidden="true"></i><span class="stevt">${x.allDay ? "All day" : hm(x.s)}</span><span class="stevn">${esc(x.title)}</span></span>`).join("")}${evs.length > 3 ? `<span class="stev more">+${evs.length - 3} more</span>` : ""}</a>` : ""}
+    ${tasks.map(x => `<div class="strow${x.done ? " done" : ""}${state.justTick === x.id ? " just" : ""}${state.justNew === x.id ? " new" : ""}"><button class="stchk" data-act="st-tick" data-id="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.t)}"><i aria-hidden="true"></i></button><span class="sttext"><span>${esc(x.t)}</span></span>
+      <button class="stbtn" data-act="st-cal" data-id="${esc(x.id)}" aria-label="Add “${esc(x.t)}” to your calendar" title="Add to calendar">${ICON_CAL}</button><button class="stbtn" data-act="st-del" data-id="${esc(x.id)}" aria-label="Remove “${esc(x.t)}”" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}
+    ${carry.length ? `<button class="stcarry" data-act="st-carry">Bring ${carry.length} unfinished from yesterday</button>` : ""}
+    <form class="stadd" data-act="st-add"><input id="stNew" maxlength="120" autocomplete="off" placeholder="${tasks.length ? "Add another" : "What needs doing today?"}" aria-label="Add a task for today"><button class="stbtn stplus" type="submit" aria-label="Add the task" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form></section>`;
+}
+const cssVarHue = k => (k && k[0] === "#") ? k : `var(--${HUES.includes(k) || XHUES.includes(k) ? k : "g1"})`;
+const icsEscape = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function taskIcs(title, dateStr, timeStr, mins) {
+  const [y, m, d] = dateStr.split("-").map(Number), [hh, mm] = timeStr.split(":").map(Number);
+  const start = new Date(y, m - 1, d, hh, mm), end = new Date(start.getTime() + mins * 60000);
+  const f = x => x.getUTCFullYear() + String(x.getUTCMonth() + 1).padStart(2, "0") + String(x.getUTCDate()).padStart(2, "0") + "T" + String(x.getUTCHours()).padStart(2, "0") + String(x.getUTCMinutes()).padStart(2, "0") + "00Z";
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BenchSide//Today//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + newId() + "@benchside", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(start), "DTEND:" + f(end),
+    "SUMMARY:" + icsEscape(title), "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(title), "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n";
+}
+function openCalSheet(task) {
+  const now = new Date(), nextH = new Date(now.getTime() + 3600000), hh = String(nextH.getHours()).padStart(2, "0") + ":00";
+  const sh = openSheet(sheetHead("Add to the calendar", "Saves it in the BenchSide calendar. You can also save a file for your phone's calendar.") + `<div class="stack">
+    <div class="small"><b>${esc(task.t)}</b></div>
+    <label class="f">Date<input id="cd-date" type="date" value="${dayKey()}"></label>
+    <label class="f">Time<input id="cd-time" type="time" value="${hh}"></label>
+    <label class="f">Length<select id="cd-len">${[[15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [240, "4 hours"]].map(([m, l]) => `<option value="${m}" ${m === 60 ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <button class="btn primary" id="cd-go" style="justify-content:center">Add to BenchSide calendar</button>
+    <button class="btn" id="cd-ics" style="justify-content:center">Save a calendar file (.ics)</button></div>`, { label: "Add to calendar" });
+  sh.onclick = async e => {
+    const go = e.target.closest("#cd-go"), ics = e.target.closest("#cd-ics"); if (!go && !ics) return;
+    const d = $("#cd-date").value, t = $("#cd-time").value; if (!d || !t) { toast("Pick a date and a time."); return; }
+    if (go) { if (!window.BenchCal) { toast("The calendar is not available."); return; } BenchCal.addQuick({ title: task.t, date: d, time: t, mins: +$("#cd-len").value }); closeSheet(); haptic("tap"); renderHome(); toast("Added to the calendar.", "Open", () => { state.calFresh = false; location.hash = "calendar"; }); return; }
+    const ok = await saveFile(`${slugify(task.t)}.ics`, taskIcs(task.t, d, t, +$("#cd-len").value), "text/calendar");
+    if (ok !== false) { closeSheet(); toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); }
+  };
+}
 function renderHome() {
-  const protos = Store.list("protocol").sort(byRecent);
+  noteOpenOnce();
+  const protos = Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent);
   const runs = protos.filter(p => activeRun(p));
   const live = allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
-  const h = new Date().getHours(), greet = h < 5 ? "Working late?" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const q = quickTool(), recentTools = [q.t, ...["timer", "dilution", "cells", "data", "mix", "molarity", "seqt", "sci"].map(id => TOOLS.find(t => t.id === id))].filter((t, i, arr) => t && arr.indexOf(t) === i).slice(0, 8);
-  const ready = aiReady(), upd = Updates.status && Updates.status(), recents = recentProjects();
-  $("#main").innerHTML = `<div class="stack" style="gap:18px">
-    <div class="hello"><div><div class="eyebrow">${esc(new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div><h1>${greet}</h1></div></div>
+  const greet = homeGreeting(false), name = userName();
+  const q = quickTool(), recent = pref("recentTools", []).map(id => TOOLS.find(t => t.id === id));
+  const filler = ["timer", "dilution", "cells", "curve", "mix", "molarity", "seqt", "sci"].map(id => TOOLS.find(t => t.id === id));
+  const rowTools = [q.t, ...recent, ...filler].filter((t, i, arr) => t && !NOT_QUICK.has(t.id) && arr.indexOf(t) === i).slice(0, 8);
+  const upd = Updates.status && Updates.status(), recents = recentProjects();
+  const tipI = (pref("homeTip", null) ?? Math.floor(Date.now() / 864e5)) % HOME_TIPS.length, tip = HOME_TIPS[tipI];
+  const bits = []; if (runs.length) bits.push(runs.length + (runs.length === 1 ? " run in progress" : " runs in progress")); if (live.length) bits.push(live.length + (live.length === 1 ? " timer running" : " timers running")); if (!bits.length && protos.length) bits.push(protos.length + (protos.length === 1 ? " protocol saved" : " protocols saved"));
+  const cs = calSummary(); if (cs.n) bits.push(cs.n + (cs.n === 1 ? " event today" : " events today")); const heroSub = esc(bits.join(" · ") || "Ready when you are.") + (!name ? ` · <a href="#settings" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">Add your name</a>` : "");
+  $("#main").innerHTML = `<div class="stack home" style="gap:16px"><div class="hcol">
+    <div class="hero"><a class="herolink" href="#calendar" aria-label="${esc(greet)}. Open the calendar."><div class="eyebrow">${esc(new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</div>
+      <h1${state.greetSaid === greet ? "" : ' class="say"'}>${greet.split(" ").map((w, i, a) => `<span class="gw" style="--i:${i}">${esc(w)}${i < a.length - 1 ? " " : ""}</span>`).join("")}</h1></a><div class="small muted herosub">${heroSub}</div><button class="heroshuf" data-act="shuffle" aria-label="Another greeting" title="Another greeting">${ICON_SHUF}</button></div>
+    ${stickyHTML()}
     <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search protocols, tables, tools…</span></a>
-    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready to download.</div></div><a class="btn sm primary" href="${esc(upd.url)}">Get it</a></div>` : ""}
+    <button class="tipcard" data-act="tip" aria-label="Tip: ${esc(tip[0])}. Tap for the next tip."><span class="tiptop"><span class="tag" aria-hidden="true">Tip</span><b>${esc(tip[0])}</b></span><span class="tiptext" role="status">${esc(tip[1])}</span>
+      <span class="dots" aria-hidden="true">${HOME_TIPS.map((_, i) => `<i${i === tipI ? ' class="on"' : ""}></i>`).join("")}</span></button>
+    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready to download.</div></div><a class="btn sm primary" href="${esc(upd.url)}">Get it</a></div>` : ""}</div><div class="hcol">
     ${runs.length || live.length ? `<div class="sechead"><h2>Now</h2></div><div class="stack" style="gap:8px">
-      ${runs.map(p => { const st = protoStats(p), cur = (p.steps || []).findIndex(x => !x.done); return `<a class="nowcard" href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:28px" aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow"><b>${esc(p.title || "Untitled")}</b><span class="small muted">Run in progress · ${cur < 0 ? "all steps done" : "step " + (cur + 1) + " of " + st.total}</span></span><span class="btn sm primary">Resume</span></a>`; }).join("")}
+      ${runs.map(p => { const st = protoStats(p), cur = (p.steps || []).findIndex(x => !x.done); return `<a class="nowcard" href="#run-${esc(p.id)}" style="${cv(pHue(p))}"><span style="font-size:28px" aria-hidden="true">${esc(pEmoji(p))}</span><span class="grow"><b>${esc(p.title || "Untitled")}</b><span class="small muted">Run in progress · ${cur < 0 ? "all steps done" : "step " + (cur + 1) + " of " + st.total}</span></span><span aria-hidden="true">›</span></a>`; }).join("")}
       ${live.slice(0, 4).map(x => `<a class="nowcard" href="${x.p.kind === "timer" ? "#timer" : "#p-" + esc(x.p.id)}" style="${cv(x.p.kind === "timer" ? x.t.color || "g2" : pHue(x.p))}"><span class="hic" style="width:28px;color:var(--c)">${ICON_TIMER}</span><span class="grow"><b>${esc(x.t.label || "Timer")}</b><span class="small muted">${x.p.kind === "timer" ? "Timer" : esc(x.p.title || "")}${x.t.state === "paused" ? " · paused" : ""}</span></span><span class="tbig2" data-tid="${esc(x.t.id)}">${fmtDur(timerLeft(x.t))}</span></a>`).join("")}
     </div>` : ""}
     ${recents.length ? `<div class="sechead"><h2>Recent</h2></div><div class="recent">${recents.map(r => `<a href="${esc(r.href)}" style="${cv(r.hue)}"><span class="thumb">${r.thumb}</span><b>${esc(r.title)}</b><span class="small">${esc(r.sub)}</span></a>`).join("")}</div>` : ""}
-    <div class="sechead"><h2>Tools</h2><a href="#tools">View all →</a></div>
-    <div class="tiles">${recentTools.map(tileHTML).join("")}</div>
-    <div class="sechead"><h2>Protocols</h2>${protos.length ? `<a href="#protocols">All ${protos.length} →</a>` : ""}</div>
-    ${protos.length ? `<div class="stack" style="gap:8px">${protos.slice(0, 3).map(p => protoCardHTML(p, false)).join("")}</div>`
-      : `<div class="tip" style="--c:var(--g3)"><span class="ticon" style="font-size:24px">🧬</span><div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
-    <div class="tilerow"><button class="tile" data-act="new" style="--c:var(--accent);text-align:left;font:inherit;cursor:pointer"><span style="font-size:28px;line-height:1;color:var(--accent)">＋</span><b>New protocol</b></button>
-      <a class="tile" href="#scan" style="${cv("g2")}">${ICON_SCAN}<b>Import with AI</b></a>
-      <a class="tile" href="#${ready ? "ask" : "settings"}" style="${cv("g4")}">${ICON_SPARK}<b>${ready ? "Ask the assistant" : "Set up the assistant"}</b></a></div>
-  </div>`;
-  $("#main").onclick = e => {
+    <div class="sechead" style="--dot:var(--g1)"><h2>Tools</h2><a href="#tools">View all ›</a></div>
+    <div class="toolrow">${rowTools.map((x, i) => `<a class="tile" href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${x.icon}</span><b>${esc(x.title)}</b>${x.id === q.t.id ? `<span class="pinmark" aria-label="Pinned">Pinned</span>` : ""}</a>`).join("")}</div>
+    <div class="sechead" style="--dot:var(--g6)"><h2>Protocols</h2><a href="#protocols">View all ›</a></div>
+    ${protos.length ? `<div class="stack hprot" style="gap:6px">${protos.slice(0, matchMedia("(min-width:700px)").matches ? 4 : 3).map(p => homeProtoCard(p)).join("")}</div>`
+      : `<div class="tip" style="--c:var(--g6)"><span class="ticon" style="font-size:24px">🧬</span><div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
+  </div></div>`;
+  state.greetSaid = greet; state.justTick = state.justNew = null;
+  const main = $("#main");
+  const addTask = () => { const i = $("#stNew"), v = i ? i.value.trim() : ""; if (!v) return; const l = dayList(); if ((l.tasks || []).length >= 14) { toast("That's a full note. Tick something off first."); return; } state.justNew = newId(); l.tasks = (l.tasks || []).concat([{ id: state.justNew, t: v, done: false }]); saveDayList(l); haptic("tap"); renderHome(); const n = $("#stNew"); if (n) n.focus(); };
+  main.onsubmit = e => { e.preventDefault(); if (e.target.closest("[data-act=st-add]")) addTask(); };
+  main.onclick = e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
-    if (b.dataset.act === "new") newProtocolAndEdit();
-    if (b.dataset.act === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
+    const a = b.dataset.act, l = dayList(), task = id => (l.tasks || []).find(x => x.id === id);
+    if (a === "tip") { setPref("homeTip", (tipI + 1) % HOME_TIPS.length); renderHome(); }
+    else if (a === "shuffle") { haptic("tap"); homeGreeting(true); renderHome(); }
+    else if (a === "new") newProtocolAndEdit();
+    else if (a === "example") { const p = exampleProtocol(); Store.put(p, true); location.hash = "p-" + p.id; }
+    else if (a === "st-tick") { const x = task(b.dataset.id); if (x) { x.done = !x.done; state.justTick = x.id; saveDayList(l); haptic(x.done ? "long" : "tap"); homeGreeting(true); renderHome(); } }
+    else if (a === "st-del") { l.tasks = (l.tasks || []).filter(x => x.id !== b.dataset.id); saveDayList(l); renderHome(); }
+    else if (a === "st-cal") { const x = task(b.dataset.id); if (x) openCalSheet(x); }
+    else if (a === "st-carry") { l.tasks = (l.tasks || []).concat(prevOpenTasks().map(x => ({ id: newId(), t: x.t, done: false }))); saveDayList(l); homeGreeting(true); renderHome(); }
   };
 }
+let homeOpened = false;
+function noteOpenOnce() { if (homeOpened) return; homeOpened = true; const c = greetCtx(); state.greetGap = c.gap; noteOpen(); }
+// Protocol card in the folder-tab style used on the Protocols page.
+const PCOL = [["#BFE3CB", "#2F7A4A"], ["#BFDCF0", "#2A6E93"], ["#DCCDF0", "#5E3A80"], ["#F6D3BE", "#95552A"], ["#F3E3A6", "#7A6413"], ["#F2C7D8", "#8A2740"], ["#D4E4C4", "#4A6B2E"], ["#E8CFC4", "#7A4A38"]];
+function homeProtoCard(p) {
+  const col = PCOL[(typeof p.col === "number" ? p.col : hashStr(p.id)) % PCOL.length], s = protoStats(p), pr = window.BSApp && BSApp.runProgress ? BSApp.runProgress(p.id) : null;
+  const desc = String(p.notes || p.desc || "").trim();
+  return `<a class="ptab" href="#p-${esc(p.id)}" style="--pf:${col[0]};--pi:${col[1]}"><span class="ptabtop" aria-hidden="true"></span><span class="ptabbody"><b>${esc(p.title || p.name || "Untitled")}</b>${desc ? `<span class="pdesc">${esc(desc)}</span>` : ""}
+    <span class="pmeta"><span>${s.total} step${s.total === 1 ? "" : "s"}</span>${pr ? `<span class="pprog">Run open · ${pr.done}/${pr.total} done</span>` : ""}</span>${pr ? `<span class="pbar" aria-hidden="true"><i style="width:${Math.round(pr.done / Math.max(1, pr.total) * 100)}%"></i></span>` : ""}</span></a>`;
+}
+
 /* ---------- 2.7 chrome: quick tab, header, sheets, tool switcher, ⋮ menus, tool guides ---------- */
-const QUICK_SHORT = { colonies: "Colonies", cells: "Cells", blood: "Blood", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Medium", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
+const QUICK_SHORT = { curve: "Curve", colonies: "Colonies", cells: "Cells", blood: "Blood", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Medium", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
 const NOT_QUICK = new Set(["ask", "settings", "scan"]);
 // The Tools-page tool a route belongs to (null for Home, Protocols, Settings, Ask…).
 function toolForRoute(r) {
+  if (r === "data") r = "curve";
   if (r.startsWith("note-")) r = "notes";
   if (r === "calc") r = "calc-" + state.calcTab;
   const t = TOOLS.find(x => x.href === r);
   return t && !NOT_QUICK.has(t.id) ? t : null;
 }
-// The quick tab always reopens the last tool used, at the project or tab you left it on.
-function rememberQuick(t, r) {
-  let back = r;
-  if (r === "plates" && state.plateId) back = "pl-" + state.plateId;
-  if (r === "data" && state.dataId) back = "ds-" + state.dataId;
-  if (r === "calc") back = "calc-" + state.calcTab;
-  const cur = pref("quick", null);
-  if (!cur || cur.id !== t.id || cur.route !== back) setPref("quick", { id: t.id, route: back });
+// The fourth tab is a pinned tool. Opening other tools never changes it; Swap (top-left of any tool) does.
+// The tab remembers where you left the pinned tool (a plate map, a calculator tab) so it reopens there.
+const DEFAULT_PIN = { id: "sci", route: "calc-sci" };
+function toolBackRoute(t, r) {
+  if (r === "plates" && state.plateId) return "pl-" + state.plateId;
+  if (r === "data") return "curve";
+  if (r === "calc") return "calc-" + state.calcTab;
+  return r;
 }
+function pinTool(t, r) { setPref("pin", { id: t.id, route: toolBackRoute(t, r || t.href) }); paintQuickTab(); }
+function rememberQuick(t, r) {
+  const cur = pref("pin", null) || DEFAULT_PIN;
+  if (cur.id !== t.id) return;
+  const back = toolBackRoute(t, r);
+  if (cur.route !== back) setPref("pin", { id: t.id, route: back });
+}
+function rememberRecent(t) {
+  const cur = pref("recentTools", []);
+  if (cur[0] === t.id) return;
+  setPref("recentTools", [t.id].concat(cur.filter(x => x !== t.id)).slice(0, 8));
+}
+function pinnedId() { return (pref("pin", null) || DEFAULT_PIN).id; }
 function quickTool() {
-  const q = pref("quick", null), t = q && TOOLS.find(x => x.id === q.id);
-  return t ? { t, route: q.route || t.href } : { t: TOOLS.find(x => x.id === "timer"), route: "timer" };
+  const q = pref("pin", null) || DEFAULT_PIN, t = TOOLS.find(x => x.id === q.id);
+  return t ? { t, route: q.route || t.href } : { t: TOOLS.find(x => x.id === "sci"), route: "calc-sci" };
 }
 // A slim "run in progress" bar above the tabs, everywhere except that protocol's own pages.
 function paintRunBanner() {
@@ -3683,10 +4513,9 @@ function anyTimerRunning() {
 function paintQuickTab() {
   const a = document.getElementById("quickTab"); if (!a) return;
   const { t, route } = quickTool();
-  if (route === "plates" && state.plateId) setPref("quick", { id: t.id, route: "pl-" + state.plateId });
   a.setAttribute("href", "#" + route);
   a.setAttribute("style", cv(t.hue));
-  a.setAttribute("aria-label", "Last tool: " + t.title);
+  a.setAttribute("aria-label", "Pinned tool: " + t.title);
   const dot = anyTimerRunning() ? `<i class="qdot" aria-label="A timer is running"></i>` : "";
   a.innerHTML = `${t.icon}<span class="lbl">${esc(QUICK_SHORT[t.id] || t.title)}</span>${dot}`;
 }
@@ -3704,7 +4533,7 @@ function paintHeader(r, tool) {
 }
 function paintHeaderInner(r, tool) {
   const top = $("#top"), left = $("#hdrLeft"), menu = $("#hdrMenu"); if (!top || !left) return;
-  top.classList.remove("tinted"); top.removeAttribute("style"); top.classList.remove("sub");
+  top.classList.remove("tinted"); top.removeAttribute("style"); top.classList.remove("sub"); top.classList.remove("plain");
   menu.hidden = true; state.menuFor = null;
   $("#hdrAsk").hidden = r === "ask";
   if (tool) {
@@ -3714,7 +4543,7 @@ function paintHeaderInner(r, tool) {
       menu.hidden = false; state.menuFor = { kind: "tool", tool };
       return;
     }
-    left.innerHTML = `<button class="iconbtn" data-hdr="switch" aria-label="Switch tool" title="Switch tool">${ICON_SWITCH}</button><span class="hdrtitle"><span class="hic">${tool.icon}</span><span>${esc(tool.hdr || tool.title)}</span></span>`;
+    left.innerHTML = `<button class="iconbtn" data-hdr="switch" aria-label="Swap the pinned tool" title="Swap the pinned tool">${ICON_SWITCH}</button><span class="hdrtitle"><span class="hic">${tool.icon}</span><span>${esc(tool.hdr || tool.title)}</span></span>`;
     menu.hidden = false; state.menuFor = { kind: "tool", tool };
     return;
   }
@@ -3734,6 +4563,7 @@ function paintHeaderInner(r, tool) {
     left.innerHTML = `<a class="iconbtn" href="#${PAGE_BACK[r]}" aria-label="Back" title="Back">${ICON_BACK}</a><span class="hdrtitle">${esc(PAGE_TITLES[r])}</span>`;
     return;
   }
+  if (r === "settings") { top.classList.add("plain"); left.innerHTML = `<span class="hdrtitle hdrcenter">Settings</span><span style="width:44px;flex:0 0 44px" aria-hidden="true"></span>`; return; }
   left.innerHTML = `<a class="brand" href="#home" style="color:inherit;text-decoration:none">${BRAND_SVG}BenchSide</a>`;
 }
 
@@ -3753,14 +4583,36 @@ function closeSheet() { const bg = document.getElementById("sheetBg"); if (bg) b
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("sheetBg")) closeSheet(); });
 const sheetHead = (title, sub) => `<div class="row between" style="flex-wrap:nowrap;margin-bottom:8px"><div style="min-width:0"><h2 style="margin:0">${esc(title)}</h2>${sub ? `<div class="small muted">${sub}</div>` : ""}</div><button class="iconbtn" data-sheet-close aria-label="Close">✕</button></div>`;
 
-function openSwitcher() {
-  const cur = toolForRoute(route());
+function closeSwitcher() { const b = document.getElementById("swBg"); if (b) b.remove(); window.removeEventListener("hashchange", closeSwitcher); }
+function openSwitcher(anchor) {
+  closeSwitcher();
+  const cur = toolForRoute(route()), pin = pinnedId();
   const groups = [["lab", "Lab"], ["calc", "Calculators"], ["general", "General"], ["library", "Library"]];
-  openSheet(sheetHead("Switch tool") + groups.map(([k, l]) => {
-    const ts = TOOLS.filter(t => t.sec === k && !NOT_QUICK.has(t.id)); if (!ts.length) return "";
-    return `<div class="eyebrow" style="margin:12px 2px 8px">${l}</div><div class="switchgrid">${ts.map(t => `<a href="#${t.href}" style="${cv(t.hue)}" ${cur && cur.id === t.id ? 'aria-current="page"' : ""}>${t.icon}<span>${esc(QUICK_SHORT[t.id] || t.title)}</span></a>`).join("")}</div>`;
-  }).join(""), { label: "Switch tool" });
+  const ok = x => x && !x.hidden && !NOT_QUICK.has(x.id);
+  const recent = pref("recentTools", []).map(id => TOOLS.find(t => t.id === id)).filter(ok);
+  const seen = new Set(), row = x => seen.has(x.id) ? "" : (seen.add(x.id), `<button type="button" role="menuitem" class="swrow" data-pin="${esc(x.id)}" style="${cv(x.hue)}" ${pin === x.id ? 'aria-current="true"' : ""} aria-label="${esc(x.title)}${pin === x.id ? ", in the bottom bar now" : ""}"><span class="swic">${x.icon}</span><span class="swt">${esc(x.title)}</span>${pin === x.id ? '<span class="swpin">In bar</span>' : ""}</button>`);
+  const body = (recent.length ? `<div class="swlab">Recent</div>${recent.slice(0, 4).map(row).join("")}` : "") +
+    groups.map(([k, l]) => { const rows = TOOLS.filter(x => x.sec === k && ok(x)).map(row).join(""); return rows ? `<div class="swlab">${l}</div>${rows}` : ""; }).join("");
+  const bg = document.createElement("div"); bg.id = "swBg"; bg.className = "swbg";
+  bg.innerHTML = `<div class="swpop" role="menu" aria-label="Switch tool"><div class="swhint">Pick a tool. It takes the fourth spot in the bottom bar.</div>${body}</div>`;
+  document.body.appendChild(bg);
+  const pop = bg.firstElementChild, r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+  const w = Math.min(320, innerWidth - 16);
+  pop.style.width = w + "px";
+  pop.style.left = Math.max(8, Math.min((r ? r.left : (innerWidth - w) / 2), innerWidth - w - 8)) + "px";
+  pop.style.top = (r ? r.bottom + 8 : 72) + "px";
+  pop.style.maxHeight = Math.max(240, innerHeight - (r ? r.bottom + 8 : 72) - 96) + "px";
+  bg.addEventListener("click", e => {
+    const b = e.target.closest("[data-pin]");
+    if (!b) { if (e.target === bg) closeSwitcher(); return; }
+    const x = TOOLS.find(y => y.id === b.dataset.pin); if (!x) return;
+    haptic("long"); pinTool(x, x.href); closeSwitcher(); toast(`${x.title} is in the bottom bar.`);
+    if (route() === "settings") { const s = $("#pinRowSub"); if (s) s.textContent = x.title; return; }
+    if (!cur || cur.id !== x.id) location.hash = x.href;
+  });
+  window.addEventListener("hashchange", closeSwitcher);
 }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSwitcher(); });
 
 /* tool guides (⋮ > Tool guide) */
 const TOOL_GUIDES = {
@@ -3775,15 +4627,27 @@ const TOOL_GUIDES = {
   molarity: [["How do I solve for a different value?", "Tap any letter in the formula. It moves to the left of the equals sign and its field becomes the answer; the value it had stays as an input."], ["Mass, Molarity, Conc.", "Mass: m = M × MW × V. Molarity: M = n ÷ V. Conc.: mass concentration c = M × MW."], ["Where do the molar masses come from?", "The library (book button next to molar mass) lists common lab reagents. You can also type a formula such as CuSO4·5H2O into its search. Check your bottle: hydrates weigh more than the anhydrous salt."], ["Units and the working", "Each field keeps its own unit; tap the unit to change it. The gear on the answer sets decimal places and shows the calculation."]],
   convert: [["What converts?", "Volume, mass, molar and mass concentration units. Molar ↔ mass concentration needs the molar mass."], ["Percent solutions", "w/v % is g per 100 mL. Converting % to ppm assumes the solution's density; the tool says when it assumes water."]],
   aa: [["What's here?", "One- and three-letter codes, residue masses, side-chain pKa, pI and hydropathy for the 20 standard amino acids."], ["pI caveat", "Free amino acid pI values are not the pI of a protein. Use Sequence tools for a whole protein."]],
-  codon: [["Which code?", "The standard genetic code (NCBI table 1). Switch between DNA and RNA letters."], ["Start and stop", "ATG/AUG is the usual start; TAA, TAG and TGA are stops."]],
-  ladder: [["Sizing a band", "Pick the ladder you ran, enter the migration distance of each ladder band and of your unknown; the size is interpolated on a log scale."], ["Accuracy", "Interpolation is reliable between ladder bands, not beyond the largest or smallest one."]],
+  codon: [["Wheel or table?", "The wheel reads from the centre outward. The table lists every codon in a block."], ["Start and stop", "Green marks the usual start, AUG. Amber dashed marks an alternative start. Red marks a stop."], ["Which codes?", "Five common genetic codes. Switch between RNA and DNA letters any time."]],
+  ladder: [["Pick a ladder", "Choose DNA, protein or RNA, then tap a ladder to see its bands. Search by name, maker or a band size such as 500 or 1 kb."], ["Size a band", "On the ladder page, enter how far each band ran from the well, then the distance of your unknown band."], ["Your own ladders", "Tap New ladder to add one. It is kept on this device and syncs with your other data."]],
   ptable: [["Molar mass from a formula", "Type a formula such as CuSO4·5H2O or (NH4)2SO4; brackets and hydrates are understood."], ["Element details", "Tap an element for its atomic weight, group and common uses."]],
-  seqt: [["Primer Tm", "Uses nearest-neighbour thermodynamics with your salt and primer concentrations. Different tools give values a few °C apart; compare like with like."], ["Protein tools", "Molecular weight, pI and ε280 (with and without disulphides) from a protein sequence."]],
+  seqt: [["Primer", "Tm with your own salt, magnesium and primer amounts, plus quick checks for GC, dimers and hairpins."], ["DNA", "Strands, all six reading frames and translation."], ["Protein", "Mass, pI, ε280, make-up and concentration from A280."]],
   timer: [["Timers, stopwatch, alarms", "Set several named timers at once, a stopwatch with laps, or a clock-time alarm."], ["Locked phone", "In the Android app a notification fires when a timer ends even with the screen off. Sound and vibration are in Settings."]],
   counter: [["Tally counters", "Big buttons that are easy to hit with gloves. Add as many counters as you need; each keeps its own count."]],
   eq: [["Save a formula", "Write an equation with named variables, e.g. insert_ng = vector_ng × insert_bp ÷ vector_bp × ratio, then fill in values any time."], ["Solving", "Fill every variable on the right-hand side to get the result."]],
   notes: [["Bench notes", "Quick notes that sync with your other devices. Use them for lot numbers, observations and reminders."]],
-  sci: [["Scientific calculator", "Type an expression or use the keys. Lab constants such as Avogadro's number are one tap away."]],
+  sci: [
+    ["Plain or scientific?", "It opens as a plain calculator for quick sums. Tap the flask button at the top right for the full scientific keypad, and tap it again to go back. It remembers which one you were using."],
+    ["How do I write a calculation?", "Type with the keys or a keyboard. Fractions, roots, powers and integrals appear as boxes: fill a box, then use the arrow pad to move out of it or on to the next one, or tap where you want the cursor. Whole numbers and fractions stay exact, so 0.1 + 0.2 is exactly 0.3, and S\u21D4D switches an answer between fraction and decimal."],
+    ["What do SHIFT and ALPHA do?", "Most keys have extra functions printed above them: yellow ones with SHIFT, pink ones with ALPHA. Press SHIFT or ALPHA first and the keys change to show them. The f list key opens every function with a short description."],
+    ["How do I solve for x?", "Type an equation using = (ALPHA, then CALC) and press =. For example x\u00B2 \u2212 5x + 6 = 0 gives x\u2081 = 2 and x\u2082 = 3. SHIFT then CALC lets you choose the letter and a starting guess. For simultaneous equations and polynomials, choose Equation in MODE."],
+    ["Which modes are there?", "Tap the mode button at the top, or MODE on the keypad. Complex (i, r\u2220\u03B8), Base-N (binary, octal, decimal and hex with logic operators), Equation (systems and polynomials), Statistics (mean, standard deviation, regression), Table (values of f(x) and g(x)), Matrix and Vector (MatA to MatF, VctA to VctF) and Convert (units and molarity)."],
+    ["Angles and number format", "Tap Deg above the display to change between Deg, Rad and Grad. In Deg, sin 30 gives exactly 1/2, including inside integrals and sums. Tap Auto next to it, or the gear at the top, for Norm, Fix, Sci or Eng display and the number of decimal places."],
+    ["Where are the functions and lab constants?", "The f list key groups every function: hyperbolic, trigonometric, calculus, algebra, number, distributions, matrix and vector, complex and constants. Calculus has integrals, derivatives, sums and limits. Distributions has normal, binomial, Poisson, t and F. Constants holds the lab constants in SI units."],
+    ["How does % work?", "50% is 0.5. After + or \u2212, a percentage is taken of the number before it, so 200 + 10% is 220."],
+    ["How do I reuse earlier answers?", "Every calculation is saved in History (the clock button, top left). Tap a calculation to edit it, or its answer to use that number. Ans holds the last answer, and in scientific mode the up and down arrows step back through earlier entries. SHIFT then RCL (STO) stores a value in A to F, x, y or M, and RCL brings it back."],
+    ["Why does it show an error?", "Syntax ERROR usually means a missing bracket or number, and the cursor moves to the spot. Math ERROR means the sum has no answer, such as dividing by 0. In Deg, sin and cos expect degrees."]
+  ],
+  curve: [["Standard curves", "Add your standards, pick a line, S-curve, exponential or your own formula, and read unknown samples off the curve with a 95% interval. Tables, statistics and graphs are one tap away on the list."], ["Why a warning?", "BenchSide warns when a sample is outside your standards, when there are too few points for R² to mean anything, and when an S-curve has no data near its plateaus."]],
   data: [["Tables and graphs", "Paste or import a table (CSV or Excel), then plot it, run statistics or fit a standard curve."], ["Standard curves", "Choose linear or 4-parameter fits and read unknowns off the curve. Check the fit's R² and residuals before trusting a value."]]
 };
 function openToolGuide(t) {
@@ -3837,7 +4701,7 @@ function openMenu() {
 }
 document.addEventListener("click", e => {
   const h = e.target.closest("[data-hdr]");
-  if (h && h.dataset.hdr === "switch") { openSwitcher(); return; }
+  if (h && h.dataset.hdr === "switch") { openSwitcher(h); return; }
   if (e.target.closest("#hdrMenu")) { openMenu(); return; }
   const b = e.target.closest("[data-mact]"); if (!b) return;
   const a = b.dataset.mact, m = state.menuFor || {};
@@ -3982,7 +4846,7 @@ function searchResults(q) {
     .map(d => ({ title: d.name || "Table", href: "ds-" + d.id, hue: "g1", icon: ICON_DATA, sub: esc(`${(d.rows || []).length} rows · ${(d.columns || []).slice(0, 5).join(", ")}`) }))]);
   out.push(["Plate maps", Store.list("plate").filter(x => has(`${x.name} ${(x.groups || []).map(g => g.name).join(" ")} ${x.notes || ""}`.toLowerCase()))
     .map(x => ({ title: x.name || "Plate", href: "pl-" + x.id, hue: "g7", icon: ICON_PLATES, sub: esc(`${x.format}-well · ${(x.groups || []).map(g => g.name).join(", ")}`) }))]);
-  out.push(["Tools", TOOLS.filter(t => has(`${t.title} ${t.text || ""} ${t.kw || ""}`.toLowerCase())).map(t => ({ title: t.title, href: t.href, hue: t.hue, icon: t.icon, sub: esc(t.text || "") }))]);
+  out.push(["Tools", TOOLS.filter(t => !t.hidden && has(`${t.title} ${t.text || ""} ${t.kw || ""}`.toLowerCase())).map(t => ({ title: t.title, href: t.href, hue: t.hue, icon: t.icon, sub: esc(t.text || "") }))]);
   SEARCH_EXTRA.forEach(f => { try { out.push(...f(terms, has)); } catch {} });
   return out.filter(([, rows]) => rows.length);
 }
@@ -4389,6 +5253,15 @@ function renderEquations() {
     sec.querySelector(".eqout").innerHTML = r.error ? `<span class="small muted">${esc(r.error)}</span>` : `<b style="font-family:var(--f-display);font-size:24px">${esc(fmtCalc(r.value))}</b> <span class="muted">${esc(q.unit || "")}</span>`;
   };
 }
+function renderCalendar() {
+  const main = $("#main"); main.innerHTML = '<div id="calHost"></div>';
+  if (!window.BenchCal) { main.innerHTML = '<div class="card">The calendar could not load. Reload the app and try again.</div>'; return; }
+  const sv = (title, ds, ts, mins, notes) => saveFile(`${slugify(title)}.ics`, taskIcs(title, ds, ts, mins), "text/calendar").then(ok => { if (ok !== false) toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); });
+  BenchCal.mount($("#calHost"), { Store, dayList, saveDayList, toast, haptic, stepName, protocols: () => Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent), saveIcs: sv,
+    hasProtocol: id => !!Store.get(id), openProtocol: id => { state.protoFrom = null; location.hash = "p-" + id; } }, { today: state.calFresh !== false });
+  if (state.calPlan) { const id = state.calPlan; state.calPlan = null; setTimeout(() => BenchCal.plan(id), 360); }
+  state.calFresh = false;
+}
 function renderNotes() {
   const list = Store.list("note").sort(byRecent);
   $("#main").innerHTML = `<div class="stack">
@@ -4793,7 +5666,7 @@ function applyHostImports() {
 const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
 const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://ragestrm.github.io/BenchSide/" }, window.BENCHSIDE_GOOGLE || {});
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
-const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "haptics"];
+const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "haptics", "userName"];
 // Where Google sign-in can work: the Android app, the website over https, or a test stub.
 function googleMode() {
   if (window.BENCHSIDE_TEST_GOOGLE) return "test";
@@ -4930,7 +5803,7 @@ const Drive = {
   apply(changes) {
     changes.forEach(c => {
       if (c.deleted) { const old = Store.items[c.id]; if (old && old.kind === "protocol") (old.steps || []).forEach(s => (s.timers || []).forEach(cancelTimerNotif)); delete Store.items[c.id]; }
-      else Store.items[c.id] = c.item;
+      else Store.items[c.id] = BSSafe.fix(c.item);
     });
     if (!changes.length) return;
     Store.saveLocal();
@@ -4994,7 +5867,7 @@ const Drive = {
     const keep = new Set(), now = Date.now();
     (snap.items || []).forEach(it => {
       if (!it || typeof it.id !== "string" || !BenchSync.SYNCED_KINDS.includes(it.kind)) return;
-      keep.add(it.id); Store.items[it.id] = Object.assign({}, it, { updatedAt: now }); this.engine && this.engine.markDirty(it.id);
+      keep.add(it.id); Store.items[it.id] = BSSafe.fix(Object.assign({}, it, { updatedAt: now })); this.engine && this.engine.markDirty(it.id);
     });
     Object.values(Store.items).forEach(it => { if (it && BenchSync.SYNCED_KINDS.includes(it.kind) && !keep.has(it.id)) { delete Store.items[it.id]; this.engine && this.engine.markDeleted(it.id, it.kind); } });
     Store.saveLocal(); Store.emit(); await this.run(true);
@@ -5027,7 +5900,8 @@ function renderSyncPage() {
 }
 function paintSync() {
   if (Drive.label) Drive.label();
-  paintDriveBox(); paintAcctBox(); paintSettingsSyncLink();
+  paintDriveBox(); paintAcctBox(); paintSettingsSyncLink(); paintAcctCard();
+  if (Account.user && document.getElementById("syncAcct") && document.getElementById("sheetBg")) { closeSheet(); toast("Signed in."); }
 }
 function paintSettingsSyncLink() {
   const el = document.getElementById("syncLinkSub"); if (!el) return;
@@ -5075,7 +5949,7 @@ function paintAcctBox() {
       <p class="small muted" style="margin:0">Your account keeps only your email and app preferences (alert sound, sort order, calculator tab, sync switches) in step across devices. Research data never goes here.</p>`;
     return;
   }
-  box.innerHTML = `<h2>Account</h2><p class="small muted" style="margin:0">${Drive.connected() ? "Optional: Sign in with Google above also signs you in here." : "Optional: syncs app preferences only. For your data, use Sign in with Google above."} Or use an email code:</p>
+  box.innerHTML = `<h2>Account</h2><p class="small muted" style="margin:0">${Drive.connected() ? "Signing in with Google also signs you in here." : "Syncs your app preferences. For your data, use Sign in with Google."} Or use your email: we send a one-time code, and a new email creates your account.</p>
     ${A.codeSent ? `<label class="f">Code sent to ${esc(A.pendingEmail)}<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code"></label>
       <div class="row"><button class="btn sm primary" data-sact="verify">Sign in</button><button class="btn sm ghost" data-sact="resend">Send again</button><button class="btn sm ghost" data-sact="change">Different email</button></div>`
     : `<div class="row" style="flex-wrap:nowrap"><input id="cEmail" class="grow" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.pendingEmail)}"><button class="btn sm" data-sact="send">Email me a code</button></div>`}
@@ -5104,7 +5978,7 @@ async function paintBackups(reload) {
 document.addEventListener("click", async e => {
   const bk = e.target.closest("[data-bk]");
   if (bk) { state.bkOpen = state.bkOpen === bk.dataset.bk ? null : bk.dataset.bk; paintBackups(false); return; }
-  const b = e.target.closest("[data-sact]"); if (!b || !document.getElementById("syncDrive")) return;
+  const b = e.target.closest("[data-sact]"); if (!b || !(document.getElementById("syncDrive") || document.getElementById("syncAcct"))) return;
   const a = b.dataset.sact, msg = (t, bad, id = "sMsg") => { const m = document.getElementById(id) || document.getElementById("cMsg"); if (m) { m.textContent = t; m.style.color = bad ? "var(--dead)" : ""; } };
   b.disabled = true;
   try {
@@ -5145,13 +6019,15 @@ document.addEventListener("change", e => {
 });
 
 /* ---------- boot ---------- */
+navKeep = true; navMark();
 Store.loadLocal();
 purgeBin(); // deletes in the Bin are kept 30 days, then removed for good (and on every synced device via tombstones)
 if (pref("ai", null) && !pref("aiAt", 0)) { try { localStorage.setItem("benchside.aiAt", "1"); } catch {} }
 applyHostImports();
 if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
-render();
+render(); if (window.BSMotion) BSMotion.page("fade");
 Store.connect();
+listenNotifs(); planCalendar(2500);
 autoCheckUpdates();
 if (googleMode() && Drive.connected()) { Drive.makeEngine(); Drive.label(); if (pref("syncAuto", true)) Drive.schedule(800); }
 // Google/Supabase send sign-in failures back as ?error=…&error_description=…: show them instead of failing silently.
@@ -5166,7 +6042,12 @@ if (googleMode() && Drive.connected()) { Drive.makeEngine(); Drive.label(); if (
   if (route() !== "sync") location.hash = "sync";
 })();
 if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); planCalendar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
+// the same app open in two browser tabs: take over what the other one saved, instead of writing over it
+window.addEventListener("storage", e => {
+  if (e.key !== LS || !e.newValue) return;
+  try { const v = Store.tidy(JSON.parse(e.newValue)); Object.keys(Store.items).forEach(k => { if (!v[k] && (Store.items[k].updatedAt || 0) > Date.now() - 1500) v[k] = Store.items[k]; else if (v[k] && (Store.items[k].updatedAt || 0) > (v[k].updatedAt || 0)) v[k] = Store.items[k]; }); Store.items = v; Store.at = Date.now(); if (!isTyping()) Store.emit(); } catch (err) { BSSafe.note("storage", err); }
+});
 window.addEventListener("online", () => { if (pref("syncAuto", true)) Drive.schedule(300); });
 window.addEventListener("offline", () => { if (Drive.engine) { Drive.state = "offline"; Drive.label(); } });
 setInterval(() => { if (!document.hidden && Drive.engine && !Drive.needsReconnect && pref("syncAuto", true) && Drive.state !== "syncing") Drive.run(); }, 120000);

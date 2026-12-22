@@ -74,3 +74,6 @@ const cultReport = c => {
     { head: 'Passages', table: rows.length ? { cols: ['Passage', 'Date', 'Medium', 'Antibiotics', 'Incubator', 'Notes'], rows, fr: [0.1, 0.14, 0.2, 0.16, 0.16, 0.24] } : null, empty: 'No passages recorded.' },
     { head: 'Split timers', table: tms.length ? { cols: ['Timer', 'Due'], rows: tms, fr: [0.5, 0.5] } : null, empty: 'No split timer running.' }], text };
 };
+
+// liquid and cap colours stay true in dark mode (the app's dark mode recolours hex values only)
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };

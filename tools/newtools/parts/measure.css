@@ -1,0 +1,28 @@
+/* photo measure only */
+#measureRoot .pm-body.more{-webkit-mask:none;mask:none}
+#measureRoot .pm-title{min-height:62px}
+#measureRoot .pm-item{border-radius:18px}
+#measureRoot .pm-item.on{background:var(--tint)}
+#measureRoot .pm-num,#measureRoot .pm-unit{border-color:var(--line);border-radius:14px;height:50px;min-height:50px}
+#measureRoot .pm-num.on{border-color:var(--edge);box-shadow:none;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+#measureRoot .pm-unit{border-color:var(--edge)}
+#measureRoot .pm-line .pm-swatch{height:50px;width:50px}
+#measureRoot .pm-kinds button{height:50px;border-radius:14px;border-color:var(--line)}
+#measureRoot .pm-kinds .pm-swatch{border-color:var(--edge)}
+#measureRoot .pm-kinds button[aria-pressed="true"]{background:var(--on);color:var(--ink);border-color:var(--edge)}
+#measureRoot .pm-foot{border-top-color:var(--line);padding:8px 10px calc(10px + var(--bot))}
+#measureRoot .pm-foot button{border-radius:16px;font-size:12.5px;font-weight:600;color:var(--muted);min-height:56px}
+#measureRoot .pm-foot button[aria-pressed="true"]{background:var(--on);color:var(--ink);border-color:var(--edge)}
+#measureRoot .pm-out{border-radius:16px;min-height:46px}
+#measureRoot .pm-pad{background:var(--bg);border-top:2px solid var(--edge);padding:12px 12px calc(16px + var(--bot))}
+#measureRoot .pm-pad .bar{margin-bottom:10px}
+#measureRoot .pm-pad .bar button,#measureRoot .pm-pad .bar button:not(.done){min-height:48px;border:2px solid var(--edge);border-radius:14px;background:var(--surface)}
+#measureRoot .pm-pad .bar .done{background:var(--accent);color:var(--accent-ink);font-size:16px;padding:0 16px}
+#measureRoot .pm-pad .bar [aria-pressed="true"]{background:var(--accent-soft)}
+#measureRoot .pm-pad .keys{gap:8px}
+#measureRoot .pm-pad .keys button{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--surface);font-size:23px;font-weight:600}
+#measureRoot .pm-wait-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:color-mix(in srgb,#C98A2E 20%,var(--surface));color:var(--ink);font-size:12px;font-weight:600}
+#measureRoot.pm-short .pm-pad{padding:6px 8px}
+#measureRoot.pm-short .pm-foot button{min-height:46px}
+#measureRoot.pm-narrow .pm-out span{display:none}
+#measureRoot.pm-narrow .pm-out{padding:0;width:48px;height:48px}

@@ -91,7 +91,9 @@ cfg = {
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
         { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('p'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
         { label: 'Clear ticks', icon: IC.reset, color: '#16201C', go: () => { this.edit(n => { n.mats.forEach(m => { m.done = false; }); n.nodes.forEach(y => y.items.forEach(x => { (x.rows || []).forEach(r => { r.done = false; }); })); }, { kebab: false }); hap(14); this.say('Ticks cleared'); } },
-      ].concat(APP() && APP().exportProtocol ? [
+      ].concat(APP() && APP().planProtocol ? [
+        { label: 'Plan in the calendar', icon: 'M4 6h16v14H4zM8 3v4M16 3v4M4 10h16M12 13v4M10 15h4', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().planProtocol(it.id); } }
+      ] : [], APP() && APP().exportProtocol ? [
         { label: 'Export as PDF', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9 14l3 3 3-3', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().exportProtocol(it); } }
       ] : [], [
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this protocol?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }

@@ -27,25 +27,33 @@ a{color:#965A0B}a:hover{color:#6E4208}
 <div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden">
 
   <header style="position:absolute;left:0;right:0;top:0;height:78px;z-index:20;background:{{hdrBg}};border-bottom:2px solid {{hdrLine}};border-radius:0 0 24px 24px;transition:background-color 260ms ease,border-color 260ms ease;display:flex;align-items:center;gap:8px;padding:0 16px;box-sizing:border-box">
-    <button class="press" aria-label="{{leftLabel}}" onClick="{{leftAct}}" style="position:relative;width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;color:#16201C;padding:0">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:12px;top:12px;opacity:{{searchOp}};transform:rotate({{searchRot}}deg) scale({{searchSc}});transition:opacity 200ms,transform 300ms cubic-bezier(.3,1.3,.5,1)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:12px;top:12px;opacity:{{backOp}};transform:translateX({{backX}}px);transition:opacity 200ms,transform 300ms cubic-bezier(.3,1.3,.5,1)"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
+    <span aria-hidden="true" style="width:48px;height:48px;flex:0 0 auto"></span>
     <div style="position:relative;flex:1;height:30px;overflow:hidden">
       <span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Figtree',sans-serif;font-weight:700;font-size:21px;opacity:0;animation:{{tOut}} 240ms cubic-bezier(.3,.7,.4,1)">{{prevTitle}}</span>
       <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Figtree',sans-serif;font-weight:700;font-size:20px;animation:{{tIn}} 340ms cubic-bezier(.2,1.25,.4,1) backwards"><span style="width:12px;height:12px;border-radius:4px;background:{{titleDot}};display:{{dotShow}}"></span>{{title}}</span>
     </div>
-    <button class="press" aria-label="More options" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    <button class="press" aria-label="Search tools" onClick="{{focusSearch}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   </header>
 
   <div style="position:absolute;left:0;right:0;top:0;bottom:0;transform:translateX({{toolsX}}%);transition:transform 380ms cubic-bezier(.2,.9,.25,1)">
     <div class="noscroll" style="position:absolute;inset:0;overflow:auto;padding:94px 16px 110px;box-sizing:border-box">
+      <div style="position:relative;margin-bottom:10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:14px;pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input aria-label="Search tools" placeholder="Search tools" autocapitalize="off" autocorrect="off" spellcheck="false" value="{{q}}" onChange="{{setQ}}" style="width:100%;box-sizing:border-box;height:48px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;font:inherit;font-size:16px;color:#16201C;padding:0 48px 0 44px;outline:none">
+        <sc-if value="{{hasQ}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Clear the search" onClick="{{clearQ}}" style="position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if>
+      </div>
+      <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
+        <div role="tablist" aria-label="Kind of tool" class="noscroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px">
+          <sc-for list="{{tabs}}" as="g" hint-placeholder-count="4"><button role="tab" aria-selected="{{g.on}}" class="press" onClick="{{g.go}}" style="flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:14px;border:2px solid {{g.line}};background:{{g.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C">{{g.label}}</button></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}"><div style="padding:26px 8px;text-align:center;font-size:16px;color:#5A6862">No tool matches “{{q}}”.</div></sc-if>
       <sc-for list="{{sections}}" as="sec" hint-placeholder-count="2">
         <div style="margin-bottom:16px">
-          <div style="font-size:14px;font-weight:600;color:#5A6862;letter-spacing:0;margin:0 4px 8px">{{sec.name}}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin:0 4px 8px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:4px;background:{{sec.dot}}"></span><span style="font-size:14px;font-weight:700;color:#3D4944;letter-spacing:.2px">{{sec.name}}</span><span style="font-size:12.5px;font-weight:700;color:#5A6862;background:#E4E6E5;border-radius:8px;padding:1px 7px">{{sec.count}}</span></div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
             <sc-for list="{{sec.tools}}" as="t" hint-placeholder-count="4">
-              <button class="press" onClick="{{t.open}}" style="position:relative;height:86px;border-radius:18px;border:2px solid {{t.hue}};background:{{t.tint}};padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;text-align:left;color:#16201C">
+              <button class="press" onClick="{{t.open}}" style="position:relative;height:86px;border-radius:18px;border:2px solid {{t.hue}};background:linear-gradient(160deg,{{t.tint}} 0%,{{t.tint2}} 100%);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;text-align:left;color:#16201C">
                 <span style="width:30px;height:30px;border-radius:10px;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"/></svg></span>
                 <span style="font-weight:600;font-size:17px">{{t.name}}</span>
                 <sc-if value="{{t.badge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:3px 8px;border-radius:8px;background:#FFFFFF;color:{{t.ink}}">{{t.badge}}</span></sc-if>
@@ -54,6 +62,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           </div>
         </div>
       </sc-for>
+      <a href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&amp;title=Tool%20request%3A%20" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;min-height:60px;box-sizing:border-box;padding:8px 14px;border-radius:18px;border:2px dashed #B9BDBB;background:#FFFFFF;color:#16201C;text-decoration:none;font-weight:600;font-size:16px"><span style="flex:1">Request a new tool</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </div>
     <div aria-hidden="true" style="position:absolute;inset:0;background:#16201C;opacity:{{dim}};transition:opacity 380ms ease;pointer-events:none"></div>
   </div>
@@ -112,10 +121,14 @@ const TOOLS = [
   { id:'timer', name:'Timer', sec:'Bench', hue:'#6B7280', tint:'#ECEDEF', ink:'#4B5160', hdr:'#E3E5E8', blurb:'Several timers at once, with alarms that keep going.', rows:[['Incubation','30','min'],['Spin','5','min'],['Wash','10','min']], resLabel:'Next alarm', res:'04:59' },
   { id:'ladder', name:'Ladders & gels', sec:'Bench', hue:'#C24A84', tint:'#F6E3EC', ink:'#8A2F5B', hdr:'#EEDCE5', blurb:'Band sizes for common DNA and protein ladders.', rows:[['Ladder','1 kb',''],['Gel','1','%'],['Bands','13','']], resLabel:'Range', res:'0.25–10 kb' }
 ];
+const GROUPS = { Lab: ['Lab', 'Calculators'], General: ['General'], Library: ['Library'] };
+const NEWSET = new Set(['curve', 'codon', 'ladder']);
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['quick',''],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 
 class Component extends DCLogic {
-  constructor(p) { super(p); if (window.BSApp) { TOOLS.length = 0; BSApp.tools().forEach(t => TOOLS.push(t)); Object.assign(I, BSApp.toolIcons()); } this.state = { open: false, tool: 'molarity', gen: 0, prevTitle: '', nav: 2, navPrev: 2, quickGen: 0 }; }
+  constructor(p) { super(p); if (window.BSApp) { TOOLS.length = 0; BSApp.tools().forEach(t => TOOLS.push(t)); Object.assign(I, BSApp.toolIcons()); } this.state = { q: '', tab: 'Lab', open: false, tool: 'molarity', gen: 0, prevTitle: '', nav: 2, navPrev: 2, quickGen: 0 }; }
+  soft(hex) { const n = parseInt(String(hex).replace('#', ''), 16); if (!isFinite(n)) return hex; const m = c => Math.round(c + (255 - c) * 0.42); return '#' + [m((n >> 16) & 255), m((n >> 8) & 255), m(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase(); }
+  focusSearch() { const R = (this.__host && this.__host.root) || document; const i = R.querySelector('input[aria-label="Search tools"]'); if (i) { i.focus(); try { i.scrollIntoView({ block: 'center' }); } catch (e) {} } }
   go(open, id) {
     const s = this.state, t = TOOLS.find(x => x.id === (id || s.tool));
     const curTitle = s.open ? TOOLS.find(x => x.id === s.tool).name : 'Tools';
@@ -126,14 +139,23 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, t = TOOLS.find(x => x.id === s.tool), navW = 354 / 5, right = s.nav > s.navPrev;
     const secs = window.BSApp ? BSApp.toolSections() : ['Calculators','Planning','Bench'];
+    const q = (s.q || '').trim().toLowerCase(), terms = q.split(/\s+/).filter(Boolean);
+    const mk = x => ({ name: x.name, hue: x.hue, tint: x.tint, tint2: this.soft(x.tint), ink: x.ink, icon: I[x.id], badge: NEWSET.has(x.id) ? 'New' : '', open: () => { if (window.BSApp && x.href) BSApp.go(x.href); else this.go(true, x.id); } });
+    const mkSec = (name, list) => ({ name, count: list.length, dot: list[0] ? list[0].hue : '#B9BDBB', tools: list.map(mk) });
+    let shown;
+    if (terms.length) { const hits = TOOLS.filter(x => terms.every(w => (x.name + ' ' + (x.blurb || '') + ' ' + (x.kw || '')).toLowerCase().includes(w))); shown = hits.length ? [mkSec('Results', hits)] : []; }
+    else shown = secs.filter(n => (GROUPS[s.tab] || []).includes(n)).map(n => mkSec(n, TOOLS.filter(x => x.sec === n))).filter(g => g.tools.length);
     return {
+      focusSearch: () => this.focusSearch(),
       hdrBg: s.open ? t.hdr : '#FFFFFF', hdrLine: s.open ? t.hue : '#D2D9D6',
       leftLabel: s.open ? 'Back to Tools' : 'Search tools', leftAct: () => { if (s.open) this.go(false); else if (window.BSApp) BSApp.go('search'); },
       searchOp: s.open ? 0 : 1, searchRot: s.open ? -90 : 0, searchSc: s.open ? 0.5 : 1, backOp: s.open ? 1 : 0, backX: s.open ? 0 : 8,
       title: s.open ? t.name : 'Tools', prevTitle: s.prevTitle, titleDot: t.hue, dotShow: s.open ? 'inline-block' : 'none',
       tIn: s.gen % 2 ? 'rollInB' : 'rollInA', tOut: s.gen === 0 ? 'none' : (s.gen % 2 ? 'rollOutB' : 'rollOutA'),
       toolsX: s.open ? -28 : 0, dim: s.open ? 0.18 : 0, toolX: s.open ? 0 : 104, toolShadow: s.open ? 0.12 : 0,
-      sections: secs.map(name => ({ name, tools: TOOLS.filter(x => x.sec === name).map(x => ({ name: x.name, hue: x.hue, tint: x.tint, ink: x.ink, icon: I[x.id], badge: x.id === 'medium' ? 'New' : '', open: () => { if (window.BSApp && x.href) BSApp.go(x.href); else this.go(true, x.id); } })) })),
+      q: s.q, hasQ: !!q, setQ: e => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }), showTabs: !q, noMatch: !shown.length,
+      tabs: Object.keys(GROUPS).filter(n => GROUPS[n].some(sn => TOOLS.some(x => x.sec === sn))).map(n => ({ label: n, on: s.tab === n, bg: s.tab === n ? '#E7E9E8' : '#FFFFFF', line: s.tab === n ? '#16201C' : '#CFD6D2', go: () => this.setState({ tab: n }) })),
+      sections: shown,
       tool: { name: t.name, hue: t.hue, tint: t.tint, ink: t.ink, icon: I[t.id], blurb: t.blurb, resLabel: t.resLabel, res: t.res, rows: t.rows.map((r, i) => ({ label: r[0], value: r[1], unit: r[2], delay: 220 + i * 50 })) },
       rise: s.gen % 2 ? 'riseB' : 'riseA',
       pillBg: s.nav === 3 ? t.tint : '#F5E6CC', pillLine: s.nav === 3 ? t.hue : '#965A0B',

@@ -1,0 +1,18 @@
+        <sc-if value="{{isStyleSheet}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:13px;font-weight:700;color:#5A6862">Line type</span>
+          <div role="radiogroup" aria-label="Line type" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <sc-for list="{{typeTiles}}" as="t" hint-placeholder-count="8"><button class="press" role="radio" aria-checked="{{t.on}}" aria-label="{{t.label}}" onClick="{{t.pick}}" style="min-height:64px;border-radius:14px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;color:#16201C;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:20px;font-weight:700">{{t.glyph}}</span><span style="font-size:13px;font-weight:600">{{t.label}}</span></button></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Whole line</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <sc-for list="{{fmtBtns}}" as="f" hint-placeholder-count="4"><button class="press" aria-pressed="{{f.on}}" aria-label="{{f.label}}" onClick="{{f.go}}" style="height:52px;border-radius:14px;border:2px solid {{f.line}};background:{{f.bg}};font:inherit;font-size:20px;color:#16201C;{{f.st}}">{{f.glyph}}</button></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Text colour</span>
+          <div role="radiogroup" aria-label="Text colour" style="display:flex;flex-wrap:wrap;gap:10px">
+            <sc-for list="{{colBtns}}" as="c" hint-placeholder-count="6"><button class="press" role="radio" aria-checked="{{c.on}}" aria-label="{{c.name}}" onClick="{{c.go}}" style="width:48px;height:48px;border-radius:50%;border:{{c.ring}};background:{{c.hex}};padding:0"></button></sc-for>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">This line</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <sc-for list="{{lineBtns}}" as="l" hint-placeholder-count="3"><button class="press" aria-label="{{l.aria}}" onClick="{{l.go}}" style="min-height:52px;border-radius:14px;border:2px solid {{l.line}};background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:{{l.ink}};opacity:{{l.op}};padding:0 4px">{{l.label}}</button></sc-for>
+          </div>
+        </sc-if>

@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calibration curve</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#E1E8F5;border-bottom:2px solid #2F55A4;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F55A4" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7 16c3 0 4-3 6-6s3-3 5-4"/></svg>
+        <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Calibration curve</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+      <button class="press" aria-label="Rename this count" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
+        <span style="font-weight:700;font-size:18px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{curName}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D3B7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+      </button>
+    </sc-if>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <!-- ===================== LIST ===================== -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+            <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
+        <button class="press" onClick="{{openTables}}" style="flex:0 0 auto;min-height:60px;border-radius:16px;border:2px solid #16201C;background:#E1E8F5;font:inherit;text-align:left;padding:8px 14px;color:#16201C;display:flex;align-items:center;gap:12px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D3B7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8"/></svg><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">Tables, stats &amp; graphs</span><span style="display:block;font-size:13px;color:#3D4944;line-height:1.3">Paste a table, plot it, run tests</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </sc-if>
+      <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;gap:10px;flex:0 0 auto">
+          <button class="press" onClick="{{openNew}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New curve</button>
+          <button class="press" aria-label="New folder" onClick="{{openFolder}}" style="width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+          <sc-if value="{{hasTrash}}" hint-placeholder-val="{{true}}">
+            <button class="press" aria-label="{{trashLabel}}" onClick="{{openTrash}}" style="position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto;animation:popIn 240ms cubic-bezier(.2,1.4,.4,1) backwards"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#C8323C;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums">{{trashCount}}</span></button>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto;animation:rise 220ms ease backwards">
+          <span style="font-size:15px;font-weight:600;color:#5A6862">{{selCountLabel}}</span>
+          <div style="display:flex;gap:8px">
+            <button class="press" onClick="{{cancelSelect}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+            <button class="press" onClick="{{moveSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;opacity:{{selOpacity}}">Move</button>
+            <button class="press" onClick="{{deleteSelected}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF;opacity:{{selOpacity}}">Delete</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{inFolder}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;flex:0 0 auto">
+          <button class="press" onClick="{{goHome}}" style="height:40px;border-radius:12px;border:0;background:transparent;font:inherit;color:#1D3B7A;display:flex;align-items:center;gap:6px;padding:0 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5"/></svg>Home</button>
+          <span style="color:#8A958F">›</span><span>{{folderName}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasFolders}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 0 auto">
+          <sc-for list="{{folders}}" as="f" hint-placeholder-count="1">
+            <button class="press" onClick="{{f.open}}" aria-label="{{f.aria}}" style="border:0;background:transparent;padding:0;font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;gap:4px">
+              <svg width="96" height="74" viewBox="0 0 96 74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h22l8 8h46a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="{{f.color}}" stroke="#16201C" stroke-width="2"/><path d="M4 22h88" stroke="#16201C" stroke-width="2" opacity=".35"/></svg>
+              <span style="font-size:15px;font-weight:600;max-width:100%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{f.name}}</span>
+              <span style="font-size:13px;color:#5A6862;margin-top:-4px">{{f.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
+          <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:20px;padding:12px;display:flex;flex-direction:{{it.dir}};align-items:center;gap:12px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <div style="flex:0 0 auto;width:{{it.mapW}}px;height:52px;border-radius:10px;border:2px solid #16201C;background:#E1E8F5;display:grid;place-items:center;overflow:hidden;box-sizing:border-box">
+                <svg viewBox="0 0 64 44" width="{{it.svgW}}" height="40" aria-hidden="true"><path d="{{it.spark}}" fill="none" stroke="#2F55A4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="{{it.sdots}}" fill="none" stroke="#1D3B7A" stroke-width="4.4" stroke-linecap="round"/></svg>
+              </div>
+              <div style="flex:1;min-width:0;text-align:{{it.align}};width:100%">
+                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{it.name}}</div>
+                <div style="font-size:14px;color:#5A6862;font-variant-numeric:tabular-nums">{{it.sub}}</div>
+              </div>
+              <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
+                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+              </sc-if>
+              <sc-if value="{{it.showCheck}}" hint-placeholder-val="{{false}}">
+                <span aria-hidden="true" style="position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
+          <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="14" y="14" width="122" height="82" rx="14" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M30 80c18-2 26-14 40-30s26-18 42-22" fill="none" stroke="#2F55A4" stroke-width="4" stroke-linecap="round"/><g fill="#1D3B7A"><circle cx="34" cy="78" r="4"/><circle cx="56" cy="64" r="4"/><circle cx="78" cy="44" r="4"/><circle cx="100" cy="34" r="4"/><circle cx="116" cy="28" r="4"/></g></svg>
+          <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
+          <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Fit a standard curve to your standards, then read unknown samples off it, with an uncertainty. Lines, S-curves, exponentials or your own formula.</div>
+          <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #2F55A4;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example curve<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#E1E8F5;border:1.5px solid #2F55A4;font-size:12px;font-weight:700;color:#1D3B7A;display:grid;place-items:center">Recommended</span></button>
+        </div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+
+  <!-- ===================== CURVE PAGE ===================== -->
+  <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
+    <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px;animation:{{pageAnim}} 280ms cubic-bezier(.2,1,.3,1) backwards">
+      <div role="radiogroup" aria-label="Kind of curve" style="flex:0 0 auto;display:grid;grid-template-columns:.8fr 1.3fr 1.1fr 1.1fr;gap:6px">
+        <sc-for list="{{modelChips}}" as="m" hint-placeholder-count="4"><button class="press" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="min-height:56px;padding:4px 4px;border-radius:14px;border:2px solid {{m.line}};background:{{m.bg}};font:inherit;font-size:13.5px;font-weight:700;color:{{m.ink}};line-height:1.15">{{m.label}}</button></sc-for>
+      </div>
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:6px">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button class="press" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="flex:1;min-height:44px;border-radius:12px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C">{{t.label}}</button></sc-for>
+        </div>
+        <svg viewBox="0 0 {{chW}} {{chH}}" width="100%" role="img" aria-label="{{chartAria}}" style="display:block;overflow:visible">
+          <defs><clipPath id="cvclip"><rect x="{{clipX}}" y="{{clipY}}" width="{{clipW}}" height="{{clipH}}"/></clipPath></defs>
+          <sc-for list="{{gridV}}" as="g"><line x1="{{g.x1}}" y1="{{g.y1}}" x2="{{g.x2}}" y2="{{g.y2}}" stroke="#E3E8E5" stroke-width="1"/></sc-for>
+          <sc-for list="{{gridH}}" as="g"><line x1="{{g.x1}}" y1="{{g.y1}}" x2="{{g.x2}}" y2="{{g.y2}}" stroke="#E3E8E5" stroke-width="1"/></sc-for>
+          <rect x="{{clipX}}" y="{{clipY}}" width="{{clipW}}" height="{{clipH}}" fill="none" stroke="#16201C" stroke-width="1.5"/>
+          <sc-if value="{{hasZero}}" hint-placeholder-val="{{false}}"><line x1="{{zero.x1}}" y1="{{zero.y1}}" x2="{{zero.x2}}" y2="{{zero.y2}}" stroke="#7C8782" stroke-width="1.2" stroke-dasharray="3 3"/></sc-if>
+          <g clip-path="url(#cvclip)">
+            <sc-if value="{{hasBand}}" hint-placeholder-val="{{false}}"><path d="{{band}}" fill="#2F55A4" fill-opacity="0.14"/></sc-if>
+            <sc-for list="{{stems}}" as="g"><line x1="{{g.x1}}" y1="{{g.y1}}" x2="{{g.x2}}" y2="{{g.y2}}" stroke="#9AA7C9" stroke-width="1.2"/></sc-for>
+            <sc-if value="{{hasCurve}}" hint-placeholder-val="{{true}}"><path d="{{curve}}" fill="none" stroke="#2F55A4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></sc-if>
+            <sc-for list="{{reads}}" as="g">
+              <line x1="{{g.h.x1}}" y1="{{g.h.y1}}" x2="{{g.h.x2}}" y2="{{g.h.y2}}" stroke="#D07A22" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <line x1="{{g.vv.x1}}" y1="{{g.vv.y1}}" x2="{{g.vv.x2}}" y2="{{g.vv.y2}}" stroke="#D07A22" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <circle cx="{{g.px}}" cy="{{g.py}}" r="5.5" fill="#D07A22" stroke="#FFFFFF" stroke-width="1.5"/>
+            </sc-for>
+            <sc-for list="{{dots}}" as="d"><circle cx="{{d.cx}}" cy="{{d.cy}}" r="{{d.r}}" fill="{{d.fill}}" stroke="{{d.stroke}}" stroke-width="1.6" stroke-dasharray="{{d.dash}}"/></sc-for>
+          </g>
+          <sc-for list="{{xTicks}}" as="t"><text x="{{t.x}}" y="{{t.y}}" font-size="10.5" text-anchor="middle" fill="#3D4944">{{t.label}}</text></sc-for>
+          <sc-for list="{{yTicks}}" as="t"><text x="{{t.x}}" y="{{t.y}}" font-size="10.5" text-anchor="end" fill="#3D4944">{{t.label}}</text></sc-for>
+          <text x="{{xTitle.x}}" y="{{xTitle.y}}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#16201C">{{xTitle.label}}</text>
+          <text transform="translate({{yTitle.x}} {{yTitle.y}}) rotate(-90)" font-size="11.5" font-weight="700" text-anchor="middle" fill="#16201C">{{yTitle.label}}</text>
+        </svg>
+        <sc-if value="{{hasLegend}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#3D4944;padding:0 4px"><sc-for list="{{legend}}" as="l"><span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:inline-block;width:{{l.w}}px;height:{{l.h}}px;border-radius:{{l.rad}}px;background:{{l.bg}}"></span>{{l.t}}</span></sc-for></div></sc-if>
+      </section>
+      <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}">
+        <div role="alert" style="flex:0 0 auto;border-radius:14px;border:2px solid #C8323C;background:#FDECEE;color:#8A1F28;padding:10px 14px;font-size:15px;font-weight:600">{{errText}}</div>
+      </sc-if>
+      <sc-if value="{{hasFit}}" hint-placeholder-val="{{true}}">
+        <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#E1E8F5;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:17px;font-weight:700;overflow-wrap:anywhere;line-height:1.3;color:#1D3B7A">{{eqText}}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{r2Text}}</span><span style="border-radius:999px;border:2px solid {{qLine}};background:#FFFFFF;padding:3px 10px;font-size:13.5px;font-weight:700;color:{{qInk}}">{{qLabel}}</span></div>
+          <sc-if value="{{hasQNote}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;color:#3D4944;line-height:1.35">{{qNote}}</div></sc-if>
+          <sc-for list="{{warns}}" as="w"><div style="font-size:14px;font-weight:600;color:#8A4E0E;line-height:1.35;display:flex;gap:8px"><span aria-hidden="true">▲</span><span style="flex:1;min-width:0">{{w.t}}</span></div></sc-for>
+          <div style="display:flex;gap:8px"><button class="press" onClick="{{openDetails}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Fit details</button><button class="press" onClick="{{openOpts}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Options</button></div>
+        </section>
+      </sc-if>
+      <sc-if value="{{noFit}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;gap:8px;flex:0 0 auto"><button class="press" onClick="{{openOpts}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Options</button></div>
+      </sc-if>
+      <sc-if value="{{isCustom}}" hint-placeholder-val="{{false}}">
+        <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:17px;font-weight:700">Formula</span>
+          <button class="press" aria-label="Edit the formula" onClick="{{openFormula}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;padding:8px 12px;font:inherit;font-size:17px;font-weight:600;text-align:left;color:#16201C;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">{{fmShow}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D3B7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
+          <sc-for list="{{cparams}}" as="c">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="flex:0 0 78px;min-width:0;font-size:15px;font-weight:700;overflow-wrap:anywhere">{{c.name}}</span>
+              <button class="press" aria-label="{{c.aria}}" onClick="{{c.pad}}" style="flex:1;min-width:0;min-height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700;color:#16201C;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap">{{c.val}}</button>
+              <span style="flex:0 0 92px;font-size:13px;color:#5A6862;font-variant-numeric:tabular-nums">{{c.se}}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{hasCparams}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:14px;color:{{fitNoteInk}};line-height:1.35;font-weight:600">{{fitNote}}</div>
+            <button class="press" onClick="{{fitParams}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#2F55A4;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700">{{fitBtn}}</button>
+          </sc-if>
+        </section>
+      </sc-if>
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:17px;font-weight:700">Standards</span><button class="press" onClick="{{openImport}}" style="min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C">From a table</button></div>
+        <div style="display:flex;gap:8px;padding-left:26px;font-size:12.5px;font-weight:700;color:#5A6862"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{xHead}}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{yHead}}</span><span style="flex:0 0 96px;text-align:center">Use · Remove</span></div>
+        <sc-for list="{{rows}}" as="r">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="flex:0 0 18px;font-size:12.5px;color:#5A6862;text-align:right">{{r.n}}</span>
+            <button class="press" aria-label="{{r.xAria}}" onClick="{{r.padX}}" style="flex:1;min-width:0;min-height:48px;border-radius:12px;border:2px solid #16201C;background:{{r.bg}};font:inherit;font-size:16px;font-weight:700;color:{{r.ink}};font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;padding:0 6px">{{r.x}}</button>
+            <button class="press" aria-label="{{r.yAria}}" onClick="{{r.padY}}" style="flex:1;min-width:0;min-height:48px;border-radius:12px;border:2px solid #16201C;background:{{r.bg}};font:inherit;font-size:16px;font-weight:700;color:{{r.ink}};font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;padding:0 6px">{{r.y}}</button>
+            <button class="press" role="switch" aria-checked="{{r.use}}" aria-label="{{r.useAria}}" onClick="{{r.toggle}}" style="flex:0 0 46px;height:48px;border-radius:12px;border:2px solid #16201C;background:{{r.useBg}};display:grid;place-items:center;padding:0;color:#FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:{{r.tick}}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+            <button class="press" aria-label="{{r.delAria}}" onClick="{{r.del}}" style="flex:0 0 46px;height:48px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;padding:0;color:#C8323C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </sc-for>
+        <button class="press" onClick="{{addPoint}}" style="min-height:48px;border-radius:14px;border:2px dashed #7C8782;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Add a standard</button>
+      </section>
+      <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:17px;font-weight:700">Unknowns</span>
+        <sc-for list="{{samples}}" as="s">
+          <div style="border-radius:16px;border:2px solid #C4CDC9;background:#F7F8F7;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;align-items:center"><input class="fld" aria-label="Unknown name" value="{{s.name}}" onChange="{{s.rename}}" style="flex:1;min-width:0"><button class="press" aria-label="{{s.delAria}}" onClick="{{s.del}}" style="flex:0 0 48px;height:48px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;padding:0;color:#C8323C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+            <div role="radiogroup" aria-label="Direction" style="display:flex;gap:6px"><sc-for list="{{s.dirs}}" as="d"><button class="press" role="radio" aria-checked="{{d.on}}" onClick="{{d.pick}}" style="flex:1;min-height:44px;border-radius:12px;border:2px solid {{d.line}};background:{{d.bg}};font:inherit;font-size:13.5px;font-weight:700;color:#16201C;padding:0 4px;line-height:1.15">{{d.label}}</button></sc-for></div>
+            <div style="display:flex;gap:8px"><button class="press" aria-label="{{s.valAria}}" onClick="{{s.padVal}}" style="flex:1;min-width:0;min-height:48px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700;color:{{s.valInk}};font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap">{{s.val}}</button>
+              <sc-if value="{{s.showDil}}" hint-placeholder-val="{{true}}"><button class="press" aria-label="{{s.dilAria}}" onClick="{{s.padDil}}" style="flex:0 0 112px;min-height:48px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;font-variant-numeric:tabular-nums">× {{s.dil}}</button></sc-if></div>
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:{{s.bigSz}}px;font-weight:700;font-variant-numeric:tabular-nums;color:#1D3B7A;overflow-wrap:anywhere;line-height:1.15">{{s.res}}</span><span style="font-size:13.5px;color:#5A6862;line-height:1.35">{{s.resSub}}</span>
+              <sc-if value="{{s.hasWarn}}" hint-placeholder-val="{{false}}"><span style="font-size:13.5px;font-weight:700;color:#8A4E0E;line-height:1.35">▲ {{s.warn}}</span></sc-if></div>
+          </div>
+        </sc-for>
+        <button class="press" onClick="{{addSample}}" style="min-height:48px;border-radius:14px;border:2px dashed #7C8782;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Add an unknown</button>
+      </section>
+      <div style="display:flex;gap:8px;flex:0 0 auto"><button class="press" onClick="{{shareSummary}}" style="flex:1;min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Share summary</button><button class="press" onClick="{{saveImage}}" style="flex:1;min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Save chart image</button></div>
+      <button class="press" onClick="{{openTables}}" style="flex:0 0 auto;min-height:56px;border-radius:16px;border:2px solid #16201C;background:#E1E8F5;font:inherit;text-align:left;padding:8px 14px;color:#16201C;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">Tables, stats &amp; graphs</span><span style="display:block;font-size:13px;color:#3D4944">Paste a table, plot it, run tests</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <label style="flex:0 0 auto;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Notes</span><textarea aria-label="Curve notes" rows="3" onChange="{{setNotes}}" style="width:100%;box-sizing:border-box;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;padding:12px 14px;font:inherit;font-size:16px;color:#16201C;resize:none;line-height:1.4">{{notes}}</textarea></label>
+    </main>
+  </sc-if>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+
+  <!-- ===================== POPUPS ===================== -->
+  <sc-if value="{{popScrim}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closePops}}" style="position:absolute;inset:0;z-index:40;border:0;padding:0;background:transparent;cursor:default"></button>
+  </sc-if>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+        <sc-if value="{{isNewSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Curve name" value="{{newName}}" placeholder="Curve" onChange="{{setNewName}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Start from</span>
+          <div role="radiogroup" aria-label="Start from" style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{pres}}" as="t" hint-placeholder-count="4">
+              <button class="press" role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="min-height:62px;border-radius:15px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;text-align:left;padding:8px 12px;color:#16201C;display:flex;align-items:center;gap:12px;flex:0 0 auto">
+                <span style="flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#16201C;opacity:{{t.dot}}"></span></span>
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere">{{t.name}}</span><span style="display:block;font-size:13px;color:#5A6862;overflow-wrap:anywhere;line-height:1.3">{{t.sub}}</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="position:sticky;bottom:0;background:#FFFFFF;padding:10px 0 4px;flex:0 0 auto"><button class="press" onClick="{{createNew}}" style="width:100%;height:58px;border-radius:18px;border:2px solid #16201C;background:#2F55A4;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Create curve</button></div>
+        </sc-if>
+
+
+        <sc-if value="{{isRenameSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">{{renameLabel}}</span><input class="fld" aria-label="{{renameLabel}}" value="{{renameVal}}" onChange="{{setRename}}"></label>
+          <button class="press" onClick="{{saveRename}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700">Save</button>
+        </sc-if>
+
+        <sc-if value="{{isFolderSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Folder name</span><input class="fld" aria-label="Folder name" value="{{folderTxt}}" onChange="{{setFolderTxt}}"></label>
+          <span style="font-size:15px;font-weight:600;color:#5A6862">Colour</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="6">
+              <button class="press" aria-label="{{sw.name}}" aria-pressed="{{sw.on}}" onClick="{{sw.pick}}" style="width:48px;height:48px;border-radius:14px;border:{{sw.ring}};background:{{sw.hex}};box-sizing:border-box"></button>
+            </sc-for>
+          </div>
+          <button class="press" onClick="{{createFolder}}" style="height:58px;margin-top:4px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;opacity:{{folderOk}}">Create folder</button>
+        </sc-if>
+
+        <sc-if value="{{isMoveSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{moveTargets}}" as="mt" hint-placeholder-count="2">
+            <button class="press" onClick="{{mt.go}}" style="min-height:56px;border-radius:16px;border:2px solid {{mt.line}};background:{{mt.bg}};font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:12px;padding:0 14px"><span style="width:26px;height:20px;border-radius:5px;background:{{mt.color}};border:2px solid #16201C;box-sizing:border-box"></span><span style="flex:1;text-align:left">{{mt.name}}</span><span style="color:#1D3B7A;opacity:{{mt.tick}}">✓</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{isTrashSheet}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{trashFull}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:14px;color:#5A6862;line-height:1.4">Deleted curves stay here until you empty the trash.</div>
+            <button class="press" onClick="{{askEmpty}}" style="height:52px;border-radius:16px;border:2px solid #16201C;background:#C8323C;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Empty trash</button>
+            <sc-for list="{{trash}}" as="tr" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;min-height:60px;border-radius:16px;border:2px solid #16201C;padding:6px 8px 6px 14px">
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{tr.name}}</span><span style="font-size:13px;color:#5A6862">{{tr.when}}</span></span>
+                <button class="press" aria-label="{{tr.restoreAria}}" onClick="{{tr.restore}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+                <button class="press" aria-label="{{tr.killAria}}" onClick="{{tr.kill}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:#C8323C;display:grid;place-items:center;color:#FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+              </div>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{trashEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding:20px 0 10px;text-align:center;font-size:16px;color:#5A6862">Nothing here. Deleted curves show up in this list.</div>
+          </sc-if>
+        </sc-if>
+
+                <sc-if value="{{isOptsSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{optSwitches}}" as="o">
+            <button class="press" role="switch" aria-checked="{{o.on}}" onClick="{{o.toggle}}" style="min-height:60px;border-radius:15px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;text-align:left;padding:8px 12px;color:#16201C;display:flex;align-items:center;gap:12px;flex:0 0 auto">
+              <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">{{o.label}}</span><span style="display:block;font-size:13px;color:#5A6862;line-height:1.3">{{o.sub}}</span></span>
+              <span aria-hidden="true" style="flex:0 0 46px;height:28px;border-radius:999px;border:2px solid #16201C;background:{{o.trk}};position:relative"><span style="position:absolute;top:2px;left:{{o.knob}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box"></span></span>
+            </button>
+          </sc-for>
+          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Significant figures shown</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{sigChips}}" as="c"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">X axis title</span><input class="fld" aria-label="X axis title" value="{{xLab}}" placeholder="e.g. Protein (µg/mL)" onChange="{{setXLab}}"></label>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Y axis title</span><input class="fld" aria-label="Y axis title" value="{{yLab}}" placeholder="e.g. A595" onChange="{{setYLab}}"></label>
+          <button class="press" onClick="{{closeSheet}}" style="height:56px;border-radius:18px;border:2px solid #16201C;background:#2F55A4;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;flex:0 0 auto">Done</button>
+        </sc-if>
+        <sc-if value="{{isDetSheet}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;border-radius:16px;border:2px solid #16201C;overflow:hidden">
+            <sc-for list="{{detRows}}" as="r"><div style="display:flex;gap:10px;padding:10px 12px;background:{{r.bg}};border-top:{{r.bt}};align-items:baseline"><span style="flex:1;min-width:0;font-size:15px;font-weight:600;color:#3D4944">{{r.k}}</span><span style="flex:0 0 auto;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right">{{r.v}}</span></div></sc-for>
+          </div>
+          <div style="font-size:13.5px;color:#5A6862;line-height:1.45">{{detNote}}</div>
+        </sc-if>
+        <sc-if value="{{isFormSheet}}" hint-placeholder-val="{{false}}">
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">y = </span><input class="fld" aria-label="Formula in x" value="{{fmTxt}}" placeholder="Vmax * x / (Km + x)" onChange="{{setFm}}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{fmChips}}" as="c"><button class="press" aria-label="{{c.aria}}" onClick="{{c.add}}" style="min-height:44px;min-width:46px;padding:0 10px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for><button class="press" aria-label="Delete the last character" onClick="{{fmBack}}" style="min-height:44px;min-width:56px;padding:0 10px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C">⌫</button></div>
+          <div style="font-size:14px;line-height:1.4;color:{{fmInk}};font-weight:600">{{fmMsg}}</div>
+          <div style="font-size:13px;color:#5A6862;line-height:1.4">Use x for the variable. Any other name (a, b, Vmax, Km) becomes a parameter. Lower-case pi and e are the constants. Capital E and Pi are ordinary names.</div>
+          <button class="press" onClick="{{saveFm}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#2F55A4;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;flex:0 0 auto;opacity:{{fmOk}}">Use this formula</button>
+        </sc-if>
+        <sc-if value="{{isImpSheet}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{impNone}}" hint-placeholder-val="{{false}}"><div style="font-size:15px;line-height:1.45;color:#3D4944">There are no tables yet. Paste or import one in Tables, stats &amp; graphs, then come back.</div><button class="press" onClick="{{openTables}}" style="height:56px;border-radius:16px;border:2px solid #16201C;background:#2F55A4;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700">Open Tables, stats &amp; graphs</button></sc-if>
+          <sc-if value="{{impPick}}" hint-placeholder-val="{{false}}">
+            <span style="font-size:15px;font-weight:600;color:#5A6862">Choose a table</span>
+            <sc-for list="{{impTables}}" as="t"><button class="press" onClick="{{t.pick}}" style="min-height:58px;border-radius:15px;border:2px solid #16201C;background:#FFFFFF;font:inherit;text-align:left;padding:8px 12px;color:#16201C;flex:0 0 auto"><span style="display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere">{{t.name}}</span><span style="display:block;font-size:13px;color:#5A6862">{{t.sub}}</span></button></sc-for>
+          </sc-if>
+          <sc-if value="{{impCols}}" hint-placeholder-val="{{false}}">
+            <span style="font-size:15px;font-weight:700">{{impName}}</span>
+            <span style="font-size:13px;font-weight:700;color:#5A6862">X column (the known amounts)</span>
+            <div role="radiogroup" aria-label="X column" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{impXs}}" as="c"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;max-width:100%;overflow-wrap:anywhere">{{c.label}}</button></sc-for></div>
+            <span style="font-size:13px;font-weight:700;color:#5A6862">Y columns (pick more than one for replicates: they are averaged)</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{impYs}}" as="c"><button class="press" role="checkbox" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;max-width:100%;overflow-wrap:anywhere">{{c.label}}</button></sc-for></div>
+            <div style="font-size:14px;color:#3D4944;line-height:1.4">{{impMsg}}</div>
+            <button class="press" onClick="{{impUse}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#2F55A4;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;flex:0 0 auto;opacity:{{impOk}}">Use as the standards</button>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#E1E8F5;border:2px solid #2F55A4;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Standards in, unknowns out.</b> Type your standards, pick the kind of curve, and read your samples off it, with a 95% interval and a warning when a sample falls outside the standards.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <!-- shared number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#24468E;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#24468E;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// ---------- calibration curve: fitting engine (pure functions, no page access; tested in tests/js) ----------
+const CF_FUNCS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: x => Math.log10(x), sqrt: Math.sqrt, exp: Math.exp, abs: Math.abs };
+const CF_CONSTS = { pi: Math.PI, e: Math.E };
+// Names are case-sensitive: only lower-case pi, e and x are special, so E, Pi and X are ordinary parameters.
+function cfCompile(raw) {
+  const s = String(raw || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'pi').replace(/√/g, 'sqrt').trim();
+  if (!s) return { error: 'Enter a formula in x.' };
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.]/.test(c)) {
+      let n = ''; while (i < s.length && /[0-9.]/.test(s[i])) n += s[i++];
+      if (i < s.length && (s[i] === 'e' || s[i] === 'E') && /[0-9]|[+-][0-9]/.test(s.slice(i + 1, i + 3))) { n += s[i++]; if (s[i] === '+' || s[i] === '-') n += s[i++]; while (i < s.length && /[0-9]/.test(s[i])) n += s[i++]; }
+      const v = Number(n); if (!isFinite(v)) return { error: 'Check the number ' + n + '.' };
+      toks.push({ t: 'num', v }); continue;
+    }
+    if (/[A-Za-z_]/.test(c)) { let id = ''; while (i < s.length && /[A-Za-z0-9_]/.test(s[i])) id += s[i++]; toks.push({ t: 'id', v: id }); continue; }
+    if ('+-*/^()'.includes(c)) { toks.push({ t: c }); i++; continue; }
+    return { error: 'Unexpected “' + c + '”.' };
+  }
+  // implicit multiplication: 2x, 2(x+1), (x+1)(x-1), x(2) when x is not a function
+  const out = [];
+  for (let k = 0; k < toks.length; k++) {
+    const a = toks[k], b = toks[k + 1]; out.push(a); if (!b) break;
+    const aVal = a.t === 'num' || a.t === ')' || (a.t === 'id' && !(b.t === '(' && CF_FUNCS[a.v]));
+    const bVal = b.t === 'num' || b.t === 'id' || b.t === '(';
+    if (aVal && bVal && !(a.t === 'id' && b.t === '(' && CF_FUNCS[a.v])) out.push({ t: '*' });
+  }
+  const params = [];
+  out.forEach((t, k) => { if (t.t !== 'id') return; const nx = out[k + 1]; if (nx && nx.t === '(' && CF_FUNCS[t.v]) return; if (t.v === 'x' || CF_CONSTS[t.v] !== undefined) return; if (!params.includes(t.v)) params.push(t.v); });
+  let p = 0; const pk = () => out[p], eat = () => out[p++];
+  const err = m => { throw new Error(m); };
+  const add = () => { let v = mul(); while (pk() && (pk().t === '+' || pk().t === '-')) { const op = eat().t, r = mul(); v = (e => op === '+' ? v(e) + r(e) : v(e) - r(e)); const l = v; } return v; };
+  // build closures so the same tree is evaluated many times
+  const A = () => { let l = M(); while (pk() && (pk().t === '+' || pk().t === '-')) { const op = eat().t, r = M(), a = l; l = op === '+' ? e => a(e) + r(e) : e => a(e) - r(e); } return l; };
+  const M = () => { let l = U(); while (pk() && (pk().t === '*' || pk().t === '/')) { const op = eat().t, r = U(), a = l; l = op === '*' ? e => a(e) * r(e) : e => a(e) / r(e); } return l; };
+  const U = () => { if (pk() && pk().t === '+') { eat(); return U(); } if (pk() && pk().t === '-') { eat(); const u = U(); return e => -u(e); } return W(); };
+  const W = () => { const b = Q(); if (pk() && pk().t === '^') { eat(); const x = U(); return e => Math.pow(b(e), x(e)); } return b; };
+  const Q = () => {
+    const t = pk(); if (!t) err('The formula ends too soon.');
+    if (t.t === 'num') { eat(); const v = t.v; return () => v; }
+    if (t.t === '(') { eat(); const v = A(); if (!pk() || pk().t !== ')') err('A bracket is not closed.'); eat(); return v; }
+    if (t.t === 'id') {
+      eat();
+      if (pk() && pk().t === '(' && CF_FUNCS[t.v]) { eat(); const a = A(); if (!pk() || pk().t !== ')') err('A bracket is not closed.'); eat(); const f = CF_FUNCS[t.v]; return e => f(a(e)); }
+      if (t.v === 'x') return e => e.x;
+      if (CF_CONSTS[t.v] !== undefined) { const v = CF_CONSTS[t.v]; return () => v; }
+      const nm = t.v; return e => e[nm];
+    }
+    err('Unexpected “' + (t.t === 'id' ? t.v : t.t) + '”.');
+  };
+  let fn;
+  try { fn = A(); if (p < out.length) err('Something is out of place near “' + (out[p].v != null ? out[p].v : out[p].t) + '”.'); } catch (e) { return { error: e.message }; }
+  return { params, evalFn: fn };
+}
+
+// Gauss-Jordan solve of A·x = b with partial pivoting (the pivot row is divided by the pivot as it was, not as it changes).
+function cfSolve(A, b) {
+  const n = A.length, M = A.map((r, i) => r.slice().concat([b[i]]));
+  for (let i = 0; i < n; i++) {
+    let piv = i; for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[piv][i])) piv = k;
+    [M[i], M[piv]] = [M[piv], M[i]];
+    const d = M[i][i]; if (Math.abs(d) < 1e-300) return null;
+    for (let j = i; j <= n; j++) M[i][j] /= d;
+    for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i]; if (f !== 0) for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; }
+  }
+  return M.map(r => r[n]);
+}
+function cfInvert(A) {
+  const n = A.length, M = A.map((r, i) => r.slice().concat(Array.from({ length: n }, (_, j) => i === j ? 1 : 0)));
+  for (let i = 0; i < n; i++) {
+    let piv = i; for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[piv][i])) piv = k;
+    [M[i], M[piv]] = [M[piv], M[i]];
+    const d = M[i][i]; if (Math.abs(d) < 1e-300) return null;
+    for (let j = 0; j < 2 * n; j++) M[i][j] /= d;
+    for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i]; if (f !== 0) for (let j = 0; j < 2 * n; j++) M[k][j] -= f * M[i][j]; }
+  }
+  return M.map(r => r.slice(n));
+}
+// two-sided 95% Student t: exact table to 30 degrees of freedom, then 40, 60, 120 and the normal value
+function cfT95(df) {
+  const tbl = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042];
+  if (!(df >= 1)) return NaN; df = Math.floor(df);
+  if (df <= 30) return tbl[df];
+  if (df <= 40) return 2.042 + (2.021 - 2.042) * (df - 30) / 10;
+  if (df <= 60) return 2.021 + (2.000 - 2.021) * (df - 40) / 20;
+  if (df <= 120) return 2.000 + (1.980 - 2.000) * (df - 60) / 60;
+  return 1.96;
+}
+// Levenberg-Marquardt least squares with a numeric Jacobian. Returns {p, sse, cov (parameter covariance or null), conv}.
+function cfLM(xs, ys, f, p0, bounds, w) {
+  const n = xs.length, m = p0.length; w = w || xs.map(() => 1);
+  const clamp = a => bounds ? a.map((v, i) => bounds[i] ? Math.max(bounds[i][0], Math.min(bounds[i][1], v)) : v) : a;
+  const sseOf = pp => { let s = 0; for (let i = 0; i < n; i++) { const y = f(xs[i], pp); if (!isFinite(y)) return Infinity; const r = ys[i] - y; s += w[i] * r * r; } return s; };
+  const jac = pp => { const J = [], R = []; for (let i = 0; i < n; i++) { const y0 = f(xs[i], pp); R.push(ys[i] - y0); const row = []; for (let j = 0; j < m; j++) { const h = Math.max(1e-7, Math.abs(pp[j]) * 1e-6); const q = pp.slice(); q[j] += h; const y1 = f(xs[i], q); row.push(isFinite(y1) && isFinite(y0) ? (y1 - y0) / h : 0); } J.push(row); } return { J, R }; };
+  let p = clamp(p0.slice()), lam = 1e-3, cur = sseOf(p), conv = false;
+  for (let it = 0; it < 200; it++) {
+    const { J, R } = jac(p);
+    const JtJ = Array.from({ length: m }, () => Array(m).fill(0)), g = Array(m).fill(0);
+    for (let i = 0; i < n; i++) for (let a = 0; a < m; a++) { g[a] += w[i] * J[i][a] * R[i]; for (let b = 0; b < m; b++) JtJ[a][b] += w[i] * J[i][a] * J[i][b]; }
+    let improved = false;
+    for (let tries = 0; tries < 12; tries++) {
+      const A = JtJ.map((row, a) => row.map((v, b) => a === b ? v + lam * Math.max(1e-9, v) : v));
+      const step = cfSolve(A, g);
+      if (step && step.every(isFinite)) {
+        const cand = clamp(p.map((v, j) => v + step[j])), cs = sseOf(cand);
+        if (cs < cur) { const rel = (cur - cs) / Math.max(1e-300, cur); p = cand; cur = cs; lam = Math.max(1e-9, lam / 4); improved = true; if (rel < 1e-12) conv = true; break; }
+      }
+      lam *= 6; if (lam > 1e12) break;
+    }
+    if (!improved || conv) { conv = true; break; }
+  }
+  const cov = cfCov(xs, f, p, cur, n, m, w);
+  return { p, sse: cur, cov, conv };
+}
+function cfCov(xs, f, p, sse, n, m, w) {
+  w = w || xs.map(() => 1);
+  if (n <= m) return null;
+  const JtJ = Array.from({ length: m }, () => Array(m).fill(0));
+  for (let i = 0; i < n; i++) {
+    const y0 = f(xs[i], p), row = [];
+    for (let j = 0; j < m; j++) { const h = Math.max(1e-7, Math.abs(p[j]) * 1e-6), q = p.slice(); q[j] += h; row.push((f(xs[i], q) - y0) / h); }
+    for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) JtJ[a][b] += w[i] * row[a] * row[b];
+  }
+  const inv = cfInvert(JtJ); if (!inv) return null;
+  const s2 = sse / (n - m); return inv.map(r => r.map(v => v * s2));
+}
+const cfSE = cov => cov ? cov.map((r, j) => r[j] >= 0 ? Math.sqrt(r[j]) : null) : null;
+
+const cfHill = (x, pp) => { const bt = pp[0], tp = pp[1], ec = pp[2], h = pp[3]; if (x <= 0) return h >= 0 ? bt : tp; const r = Math.pow(ec / x, h); if (!isFinite(r)) return bt; return bt + (tp - bt) / (1 + r); };
+const cfExp = (x, pp) => pp[0] * Math.exp(Math.max(-60, Math.min(60, pp[1] * x)));
+
+// Fit one item: { model:'linear'|'exp'|'hill'|'custom', forceOrigin, pts:[{x,y,off}], customExpr, customParams, fitted }.
+// Points marked off are drawn but left out of the fit. Returns { ok, ... } with f (the curve), inv (y -> x), parameters with SE,
+// R², adjusted R², RMSE, residuals and `unc(y)` (an approximate 95% half-width on x read back from a signal y, or null).
+function cfFit(item) {
+  const all = item.pts.filter(pt => pt.x != null && pt.y != null && isFinite(pt.x) && isFinite(pt.y));
+  const valid = all.filter(p => !p.off), xs = valid.map(p => p.x), ys = valid.map(p => p.y), n = valid.length;
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const base = { all, valid, n };
+  const finish = (o, pCount, k) => {
+    const my = n ? mean(ys) : 0, syy = ys.reduce((a, y) => a + (y - my) ** 2, 0);
+    const resids = valid.map(pt => pt.y - o.f(pt.x)), sse = resids.reduce((a, r) => a + r * r, 0);
+    const bad = resids.some(r => !isFinite(r));
+    const r2 = bad ? null : syy > 0 ? 1 - sse / syy : (sse < 1e-18 ? 1 : 0);
+    const df = n - pCount;
+    return Object.assign(base, o, { ok: true, p: pCount, df, sse, rmse: n ? Math.sqrt(sse / n) : null, mae: n ? resids.reduce((a, r) => a + Math.abs(r), 0) / n : null, resids,
+      r2, adjR2: r2 != null && df > 0 ? 1 - (1 - r2) * (n - 1) / df : null, s: df > 0 ? Math.sqrt(sse / df) : null, tooFew: df < 1, fewPts: df >= 1 && df < 3, residOf: pt => pt.y - o.f(pt.x), model: item.model });
+  };
+  const uncFrom = (f, inv, pp, cov, df, s) => {
+    if (!cov || df < 1) return null;
+    const t = cfT95(df);
+    return y => {
+      const x0 = inv(y); if (!isFinite(x0)) return null;
+      const h = Math.max(1e-6, Math.abs(x0) * 1e-5), fp = (f(x0 + h) - f(x0 - h)) / (2 * h);
+      if (!isFinite(fp) || Math.abs(fp) < 1e-300) return null;
+      // sensitivity of x0 to each parameter at fixed y: dx/dp = -(df/dp)/(df/dx)
+      const g = pp.map((v, j) => { const hh = Math.max(1e-7, Math.abs(v) * 1e-6), q = pp.slice(); q[j] += hh; return -((f(x0, q) - f(x0, pp)) / hh) / fp; });
+      let quad = 0; for (let a = 0; a < g.length; a++) for (let b = 0; b < g.length; b++) quad += g[a] * cov[a][b] * g[b];
+      const v = (s * s) / (fp * fp) + quad; return v >= 0 ? t * Math.sqrt(v) : null;
+    };
+  };
+  if (item.model === 'custom') {
+    const comp = cfCompile(item.customExpr);
+    if (comp.error) return { ok: false, err: comp.error, all, valid, n };
+    const names = comp.params, cp = item.customParams || {};
+    const pv = names.map(nm => (cp[nm] != null && isFinite(cp[nm]) ? +cp[nm] : 1));
+    const fw = (x, pp) => { const env = { x }; names.forEach((nm, i) => { env[nm] = pp[i]; }); return comp.evalFn(env); };
+    const f = x => fw(x, pv);
+    const inv = yT => cfRoot(f, yT, n ? Math.min(...xs) : (item.customMinX || 0), n ? Math.max(...xs) : (item.customMaxX || 100));
+    const o = finish({ eq: 'y = ' + item.customExpr, f, inv, comp, names, fw }, names.length);
+    let cov = null; if (item.fitted && names.length && o.df >= 1) cov = cfCov(xs, fw, pv, o.sse, n, names.length);
+    const se = cfSE(cov);
+    o.paramList = names.map((nm, i) => ({ name: nm, val: pv[i], se: se ? se[i] : null }));
+    o.unc = uncFrom(f, inv, pv, cov, o.df, o.s);
+    o.unfitted = names.length > 0 && !item.fitted;
+    return o;
+  }
+  if (n < 2) return { ok: false, err: 'Add at least 2 points with both x and y.', all, valid, n };
+  const mx = mean(xs), my = mean(ys);
+  if (item.model === 'linear') {
+    const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0), sxy = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0), sx2 = xs.reduce((a, x) => a + x * x, 0);
+    let m, b;
+    if (item.forceOrigin) { if (sx2 === 0) return { ok: false, err: 'Need at least one x that is not 0.', all, valid, n }; m = xs.reduce((a, x, i) => a + x * ys[i], 0) / sx2; b = 0; }
+    else { if (sxx === 0) return { ok: false, err: 'The x values cannot all be the same.', all, valid, n }; m = sxy / sxx; b = my - m * mx; }
+    const f = x => m * x + b, inv = y => (m === 0 ? NaN : (y - b) / m);
+    const pc = item.forceOrigin ? 1 : 2;
+    const o = finish({ f, inv, eq: item.forceOrigin ? 'y = ' + cfNum(m, 4) + '·x' : 'y = ' + cfNum(m, 4) + '·x ' + (b < 0 ? '− ' + cfNum(-b, 4) : '+ ' + cfNum(b, 4)), slope: m, intercept: b }, pc);
+    const sd = o.s;
+    o.paramList = [{ name: 'Slope (m)', val: m, se: sd != null ? (item.forceOrigin ? sd / Math.sqrt(sx2) : sd / Math.sqrt(sxx)) : null }];
+    if (!item.forceOrigin) o.paramList.push({ name: 'Intercept (b)', val: b, se: sd != null ? sd * Math.sqrt(1 / n + mx * mx / sxx) : null });
+    const t = o.df >= 1 ? cfT95(o.df) : null;
+    // confidence band of the line, and an approximate 95% interval on x read back from a signal (one measurement)
+    o.ci = t && sd != null ? (x0 => t * sd * Math.sqrt(item.forceOrigin ? x0 * x0 / sx2 : 1 / n + (x0 - mx) ** 2 / sxx)) : null;
+    o.unc = t && sd != null && m !== 0 ? (y => { const x0 = inv(y); return t * sd / Math.abs(m) * Math.sqrt(item.forceOrigin ? 1 + x0 * x0 / sx2 : 1 + 1 / n + (x0 - mx) ** 2 / sxx); }) : null;
+    return o;
+  }
+  if (item.model === 'exp') {
+    const pos = valid.filter(p => p.y > 0); let a0 = my || 1, b0 = 0.01;
+    if (pos.length >= 2) { const lx = pos.map(p => p.x), ly = pos.map(p => Math.log(p.y)), lmx = mean(lx), lmy = mean(ly), sxx = lx.reduce((a, x) => a + (x - lmx) ** 2, 0); if (sxx > 0) { b0 = lx.reduce((a, x, i) => a + (x - lmx) * (ly[i] - lmy), 0) / sxx; a0 = Math.exp(lmy - b0 * lmx); } }
+    const r = cfLM(xs, ys, cfExp, [a0, b0]), [a, b] = r.p, f = x => cfExp(x, r.p);
+    const inv = y => (a !== 0 && b !== 0 && y / a > 0 ? Math.log(y / a) / b : NaN);
+    const se = cfSE(r.cov);
+    const o = finish({ f, inv, eq: 'y = ' + cfNum(a, 4) + ' · e^(' + cfNum(b, 4) + '·x)', conv: r.conv }, 2);
+    o.paramList = [{ name: 'Scale (a)', val: a, se: se ? se[0] : null }, { name: 'Rate (b)', val: b, se: se ? se[1] : null }];
+    o.unc = uncFrom(f, inv, r.p, r.cov, o.df, o.s);
+    return o;
+  }
+  // 4-parameter logistic: y = bottom + (top - bottom) / (1 + (EC50 / x)^slope)
+  if (n < 4) return { ok: false, err: 'A 4-parameter Hill fit needs at least 4 points.', all, valid, n };
+  const posX = xs.filter(x => x > 0).sort((a, b) => a - b); if (!posX.length) return { ok: false, err: 'A Hill fit needs some x values above 0.', all, valid, n };
+  const sorted = valid.slice().sort((a, b) => a.x - b.x), asc = sorted[sorted.length - 1].y >= sorted[0].y;
+  const minY = Math.min(...ys), maxY = Math.max(...ys), bot0 = asc ? minY : maxY, top0 = asc ? maxY : minY, mid = posX[Math.floor(posX.length / 2)];
+  let best = null;
+  for (const h0 of [0.8, 1.5, 3.0]) { const c = cfLM(xs, ys, cfHill, [bot0, top0, mid, asc ? h0 : -h0].map((v, i) => i === 3 ? Math.abs(v) : v), [null, null, [1e-12, 1e12], [0.05, 25]]); if (!best || c.sse < best.sse) best = c; }
+  const [bt, tp, ec, hl] = best.p, f = x => cfHill(x, best.p);
+  const inv = y => { const lo = Math.min(bt, tp), hi = Math.max(bt, tp); if (!(y > lo && y < hi) || hl === 0) return NaN; return ec * Math.pow((y - bt) / (tp - y), 1 / hl); };
+  const se = cfSE(best.cov);
+  const o = finish({ f, inv, eq: 'y = ' + cfNum(bt, 3) + ' + (' + cfNum(tp, 3) + ' − ' + cfNum(bt, 3) + ') / (1 + (' + cfNum(ec, 3) + '/x)^' + cfNum(hl, 3) + ')', conv: best.conv, lo: Math.min(bt, tp), hi: Math.max(bt, tp) }, 4);
+  o.paramList = [{ name: 'Bottom', val: bt, se: se ? se[0] : null }, { name: 'Top', val: tp, se: se ? se[1] : null }, { name: 'EC₅₀', val: ec, se: se ? se[2] : null }, { name: 'Hill slope', val: hl, se: se ? se[3] : null }];
+  o.unc = uncFrom(f, inv, best.p, best.cov, o.df, o.s);
+  return o;
+}
+// Fit a custom formula's parameters: tries the start values and scaled copies of them, keeps the lowest error.
+function cfAutoFit(item) {
+  const comp = cfCompile(item.customExpr);
+  if (comp.error) return { ok: false, err: comp.error };
+  const names = comp.params; if (!names.length) return { ok: false, err: 'This formula has no parameters to fit. Add a name such as a or Km.' };
+  const v = (item.pts || []).filter(pt => !pt.off && pt.x != null && pt.y != null && isFinite(pt.x) && isFinite(pt.y));
+  if (v.length < names.length) return { ok: false, err: 'You need at least ' + names.length + ' points to fit ' + names.length + ' parameter' + (names.length > 1 ? 's' : '') + '.' };
+  const xs = v.map(p => p.x), ys = v.map(p => p.y), cp = item.customParams || {};
+  const fw = (x, pp) => { const env = { x }; names.forEach((nm, i) => { env[nm] = pp[i]; }); return comp.evalFn(env); };
+  const start = names.map(nm => (cp[nm] != null && isFinite(cp[nm]) && cp[nm] !== 0 ? +cp[nm] : 1));
+  const ymax = Math.max(...ys.map(Math.abs), 1e-9), xmax = Math.max(...xs.map(Math.abs), 1e-9);
+  const seeds = [start]; [0.1, 10, 0.01, 100, -1].forEach(k => seeds.push(start.map(a => a * k)));
+  seeds.push(names.map(() => ymax), names.map(() => xmax / 2), names.map(() => 0.1));
+  let best = null;
+  for (const s0 of seeds) { let r; try { r = cfLM(xs, ys, fw, s0); } catch (e) { continue; } if (isFinite(r.sse) && (!best || r.sse < best.sse - 1e-12)) best = r; }
+  if (!best || !best.p.every(isFinite)) return { ok: false, err: 'The fit did not settle. Try better starting values.' };
+  const params = {}; names.forEach((nm, i) => { params[nm] = +best.p[i].toPrecision(10); });
+  return { ok: true, params, sse: best.sse, conv: best.conv };
+}
+// y -> x for a curve with no formula for its inverse: scan, then bisect
+function cfRoot(f, yT, x0, x1) {
+  const span = Math.max(1e-9, x1 - x0), lo = x0 - span * 0.25, hi = x1 + span * 0.25;
+  let px = lo, pd = f(lo) - yT;
+  for (let k = 1; k <= 240; k++) {
+    const cx = lo + (hi - lo) * k / 240, cd = f(cx) - yT;
+    if (isFinite(pd) && isFinite(cd) && pd * cd <= 0) { let a = px, b = cx, da = pd; for (let i = 0; i < 60; i++) { const mid = (a + b) / 2, dm = f(mid) - yT; if (!isFinite(dm)) break; if (da * dm <= 0) b = mid; else { a = mid; da = dm; } } return (a + b) / 2; }
+    px = cx; pd = cd;
+  }
+  return NaN;
+}
+// number to n significant figures, without trailing zeros, in plain or ×10 form
+function cfNum(v, sf) {
+  if (v == null || !isFinite(v)) return '—';
+  if (v === 0) return '0';
+  const a = Math.abs(v), s = +v.toPrecision(sf || 4);
+  if (a >= 1e6 || a < 1e-3) { const [m, e] = s.toExponential(Math.max(0, (sf || 4) - 1)).split('e'); return String(+m) + '×10' + String(+e).replace(/[0-9-]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(c)]); }
+  return String(s);
+}
+// how much weight an R² can carry, given how many points were fitted
+function cfQuality(fit) {
+  if (!fit || !fit.ok || fit.r2 == null) return { label: 'No fit yet', tone: 'none', note: '' };
+  if (fit.tooFew) return { label: 'Too few points to judge the fit', tone: 'warn', note: 'Every point is matched exactly, so R² says nothing. Add more standards.' };
+  const r = fit.r2, lab = r >= 0.99 ? 'Very strong fit (R² ≥ 0.99)' : r >= 0.95 ? 'Good fit (0.95–0.99)' : r >= 0.85 ? 'Moderate fit (0.85–0.95)' : 'Weak fit (R² < 0.85)';
+  return { label: lab, tone: r >= 0.95 ? 'good' : r >= 0.85 ? 'mid' : 'bad', note: fit.fewPts ? 'Only ' + fit.n + ' points for ' + fit.p + ' fitted values: treat R² with care.' : '' };
+}
+if (typeof module !== 'undefined') module.exports = { cfAutoFit, cfCompile, cfSolve, cfInvert, cfT95, cfLM, cfFit, cfRoot, cfNum, cfQuality, cfHill, cfExp };
+// ---------- calibration curves ----------
+const MODELS = [['linear', 'Line'], ['exp', 'Exponential'], ['hill', 'S-curve (4PL)'], ['custom', 'Own formula']];
+const MODEL_NOTE = { linear: 'y = m·x + b. Good for Bradford, BCA and other straight-line assays.', exp: 'y = a·e^(b·x). Growth or decay.', hill: 'Four-parameter logistic. Good for ELISA and dose-response curves. Needs at least 4 points and a clear bend.', custom: 'Any formula in x. Names other than x, pi and e become parameters you can fit.' };
+const PRESETS = [
+  { id: 'bsa', name: 'Protein standards (line)', sub: '6 standards · straight-line fit', model: 'linear', xLabel: 'Protein (µg/mL)', yLabel: 'A595',
+    pts: [[0, 0.02], [25, 0.18], [50, 0.34], [75, 0.51], [100, 0.67], [125, 0.82]], samples: [{ name: 'Unknown sample', dir: 'yx', val: 0.3, dil: 1 }] },
+  { id: 'elisa', name: 'ELISA (S-curve)', sub: '7 standards · 4-parameter fit', model: 'hill', xLabel: 'Concentration (ng/mL)', yLabel: 'A450',
+    pts: [[0, 0.08], [1, 0.12], [3, 0.28], [10, 0.75], [30, 1.62], [100, 2.24], [300, 2.45]], samples: [{ name: 'Sample A', dir: 'yx', val: 1.15, dil: 1 }] },
+  { id: 'mm', name: 'Michaelis–Menten (own formula)', sub: 'Vmax·x / (Km + x), fitted', model: 'custom', customExpr: 'Vmax * x / (Km + x)', customParams: { Vmax: 120, Km: 15 }, fitted: true, xLabel: '[S] (mM)', yLabel: 'Rate (µM/min)',
+    pts: [[2, 14], [5, 29], [10, 47], [25, 74], [50, 92], [100, 105]], samples: [{ name: 'Rate at 20 mM', dir: 'xy', val: 20, dil: 1 }] },
+  { id: 'blank', name: 'Blank line', sub: 'Start with 2 empty points', model: 'linear', xLabel: '', yLabel: '', pts: [[null, null], [null, null]], samples: [{ name: 'Sample 1', dir: 'yx', val: null, dil: 1 }] }
+];
+const blank = (name, pre) => { pre = pre || PRESETS[3];
+  return { id: nid('cv'), kind: 'curve', name, folder: null, model: pre.model, forceOrigin: false, logX: false, logY: false, ci: true, sig: 4, xLabel: pre.xLabel || '', yLabel: pre.yLabel || '',
+    customExpr: pre.customExpr || '', customParams: Object.assign({}, pre.customParams || {}), fitted: !!pre.fitted, notes: '',
+    pts: pre.pts.map(p => ({ x: p[0], y: p[1] })), samples: pre.samples.map(s => Object.assign({ id: nid('s') }, s)), example: pre.id !== 'blank', edited: Date.now() }; };
+const example = () => blank('Protein standards', PRESETS[0]);
+const GUIDE = [
+  ['What is this tool for?', 'Fit a standard curve, then read unknown samples off it. Use a line for Bradford or BCA, an S-curve for ELISA, an exponential for growth, or your own formula (Michaelis–Menten, say).'],
+  ['How do I enter standards?', 'Tap a number to type it. Each row is one measurement, so replicates are just extra rows at the same x. Tap the tick on a row to leave an outlier out of the fit. “From a table” pulls columns from a table in Tables & graphs and averages replicate columns.'],
+  ['How do I read an unknown?', 'Add an unknown, type its signal, and BenchSide gives the amount, with a 95% interval, and your dilution factor applied. It warns you when the signal is outside your standards.'],
+  ['How much should I trust R²?', 'R² says how closely the curve follows your points. With very few points it can be 1 by accident, so BenchSide tells you when there are too few. Look at the Residuals view too: a pattern means another model fits better.'],
+  ['What does “through zero” do?', 'It forces the line through x = 0, y = 0. R² is then measured against the mean of y, so it comes out lower than the figure a spreadsheet gives for a zero-intercept line.'],
+  ['What are the ± values?', 'Standard errors of each fitted value, and an approximate 95% interval on the unknown. They need more points than fitted values.'],
+  ['Tables, statistics and charts', 'Tap “Tables, stats & graphs” on the list to paste or import a table, plot it, and run tests. Curves and tables sit together in this tool.']
+];
+const FUNC_CHIPS = ['x', 'a', 'b', '+', '−', '×', '÷', '^', '(', ')', 'ln(', 'exp(', 'log(', 'sqrt(', 'sin(', 'cos(', 'π'];
+const isNum = v => v != null && v !== '' && isFinite(v);
+const numOrNull = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const sg = (v, it) => cfNum(v, (it && it.sig) || 4);
+
+// one unknown read off the curve (or a signal predicted from an amount)
+function cvSample(it, fit, sm) {
+  const o = { text: '—', sub: '', warn: '', x: null, y: null, ok: false };
+  const val = numOrNull(sm.val), dil = numOrNull(sm.dil) || 1;
+  if (val == null) { o.sub = 'Type a ' + (sm.dir === 'yx' ? 'signal' : 'amount') + ' to read it.'; return o; }
+  if (!fit || !fit.ok) { o.sub = 'Fix the curve first.'; return o; }
+  const xs = fit.valid.map(p => p.x), ys = fit.valid.map(p => p.y);
+  if (sm.dir === 'xy') {
+    const y = fit.f(val); if (!isFinite(y)) { o.sub = 'The curve has no value at that amount.'; return o; }
+    o.x = val; o.y = y; o.ok = true; o.text = sg(y, it);
+    if (xs.length && (val < Math.min.apply(null, xs) || val > Math.max.apply(null, xs))) o.warn = 'Outside your standards (' + sg(Math.min.apply(null, xs), it) + ' to ' + sg(Math.max.apply(null, xs), it) + '). This is extrapolated.';
+    return o;
+  }
+  const x0 = fit.inv(val);
+  if (!isFinite(x0)) { o.sub = fit.model === 'hill' ? 'That signal is beyond the curve’s plateaus, so it cannot be read.' : 'No amount on the curve gives that signal.'; return o; }
+  const u = fit.unc ? fit.unc(val) : null, r = x0 * dil;
+  o.x = x0; o.y = val; o.ok = true; o.text = sg(r, it);
+  o.sub = (u != null && isFinite(u) ? '± ' + sg(u * dil, it) + ' (95%)' : '') + (dil !== 1 ? (u != null ? ' · ' : '') + 'with ×' + sg(dil, it) + ' dilution' : '');
+  if (ys.length) { const lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (val < lo) o.warn = 'Below your lowest standard. This is extrapolated.'; else if (val > hi) o.warn = 'Above your highest standard. Dilute and measure again.'; }
+  return o;
+}
+// plain text for sharing
+function cvSummary(it, fit) {
+  const L = [it.name, MODELS.find(m => m[0] === it.model)[1] + (it.model === 'linear' && it.forceOrigin ? ' through zero' : '')];
+  if (fit && fit.ok) { L.push(fit.eq); (fit.paramList || []).forEach(p => L.push(p.name + ' = ' + sg(p.val, it) + (p.se != null ? ' ± ' + sg(p.se, it) : ''))); if (fit.r2 != null) L.push('R² = ' + cfNum(fit.r2, 5) + ' (' + fit.valid.length + ' points)'); }
+  else L.push((fit && fit.err) || 'No fit yet');
+  if (it.pts.some(p => isNum(p.x) && isNum(p.y))) { L.push('', (it.xLabel || 'x') + '\t' + (it.yLabel || 'y')); it.pts.forEach(p => { if (isNum(p.x) && isNum(p.y)) L.push(p.x + '\t' + p.y + (p.off ? '\t(left out)' : '')); }); }
+  const rows = it.samples.map(sm => ({ sm, r: cvSample(it, fit, sm) })).filter(o => o.r.ok);
+  if (rows.length) { L.push('', 'Unknowns'); rows.forEach(o => L.push(o.sm.name + ': ' + o.r.text + (o.r.sub ? ' ' + o.r.sub : '') + (o.r.warn ? ' [' + o.r.warn + ']' : ''))); }
+  return L.join('\n');
+}
+
+// ---------- chart ----------
+function cvTicks(lo, hi, log) {
+  if (log) { const a = Math.floor(Math.log10(lo)), b = Math.ceil(Math.log10(hi)), o = []; for (let e = a; e <= b; e++) o.push(Math.pow(10, e)); return o; }
+  const span = hi - lo; if (!(span > 0)) return [lo];
+  const raw = span / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag, step = (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * mag, o = [];
+  for (let t = Math.ceil(lo / step - 1e-9) * step; t <= hi + step * 1e-9; t += step) o.push(+t.toPrecision(12)); return o;
+}
+function cvDomain(vals, log, zero) {
+  const v = vals.filter(a => isFinite(a) && (!log || a > 0)); if (!v.length) return log ? [1, 10] : [0, 1];
+  let lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+  if (log) { lo = Math.pow(10, Math.floor(Math.log10(lo))); hi = Math.pow(10, Math.ceil(Math.log10(hi))); if (lo === hi) hi = lo * 10; return [lo, hi]; }
+  if (zero && lo >= 0 && lo < 0.35 * hi) lo = 0;
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.05; return [lo === 0 && zero ? 0 : lo - pad, hi + pad];
+}
+const tickText = v => { const a = Math.abs(v); return a !== 0 && (a >= 1e5 || a < 1e-3) ? cfNum(v, 2) : String(+v.toPrecision(4)); };
+function cvChart(it, fit, tab, W, H, forExport) {
+  const M = { l: 50, r: 12, t: 12, b: 46 }, pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const all = fit && fit.all ? fit.all : [], resid = tab === 'resid';
+  const okPt = p => !(it.logX && p.x <= 0) && !(!resid && it.logY && p.y <= 0);
+  const shown = all.filter(okPt), hidden = all.length - shown.length;
+  const reads = it.samples.map(sm => ({ sm, r: cvSample(it, fit, sm) })).filter(o => o.r.ok && !resid && okPt({ x: o.r.x, y: o.r.y }));
+  const xv = shown.map(p => p.x).concat(reads.map(o => o.r.x));
+  const rs = resid && fit && fit.ok ? shown.map(p => p.y - fit.f(p.x)) : [];
+  let yv = resid ? rs.concat([0]) : shown.map(p => p.y).concat(reads.map(o => o.r.y));
+  const xd = cvDomain(xv, it.logX, true);
+  let yd = resid ? (() => { const m = Math.max.apply(null, rs.map(Math.abs).concat([1e-9])) * 1.25; return [-m, m]; })() : cvDomain(yv, it.logY && !resid, true);
+  const sx = x => it.logX ? M.l + (Math.log10(x) - Math.log10(xd[0])) / (Math.log10(xd[1]) - Math.log10(xd[0])) * pw : M.l + (x - xd[0]) / (xd[1] - xd[0]) * pw;
+  const syl = !resid && it.logY;
+  const sy = y => syl ? M.t + ph - (Math.log10(y) - Math.log10(yd[0])) / (Math.log10(yd[1]) - Math.log10(yd[0])) * ph : M.t + ph - (y - yd[0]) / (yd[1] - yd[0]) * ph;
+  const r1 = n => +n.toFixed(1);
+  const xt = cvTicks(xd[0], xd[1], it.logX).filter(t => t >= xd[0] - 1e-12 && t <= xd[1] + 1e-12), yt = cvTicks(yd[0], yd[1], syl).filter(t => t >= yd[0] - 1e-12 && t <= yd[1] + 1e-12);
+  const o = { W, H, clip: { x: M.l, y: M.t, w: pw, h: ph }, hidden,
+    gridV: xt.map(t => ({ x1: r1(sx(t)), y1: M.t, x2: r1(sx(t)), y2: M.t + ph })), gridH: yt.map(t => ({ x1: M.l, y1: r1(sy(t)), x2: M.l + pw, y2: r1(sy(t)) })),
+    xTicks: xt.map(t => ({ x: r1(sx(t)), y: M.t + ph + 15, label: tickText(t) })), yTicks: yt.map(t => ({ x: M.l - 6, y: r1(sy(t) + 3.5), label: tickText(t) })),
+    xTitle: { x: r1(M.l + pw / 2), y: H - 6, label: it.xLabel || 'x' }, yTitle: { x: 12, y: r1(M.t + ph / 2), label: resid ? 'Residual' : (it.yLabel || 'y') },
+    zero: resid ? { x1: M.l, y1: r1(sy(0)), x2: M.l + pw, y2: r1(sy(0)) } : null, curve: '', band: '', dots: [], stems: [], reads: [] };
+  if (!resid && fit && fit.ok) {
+    const n = 140, a = xd[0], b = xd[1], seg = []; let d = '', pen = false;
+    for (let i = 0; i <= n; i++) {
+      const x = it.logX ? Math.pow(10, Math.log10(a) + (Math.log10(b) - Math.log10(a)) * i / n) : a + (b - a) * i / n; let y; try { y = fit.f(x); } catch (e) { y = NaN; }
+      if (!isFinite(y) || (syl && y <= 0)) { pen = false; continue; }
+      const px = sx(x), py = Math.max(-200, Math.min(H + 200, sy(y))); d += (pen ? 'L' : 'M') + r1(px) + ' ' + r1(py); pen = true;
+    }
+    o.curve = d;
+    if (it.model === 'linear' && it.ci && fit.ci && !it.logX && !it.logY) {
+      const up = [], dn = []; for (let i = 0; i <= 40; i++) { const x = a + (b - a) * i / 40, y = fit.f(x), c = fit.ci(x); up.push(r1(sx(x)) + ' ' + r1(sy(y + c))); dn.push(r1(sx(x)) + ' ' + r1(sy(y - c))); }
+      o.band = 'M' + up.join('L') + 'L' + dn.reverse().join('L') + 'Z';
+    }
+  }
+  shown.forEach((p, i) => { const yy = resid ? (fit && fit.ok ? p.y - fit.f(p.x) : 0) : p.y; o.dots.push({ cx: r1(sx(p.x)), cy: r1(sy(yy)), r: 4.5, fill: p.off ? '#FFFFFF' : (resid ? '#2F55A4' : '#2F55A4'), stroke: p.off ? '#7C8782' : '#1D3B7A', dash: p.off ? '2 2' : '0' });
+    if (resid) o.stems.push({ x1: r1(sx(p.x)), y1: r1(sy(0)), x2: r1(sx(p.x)), y2: r1(sy(yy)) }); });
+  reads.forEach(rd => { const px = r1(sx(rd.r.x)), py = r1(sy(rd.r.y)); o.reads.push({ px, py, h: { x1: M.l, y1: py, x2: px, y2: py }, vv: { x1: px, y1: py, x2: px, y2: M.t + ph }, label: rd.sm.name || 'Unknown' }); });
+  return o;
+}
+// the same drawing as a stand-alone image, for saving
+function cvSvgString(c, title) {
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), L = [];
+  L.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + c.W * 2 + '" height="' + c.H * 2 + '" viewBox="0 0 ' + c.W + ' ' + c.H + '" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#FFFFFF"/>');
+  L.push('<defs><clipPath id="k"><rect x="' + c.clip.x + '" y="' + c.clip.y + '" width="' + c.clip.w + '" height="' + c.clip.h + '"/></clipPath></defs>');
+  c.gridV.concat(c.gridH).forEach(g => L.push('<line x1="' + g.x1 + '" y1="' + g.y1 + '" x2="' + g.x2 + '" y2="' + g.y2 + '" stroke="#E3E8E5"/>'));
+  L.push('<rect x="' + c.clip.x + '" y="' + c.clip.y + '" width="' + c.clip.w + '" height="' + c.clip.h + '" fill="none" stroke="#16201C" stroke-width="1.2"/>');
+  if (c.zero) L.push('<line x1="' + c.zero.x1 + '" y1="' + c.zero.y1 + '" x2="' + c.zero.x2 + '" y2="' + c.zero.y2 + '" stroke="#7C8782" stroke-dasharray="3 3"/>');
+  L.push('<g clip-path="url(#k)">'); if (c.band) L.push('<path d="' + c.band + '" fill="#2F55A4" fill-opacity=".14"/>'); if (c.curve) L.push('<path d="' + c.curve + '" fill="none" stroke="#2F55A4" stroke-width="2.2"/>');
+  c.stems.forEach(g => L.push('<line x1="' + g.x1 + '" y1="' + g.y1 + '" x2="' + g.x2 + '" y2="' + g.y2 + '" stroke="#9AA7C9"/>'));
+  c.reads.forEach(g => L.push('<line x1="' + g.h.x1 + '" y1="' + g.h.y1 + '" x2="' + g.h.x2 + '" y2="' + g.h.y2 + '" stroke="#D07A22" stroke-dasharray="4 3"/><line x1="' + g.vv.x1 + '" y1="' + g.vv.y1 + '" x2="' + g.vv.x2 + '" y2="' + g.vv.y2 + '" stroke="#D07A22" stroke-dasharray="4 3"/><circle cx="' + g.px + '" cy="' + g.py + '" r="5" fill="#D07A22"/>'));
+  c.dots.forEach(d => L.push('<circle cx="' + d.cx + '" cy="' + d.cy + '" r="4.5" fill="' + d.fill + '" stroke="' + d.stroke + '" stroke-width="1.5"/>'));
+  L.push('</g>');
+  c.xTicks.forEach(t => L.push('<text x="' + t.x + '" y="' + t.y + '" font-size="10" text-anchor="middle" fill="#3D4944">' + e(t.label) + '</text>'));
+  c.yTicks.forEach(t => L.push('<text x="' + t.x + '" y="' + t.y + '" font-size="10" text-anchor="end" fill="#3D4944">' + e(t.label) + '</text>'));
+  L.push('<text x="' + c.xTitle.x + '" y="' + c.xTitle.y + '" font-size="11" font-weight="700" text-anchor="middle" fill="#16201C">' + e(c.xTitle.label) + '</text>');
+  L.push('<text transform="translate(' + c.yTitle.x + ' ' + c.yTitle.y + ') rotate(-90)" font-size="11" font-weight="700" text-anchor="middle" fill="#16201C">' + e(c.yTitle.label) + '</text>');
+  if (title) L.push('<text x="' + c.clip.x + '" y="9" font-size="9" fill="#5A6862">' + e(title) + '</text>');
+  L.push('</svg>'); return L.join('');
+}
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const items = APP() ? APP().list('curve') : [];
+    this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
+      tab: 'curve', pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', padSign: true, fmTxt: null, impDs: null, impX: 0, impY: [],
+      newName: '', newPre: 0, renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
+  save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  bsOpen(o) { const s = this.state; if (!o) return;
+    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
+    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' curves moved to trash'); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: true }); }
+  padWrite(key, val) {
+    const i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1);
+    if (k === 'px' || k === 'py') { this.edit(n => { const p = n.pts[+id]; if (p) p[k === 'px' ? 'x' : 'y'] = val; }, { pad: null }); return; }
+    if (k === 'sv') { this.edit(n => { const t = n.samples.find(z => z.id === id); if (t) t.val = val; }, { pad: null }); return; }
+    if (k === 'sd') { this.edit(n => { const t = n.samples.find(z => z.id === id); if (t) t.dil = val != null && val > 0 ? val : 1; }, { pad: null }); return; }
+    if (k === 'cp') { this.edit(n => { n.customParams = n.customParams || {}; if (val != null) n.customParams[id] = val; n.fitted = false; }, { pad: null }); return; }
+    this.setState({ pad: null }); }
+  renderVals() {
+    const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
+    const anim = (s.dir > 0 ? 'inR' : 'inL') + (s.gen % 2 ? 'B' : 'A');
+    const W = 350;
+    const v = { isList, isCount: isCount, pageAnim: anim, titleAnim: s.gen ? 'rise' : 'none', noop: () => {}, toast: s.toast, toastPos: s.sheet || s.screen === 'count' ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (s.focus) return; if (isCount) { this.go('list'); return; } if (s.selecting) { this.setState({ selecting: false, sel: {} }); return; } if (s.folder) { this.setState({ folder: null, gen: s.gen + 1, dir: -1 }); return; } if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#E1E8F5' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } }))
+    };
+
+    // ---------- list ----------
+    const inFolder = !!s.folder, fold = s.folders.find(f => f.id === s.folder);
+    let list = s.items.filter(i => (i.folder || null) === (s.folder || null));
+    list = list.slice().sort((a, b) => s.sort === 'name' ? a.name.localeCompare(b.name) : b.edited - a.edited);
+    const grid = s.view === 'grid';
+    v.selecting = s.selecting; v.notSelecting = !s.selecting;
+    const selN = Object.keys(s.sel).filter(k => s.sel[k]).length;
+    v.selCountLabel = selN === 0 ? 'Tap curves to select them' : selN + ' selected'; v.selOpacity = selN ? 1 : .45;
+    v.cancelSelect = () => this.setState({ selecting: false, sel: {} });
+    v.moveSelected = () => { if (!selN) return; this.setState({ sheet: 'move', moveIds: Object.keys(s.sel).filter(k => s.sel[k]) }); };
+    v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this curve' : ids.length + ' curves') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
+    v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
+    v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
+    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newPre: 0 }); }; v.openTables = () => { hap(8); if (APP()) APP().go('data'); };
+    v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    const folders = inFolder ? [] : s.folders;
+    v.hasFolders = folders.length > 0;
+    v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' curve' : ' curves'), aria: 'Folder ' + f.name + ', ' + n + ' curves', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
+    v.hasItems = list.length > 0; v.isEmpty = !list.length && !folders.length;
+    v.emptyTitle = inFolder ? 'This folder is empty' : 'No curves yet';
+    v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
+    v.items = list.map((x, k) => {
+      const on = !!s.sel[x.id], f = cfFit(x), MN = (MODELS.find(m => m[0] === x.model) || MODELS[0])[1];
+      let spark = '', sdots = '';
+      try { const pts = (f.all || []).filter(p => isFinite(p.x) && isFinite(p.y));
+        if (pts.length) { const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), dx = (x1 - x0) || 1, dy = (y1 - y0) || 1;
+          const X = a => 4 + (a - x0) / dx * 56, Y = a => 40 - (a - y0) / dy * 36;
+          sdots = pts.map(p => 'M' + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1) + 'h0').join('');
+          if (f.ok) { for (let i = 0; i <= 24; i++) { const a = x0 + dx * i / 24, b = f.f(a); if (isFinite(b)) spark += (spark ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Math.max(1, Math.min(43, Y(b))).toFixed(1); } } } } catch (e) {}
+      return { name: x.name, sub: MN + (f.ok && f.r2 != null ? ' · R² ' + cfNum(f.r2, 4) : ' · no fit yet'), delay: Math.min(k, 8) * 40,
+        dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 72, svgW: grid ? 80 : 60, spark, sdots,
+        bg: on ? '#E1E8F5' : '#FFFFFF', border: on ? '#2F55A4' : '#16201C',
+        aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
+        showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#2F55A4' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, tab: 'curve' }); },
+        more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
+    });
+    v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, tab: 'curve' }); this.say('Example curve added'); };
+
+    // ---------- menus ----------
+    let menu = [], menuTop = 84;
+    if (s.menuFor) {
+      const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
+      menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
+      if (x) menu = [
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('cv'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
+        { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this curve?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
+      ];
+    } else if (s.kebab) {
+      menuTop = 84;
+      menu = isCount ? [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
+        { label: 'Share summary', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = cvSummary(it, cfFit(it)); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { try { navigator.clipboard.writeText(t); } catch (e) {} this.say('Summary copied'); } } },
+        { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this curve?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
+      ] : [
+        { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
+        { label: s.sort === 'edited' ? 'Sort by name' : 'Sort by last edited', icon: IC.sort, color: '#16201C', go: () => this.setState({ kebab: false, sort: s.sort === 'edited' ? 'name' : 'edited' }) },
+        { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
+      ].concat(inFolder ? [
+        { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The curves inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+      ] : []);
+    }
+    v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+
+    // ---------- sheets ----------
+    const sh = s.sheet;
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = { new: 'New curve', opts: 'Curve options', details: 'Fit details', formula: 'Formula', import: 'From a table', rename: 'Rename curve', renameFolder: 'Rename folder', folder: 'New folder', move: 'Move to…', trash: 'Trash', guide: 'Calibration curve guide' }[sh] || '';
+    v.sheetMax = sh === 'guide' || sh === 'new' || sh === 'import' ? 760 : 680;
+    v.isNewSheet = sh === 'new'; v.newName = s.newName; v.setNewName = e => this.setState({ newName: e.target.value });
+    v.isRenameSheet = sh === 'rename' || sh === 'renameFolder'; v.renameLabel = sh === 'renameFolder' ? 'Folder name' : 'Name'; v.renameVal = s.renameVal; v.setRename = e => this.setState({ renameVal: e.target.value });
+    v.saveRename = () => { const t = s.renameVal.trim(); if (!t) return; if (sh === 'renameFolder') this.setState({ folders: s.folders.map(f => f.id === s.folder ? Object.assign({}, f, { name: t }) : f), sheet: null }); else this.edit(n => { n.name = t; }, { sheet: null }); hap(10); this.say('Renamed'); };
+    v.openRename = () => { hap(8); this.setState({ sheet: 'rename', renameVal: it ? it.name : '' }); };
+    v.isFolderSheet = sh === 'folder'; v.folderTxt = s.folderTxt; v.setFolderTxt = e => this.setState({ folderTxt: e.target.value }); v.folderOk = s.folderTxt.trim() ? 1 : .45;
+    v.swatches = FCOL.map((c, i) => ({ name: c[0], hex: c[1], on: s.folderCol === i, ring: s.folderCol === i ? '3px solid #16201C' : '2px solid #C4CDC9', pick: () => this.setState({ folderCol: i }) }));
+    v.createFolder = () => { const t = s.folderTxt.trim(); if (!t) return; const f = { id: nid('f'), name: t, color: FCOL[s.folderCol][1] }; hap(14); this.setState({ folders: s.folders.concat([f]), sheet: null }); this.say('Folder created'); };
+    v.isMoveSheet = sh === 'move';
+    const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
+    v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#E1E8F5' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
+      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+    v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
+    v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
+    v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted curves will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+
+    // ---------- dialog ----------
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+
+    // ---------- shared number pad ----------
+    v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
+    if (s.pad) {
+      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#E1E8F5' : '#FFFFFF';
+      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      v.padSelBg = s.padFresh ? '#E1E8F5' : 'transparent';
+      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
+      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
+        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
+        if (val != null) val = +val.toPrecision(12);
+        this.padWrite(s.pad, val); };
+    }
+
+    // ---------- curve page ----------
+    v.popScrim = false; v.closePops = () => {};
+    v.isOptsSheet = sh === 'opts'; v.isDetSheet = sh === 'details'; v.isFormSheet = sh === 'formula'; v.isImpSheet = sh === 'import';
+    v.openTables = () => { hap(8); this.setState({ sheet: null }); if (APP()) APP().go('data'); };
+    // new curve
+    v.isCreating = sh === 'new';
+    const pi = s.newPre == null ? 0 : s.newPre;
+    v.pres = PRESETS.map((t, i) => ({ name: t.name, sub: t.sub, on: pi === i, line: pi === i ? '#16201C' : '#C4CDC9', bg: pi === i ? '#E1E8F5' : '#FFFFFF', dot: pi === i ? 1 : 0, pick: () => { hap(8); this.setState({ newPre: i }); } }));
+    v.createNew = () => { const t = PRESETS[pi], nm = (s.newName || '').trim() || (t.id === 'blank' ? 'Curve ' + (s.items.length + s.trash.length + 1) : t.name); const b = blank(nm, t); b.example = false; b.folder = s.folder; if (APP()) APP().put(b); hap(14); this.go('count', { items: [b].concat(s.items), cur: b.id, sheet: null, tab: 'curve' }); };
+    if (!isCount) { return v; }
+    // ---- the fit
+    const fit = cfFit(it), ok = !!(fit && fit.ok), q = cfQuality(fit), P = (it.pts || []);
+    v.curName = it.name; v.hasErr = !ok; v.errText = ok ? '' : (fit.err || ''); v.hasFit = ok; v.noFit = !ok;
+    const tab = s.tab === 'resid' ? 'resid' : 'curve';
+    v.modelChips = MODELS.map(m => { const on = it.model === m[0]; return { label: m[1], on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#E1E8F5' : '#FFFFFF', ink: '#16201C',
+      pick: () => { hap(8); this.edit(n => { n.model = m[0]; if (m[0] === 'custom' && !(n.customExpr || '').trim()) { n.customExpr = 'a * x + b'; n.customParams = { a: 1, b: 0 }; n.fitted = false; } }, {}); } }; });
+    v.tabs = [['curve', 'Curve'], ['resid', 'Residuals']].map(t => ({ label: t[1], on: tab === t[0], line: tab === t[0] ? '#16201C' : '#C4CDC9', bg: tab === t[0] ? '#E1E8F5' : '#FFFFFF', pick: () => { hap(6); this.setState({ tab: t[0] }); } }));
+    const ch = cvChart(it, fit, tab, 334, 236);
+    v.chW = ch.W; v.chH = ch.H; v.clipX = ch.clip.x; v.clipY = ch.clip.y; v.clipW = ch.clip.w; v.clipH = ch.clip.h;
+    v.gridV = ch.gridV; v.gridH = ch.gridH; v.xTicks = ch.xTicks; v.yTicks = ch.yTicks; v.xTitle = ch.xTitle; v.yTitle = ch.yTitle; v.stems = ch.stems; v.dots = ch.dots; v.reads = ch.reads;
+    v.hasZero = !!ch.zero; v.zero = ch.zero || { x1: 0, y1: 0, x2: 0, y2: 0 }; v.hasBand = !!ch.band; v.band = ch.band; v.hasCurve = !!ch.curve; v.curve = ch.curve;
+    const nOn = P.filter(p => isNum(p.x) && isNum(p.y) && !p.off).length;
+    v.chartAria = (tab === 'resid' ? 'Residuals of ' : 'Calibration curve of ') + it.name + (ok ? ', R squared ' + cfNum(fit.r2, 4) : '') + ', ' + nOn + ' points';
+    v.hasLegend = tab === 'curve' && (ok || nOn > 0);
+    v.legend = tab === 'resid' ? [] : [{ t: 'standards', bg: '#2F55A4', w: 10, h: 10, rad: 5 }, { t: 'fitted curve', bg: '#2F55A4', w: 16, h: 3, rad: 2 }].concat(ch.band ? [{ t: '95% band', bg: '#C3D2EE', w: 16, h: 10, rad: 2 }] : []).concat(ch.reads.length ? [{ t: 'unknowns', bg: '#D07A22', w: 10, h: 10, rad: 5 }] : []);
+    // fit panel
+    v.eqText = ok ? fit.eq : ''; v.r2Text = ok && fit.r2 != null ? 'R² ' + cfNum(fit.r2, 4) : '';
+    v.qLabel = q.label; v.qInk = q.tone === 'good' ? '#2C7547' : q.tone === 'mid' ? '#8A5A00' : q.tone === 'bad' ? '#8A1F28' : '#3D4944'; v.qLine = q.tone === 'good' ? '#3E9B5C' : q.tone === 'mid' ? '#C99A1E' : q.tone === 'bad' ? '#C8323C' : '#C4CDC9';
+    v.qNote = q.note; v.hasQNote = !!q.note;
+    const warns = [];
+    if (ok) {
+      if (ch.hidden > 0) warns.push(ch.hidden + (ch.hidden === 1 ? ' point has' : ' points have') + ' a value of 0 or less and cannot be drawn on a log axis.');
+      if (fit.conv === false) warns.push('The fit may not have settled. Check that the curve follows your points.');
+      const off = fit.all.length - fit.valid.length; if (off > 0) warns.push(off + (off === 1 ? ' standard is' : ' standards are') + ' left out of the fit.');
+      if (it.model === 'hill') { const ys = fit.valid.map(p => p.y), rg = Math.max.apply(null, ys) - Math.min.apply(null, ys); if ((fit.hi - fit.lo) > 1.4 * rg) warns.push('The plateaus of the S-curve sit well beyond your data, so signals near the ends are uncertain. Add standards near the top and bottom.'); }
+      if (it.model === 'linear' && !fit.tooFew && fit.r2 != null && fit.r2 < 0.98) warns.push('R² is below 0.98. Check the Residuals view; another curve may fit better.');
+    }
+    v.warns = warns.map(t => ({ t }));
+    // standards
+    v.xHead = it.xLabel || 'x (known)'; v.yHead = it.yLabel || 'y (signal)';
+    const showN = x => isNum(x) ? String(+(+x).toPrecision(8)) : '—';
+    v.rows = P.map((p, i) => ({ n: i + 1, x: showN(p.x), y: showN(p.y), bg: p.off ? '#F0F2F1' : '#FFFFFF', ink: p.off ? '#7C8782' : '#16201C',
+      xAria: 'Standard ' + (i + 1) + ' x: ' + showN(p.x) + '. Tap to change', yAria: 'Standard ' + (i + 1) + ' y: ' + showN(p.y) + '. Tap to change',
+      use: !p.off, useBg: p.off ? '#FFFFFF' : '#2F55A4', tick: p.off ? 0 : 1, useAria: p.off ? 'Standard ' + (i + 1) + ' is left out. Tap to use it' : 'Standard ' + (i + 1) + ' is used. Tap to leave it out',
+      toggle: () => { hap(8); this.edit(n => { n.pts[i].off = !n.pts[i].off; }, {}); },
+      delAria: 'Remove standard ' + (i + 1), del: () => { hap(10); this.edit(n => { n.pts.splice(i, 1); }, {}); },
+      padX: () => this.openPad('px:' + i, p.x, (it.xLabel || 'x') + ', standard ' + (i + 1)), padY: () => this.openPad('py:' + i, p.y, (it.yLabel || 'y') + ', standard ' + (i + 1)) }));
+    v.addPoint = () => { hap(8); this.edit(n => { n.pts.push({ x: null, y: null }); }, {}); };
+    // unknowns
+    v.samples = (it.samples || []).map(sm => { const r = cvSample(it, fit, sm), yx = sm.dir !== 'xy', val = numOrNull(sm.val), dilv = numOrNull(sm.dil) || 1;
+      const setDir = d => () => { hap(8); this.edit(n => { const t = n.samples.find(z => z.id === sm.id); if (t) { t.dir = d; t.val = null; } }, {}); };
+      return { name: sm.name || '', rename: e => this.edit(n => { const t = n.samples.find(z => z.id === sm.id); if (t) t.name = e.target.value; }, {}),
+        delAria: 'Remove ' + (sm.name || 'unknown'), del: () => { hap(10); this.edit(n => { n.samples = n.samples.filter(z => z.id !== sm.id); }, {}); },
+        dirs: [['yx', 'Signal → amount'], ['xy', 'Amount → signal']].map(d => ({ label: d[1], on: (sm.dir || 'yx') === d[0], line: (sm.dir || 'yx') === d[0] ? '#16201C' : '#C4CDC9', bg: (sm.dir || 'yx') === d[0] ? '#E1E8F5' : '#FFFFFF', pick: setDir(d[0]) })),
+        val: val == null ? (yx ? 'Type the signal' : 'Type the amount') : String(+val.toPrecision(8)), valInk: val == null ? '#7C8782' : '#16201C', valAria: (yx ? 'Signal' : 'Amount') + ' of ' + (sm.name || 'unknown') + '. Tap to change',
+        padVal: () => this.openPad('sv:' + sm.id, sm.val, (yx ? 'Signal' : 'Amount') + ' of ' + (sm.name || 'unknown')),
+        showDil: yx, dil: String(+dilv.toPrecision(6)), dilAria: 'Dilution factor ' + dilv + '. Tap to change', padDil: () => this.openPad('sd:' + sm.id, dilv, 'Dilution factor (times the sample was diluted)'),
+        res: r.ok ? r.text + (it.xLabel && yx ? '' : '') : '—', bigSz: r.ok && r.text.length > 10 ? 22 : 28,
+        resSub: r.ok ? (yx ? (it.xLabel || 'amount') : (it.yLabel || 'signal')) + (r.sub ? ' · ' + r.sub : '') : r.sub, hasWarn: !!r.warn, warn: r.warn }; });
+    v.addSample = () => { hap(8); this.edit(n => { n.samples.push({ id: nid('s'), name: 'Sample ' + (n.samples.length + 1), dir: 'yx', val: null, dil: 1 }); }, {}); };
+    // custom formula
+    v.isCustom = it.model === 'custom'; v.fmShow = (it.customExpr || '').trim() ? 'y = ' + it.customExpr : 'Tap to write a formula';
+    v.openFormula = () => { hap(8); this.setState({ sheet: 'formula', fmTxt: it.customExpr || '' }); };
+    const cc = cfCompile(it.customExpr), pnames = cc.error ? [] : cc.params, cpv = it.customParams || {};
+    const seOf = nm => { const pl = ok && fit.paramList ? fit.paramList.find(z => z.name === nm) : null; return pl && pl.se != null && it.fitted ? '± ' + sg(pl.se, it) : ''; };
+    v.cparams = pnames.map(nm => ({ name: nm, val: sg(cpv[nm] != null ? cpv[nm] : 1, it), se: seOf(nm), aria: nm + ': ' + sg(cpv[nm] != null ? cpv[nm] : 1, it) + '. Tap to change', pad: () => this.openPad('cp:' + nm, cpv[nm] != null ? cpv[nm] : 1, nm + (it.fitted ? ' (fitted value)' : ' (starting value)')) }));
+    v.hasCparams = pnames.length > 0;
+    v.fitBtn = it.fitted ? 'Fit again' : 'Fit parameters';
+    v.fitNote = it.fitted ? 'Fitted by least squares. The ± is one standard error.' : 'These are starting values, not a fit. Tap Fit parameters to find the best ones.'; v.fitNoteInk = it.fitted ? '#2C7547' : '#8A4E0E';
+    v.fitParams = () => { const r = cfAutoFit(it); if (!r.ok) { hap(30); this.say(r.err); return; } hap(14); this.edit(n => { n.customParams = r.params; n.fitted = true; }, {}); this.say(r.conv === false ? 'Fitted, but it may not have settled' : 'Parameters fitted'); };
+    // actions
+    const slug = (it.name || 'curve').replace(/[^A-Za-z0-9._-]+/g, '_');
+    v.shareSummary = () => { hap(10); const t = cvSummary(it, fit); if (APP() && APP().shareText) APP().shareText(it.name, t); else { try { navigator.clipboard.writeText(t); } catch (e) {} this.say('Summary copied'); } };
+    v.saveImage = () => { hap(10); const c = cvChart(it, fit, 'curve', 360, 260), svg = cvSvgString(c, it.name), img = new Image();
+      img.onload = () => { try { const cv = document.createElement('canvas'); cv.width = 720; cv.height = 520; const g = cv.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 720, 520); g.drawImage(img, 0, 0, 720, 520);
+        const b64 = cv.toDataURL('image/png').split(',')[1]; if (APP() && APP().saveFile) APP().saveFile(slug + '.png', b64, 'image/png', true); else this.say('Saving is not available here'); } catch (e) { this.say('Could not make the image'); } };
+      img.onerror = () => this.say('Could not make the image'); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
+    v.notes = it.notes || ''; v.setNotes = e => this.edit(n => { n.notes = e.target.value; }, {});
+    v.openDetails = () => { hap(8); this.setState({ sheet: 'details' }); }; v.openOpts = () => { hap(8); this.setState({ sheet: 'opts' }); };
+    // ---- options sheet
+    const sw = (label, sub, on, f) => ({ label, sub, on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#E1E8F5' : '#FFFFFF', trk: on ? '#2F55A4' : '#FFFFFF', knob: on ? 20 : 2, toggle: () => { hap(8); this.edit(f, {}); } });
+    v.optSwitches = [];
+    if (it.model === 'linear') { v.optSwitches.push(sw('Line through zero', 'Forces y = 0 at x = 0. R² is then measured against the mean of y.', !!it.forceOrigin, n => { n.forceOrigin = !n.forceOrigin; }));
+      v.optSwitches.push(sw('95% band', 'Shades the confidence band of the line (not on log axes).', it.ci !== false, n => { n.ci = n.ci === false; })); }
+    v.optSwitches.push(sw('Log x axis', 'Points with x of 0 or less cannot be drawn.', !!it.logX, n => { n.logX = !n.logX; }));
+    v.optSwitches.push(sw('Log y axis', 'Points with y of 0 or less cannot be drawn.', !!it.logY, n => { n.logY = !n.logY; }));
+    v.sigChips = [3, 4, 5, 6].map(k => { const on = (it.sig || 4) === k; return { label: String(k), on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#E1E8F5' : '#FFFFFF', pick: () => { hap(6); this.edit(n => { n.sig = k; }, {}); } }; });
+    v.xLab = it.xLabel || ''; v.yLab = it.yLabel || ''; v.setXLab = e => this.edit(n => { n.xLabel = e.target.value; }, {}); v.setYLab = e => this.edit(n => { n.yLabel = e.target.value; }, {});
+    // ---- details sheet
+    const dr = [];
+    if (ok) {
+      (fit.paramList || []).forEach(p => dr.push([p.name, sg(p.val, it) + (p.se != null ? ' ± ' + sg(p.se, it) : '')]));
+      dr.push(['Points used', String(fit.valid.length)], ['Fitted values', String(fit.p)]);
+      dr.push(['R²', fit.r2 == null ? '—' : cfNum(fit.r2, 5)], ['Adjusted R²', fit.adjR2 == null ? 'needs more points' : cfNum(fit.adjR2, 5)], ['Typical error (RMSE)', sg(fit.rmse, it)], ['Mean absolute error', sg(fit.mae, it)], ['Sum of squared errors', sg(fit.sse, it)]);
+    }
+    v.detRows = dr.map((r, i) => ({ k: r[0], v: r[1], bg: i % 2 ? '#F7F8F7' : '#FFFFFF', bt: i ? '1px solid #E3E8E5' : '0' }));
+    v.detNote = (MODEL_NOTE[it.model] || '') + ' ± is one standard error of the fitted value, from the points you gave. It is shown when there are more points than fitted values.' + (it.model === 'linear' && it.forceOrigin ? ' With the line through zero, R² is measured against the mean of y, so it is lower than the figure a spreadsheet shows.' : '');
+    // ---- formula sheet
+    const fm = s.fmTxt == null ? (it.customExpr || '') : s.fmTxt, fc = cfCompile(fm);
+    v.fmTxt = fm; v.setFm = e => this.setState({ fmTxt: e.target.value });
+    v.fmChips = FUNC_CHIPS.map(c => ({ label: c, aria: 'Add ' + c, add: () => { hap(5); this.setState({ fmTxt: fm + c }); } }));
+    v.fmBack = () => { hap(5); this.setState({ fmTxt: fm.slice(0, -1) }); };
+    v.fmOk = fc.error ? .45 : 1; v.fmInk = fc.error ? '#8A1F28' : '#2C7547';
+    v.fmMsg = fc.error ? fc.error : (fc.params.length ? 'Parameters to fit: ' + fc.params.join(', ') : 'No parameters. The curve is plotted as written.');
+    v.saveFm = () => { if (fc.error) { hap(30); this.say(fc.error); return; } hap(10); this.edit(n => { const old = n.customParams || {}, np = {}; fc.params.forEach(nm => { np[nm] = old[nm] != null ? old[nm] : 1; }); n.customExpr = fm.trim(); n.customParams = np; n.fitted = false; }, { sheet: null }); };
+    // ---- import from a table
+    const tables = APP() ? APP().list('dataset') : [], ds = s.impDs ? tables.find(t => t.id === s.impDs) : null;
+    v.impNone = !tables.length; v.impPick = tables.length > 0 && !ds; v.impCols = !!ds;
+    v.openImport = () => { hap(8); this.setState({ sheet: 'import', impDs: null, impX: -1, impY: [] }); };
+    v.impTables = tables.map(t => ({ name: t.name || 'Table', sub: (t.rows || []).length + ' rows · ' + (t.columns || []).slice(0, 4).join(', '), pick: () => { hap(8); this.setState({ impDs: t.id, impX: 0, impY: (t.columns || []).length > 1 ? [1] : [] }); } }));
+    if (ds) {
+      const cols = ds.columns || [], iy = s.impY || [], ix = s.impX == null ? 0 : s.impX;
+      v.impName = ds.name || 'Table';
+      v.impXs = cols.map((c, i) => ({ label: c, on: ix === i, line: ix === i ? '#16201C' : '#C4CDC9', bg: ix === i ? '#E1E8F5' : '#FFFFFF', pick: () => { hap(6); this.setState({ impX: i, impY: iy.filter(k => k !== i) }); } }));
+      v.impYs = cols.map((c, i) => i === ix ? null : { label: c, on: iy.includes(i), line: iy.includes(i) ? '#16201C' : '#C4CDC9', bg: iy.includes(i) ? '#E1E8F5' : '#FFFFFF', pick: () => { hap(6); this.setState({ impY: iy.includes(i) ? iy.filter(k => k !== i) : iy.concat([i]) }); } }).filter(Boolean);
+      const mk = () => { const out = []; (ds.rows || []).forEach(r => { const x = numOrNull(r[ix]), ys = iy.map(k => numOrNull(r[k])).filter(a => a != null); if (x != null && ys.length) out.push({ x, y: +(ys.reduce((a, b) => a + b, 0) / ys.length).toPrecision(10) }); }); return out; };
+      const got = mk(); v.impOk = got.length >= 2 && iy.length ? 1 : .45;
+      v.impMsg = !iy.length ? 'Pick at least one Y column.' : got.length < 2 ? 'Fewer than 2 rows have numbers in these columns.' : got.length + ' rows will become standards' + (iy.length > 1 ? ' (each Y is the mean of ' + iy.length + ' columns)' : '') + '. Your current standards are replaced.';
+      v.impUse = () => { if (got.length < 2 || !iy.length) { hap(30); return; } hap(14); this.edit(n => { n.pts = got.map(g => ({ x: g.x, y: g.y })); if (!n.xLabel) n.xLabel = cols[ix]; if (!n.yLabel) n.yLabel = iy.length === 1 ? cols[iy[0]] : 'Mean of ' + iy.map(k => cols[k]).join(', '); }, { sheet: null }); this.say(got.length + ' standards loaded'); };
+    }
+    return v;
+
+  }
+}
+</script>
+</body>
+</html>

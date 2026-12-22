@@ -242,8 +242,13 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
         <sc-if value="{{isLibSheet}}" hint-placeholder-val="{{false}}">
           <div style="position:relative"><input aria-label="Search name or formula" value="{{libQ}}" onChange="{{setLibQ}}" placeholder="Search name or formula…" style="width:100%;height:52px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:16px;font:inherit;font-size:16px;padding:0 14px 0 42px;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:14px;top:17px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+          <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:2px" class="noscroll">
+            <sc-for list="{{libCats}}" as="lc" hint-placeholder-count="4">
+              <button class="press" onClick="{{lc.pick}}" style="flex:0 0 auto;height:42px;padding:0 14px;border-radius:12px;border:2px solid {{lc.line}};background:{{lc.bg}};font:inherit;font-size:14px;font-weight:600;color:#16201C;white-space:nowrap">{{lc.name}}</button>
+            </sc-for>
+          </div>
           <sc-for list="{{lib}}" as="cp" hint-placeholder-count="6">
-            <button class="press" onClick="{{cp.pick}}" style="min-height:56px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:6px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
+            <button class="press" onClick="{{cp.pick}}" style="flex:0 0 auto;min-height:56px;border-radius:16px;border:2px solid {{cp.line}};background:{{cp.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:6px 14px;text-align:left"><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600">{{cp.name}}</span><span style="font-size:13px;color:#5A6862">{{cp.formula}}</span></span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{cp.mw}}<span style="font-size:12px;font-weight:500;color:#5A6862"> g/mol</span></span></button>
           </sc-for>
           <sc-if value="{{libEmpty}}" hint-placeholder-val="{{false}}"><div style="padding:16px 0;text-align:center;color:#5A6862">No match. Type the molecular weight into the field instead.</div></sc-if>
         </sc-if>
@@ -296,7 +301,8 @@ const fmtVol = (mL, d, force) => { if (!isFinite(mL)) return '—'; let u = forc
   if (!u || u === 'Auto') u = mL >= 1000 ? 'L' : mL >= 1 ? 'mL' : mL >= 1e-3 ? 'µL' : 'nL'; return fmt(mL / VU[u], d) + ' ' + u; };
 const fmtMass = (g, d, force) => { let u = force; if (!u || u === 'Auto') u = g >= 1 ? 'g' : g >= 1e-3 ? 'mg' : g >= 1e-6 ? 'µg' : 'ng'; const f = { g: 1, mg: 1e-3, µg: 1e-6, ng: 1e-9 }[u]; return fmt(g / f, d) + ' ' + u; };
 const VOL_CYCLE = ['Auto', 'nL', 'µL', 'mL', 'L'], MASS_CYCLE = ['Auto', 'ng', 'µg', 'mg', 'g'];
-const LIB = [['Sodium chloride', 'NaCl', 58.44], ['Potassium chloride', 'KCl', 74.55], ['Magnesium chloride hexahydrate', 'MgCl₂·6H₂O', 203.30], ['Calcium chloride dihydrate', 'CaCl₂·2H₂O', 147.01], ['Tris base', 'C₄H₁₁NO₃', 121.14], ['Tris-HCl', 'C₄H₁₁NO₃·HCl', 157.60], ['HEPES', 'C₈H₁₈N₂O₄S', 238.30], ['EDTA disodium dihydrate', 'C₁₀H₁₄N₂Na₂O₈·2H₂O', 372.24], ['Glucose', 'C₆H₁₂O₆', 180.16], ['Sucrose', 'C₁₂H₂₂O₁₁', 342.30], ['Sodium hydroxide', 'NaOH', 40.00], ['Glycine', 'C₂H₅NO₂', 75.07], ['DTT', 'C₄H₁₀O₂S₂', 154.25], ['IPTG', 'C₉H₁₈O₅S', 238.31], ['SDS', 'C₁₂H₂₅NaO₄S', 288.38], ['Sodium azide', 'NaN₃', 65.01], ['Sodium phosphate dibasic', 'Na₂HPO₄', 141.96], ['Potassium phosphate monobasic', 'KH₂PO₄', 136.09], ['Ammonium sulfate', '(NH₄)₂SO₄', 132.14], ['Urea', 'CH₄N₂O', 60.06], ['Ampicillin sodium', 'C₁₆H₁₈N₃NaO₄S', 371.39], ['Kanamycin sulfate', 'C₁₈H₃₆N₄O₁₁·H₂SO₄', 582.58], ['Lysozyme (hen egg white)', 'protein', 14300], ['Sodium alginate (repeat unit)', '(C₆H₇NaO₆)n', 198.11]];
+// one shared list for Molarity, Medium / Buffer, Dilution and the periodic table: docs/js/reagents.js (tools/reagents)
+const REAG = window.BenchReagents;
 const MODES = [['c1v1', 'Dilution', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4'], ['serial', 'Serial dilution', 'M4 4v12a2 2 0 0 0 4 0V4M10 4v12a2 2 0 0 0 4 0V4M16 4v12a2 2 0 0 0 4 0V4'], ['reverse', 'Reverse dilution', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M4 12l3-3M4 12l3 3M4 12h4'], ['make', 'Make solution', 'M4 20h16l-3-9H7zM9 11V5h6v6']];
 const GUIDE = [
   ['Which mode do I need?', 'Dilution: make a lower concentration from a stock (C₁V₁ = C₂V₂). Serial dilution: a row of tubes, each diluted from the one before. Reverse dilution: you already mixed a volume of stock with a volume of solvent and want the final concentration. Make solution: how much powder to weigh for a target concentration.'],
@@ -473,7 +479,7 @@ class Component extends DCLogic {
       const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
         const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
         let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > 12) return; this.setState({ [f]: nv, padFresh: false }); };
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
       vals.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
       vals.padDone = () => { hap(8); const key = s.pad; let val = s.padTxt === '' ? null : parseFloat(s.padTxt); if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10)); if (val != null) val = +val.toPrecision(12);
         if (key.startsWith('step')) { const i = +key.slice(4), cur = Object.assign({}, v); cur.folds = cur.folds.slice(); cur.folds[i] = val == null ? cur.F : val; this.setState({ v: Object.assign({}, s.v, { serial: cur }), pad: null, flash: null }); return; }
@@ -493,8 +499,9 @@ class Component extends DCLogic {
     }
     vals.isLibSheet = sh === 'lib'; vals.libQ = s.libQ; vals.setLibQ = e => this.setState({ libQ: e.target.value });
     const q = s.libQ.trim().toLowerCase();
-    const libL = LIB.filter(c => !q || c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q));
-    vals.lib = libL.map(c => ({ name: c[0], formula: c[1], mw: c[2], bg: v.MW === c[2] ? '#FBF3E3' : '#FFFFFF', line: v.MW === c[2] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(10); const cur = Object.assign({}, v); cur.MW = c[2]; cur.MWname = c[0]; this.setState({ v: Object.assign({}, s.v, { make: cur }), sheet: null, flash: 'MW', flashGen: s.flashGen + 1 }); } }));
+    const lcat = s.libCat || 'all', libL = REAG.find(q, q ? null : lcat);
+    vals.libCats = [['all', 'All']].concat(REAG.cats).map(lc => ({ name: lc[1], bg: !q && lcat === lc[0] ? '#FBF3E3' : '#FFFFFF', line: !q && lcat === lc[0] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(6); this.setState({ libCat: lc[0], libQ: '' }); } }));
+    vals.lib = libL.map(c => ({ name: c[0], formula: REAG.pretty(c[1]), mw: REAG.show(c[2]), bg: v.MW === c[2] ? '#FBF3E3' : '#FFFFFF', line: v.MW === c[2] ? '#C98A2E' : '#C4CDC9', pick: () => { hap(10); const cur = Object.assign({}, v); cur.MW = c[2]; cur.MWname = c[0]; this.setState({ v: Object.assign({}, s.v, { make: cur }), sheet: null, flash: 'MW', flashGen: s.flashGen + 1 }); } }));
     vals.libEmpty = !libL.length;
     vals.isSavedSheet = sh === 'saved';
     vals.saved = s.saved.map(x => ({ mode: MODES.find(y => y[0] === x.mode)[1], text: x.summary, delAria: 'Delete saved result',
@@ -507,7 +514,7 @@ class Component extends DCLogic {
     vals.menu = [['Tool guide', 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })],
       ['Saved results', 'M6 3h12v18l-6-4-6 4z', () => { if (!s.saved.length) { this.setState({ kebab: false }); this.say('Nothing saved yet — use the bookmark on a result'); return; } this.setState({ kebab: false, sheet: 'saved' }); }],
       ['Clear this mode', 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', () => { const blank = this.constructor === Component ? new Component({}).state.v[m] : null; this.setState({ kebab: false, v: Object.assign({}, s.v, { [m]: blank }) }); this.say('Cleared'); }],
-      ['Set as quick tool', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z', () => { this.setState({ kebab: false }); if (APP() && APP().setQuick) APP().setQuick('calc-dilution'); this.say('Dilution is now in the bottom bar'); }]
+      ['Pin to bottom bar', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z', () => { this.setState({ kebab: false }); if (APP() && APP().setQuick) APP().setQuick('calc-dilution'); this.say('Dilution is pinned to the bottom bar'); }]
     ].map(x => ({ label: x[0], icon: x[1], go: x[2] }));
     return vals;
   }

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sequence</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#965A0B}a:hover{color:#6E4208}
+.press{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease,filter 160ms ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.press:active{transform:scale(.95);filter:brightness(.94);transition:transform 80ms ease-out,filter 80ms ease-out}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.col>*{flex-shrink:0}
+.dot{transform-box:fill-box;transform-origin:center}
+.fld{height:48px;box-sizing:border-box;border:2px solid #C4CDC9;border-radius:14px;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;padding:0 12px;min-width:0;width:100%}
+.fld:focus{outline:none;border-color:#16201C;background:#FBF6EC}
+@keyframes dotIn{0%{transform:scale(0)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes bumpA{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes bumpB{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes inRA{from{opacity:0;transform:translateX(56px)}}
+@keyframes inRB{from{opacity:0;transform:translateX(56px)}}
+@keyframes inLA{from{opacity:0;transform:translateX(-56px)}}
+@keyframes inLB{from{opacity:0;transform:translateX(-56px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes scrimIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.9)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes focusIn{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div data-bs-root="sequence" style="width:390px;height:844px;box-sizing:border-box;background:#F2F2F0;font-family:'Figtree',system-ui,sans-serif;color:#16201C;position:relative;overflow:hidden;display:flex;flex-direction:column">
+
+  <header style="background:#F6E3EC;border-bottom:2px solid #C24A84;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
+    <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C24A84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8.5 6.5h7M8.5 17.5h7M10 12h4"/></svg>
+      <span style="font-weight:700;font-size:20px">Sequence</span>
+    </div>
+    <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </header>
+
+  <main class="noscroll" style="flex:1;overflow:auto;padding:14px 16px 120px;display:flex;flex-direction:column;gap:12px">
+    <div role="tablist" aria-label="Kind of sequence" style="flex:0 0 auto;display:flex;gap:8px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.on}}" class="press" onClick="{{t.go}}" style="flex:1;min-height:48px;border-radius:14px;border:2px solid {{t.line}};background:{{t.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 6px">{{t.label}}</button></sc-for></div>
+    <section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px;min-height:44px"><span style="flex:1;min-width:0;font-size:15px;font-weight:700;color:#3D4944">{{inLabel}}</span><sc-if value="{{hasSeq}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;font-weight:700;color:#8A2F5B;font-variant-numeric:tabular-nums">{{inCount}}</span><button class="press" aria-label="Clear the sequence" onClick="{{clearSeq}}" style="width:44px;height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></sc-if></div>
+        <textarea class="fld" rows="3" aria-label="Sequence" value="{{seq}}" placeholder="{{inHint}}" onChange="{{setSeq}}" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="height:auto;min-height:92px;padding-top:12px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.65;overflow-wrap:anywhere;color:#16201C;font-size:16px">{{seq}}</textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="press" onClick="{{paste}}" style="min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14.5px;font-weight:700;color:#16201C">Paste</button><sc-if value="{{noSeq}}" hint-placeholder-val="{{true}}"><sc-for list="{{examples}}" as="x" hint-placeholder-count="2"><button class="press" onClick="{{x.go}}" style="min-height:44px;padding:0 14px;border-radius:12px;border:2px dashed #16201C;background:#FFFFFF;font:inherit;font-size:14.5px;font-weight:700;color:#16201C">{{x.label}}</button></sc-for></sc-if></div>
+        <sc-if value="{{warn}}" hint-placeholder-val="{{false}}"><div role="alert" style="border-radius:14px;border:2px solid #965A0B;background:#FFF4E0;padding:10px 12px;font-size:14.5px;font-weight:600;line-height:1.4;color:#6B3F06">{{warn}}</div></sc-if><sc-if value="{{move}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{moveGo}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">{{move}}</button></sc-if></section>
+    <sc-if value="{{noSeq}}" hint-placeholder-val="{{true}}"><div style="flex:0 0 auto;padding:10px 8px;text-align:center;font-size:15px;line-height:1.5;color:#5A6862">{{emptyMsg}}</div></sc-if>
+    <sc-if value="{{isPrimer}}" hint-placeholder-val="{{true}}">
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#F6E3EC;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:700;color:#8A2F5B">Melting temperature</span><span role="status" style="font-size:36px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums">{{tm}} <span style="font-size:18px;font-weight:600">°C</span></span></div><div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:400px"><sc-for list="{{pLetters}}" as="b" hint-placeholder-count="20"><span style="height:32px;border-radius:7px;background:{{b.bg}};display:grid;place-items:center;font-size:15px;font-weight:700;color:rgb(22,32,28)">{{b.t}}</span></sc-for></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{pTiles}}" as="x" hint-placeholder-count="4"><div style="border-radius:14px;border:1.5px solid #16201C;background:#FFFFFF;padding:9px 12px;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{x.v}}</span></div></sc-for></div><sc-if value="{{tmNote}}" hint-placeholder-val="{{false}}"><span style="font-size:13.5px;line-height:1.4;color:#3D4944">{{tmNote}}</span></sc-if><div style="display:flex;gap:10px"><button class="press" onClick="{{copyAll}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">Copy results</button><sc-if value="{{canMol}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{toMol}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#16201C;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF;padding:0 10px">Use in Molarity</button></sc-if></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Your reaction</span><span style="font-size:14px;line-height:1.4;color:#3D4944;margin-top:-6px">Tm changes with salt and primer. Tap a value to match your mix.</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{cond}}" as="x" hint-placeholder-count="4"><button class="press" aria-label="{{x.aria}}" onClick="{{x.go}}" style="min-height:60px;border-radius:14px;border:2px solid {{x.line}};background:#FFFFFF;font:inherit;color:#16201C;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:18px;font-weight:700;color:{{x.ink}};font-variant-numeric:tabular-nums">{{x.v}} <span style="font-size:13.5px;font-weight:600;color:#5A6862">{{x.u}}</span></span></button></sc-for></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Primer check</span><div style="display:flex;flex-direction:column"><sc-for list="{{checks}}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 0;border-top:{{c.top}}px solid #E4E6E5"><span aria-hidden="true" style="flex:0 0 30px;height:30px;border-radius:50%;background:{{c.bg}};color:{{c.ink}};display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.icon}}"/></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:15.5px;font-weight:700">{{c.t}}</span><span style="font-size:13.5px;line-height:1.35;color:#3D4944">{{c.s}}</span></span></div></sc-for></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Reverse complement</span><div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:400px"><sc-for list="{{rcLetters}}" as="b" hint-placeholder-count="20"><span style="height:32px;border-radius:7px;background:{{b.bg}};display:grid;place-items:center;font-size:15px;font-weight:700;color:rgb(22,32,28)">{{b.t}}</span></sc-for></div><div style="display:flex;gap:10px"><button class="press" onClick="{{copyRc}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">Copy 5′ to 3′</button></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Partner primer</span><span style="font-size:14px;line-height:1.4;color:#3D4944;margin-top:-6px">Add the other primer of the pair to compare them.</span><input class="fld" aria-label="Partner primer" placeholder="Paste the other primer" autocapitalize="characters" autocorrect="off" spellcheck="false" value="{{mate}}" onChange="{{setMate}}"><sc-if value="{{mateOk}}" hint-placeholder-val="{{false}}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{mateTiles}}" as="x" hint-placeholder-count="4"><div style="border-radius:14px;border:1.5px solid #16201C;background:#FFFFFF;padding:9px 12px;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{x.v}}</span></div></sc-for></div><span role="status" style="font-size:14px;font-weight:600;line-height:1.4;color:{{mateInk}}">{{mateMsg}}</span></sc-if></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Dissolve the dry primer</span><span style="font-size:14px;line-height:1.4;color:#3D4944;margin-top:-6px">The amount in nmol is on the tube.</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{diss}}" as="x" hint-placeholder-count="4"><button class="press" aria-label="{{x.aria}}" onClick="{{x.go}}" style="min-height:60px;border-radius:14px;border:2px solid {{x.line}};background:#FFFFFF;font:inherit;color:#16201C;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:18px;font-weight:700;color:{{x.ink}};font-variant-numeric:tabular-nums">{{x.v}} <span style="font-size:13.5px;font-weight:600;color:#5A6862">{{x.u}}</span></span></button></sc-for></div><sc-if value="{{dissOk}}" hint-placeholder-val="{{false}}"><div role="status" style="border-radius:14px;border:1.5px solid #16201C;background:#F6E3EC;padding:10px 14px;font-size:15px;line-height:1.4">Add <b style="font-size:22px">{{dissV}}</b> of water or TE.</div></sc-if></section>
+    </sc-if>
+    <sc-if value="{{isDna}}" hint-placeholder-val="{{false}}">
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#F6E3EC;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:700;color:#8A2F5B">Length</span><span role="status" style="font-size:36px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums">{{dLen}} <span style="font-size:18px;font-weight:600">{{dUnit}}</span></span></div><div aria-hidden="true" style="display:flex;height:16px;border-radius:8px;border:1.5px solid #16201C;overflow:hidden"><sc-for list="{{dBar}}" as="b" hint-placeholder-count="4"><span style="flex:{{b.n}} 1 0;background:{{b.bg}}"></span></sc-for></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{dTiles}}" as="x" hint-placeholder-count="4"><div style="border-radius:14px;border:1.5px solid #16201C;background:#FFFFFF;padding:9px 12px;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{x.v}}</span></div></sc-for></div><div style="display:flex;gap:10px"><button class="press" onClick="{{copyAll}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">Copy results</button></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Strands</span><div role="radiogroup" aria-label="Strand" class="noscroll" style="display:flex;gap:8px;overflow-x:auto"><sc-for list="{{strands}}" as="o" hint-placeholder-count="4"><button class="press" role="radio" aria-checked="{{o.on}}" onClick="{{o.go}}" style="flex:1 0 auto;min-height:46px;border-radius:12px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;font-size:14.5px;font-weight:700;color:#16201C;padding:0 12px;white-space:nowrap">{{o.label}}</button></sc-for></div><div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.65;overflow-wrap:anywhere;color:#16201C;max-height:230px;overflow:auto" tabindex="0" aria-label="{{strandName}}">{{strandTxt}}</div><div style="display:flex;gap:10px"><button class="press" onClick="{{copyStrand}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">Copy</button></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Reading frames</span><span style="font-size:14px;line-height:1.4;color:#3D4944;margin-top:-6px">Start (ATG) to stop. Tap one to see its protein.</span><svg viewBox="0 0 340 {{oH}}" width="100%" role="img" aria-label="Map of open reading frames" style="display:block"><sc-for list="{{oRects}}" as="r" hint-placeholder-count="10"><rect x="{{r.x}}" y="{{r.y}}" width="{{r.w}}" height="{{r.h}}" rx="{{r.rx}}" fill="{{r.fill}}" stroke="{{r.stroke}}" stroke-width="{{r.sw}}" onClick="{{r.tap}}"/></sc-for><sc-for list="{{oTexts}}" as="t" hint-placeholder-count="8"><text x="{{t.x}}" y="{{t.y}}" font-family="Figtree,sans-serif" font-size="12" font-weight="700" fill="{{t.fill}}" text-anchor="{{t.a}}">{{t.t}}</text></sc-for></svg><div role="radiogroup" aria-label="Shortest length to show" class="noscroll" style="display:flex;gap:8px;overflow-x:auto"><sc-for list="{{minOpts}}" as="o" hint-placeholder-count="4"><button class="press" role="radio" aria-checked="{{o.on}}" onClick="{{o.go}}" style="flex:1 0 auto;min-height:46px;border-radius:12px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;font-size:14.5px;font-weight:700;color:#16201C;padding:0 12px;white-space:nowrap">{{o.label}}</button></sc-for></div><div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{orfs}}" as="o" hint-placeholder-count="2"><button class="press" aria-label="{{o.aria}}" onClick="{{o.go}}" style="min-height:54px;border-radius:14px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;color:#16201C;padding:6px 12px;display:flex;align-items:center;gap:12px;text-align:left"><span aria-hidden="true" style="flex:0 0 12px;height:34px;border-radius:6px;background:{{o.dot}}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:700">{{o.t}}</span><span style="font-size:13.5px;color:#5A6862">{{o.s}}</span></span></button></sc-for></div><sc-if value="{{noOrf}}" hint-placeholder-val="{{false}}"><span style="font-size:14.5px;color:#5A6862">{{noOrf}}</span></sc-if></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Translation</span><div role="radiogroup" aria-label="Reading frame" class="noscroll" style="display:flex;gap:8px;overflow-x:auto"><sc-for list="{{frames}}" as="o" hint-placeholder-count="4"><button class="press" role="radio" aria-checked="{{o.on}}" onClick="{{o.go}}" style="flex:1 0 auto;min-height:46px;border-radius:12px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;font-size:14.5px;font-weight:700;color:#16201C;padding:0 12px;white-space:nowrap">{{o.label}}</button></sc-for></div><div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.65;overflow-wrap:anywhere;color:#16201C;max-height:230px;overflow:auto" tabindex="0" aria-label="Translation">{{trTxt}}</div><span style="font-size:13.5px;color:#5A6862">* is a stop codon. Standard genetic code.</span><div style="display:flex;gap:10px"><button class="press" onClick="{{copyTr}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">Copy</button><button class="press" onClick="{{trToProt}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#16201C;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF;padding:0 10px">Open in Protein</button></div></section>
+    </sc-if>
+    <sc-if value="{{isProt}}" hint-placeholder-val="{{false}}">
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#F6E3EC;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:700;color:#8A2F5B">Molar mass</span><span role="status" style="font-size:36px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums">{{pMw}} <span style="font-size:18px;font-weight:600">kDa</span></span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{prTiles}}" as="x" hint-placeholder-count="4"><div style="border-radius:14px;border:1.5px solid #16201C;background:#FFFFFF;padding:9px 12px;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{x.v}}</span></div></sc-for></div><div style="display:flex;gap:10px"><button class="press" onClick="{{copyAll}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:0 10px">Copy results</button><sc-if value="{{canMol}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{toMol}}" style="flex:1;min-height:50px;border-radius:14px;border:2px solid #16201C;background:#16201C;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF;padding:0 10px">Use in Molarity</button></sc-if></div></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Concentration from A280</span><span style="font-size:14px;line-height:1.4;color:#3D4944;margin-top:-6px">Blank with your buffer first.</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(112px,40%),1fr));gap:8px"><sc-for list="{{a280}}" as="x" hint-placeholder-count="4"><button class="press" aria-label="{{x.aria}}" onClick="{{x.go}}" style="min-height:60px;border-radius:14px;border:2px solid {{x.line}};background:#FFFFFF;font:inherit;color:#16201C;padding:6px 12px;display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;min-width:0"><span style="font-size:12.5px;font-weight:600;color:#5A6862">{{x.k}}</span><span style="font-size:18px;font-weight:700;color:{{x.ink}};font-variant-numeric:tabular-nums">{{x.v}} <span style="font-size:13.5px;font-weight:600;color:#5A6862">{{x.u}}</span></span></button></sc-for></div><button class="press" role="switch" aria-checked="{{cysOn}}" onClick="{{cysGo}}" style="min-height:52px;border:0;background:transparent;font:inherit;color:#16201C;padding:0;display:flex;align-items:center;gap:12px;text-align:left"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:15.5px;font-weight:700">Disulphide bonds formed</span><span style="font-size:13.5px;color:#5A6862">Off if the sample has DTT</span></span><span aria-hidden="true" style="flex:0 0 54px;height:32px;border-radius:16px;border:2px solid #16201C;background:{{cysBg}};position:relative;transition:background-color 180ms ease"><span style="position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:{{cysKnob}};transform:translateX({{cysX}}px);transition:transform 220ms cubic-bezier(.3,1.4,.5,1)"></span></span></button><sc-if value="{{concOk}}" hint-placeholder-val="{{false}}"><div role="status" style="border-radius:14px;border:1.5px solid #16201C;background:#F6E3EC;padding:10px 14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:24px;font-variant-numeric:tabular-nums">{{conc}}</b><span style="font-size:15px;font-weight:600;color:#3D4944">{{concM}}</span></div></sc-if><sc-if value="{{concMsg}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;font-weight:600;line-height:1.4;color:#6B3F06">{{concMsg}}</span></sc-if></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Amino acid make-up</span><div style="display:flex;flex-direction:column;gap:5px"><sc-for list="{{comp}}" as="c" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:10px;min-height:24px"><span style="flex:0 0 46px;font-size:14px;font-weight:700">{{c.a}}</span><span aria-hidden="true" style="flex:1;height:12px;border-radius:6px;background:#E4E6E5;overflow:hidden"><span style="display:block;height:100%;width:{{c.w}}%;border-radius:6px;background:{{c.bg}}"></span></span><span style="flex:0 0 86px;text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">{{c.n}}</span></div></sc-for></div><span style="font-size:13px;color:#5A6862">Red acidic, blue basic, purple aromatic, green polar, grey nonpolar.</span></section>
+<section style="flex:0 0 auto;border-radius:20px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:700">Hydropathy</span><span style="font-size:14px;line-height:1.4;color:#3D4944;margin-top:-6px">Average of 9 residues (Kyte and Doolittle). Above the line is water-hating.</span><sc-if value="{{hOk}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 340 170" width="100%" role="img" aria-label="{{hAria}}" style="display:block"><path d="{{hPos}}" fill="#EDCADB"/><line x1="30" x2="336" y1="78" y2="78" stroke="#5A6862" stroke-width="1.5"/><path d="{{hLine}}" fill="none" stroke="#C24A84" stroke-width="2" stroke-linejoin="round"/><sc-for list="{{hTexts}}" as="t" hint-placeholder-count="6"><text x="{{t.x}}" y="{{t.y}}" font-family="Figtree,sans-serif" font-size="12" font-weight="600" fill="#5A6862" text-anchor="{{t.a}}">{{t.t}}</text></sc-for></svg></sc-if><sc-if value="{{hMsg}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;color:#5A6862">{{hMsg}}</span></sc-if></section>
+    </sc-if>
+  </main>
+
+
+  <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="press" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="position:relative;z-index:1;height:56px;border:2px solid {{n.line}};border-radius:16px;background:{{n.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:{{n.color}};padding:0;margin:0 2px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>{{n.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close menu" onClick="{{closeMenu}}" style="position:absolute;inset:0;z-index:55;border:0;padding:0;background:rgba(22,32,28,.22);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="menu" style="position:absolute;right:16px;top:{{menuTop}}px;z-index:60;width:220px;background:#FFFFFF;border:2px solid #16201C;border-radius:18px;box-shadow:0 14px 34px rgba(22,32,28,.22);padding:6px;animation:popIn 170ms cubic-bezier(.2,1.2,.4,1) backwards;transform-origin:top right">
+      <sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+        <button class="press" role="menuitem" onClick="{{mi.go}}" style="width:100%;height:50px;border-radius:12px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{mi.color}};display:flex;align-items:center;gap:12px;padding:0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mi.icon}}"/></svg>{{mi.label}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;z-index:65;border:0;padding:0;background:rgba(22,32,28,.32);animation:scrimIn 200ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{sheetTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;max-height:min({{sheetMax}}px,calc(100% - 56px));display:flex;flex-direction:column;background:#FFFFFF;border-radius:26px 26px 0 0;box-shadow:0 -12px 36px rgba(22,32,28,.22);animation:sheetUp 320ms cubic-bezier(.2,1,.3,1) backwards">
+      <div style="flex:0 0 auto;padding:10px 18px 0"><div style="width:44px;height:5px;border-radius:3px;background:#C4CDC9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="flex:1;font-weight:700;font-size:20px">{{sheetTitle}}</span>
+          <button class="press" aria-label="Close" onClick="{{closeSheet}}" style="width:44px;height:44px;border-radius:13px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+      <div class="noscroll col" style="flex:1;overflow:auto;padding:0 18px 26px;display:flex;flex-direction:column;gap:12px">
+
+
+        <sc-if value="{{isGuideSheet}}" hint-placeholder-val="{{false}}">
+          <div style="background:#F6E3EC;border:2px solid #C24A84;border-radius:18px;padding:14px;font-size:16px;line-height:1.45"><b>Primers, genes and proteins in one place.</b> Tm with your own salt and magnesium, reading frames, translation, mass, pI and concentration from A280.</div>
+          <sc-for list="{{guide}}" as="g" hint-placeholder-count="4">
+            <div style="border:2px solid #16201C;border-radius:16px;overflow:hidden">
+              <button class="press" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="width:100%;min-height:54px;border:0;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left"><span style="flex:1">{{g.q}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{g.rot}}deg);transition:transform 200ms"><path d="M6 9l6 6 6-6"/></svg></button>
+              <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div style="padding:0 14px 14px;font-size:15px;line-height:1.5;color:#3D4944;animation:rise 200ms ease backwards">{{g.a}}</div></sc-if>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;z-index:85;background:rgba(22,32,28,.36);animation:scrimIn 180ms ease backwards;display:grid;place-items:center;padding:24px">
+      <div role="alertdialog" aria-label="{{dlgTitle}}" style="width:100%;background:#FFFFFF;border:2px solid #16201C;border-radius:24px;padding:20px;box-sizing:border-box;animation:dlgIn 200ms cubic-bezier(.2,1.3,.4,1) backwards">
+        <div style="font-weight:700;font-size:20px;margin-bottom:8px">{{dlgTitle}}</div>
+        <div style="font-size:16px;line-height:1.45;color:#3D4944;margin-bottom:18px">{{dlgBody}}</div>
+        <div style="display:flex;gap:10px">
+          <button class="press" onClick="{{dlgCancel}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C">Cancel</button>
+          <button class="press" onClick="{{dlgOk}}" style="flex:1;height:52px;border-radius:16px;border:2px solid #16201C;background:{{dlgOkBg}};font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">{{dlgOkLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+  </sc-if>
+  <!-- shared number pad -->
+  <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
+    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
+        <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
+        <div style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;padding:0 12px;overflow:hidden">
+          <span style="font-size:12px;color:#5A6862;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{padTitle}}</span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="background:{{padSelBg}};border-radius:4px;padding:0 2px">{{padShow}}</span><span style="display:inline-block;width:2px;height:18px;background:#8A2F5B;vertical-align:-3px;margin-left:2px"></span></span>
+        </div>
+        <button class="press" onClick="{{padDone}}" style="height:48px;padding:0 16px;border-radius:14px;border:2px solid #16201C;background:#8A2F5B;font:inherit;font-size:16px;font-weight:700;color:#FFFFFF">Done</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button class="press" aria-label="{{k.aria}}" onClick="{{k.press}}" style="height:56px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:24px;font-weight:600;color:#16201C">{{k.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
+const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
+  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
+const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
+const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
+let uid = 0;
+const nid = p => p + Date.now().toString(36) + (uid++);
+const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// ---- sequence tool: the maths lives in BenchCore (docs/js/core.js) and is tested against Biopython ----
+const QC = () => window.BenchCore;
+const BASE = { A: 'rgb(245,183,177)', C: 'rgb(249,231,159)', G: 'rgb(200,230,201)', T: 'rgb(214,234,248)', U: 'rgb(214,234,248)', N: 'rgb(228,230,229)' };
+const AACLS = { D: 'rgb(200,75,75)', E: 'rgb(200,75,75)', K: 'rgb(47,127,176)', R: 'rgb(47,127,176)', H: 'rgb(47,127,176)', F: 'rgb(140,91,181)', W: 'rgb(140,91,181)', Y: 'rgb(140,91,181)', S: 'rgb(62,155,92)', T: 'rgb(62,155,92)', N: 'rgb(62,155,92)', Q: 'rgb(62,155,92)', C: 'rgb(62,155,92)' };
+const HEN = 'KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL';
+const EXAMPLES = {
+  primer: [['M13 forward', 'GTAAAACGACGGCCAGT'], ['T7 promoter', 'TAATACGACTCACTATAGGG'], ['SP6 promoter', 'ATTTAGGTGACACTATAG']],
+  dna: [['Aβ42 gene (made-up codons)', 'GGATCCATGGACGCGGAATTCCGTCACGACTCTGGTTACGAAGTTCACCACCAGAAACTGGTTTTCTTCGCGGAAGACGTTGGTTCTAACAAAGGTGCGATCATCGGTCTGATGGTTGGTGGTGTTGTTATCGCGTAACTCGAG']],
+  protein: [['Hen egg lysozyme', HEN], ['Aβ42', 'DAEFRHDSGYEVHHQKLVFFAEDVGSNKGAIIGLMVGGVVIA']]
+};
+const f1 = (x, d) => (isFinite(x) ? x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
+const fs = (x, d) => { if (!isFinite(x)) return '—'; const a = Math.abs(x); if (a >= 1000) return Math.round(x).toLocaleString('en-US'); return String(+x.toPrecision(d || 4)); };
+const blocks = t => t.replace(/(.{10})/g, '$1 ').trim();
+const longestRun = t => { let b = 0, r = 0, ch = ''; for (let i = 0; i < t.length; i++) { r = t[i] === t[i - 1] ? r + 1 : 1; if (r > b) { b = r; ch = t[i]; } } return [b, ch]; };
+const SGUIDE = [
+  ['Which tab do I need?', 'Primer for a short oligo you will order or use in a PCR. DNA for a gene or a longer piece: strands, reading frames and translation. Protein for mass, pI, ε280 and concentration from A280. You can paste FASTA in any of them.'],
+  ['How is Tm worked out?', 'With nearest-neighbour thermodynamics (Allawi and SantaLucia 1997) and a salt correction. Free magnesium counts as extra sodium, and dNTPs hold on to some of the magnesium. It matches Biopython. Other calculators can differ by a few degrees, so compare primers in the same one, and follow your polymerase’s own guide for annealing.'],
+  ['What do the primer checks mean?', 'They are rules of thumb, not pass or fail: 18 to 30 bases, 40 to 60% GC, a G or C at the 3′ end but not a cluster of them, no long run of one base, and little chance of folding or pairing with itself. The dimer and hairpin checks count matching bases only. They do not work out energies.'],
+  ['Why is my primer’s mass 80 g/mol lower than another tool’s?', 'Ordered primers end in 5′-OH, with no phosphate, so the Primer tab leaves it out. Biopython’s default, and a piece cut by an enzyme, carry a 5′ phosphate: that is the mass in the DNA tab.'],
+  ['What counts as an open reading frame?', 'ATG to the next stop codon in the same frame, in all six frames, with the standard genetic code. One that runs off the end of your sequence is marked “no stop”.'],
+  ['Where do pI and ε280 come from?', 'pI uses the Bjellqvist pKa set. ε280 uses 5500 for Trp, 1490 for Tyr and 125 for each cystine (Pace 1995). Both match ExPASy ProtParam. Take out signal peptides and tags that are not in your final protein.']
+];
+const TOOL_STATE = () => ({ tab: 'primer', seq: { primer: '', dna: '', protein: '' }, mate: '', na: 50, mg: 1.5, dntp: 0.8, oligo: 250, nmol: null, stock: 100, strand: 'rc', frame: 1, minAA: 30, a280: null, path: 1, cys: false, full: false, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', padSign: false });
+const GUIDE = SGUIDE;
+const SHEET_TITLES = {}, SHEET_MAX = {};
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = Object.assign({ sheet: null, menuFor: null, kebab: false, dlg: null, toast: null, guideOpen: 0 }, TOOL_STATE());
+    this.boardKey = 'sequence';
+  }
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
+  ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
+  clip(t, msg) { const no = () => this.say('Could not copy. Select the text and copy it by hand.'); try { navigator.clipboard.writeText(t).then(() => this.say(msg), no); } catch (e) { no(); } }
+  renderVals() {
+    const s = this.state, sh = s.sheet;
+    const v = { noop: () => {}, toast: s.toast, toastPos: sh ? 'top:88px' : 'bottom:100px',
+      goBack: () => { hap(8); if (APP()) APP().back(); else this.say('Back to Tools'); },
+      openKebab: () => { hap(8); this.setState({ kebab: true, menuFor: null }); },
+      nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === 2 ? 'page' : 'false', color: i === 2 ? '#16201C' : '#5A6862', bg: i === 2 ? '#F6E3EC' : 'transparent', line: i === 2 ? '#16201C' : 'transparent', pick: () => { hap(8); if (APP()) APP().go(['home', 'protocols', 'tools', 'calc-molarity', 'settings'][i]); else this.say(n[0]); } })) };
+    const extra = this.tool(v, s) || [];
+    const menu = [{ label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) }].concat(extra.map(m => ({ label: m.label, icon: m.icon, color: m.color || '#16201C', go: () => { this.setState({ kebab: false }); m.go(); } })));
+    v.menuOpen = !!s.kebab; v.menu = menu; v.menuTop = 84; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
+    v.sheetOpen = !!sh; v.closeSheet = () => this.setState({ sheet: null });
+    v.sheetTitle = Object.assign({ guide: 'Sequence guide' }, SHEET_TITLES)[sh] || ''; v.sheetMax = sh === 'guide' ? 700 : (SHEET_MAX[sh] || 620);
+    v.isGuideSheet = sh === 'guide';
+    v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
+    v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
+    return v;
+  }
+  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: false }); }
+  padWrite(key, val) { const may = key === 'nmol' || key === 'a280', zero = key === 'mg' || key === 'dntp' || key === 'a280';
+    if (val == null) { this.setState(may ? { pad: null, [key]: null } : { pad: null }); return; }
+    if (val < 0 || (val === 0 && !zero)) { this.setState({ pad: null }); this.say('Enter a value above zero'); return; }
+    this.setState({ pad: null, [key]: val }); }
+  bsOpen(o) { if (o && o.open) { const t = String(o.open); this.setState({ tab: ['primer', 'dna', 'protein'].includes(t) ? t : this.state.tab }); } }
+
+  tool(v, s) {
+    // ---------- shared number pad ----------
+    v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
+    if (s.pad) {
+      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
+      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
+      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
+      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
+      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
+      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
+        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
+        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
+        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
+      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
+      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
+        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
+        if (val != null) val = +val.toPrecision(12);
+        this.padWrite(s.pad, val); };
+    }
+
+    const C = QC(), A = APP(), tab = s.tab, raw = (s.seq && s.seq[tab]) || '', canMol = !!(A && A.sendMolarity);
+    const SOFT = '#EDCADB', OFF = '#CFD6D2', INK = '#16201C', on2 = x => ({ bg: x ? SOFT : '#FFFFFF', line: x ? INK : OFF });
+    const putSeq = (k, t, more) => this.setState(Object.assign({ seq: Object.assign({}, s.seq, { [k]: t }) }, more || {}));
+    v.tabs = [['primer', 'Primer'], ['dna', 'DNA'], ['protein', 'Protein']].map(t => Object.assign({ label: t[1], on: tab === t[0], go: () => { hap(8); this.setState({ tab: t[0] }); } }, on2(tab === t[0])));
+    const alpha = tab === 'protein' ? 'protein' : 'dna', R = C.readSeq(raw, alpha), q = tab === 'protein' ? R.seq.replace(/\*/g, '') : R.seq, n = q.length, unit = tab === 'protein' ? 'aa' : 'nt';
+    v.seq = raw; v.hasSeq = !!raw; v.noSeq = !raw; v.setSeq = e => putSeq(tab, e.target.value);
+    v.clearSeq = () => { hap(8); const was = raw; putSeq(tab, ''); if (A && A.undo) A.undo('Sequence cleared', () => putSeq(tab, was)); };
+    v.inLabel = R.name ? R.name.slice(0, 60) : { primer: 'Primer, 5′ to 3′', dna: 'DNA or RNA, 5′ to 3′', protein: 'Protein, one-letter codes' }[tab]; v.inCount = n.toLocaleString('en-US') + ' ' + unit;
+    v.inHint = { primer: 'Paste or type a primer', dna: 'Paste DNA or RNA. FASTA is fine', protein: 'Paste a protein. FASTA is fine' }[tab];
+    v.emptyMsg = { primer: 'Paste a primer to get its Tm, a quick check for problems and its reverse complement.', dna: 'Paste a sequence to get its strands, reading frames and translation.', protein: 'Paste a protein to get its mass, pI, ε280 and concentration from A280.' }[tab];
+    v.examples = EXAMPLES[tab].map(x => ({ label: x[0], go: () => { hap(8); putSeq(tab, x[1]); } }));
+    v.paste = () => { hap(8); const no = () => this.say('Hold the box and choose Paste'); try { navigator.clipboard.readText().then(t => { if (t && t.trim()) putSeq(tab, t.trim()); else this.say('Nothing to paste'); }, no); } catch (e) { no(); } };
+    // ---- say what was left out, never change a sequence quietly
+    const W = []; v.move = ''; v.moveGo = () => {};
+    const letters = R.seq.length + R.droppedN;
+    if (tab !== 'protein' && letters >= 6 && R.droppedN / letters > 0.2) { W.push('This looks like a protein, not DNA.'); v.move = 'Open it in Protein'; v.moveGo = () => { hap(10); putSeq('protein', raw, { tab: 'protein' }); }; }
+    else if (tab === 'protein' && n >= 12 && /^[ACGTUN]+$/.test(q)) { W.push('This looks like DNA, not a protein.'); v.move = 'Open it in DNA'; v.moveGo = () => { hap(10); putSeq('dna', raw, { tab: 'dna' }); }; }
+    else if (R.dropped.length) W.push(R.droppedN + (R.droppedN === 1 ? ' letter was' : ' letters were') + ' left out: ' + R.dropped.slice(0, 8).join(', ') + '. Only A, C, G, T, U and N are read, so check the sequence.');
+    if (R.records > 1) W.push('Only the first of ' + R.records + ' sequences is used.');
+    if (tab === 'primer' && n > 60) { W.push('This is long for a primer. The Tm here is meant for up to about 60 bases.'); if (!v.move) { v.move = 'Open it in DNA'; v.moveGo = () => { hap(10); putSeq('dna', raw, { tab: 'dna' }); }; } }
+    if (tab === 'primer' && /N/.test(q)) W.push('N is unknown, so it is skipped in the Tm and the mass.');
+    const wrong = tab === 'protein' && n ? C.proteinStats(q).unknown : [];
+    if (wrong.length) W.push('Not standard amino acids: ' + wrong.join(', ') + '. Take them out to get the mass and pI.');
+    v.warn = W.join(' ');
+    const read = n > 0;
+    v.isPrimer = tab === 'primer' && read; v.isDna = tab === 'dna' && read; v.isProt = tab === 'protein' && read && !wrong.length;
+    const field = (k, label, val, u, title) => ({ k: label, v: val == null ? 'Enter' : fs(val), u, ink: val == null ? '#7C8782' : INK, line: val == null ? '#C4CDC9' : INK, aria: label + (val == null ? '' : ': ' + fs(val) + ' ' + u) + '. Tap to change.', go: () => this.openPad(k, val, title || label + ' (' + u + ')') });
+    const tiles = t => { const o = [], L = t.length > 60 ? t.slice(0, 60) : t; for (let i = 0; i < L.length; i++) o.push({ t: L[i], bg: BASE[L[i]] || BASE.N }); if (t.length > 60) o.push({ t: '…', bg: 'transparent' }); return o; };
+    v.canMol = canMol; v.copyAll = v.toMol = v.copyRc = v.copyStrand = v.copyTr = v.trToProt = v.cysGo = v.setMate = () => {};
+    // ---------- primer
+    v.tm = ''; v.pLetters = []; v.pTiles = []; v.tmNote = ''; v.cond = []; v.checks = []; v.rcLetters = []; v.mate = s.mate || ''; v.mateOk = false; v.mateTiles = []; v.mateMsg = ''; v.mateInk = '#3D4944'; v.diss = []; v.dissOk = false; v.dissV = '';
+    if (v.isPrimer) {
+      const O = { naMM: s.na, mgMM: s.mg, dntpMM: s.dntp, primerNM: s.oligo }, T = x => (x.replace(/N/g, '').length >= 8 ? C.tmNN(x, O) : NaN), tm = T(q), d = C.dnaStats(q), gc = d.gc * 100, show = t => (R.rna ? t.replace(/T/g, 'U') : t);
+      v.tm = isFinite(tm) ? tm.toFixed(1) : '—'; v.pLetters = tiles(show(q));
+      v.pTiles = [{ k: 'GC', v: f1(gc, 0) + '%' }, { k: 'Molar mass', v: R.rna ? '—' : f1(d.mwOligo, 0) + ' g/mol' }].concat(n < 14 ? [{ k: 'Tm, 2 + 4 rule', v: d.tmWallace + ' °C' }, { k: 'Length', v: n + ' nt' }] : []);
+      v.tmNote = !isFinite(tm) ? 'Type at least 8 bases to get a Tm.' : R.rna ? 'You pasted RNA. This Tm is for the DNA version of the sequence.' : '';
+      v.canMol = canMol && !R.rna;
+      v.toMol = () => { hap(14); A.sendMolarity(+d.mwOligo.toFixed(2)); };
+      v.cond = [field('na', 'Na⁺ + K⁺', s.na, 'mM'), field('mg', 'Mg²⁺', s.mg, 'mM'), field('dntp', 'dNTPs, total', s.dntp, 'mM'), field('oligo', 'Each primer', s.oligo, 'nM')];
+      const ok = [], add = (good, t, sub) => ok.push({ t, s: sub, top: ok.length ? 1.5 : 0, bg: good ? '#CFE3D5' : '#F5E6CC', ink: good ? '#2C7547' : '#8A4E0E', icon: good ? 'M5 13l4.5 4.5L19 7' : 'M12 6v8M12 18.5v.2' });
+      add(n >= 18 && n <= 30, n + ' bases long', n < 18 ? 'Short primers can bind in more than one place. 18 to 30 is usual.' : n > 30 ? 'Longer than the usual 18 to 30.' : 'In the usual 18 to 30 range.');
+      add(gc >= 40 && gc <= 60, f1(gc, 0) + '% GC', gc < 40 ? 'Below the usual 40 to 60%.' : gc > 60 ? 'Above the usual 40 to 60%.' : 'In the usual 40 to 60% range.');
+      const last5 = (q.slice(-5).match(/[GC]/g) || []).length, clamp = /[GC]$/.test(q);
+      add(clamp && last5 <= 3, clamp ? 'Ends in ' + q.slice(-1) + ' at the 3′ end' : 'Ends in ' + show(q.slice(-1)) + ' at the 3′ end', !clamp ? 'A G or C here holds the end down better.' : last5 > 3 ? last5 + ' of the last 5 bases are G or C, which can start copying in the wrong place.' : 'A G or C at this end holds well.');
+      const lr = longestRun(q); add(lr[0] <= 4, 'Longest run: ' + lr[0] + ' × ' + show(lr[1]), lr[0] > 4 ? 'Long runs of one base can slip.' : 'No long run of one base.');
+      const dm = C.dimerRun(q, q), hp = C.hairpinStem(q); add(dm.run < 6 && dm.end3 < 4, 'Pairs with itself: ' + dm.run + ' in a row', dm.end3 >= 4 ? 'The 3′ end takes part (' + dm.end3 + ' in a row), so primer dimers are likely.' : dm.run >= 6 ? 'It may form dimers.' : 'Little chance of a self-dimer.');
+      add(hp < 4, 'Longest hairpin stem: ' + hp, hp >= 4 ? 'It may fold on itself.' : 'Little chance of a hairpin.'); v.checks = ok;
+      const rc = show(C.revComp(q)); v.rcLetters = tiles(rc); v.copyRc = () => { hap(10); this.clip(rc, 'Reverse complement copied'); };
+      v.setMate = e => this.setState({ mate: e.target.value });
+      const m = C.readSeq(s.mate || '', 'dna').seq, mt = T(m);
+      if (m.length >= 8 && isFinite(tm)) { const x = C.dimerRun(q, m), df = Math.abs(tm - mt), bad = df > 5 || x.end3 >= 4 || x.run >= 6; v.mateOk = true; v.mateTiles = [{ k: 'Partner Tm', v: mt.toFixed(1) + ' °C' }, { k: 'Difference', v: df.toFixed(1) + ' °C' }, { k: 'Longest match', v: x.run + ' in a row' }, { k: 'Partner GC', v: f1(C.dnaStats(m).gc * 100, 0) + '%' }];
+        v.mateInk = bad ? '#8A4E0E' : '#2C7547'; v.mateMsg = df > 5 ? 'More than 5 °C apart. Make one longer or shorter to bring them closer.' : x.end3 >= 4 ? 'A 3′ end pairs with the other primer (' + x.end3 + ' in a row), so primer dimers are likely.' : x.run >= 6 ? 'The two primers may stick to each other.' : 'A good match: close in Tm, with little chance of pairing.'; }
+      v.diss = [field('nmol', 'On the tube', s.nmol, 'nmol'), field('stock', 'Stock you want', s.stock, 'µM')];
+      if (s.nmol > 0 && s.stock > 0) { const ul = s.nmol / s.stock * 1000; v.dissOk = true; v.dissV = ul >= 1000 ? fs(ul / 1000) + ' mL' : fs(ul) + ' µL'; }
+      v.copyAll = () => { hap(10); this.clip([(R.name || 'Primer') + ': 5′-' + show(q) + '-3′', 'Tm ' + v.tm + ' °C (' + fs(s.na) + ' mM Na⁺/K⁺, ' + fs(s.mg) + ' mM Mg²⁺, ' + fs(s.dntp) + ' mM dNTPs, ' + fs(s.oligo) + ' nM each primer)', 'GC ' + f1(gc, 1) + '%, ' + n + ' nt' + (R.rna ? '' : ', ' + f1(d.mwOligo, 1) + ' g/mol (5′-OH)'), 'Reverse complement 5′-' + rc + '-3′'].join('\n'), 'Results copied'); };
+    }
+    // ---------- DNA
+    v.dLen = ''; v.dUnit = ''; v.dBar = []; v.dTiles = []; v.strands = []; v.strandName = ''; v.strandTxt = ''; v.oH = 96; v.oRects = []; v.oTexts = []; v.minOpts = []; v.orfs = []; v.noOrf = ''; v.frames = []; v.trTxt = '';
+    if (v.isDna) {
+      const d = C.dnaStats(q), N = d.counts, big = q.length > 6000;
+      v.dLen = n.toLocaleString('en-US'); v.dUnit = 'bases'; v.dBar = ['A', 'C', 'G', 'T', 'N'].filter(b => N[b]).map(b => ({ n: N[b], bg: BASE[b] }));
+      v.dTiles = [{ k: 'GC', v: f1(d.gc * 100, 1) + '%' }].concat([{ k: R.rna ? 'A · C · G · U' : 'A · C · G · T', v: [N.A, N.C, N.G, N.T].map(x => x.toLocaleString('en-US')).join(' · ') }], N.N ? [{ k: 'N (unknown)', v: N.N.toLocaleString('en-US') }] : [], R.rna ? [] : [{ k: 'Single strand', v: fs(d.mwSingle / 1000, 5) + ' kDa' }, { k: 'Double strand', v: fs(d.mwDouble / 1000, 5) + ' kDa' }]);
+      const rc = C.revComp(q), U = t => t.replace(/T/g, 'U'), out = R.rna ? U : t => t;
+      const ST = { rc: ['Reverse complement', 'Rev. complement', () => out(rc)], comp: ['Complement, 3′ to 5′', 'Complement', () => out(rc.split('').reverse().join(''))], rna: [R.rna ? 'As DNA' : 'As RNA', R.rna ? 'As DNA' : 'As RNA', () => (R.rna ? q : U(q))], fwd: ['Cleaned up', 'Cleaned up', () => out(q)] }, cur = ST[s.strand] || ST.rc, txt = cur[2]();
+      v.strands = Object.keys(ST).map(k => Object.assign({ label: ST[k][1], on: s.strand === k, go: () => { hap(6); this.setState({ strand: k }); } }, on2(s.strand === k)));
+      v.strandName = cur[0]; v.strandTxt = blocks(txt.slice(0, 6000)) + (big ? ' … (Copy gives all of it)' : ''); v.copyStrand = () => { hap(10); this.clip(txt, cur[0] + ' copied'); };
+      // six-frame map
+      const minAA = s.minAA || 30, orf = C.findORFs(q, minAA), top = orf.slice(0, 12), X0 = 34, X1 = 334, px = p => X0 + (p - 1) / Math.max(1, n - 1) * (X1 - X0), Fy = { 1: 4, 2: 24, 3: 44, '-1': 70, '-2': 90, '-3': 110 }, rects = [], texts = [];
+      const toP = o => () => { hap(10); this.setState({ seq: Object.assign({}, s.seq, { protein: '>ORF, frame ' + (o.frame > 0 ? '+' : '−') + Math.abs(o.frame) + ', ' + o.start + '–' + o.end + '\n' + o.protein }), tab: 'protein' }); };
+      Object.keys(Fy).forEach(k => { rects.push({ x: X0, y: Fy[k], w: X1 - X0, h: 14, rx: 5, fill: '#ECEDEF', stroke: 'none', sw: 0, tap: () => {} }); texts.push({ x: 28, y: Fy[k] + 12, t: (+k > 0 ? '+' : '−') + Math.abs(+k), fill: '#5A6862', a: 'end' }); });
+      orf.forEach(o => { const a = px(Math.min(o.start, o.end)), b = px(Math.max(o.start, o.end)); rects.push({ x: +a.toFixed(1), y: Fy[o.frame], w: +Math.max(4, b - a).toFixed(1), h: 14, rx: 5, fill: o.frame > 0 ? '#C24A84' : '#2F7FB0', stroke: INK, sw: 1.2, tap: toP(o) }); });
+      texts.push({ x: X0, y: 142, t: '1', fill: '#5A6862', a: 'start' }, { x: X1, y: 142, t: n.toLocaleString('en-US'), fill: '#5A6862', a: 'end' }); v.oH = 148; v.oRects = rects; v.oTexts = texts;
+      v.minOpts = [10, 30, 100].map(k => Object.assign({ label: k + '+ aa', on: minAA === k, go: () => { hap(6); this.setState({ minAA: k }); } }, on2(minAA === k)));
+      v.orfs = top.map(o => ({ t: o.aa.toLocaleString('en-US') + ' amino acids' + (o.open ? ', no stop' : ''), s: 'Frame ' + (o.frame > 0 ? '+' : '−') + Math.abs(o.frame) + ' · bases ' + o.start.toLocaleString('en-US') + ' to ' + o.end.toLocaleString('en-US'), dot: o.frame > 0 ? '#C24A84' : '#2F7FB0', bg: '#FFFFFF', line: '#C4CDC9', aria: 'Reading frame of ' + o.aa + ' amino acids. Tap to open it in Protein.', go: toP(o) }));
+      v.noOrf = !orf.length ? 'Nothing of ' + minAA + ' amino acids or more.' : orf.length > 12 ? 'Showing the 12 longest of ' + orf.length + '.' : '';
+      const fr = s.frame || 1, tr = C.translate(fr > 0 ? q : rc, Math.abs(fr) - 1);
+      v.frames = [1, 2, 3, -1, -2, -3].map(k => Object.assign({ label: (k > 0 ? '+' : '−') + Math.abs(k), on: fr === k, go: () => { hap(6); this.setState({ frame: k }); } }, on2(fr === k)));
+      v.trTxt = tr ? blocks(tr.slice(0, 4000)) + (tr.length > 4000 ? ' …' : '') : 'Too short to translate.'; v.copyTr = () => { if (!tr) return; hap(10); this.clip(tr, 'Translation copied'); }; v.trToProt = () => { if (!tr) return; hap(10); putSeq('protein', tr.split('*')[0] || tr.replace(/\*/g, ''), { tab: 'protein' }); this.say(tr.includes('*') ? 'Up to the first stop' : 'Opened in Protein'); };
+      v.copyAll = () => { hap(10); this.clip([(R.name || 'DNA') + ': ' + n + ' bases', 'GC ' + f1(d.gc * 100, 1) + '%', 'A ' + N.A + ', C ' + N.C + ', G ' + N.G + ', ' + (R.rna ? 'U ' : 'T ') + N.T].concat(R.rna ? [] : ['Single strand ' + f1(d.mwSingle, 1) + ' g/mol, double strand ' + f1(d.mwDouble, 1) + ' g/mol (5′ phosphates)'], top.slice(0, 3).map(o => 'Reading frame ' + o.frame + ', ' + o.start + '-' + o.end + ': ' + o.protein)).join('\n'), 'Results copied'); };
+    }
+    // ---------- protein
+    v.pMw = ''; v.prTiles = []; v.a280 = []; v.cysOn = !!s.cys; v.cysBg = s.cys ? '#C24A84' : '#FFFFFF'; v.cysKnob = s.cys ? '#FFFFFF' : INK; v.cysX = s.cys ? 22 : 0; v.concOk = false; v.conc = ''; v.concM = ''; v.concMsg = ''; v.comp = []; v.hOk = false; v.hMsg = ''; v.hAria = ''; v.hPos = ''; v.hLine = ''; v.hTexts = [];
+    if (v.isProt) {
+      const p = C.proteinStats(q), h = C.hydropathy(q), eps = p.ext280[s.cys ? 1 : 0], sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+      v.pMw = f1(p.mw / 1000, 3); v.prTiles = [{ k: 'pI', v: p.pi.toFixed(2) }, { k: 'Charge at pH 7', v: sg(+p.chargeAt7.toFixed(1)) }, { k: 'ε280, reduced', v: p.ext280[0].toLocaleString('en-US') + ' M⁻¹cm⁻¹' }, { k: 'ε280, disulphides', v: p.ext280[1].toLocaleString('en-US') + ' M⁻¹cm⁻¹' }, { k: 'A280 of 1 mg/mL', v: eps ? (eps / p.mw).toFixed(3) : '—' }, { k: 'GRAVY', v: (h.gravy < 0 ? '−' : '') + Math.abs(h.gravy).toFixed(3) }];
+      v.toMol = () => { hap(14); A.sendMolarity(+p.mw.toFixed(2)); }; v.cysGo = () => { hap(8); this.setState({ cys: !s.cys }); };
+      v.a280 = [field('a280', 'A280', s.a280, ''), field('path', 'Path length', s.path, 'cm')]; v.a280[0].aria = 'A280' + (s.a280 == null ? '' : ': ' + s.a280) + '. Tap to change.';
+      if (!eps) v.concMsg = 'No Trp or Tyr, so this protein barely absorbs at 280 nm. Use a BCA or Bradford assay instead.';
+      else if (s.a280 != null && s.path > 0) { const c = s.a280 / (eps * s.path); v.concOk = true; v.conc = fs(c * p.mw) + ' mg/mL'; v.concM = c >= 1e-3 ? fs(c * 1e3) + ' mM' : fs(c * 1e6) + ' µM'; if (s.a280 > 1.5) v.concMsg = 'A280 above about 1.5 is past the straight part of many instruments. Dilute and read again.'; else if (!(p.counts.W > 0)) v.concMsg = 'No Trp, so the ε280 can be off by 10% or more.'; }
+      const cnt = p.counts, mx = Math.max.apply(null, Object.values(cnt)); v.comp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || (a < b ? -1 : 1)).map(a => ({ a: a + ' ' + C.AA[a][0], w: +(cnt[a] / mx * 100).toFixed(1), bg: AACLS[a] || 'rgb(124,135,130)', n: cnt[a] + ' · ' + (cnt[a] / n * 100).toFixed(1) + '%' }));
+      const pr = h.profile; if (pr.length < 2) v.hMsg = 'Needs at least 10 residues.';
+      else { const X = i => 30 + i / (pr.length - 1) * 306, Y = y => 78 - y / 4.5 * 66, step = Math.max(1, Math.floor(pr.length / 600)), pts = pr.map((y, i) => [i, y]).filter((z, i) => i % step === 0 || i === pr.length - 1); v.hOk = true;
+        v.hLine = 'M' + pts.map(z => X(z[0]).toFixed(1) + ' ' + Y(z[1]).toFixed(1)).join('L'); v.hPos = 'M30 78L' + pts.map(z => X(z[0]).toFixed(1) + ' ' + Y(Math.max(0, z[1])).toFixed(1)).join('L') + 'L336 78Z';
+        v.hTexts = [{ x: 24, y: 16, t: '+4.5', a: 'end' }, { x: 24, y: 82, t: '0', a: 'end' }, { x: 24, y: 148, t: '−4.5', a: 'end' }, { x: 30, y: 165, t: '5', a: 'start' }, { x: 183, y: 165, t: 'Residue', a: 'middle' }, { x: 336, y: 165, t: String(n - 4), a: 'end' }];
+        const pk = pr.indexOf(Math.max.apply(null, pr)); v.hAria = 'Hydropathy plot. The most water-hating stretch is around residue ' + (pk + 5) + '.'; }
+      v.copyAll = () => { hap(10); this.clip([(R.name || 'Protein') + ': ' + n + ' aa', 'Molar mass ' + f1(p.mw, 1) + ' g/mol', 'pI ' + p.pi.toFixed(2) + ', charge at pH 7 ' + sg(+p.chargeAt7.toFixed(1)), 'ε280 ' + p.ext280[0] + ' (reduced) or ' + p.ext280[1] + ' (disulphides) M⁻¹cm⁻¹', 'GRAVY ' + h.gravy.toFixed(3)].concat(v.concOk ? ['A280 ' + s.a280 + ' = ' + v.conc + ' (' + v.concM + ')'] : []).join('\n'), 'Results copied'); };
+    }
+    return [{ label: 'Start over', icon: IC.reset, go: () => { hap(8); this.setState(Object.assign(TOOL_STATE(), { tab: s.tab })); } }];
+
+  }
+}
+</script>
+</body>
+</html>

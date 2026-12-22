@@ -24,7 +24,7 @@
     const pas = c.passages.slice().sort((a, b) => b.n - a.n), latest = pas[0] || null;
     const runs = c.timers.filter(t => t.endAt > now).sort((a, b) => a.endAt - b.endAt), nextT = runs[0];
     const pN = latest ? latest.n : c.startP, atLimit = !!latest && c.maxP != null && latest.n >= c.maxP;
-    v.flaskTop = 76; v.flaskH = 22; v.flaskFill = '#E2574C'; v.flaskAria = c.name + ', ' + (adh ? 'adherent' : 'suspension') + ' culture';
+    v.flaskTop = 76; v.flaskH = 22; v.flaskFill = KC('#F06E5C'); v.flaskDeep = KC('#E55248'); v.flaskAria = c.name + ', ' + (adh ? 'adherent' : 'suspension') + ' culture';
     const goTab = i => e => { hap(8); this.toTop(e); this.setState({ ctab: i }); };
     v.tiles = [
       { label: 'Culture type', value: adh ? 'Adherent' : 'Suspension', sub: 'Profile', go: goTab(1) },

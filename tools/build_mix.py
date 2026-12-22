@@ -18,7 +18,7 @@ cfg = {
               ("' count' : ' counts'", "' mix' : ' mixes'"), ("' counts'", "' mixes'"),
               ('Delete this count?', 'Delete this mix?'), ('Deleted counts', 'Deleted mixes'),
               ("' counts moved to trash'", "' mixes moved to trash'"), ("deleted counts will", 'deleted mixes will'),
-              ('Rename count', 'Rename mix'), ('New count', 'New mix'),
+              ('Rename count', 'Rename mix'), ('Rename this count', 'Rename this mix'), ('New count', 'New mix'),
               ('Cell counter guide', 'Master mix guide'), ('the counts inside', 'the mixes inside'), ('The counts inside', 'The mixes inside')],
     'guideLead': '<b>Scale a reaction mix for many tubes at once.</b> Set how many reactions and how big each one is, load a preset or build your own reagent list, add overage, then tick the pipetting table off as you go.',
     'css': figs.CSS,

@@ -1,6 +1,6 @@
 {
   "name": "benchside",
-  "version": "2.8.2",
+  "version": "2.9.0",
   "private": true,
   "description": "Phone-first lab companion: protocol timers, AI protocol scanning, calculators, data tables and graphs, an AI assistant, colony and cell counters, plate maps.",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/js/*.test.mjs",
+    "test": "node --test tests/js/*.test.mjs && node scripts/check_wide.mjs",
     "serve": "python3 -m http.server 8000 --directory docs",
     "android:init": "cap add android && python3 scripts/android/patch_android.py android",
     "android:sync": "cap sync android",

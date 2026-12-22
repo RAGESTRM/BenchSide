@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BenchSide new tools preview</title>
+<meta name="claude:search" content="A working preview of two lab tools from the BenchSide app: a gel and blot labeller, and a photo measuring tool. A person opens a photo or a built-in example, marks lanes and a size ladder or sets a scale and measures lengths and areas, and saves a labelled picture. It looks like a phone app with tinted headers and rounded cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="tools/fonts.css">
+<link rel="stylesheet" href="tools/gel.css">
+<link rel="stylesheet" href="tools/measure.css">
+<style>
+:root{color-scheme:light;--bg:#F2F2F0;--surface:#FFFFFF;--ink:#16201C;--muted:#5A6862;--line:#B9BDBB;--edge:#16201C;--gel:#F6E3EC;--mea:#DFEEF2;--tab:#F6EED8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0A0A0A;--surface:#161616;--ink:#EDEDED;--muted:#A3A3A3;--line:#4A4F4D;--edge:#DADDDB;--gel:#3E1F2F;--mea:#17313A;--tab:#3E3420}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#start{position:fixed;inset:0;overflow:auto;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+#start header{background:var(--tab);border-bottom:2px solid #C99A1E;border-radius:0 0 24px 24px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px 20px;display:flex;align-items:center;gap:10px;min-height:76px}
+#start h1{flex:1;margin:0;font-size:20px;font-weight:700}
+#theme{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0}
+#list{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#list button{text-align:left;border:2px solid var(--edge);border-radius:22px;padding:18px;display:grid;gap:6px;transition:transform .2s}
+#list button:active{transform:scale(.97)}
+#list b{font-size:20px;font-weight:700}
+#list span{color:var(--ink);opacity:.86}
+#list svg{margin-bottom:4px}
+#start>p{max-width:760px;margin:0 auto;padding:0 20px;color:var(--muted);font-size:15px}
+#gelRoot[hidden],#measureRoot[hidden],#start[hidden],#bar[hidden],#pic[hidden],#say[hidden]{display:none!important}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;height:72px;background:var(--surface);border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.2);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:15}
+#bar button{height:56px;margin:0 2px;border:2px solid transparent;border-radius:16px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);padding:0}
+#bar [aria-current]{background:var(--now,var(--tab));border-color:var(--edge);color:var(--ink)}
+#say{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#16201C;color:#fff;border-radius:14px;padding:12px 16px;z-index:60;width:max-content;max-width:calc(100% - 32px)}
+#pic{position:fixed;inset:0;z-index:70;background:rgba(10,12,11,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#pic img{max-width:100%;max-height:72vh;background:#fff;-webkit-touch-callout:default}
+#pic button{min-height:50px;padding:0 28px;border-radius:16px;border:2px solid #fff;background:none;font-weight:600}
+:focus-visible{outline:3px solid #2B5F8C;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="start">
+  <header><h1>New tools</h1><button id="theme" aria-label="Switch light or dark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg></button></header>
+  <div id="list">
+    <button data-open="gel" style="background:var(--gel)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C24A84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4c2 3-2 5 0 8s-2 5 0 8M12 4c2 3-2 5 0 8s-2 5 0 8M18 4c2 3-2 5 0 8s-2 5 0 8"/></svg><b>Gel / Blot</b><span>Name the lanes, draw the size axis from your ladder, point at bands and save the figure.</span></button>
+    <button data-open="measure" style="background:var(--mea)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A8CA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2"/></svg><b>Photo Measure</b><span>Set the scale from a ruler, then measure lengths, areas and colours in a photo.</span></button>
+  </div>
+  <p>These two are not in the app yet. Open one and tap its example, or use a photo of your own. Projects stay in this browser.</p>
+</main>
+<div id="gelRoot" hidden></div>
+<div id="measureRoot" hidden></div>
+<nav id="bar" aria-label="App sections"></nav>
+<div id="say" role="status" hidden></div>
+<div id="pic" role="dialog" aria-label="Your picture" hidden><img alt="The finished picture"><div>Press and hold the picture to save it.</div><button>Close</button></div>
+<script>
+{
+  const $ = i => document.getElementById(i), roots = { gel: $("gelRoot"), measure: $("measureRoot") }, tint = { gel: "var(--gel)", measure: "var(--mea)" };
+  const at = {}; let now = null, timer, downloads = null;
+  if (window.claude && claude.use) claude.use("downloads").then(d => { downloads = d; }).catch(() => {});
+  const say = t => { $("say").textContent = t; $("say").hidden = false; clearTimeout(timer); timer = setTimeout(() => { $("say").hidden = true; }, 2400); };
+  const pick = source => new Promise(done => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; if (source === "camera") i.setAttribute("capture", "environment"); i.style.cssText = "position:fixed;left:-99px;width:1px;height:1px;opacity:0"; const end = f => { i.remove(); done(f || null); }; i.onchange = () => end(i.files[0]); i.addEventListener("cancel", () => end(null)); document.body.append(i); i.click(); });
+  // The hooks the app itself will provide once the tools are built in.
+  window.BenchHost = {
+    pickImage: pick, close: () => open(null), switchTool: () => open(now === "gel" ? "measure" : "gel"),
+    screen: s => { at[now] = s; $("bar").hidden = s !== "home"; },
+    share: async (blob, name) => {
+      if (downloads) { try { await downloads.save({ filename: name, data: blob }); return "downloaded"; } catch (e) { const x = new Error("declined"); x.name = "AbortError"; throw x; } }
+      if (blob.type.startsWith("image/")) { const im = $("pic").querySelector("img"); im.src = URL.createObjectURL(blob); $("pic").hidden = false; return "shown"; }
+      say("Saving files works in the full app"); return "shown";
+    }
+  };
+  function open(id) {
+    now = id; $("start").hidden = !!id; $("bar").hidden = !!(id && at[id] && at[id] !== "home"); $("bar").style.setProperty("--now", id ? tint[id] : "var(--tab)");
+    for (const k in roots) roots[k].hidden = k !== id;
+    if (id) (id === "gel" ? GelTool : MeasureTool).mount(roots[id]);
+    window.dispatchEvent(new Event("resize"));
+  }
+  window.openTool = open;
+  $("pic").querySelector("button").onclick = () => { $("pic").hidden = true; };
+  document.querySelectorAll("[data-open]").forEach(b => { b.onclick = () => open(b.dataset.open); });
+  $("theme").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; };
+  const NAV = [["Home", "M3.500 11L12 4l8.500 7M5.500 9.500V20h13V9.500"], ["Protocols", "M7 5h10v16H7zM9 3h6v4H9zM10 11h4M10 15h4"], ["Tools", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"], ["Calculator", "M6 3h12v18H6zM9 7h6M9 12v.01M12 12v.01M15 12v.01M9 16v.01M12 16v.01M15 16v.01"], ["Settings", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2.500M12 18.500V21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M3 12h2.500M18.500 12H21M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"]];
+  $("bar").innerHTML = NAV.map(n => `<button${n[0] === "Tools" ? ' aria-current="page"' : ""}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${n[1]}"/></svg>${n[0]}</button>`).join("");
+  $("bar").querySelectorAll("button").forEach((b, i) => { b.onclick = () => i === 2 ? open(null) : say(NAV[i][0] + " is in the full app"); });
+}
+</script>
+<script src="tools/gel.js"></script>
+<script src="tools/measure.js"></script>
+</body>
+</html>

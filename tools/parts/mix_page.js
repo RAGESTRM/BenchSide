@@ -30,7 +30,7 @@
     // tube
     const fillFrac = Math.max(.08, Math.min(1, rxVolUL ? Math.min(1, usedUL / rxVolUL) * .78 + .12 : .4));
     const H = 118, lh = Math.round(H * fillFrac);
-    v.liqY = 164 - lh; v.fill = (PRESETS[it.preset] || PRESETS.custom).col; v.cap = (PRESETS[it.preset] || PRESETS.custom).cap;
+    v.liqY = 164 - lh; v.fill = KC((PRESETS[it.preset] || PRESETS.custom).col); v.cap = KC((PRESETS[it.preset] || PRESETS.custom).cap);
     v.tubeAria = 'Tube holding ' + fmt(effRx * rxVolUL / 1000, dec) + ' mL of mix';
     // setup
     v.setupBg = '#F6EED8'; v.setupOpen = s.setupOpen; v.setupRot = s.setupOpen ? 180 : 0; v.toggleSetup = () => this.setState({ setupOpen: !s.setupOpen });

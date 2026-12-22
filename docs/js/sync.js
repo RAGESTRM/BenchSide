@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
 
-  const SYNCED_KINDS = ["protocol", "plate", "dataset", "run", "note", "counter", "equation", "cellcount", "bloodcount", "mix", "recipe", "culture", "boardmeta"];
+  const SYNCED_KINDS = ["protocol", "plate", "dataset", "run", "note", "counter", "equation", "cellcount", "bloodcount", "mix", "recipe", "culture", "curve", "ladder", "daylist", "calevent", "calconfig", "boardmeta"];
 
   /**
    * host: {

@@ -78,6 +78,10 @@ def build(cfg):
                         'gives the concentration, the total in your sample and notes on count quality.',
                         cfg['guideLead'])
 
+    if cfg.get('listTop'):
+        mk = '<sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">'
+        assert mk in head
+        head = head.replace(mk, cfg['listTop'] + '\n      ' + mk, 1)
     if cfg.get('extraSheets'):
         mk = '<sc-if value="{{isGuideSheet}}"'
         assert mk in tail
@@ -86,6 +90,8 @@ def build(cfg):
         end = '</div>\n</x-dc>'
         assert end in tail
         tail = tail.replace(end, cfg['pad'] + '\n' + end, 1)
+    if cfg.get('navHide'):
+        nav = '<sc-if value="{{%s}}" hint-placeholder-val="{{true}}">\n%s\n</sc-if>' % (cfg['navHide'], nav)
     markup = '\n\n'.join([head, cfg['page'], nav, popups + '\n' + cfg['newSheet'], tail])
 
     # ---- logic
