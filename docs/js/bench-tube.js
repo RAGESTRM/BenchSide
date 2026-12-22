@@ -50,7 +50,7 @@
     const d = ctx.getImageData(0, 0, 1, 1).data;
     return d[3] ? [d[0], d[1], d[2]] : null;
   }
-  // Colours sampled from the recording. Every other colour keeps the same relationships to its cap.
+  // The first set of colours. Every other colour keeps the same relationships to its cap.
   const BASE = [154, 205, 121], REF = { cap: BASE, rib: [105, 163, 84], liquid: [212, 232, 214], surface: [225, 235, 225], glass: [222, 230, 241], wall: [145, 154, 170], shine: [238, 242, 246] };
   const LAB = {}; for (const k in REF) LAB[k] = toLab(REF[k]);
   const dot = (p, q) => p[1] * q[1] + p[2] * q[2];
