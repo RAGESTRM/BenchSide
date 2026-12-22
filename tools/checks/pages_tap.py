@@ -13,36 +13,43 @@ h = H()
 pg = h.pg
 C = h.check
 ON = "!!document.getElementById('splash')"
-DAY = "localStorage.getItem('benchside.splashDay')"
+APP = "window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}"
 
 
-def fresh(page=None):
-    """a cold start: a new page in the same phone, as when Android has dropped the app from memory"""
+def launch(native, query=""):
+    """a launch: a new page on the same phone, as when Android has cleared the app from memory"""
     p = h.ctx.new_page()
-    p.goto(h.base + "#home")
+    if native:
+        p.add_init_script(APP)
+    p.goto(h.base + query + "#home")
     p.wait_for_timeout(350)
-    on = p.evaluate(ON)
-    p.close()
-    return on
+    return p
 
 
-pg.evaluate("localStorage.removeItem('benchside.splashDay')")
-C("first cold start of the day plays it", fresh() is True)
-C("a second cold start the same day does not", fresh() is False)
-pg.evaluate("localStorage.setItem('benchside.splashDay', JSON.stringify('2020-1-1'))")
-other = h.ctx.new_page()
-other.goto("about:blank")
-other.bring_to_front()
-pg.wait_for_timeout(200)
-pg.bring_to_front()
-pg.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('resume'));dispatchEvent(new Event('focus'))")
-pg.wait_for_timeout(400)
-C("coming back to an app still in memory never plays it, even on a new day", pg.evaluate(ON) is False)
-pg.reload()
-pg.wait_for_timeout(350)
-C("a reload is not a fresh start", pg.evaluate(ON) is False)
-C("the first cold start of the next day plays it", fresh() is True)
-other.close()
+for n in (1, 2, 3):
+    a = launch(True)
+    C(f"launch {n} of the day plays it", a.evaluate(ON) is True)
+    if n < 3:
+        a.close()
+a.wait_for_timeout(3300)
+C("it leaves by itself", a.evaluate(ON) is False)
+a.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('resume'));dispatchEvent(new Event('focus'))")
+a.wait_for_timeout(400)
+C("coming back from the background does not play it", a.evaluate(ON) is False)
+a.reload()
+a.wait_for_timeout(350)
+C("a reload is not a launch", a.evaluate(ON) is False)
+a.close()
+a = launch(False)
+C("the website plays it in a new tab", a.evaluate(ON) is True)
+a.goto("about:blank")
+a.goto(h.base + "#home")
+a.wait_for_timeout(350)
+C("and not again in that tab", a.evaluate(ON) is False)
+a.close()
+a = launch(False, "?code=abc")
+C("the website does not play it on the way back from Google", a.evaluate(ON) is False)
+a.close()
 
 # colony counter: a drawn plate with 37 colonies
 im = Image.new("RGB", (900, 900), "#1b1b1b")

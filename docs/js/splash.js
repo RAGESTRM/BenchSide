@@ -1,11 +1,10 @@
 /* BenchSide opening: the flask fills, the tick is drawn, and the amber drains upwards to show the app.
- * Once a day, on the first opening. A tap skips it; with reduced motion it is a still picture for a moment.
+ * On every fresh launch, never when the app comes back from the background. A tap skips it; with reduced motion it is a still picture for a moment.
  * Loaded first in <body>, so nothing flashes before it. The app draws itself underneath meanwhile: this never holds it up.
  * BSSplash.flask(cls) is the same drawing for the login page. */
 (function () {
   "use strict";
   const pref = k => { try { return JSON.parse(localStorage.getItem("benchside." + k)); } catch (e) { return null; } };
-  const day = (d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate())(new Date());
   const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   let uid = 0;
   // the app's logo (assets/logo-source.png) redrawn as strokes, so each part can move
@@ -56,8 +55,16 @@
     document.body.appendChild(el); timer = setTimeout(end, calm ? 900 : 2350);
   }
   const at = (location.hash || "#home").slice(1);
-  // Only on a fresh start. Coming back to an app that is still in memory never runs this file again; the day note covers a phone that restarts the app, and a reload is not a start.
-  const nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null, fresh = !nav || nav.type !== "reload";
-  if (fresh && pref("splashDay") !== day && (at === "home" || at === "")) { try { localStorage.setItem("benchside.splashDay", JSON.stringify(day)); } catch (e) { /* storage is off: it shows again next time */ } show(); }
+  // The page loads once per launch. While the app sits in the background it stays loaded, so coming back never runs this file; once the phone has cleared it from memory,
+  // the next launch loads it again and the opening plays. On the website: once per tab, and not on the way back from Google's sign-in page.
+  const app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  const fresh = () => {
+    if (nav && nav.type !== "navigate") return false; // a reload or a step back is not a launch
+    if (app) return true;
+    if (/[?&](code|error)=/.test(location.search)) return false;
+    try { if (sessionStorage.getItem("bsOpened")) return false; sessionStorage.setItem("bsOpened", "1"); } catch (e) { /* storage is off */ }
+    return true;
+  };
+  if ((at === "home" || at === "") && fresh()) show();
   window.BSSplash = { show, end, flask, get open() { return !!el; } };
 })();
