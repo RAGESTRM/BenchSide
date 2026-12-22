@@ -47,7 +47,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
       <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A5FC1" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01"/></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A5FC1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="@plates"/></svg>
         <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Plate Maps</span>
       </div>
     </sc-if>
@@ -128,7 +128,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
       <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
         <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 8px 0;text-align:center;animation:rise 320ms ease backwards">
-          <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="22" y="22" width="106" height="72" rx="10" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><g stroke="#16201C" stroke-width="2"><circle cx="44" cy="44" r="8" fill="#F2C7D8"/><circle cx="66" cy="44" r="8" fill="#F6D3BE"/><circle cx="88" cy="44" r="8" fill="#F3E3A6"/><circle cx="110" cy="44" r="8" fill="#FFFFFF"/><circle cx="44" cy="72" r="8" fill="#BFE3CB"/><circle cx="66" cy="72" r="8" fill="#BFDCF0"/><circle cx="88" cy="72" r="8" fill="#FFFFFF"/><circle cx="110" cy="72" r="8" fill="#FFFFFF"/></g><path d="M8 34c0 0 4-6 8 0s8 0 8 0M126 100c0 0 4-6 8 0s8 0 8 0" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+          <svg data-art="plates" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>
           <div style="font-weight:700;font-size:20px">{{emptyTitle}}</div>
           <div style="font-size:16px;color:#5A6862;max-width:290px;line-height:1.4">Plan every well of a plate: titles, colours and volumes, then pipette it well by well.</div>
           <button class="press" onClick="{{makeExample}}" style="position:relative;margin-top:10px;width:100%;height:58px;border-radius:18px;border:2px dashed #4A5FC1;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Example plate map<span style="position:absolute;top:-11px;right:14px;height:22px;padding:0 9px;border-radius:11px;background:#E3E8F8;border:1.5px solid #4A5FC1;font-size:12px;font-weight:700;color:#2E3D8A;display:grid;place-items:center">Recommended</span></button>
@@ -592,7 +592,7 @@ const example = () => {
     doses.forEach((d, c) => { w[wid(r, c)] = { t: 'Drug X ' + d + ' µM', d: 'Replicate ' + (r + 1), col: c, comps: [comp('Medium', 450), comp('Drug X', 50)] }; });
     w[wid(r, 5)] = { t: 'Vehicle', d: '0.1% DMSO', col: 5, comps: [comp('Medium', 450), comp('DMSO', 50)] };
   }
-  for (let c = 0; c < 3; c++) w[wid(3, c)] = { t: 'Untreated', d: '', col: 4, comps: [comp('Medium', 500)] };
+  for (let c = 0; c < 3; c++) w[wid(3, c)] = { t: 'No drug', d: '', col: 4, comps: [comp('Medium', 500)] };
   for (let c = 3; c < 6; c++) w[wid(3, c)] = { t: 'Blank', d: 'No cells', col: 9, comps: [comp('Medium', 500)] };
   return p;
 };

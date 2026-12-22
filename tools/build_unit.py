@@ -11,8 +11,8 @@ cfg = {
     'page': R('unit_page.html'),
     'sheets': R('unit_sheets.html') + '\n' + R('round_sheet.html'),
     'pad': R('pad.html'),
-    'sheetTitles': "{ unit: 'Choose a unit', round: 'Rounding', rotors: 'Save a rotor' }",
-    'sheetMax': "{ rotors: 760 }",
+    'sheetTitles': "{ unit: 'Choose a unit', round: 'Rounding', rotors: 'Save my own rotor', rotpick: 'Choose a rotor' }",
+    'sheetMax': "{ rotors: 760, rotpick: 760 }",
     'headJs': R('eq_engine.js') + R('unit_head.js'),
     'methods': '''  openPad(key, val, title, sign) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: !!sign }); }
   padWrite(key, val) { const s = this.state, m = s.mode;

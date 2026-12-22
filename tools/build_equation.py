@@ -10,7 +10,7 @@ cfg = {
     'tint': TINT, 'accent': ACC, 'ink': INK, 'soft': SOFT,
     'newLabel': 'New equation', 'exampleLabel': 'Example equation',
     'blurb': 'Save the formulas you use again and again. Type the numbers, lock the ones that stay put, or ask for any variable instead of the result.',
-    'emptyArt': '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="14" y="18" width="122" height="74" rx="14" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M36 48h40M36 62h40" stroke="#16201C" stroke-width="4" stroke-linecap="round"/><rect x="86" y="36" width="40" height="38" rx="9" fill="#F3D2AE" stroke="#16201C" stroke-width="2.5"/></svg>',
+    'emptyArt': '<svg data-art="eq" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>',
     'words': [('No counts yet', 'No equations yet'), ('Tap counts to select', 'Tap equations to select'),
               ("'this count' : ids.length + ' counts'", "'this equation' : ids.length + ' equations'"),
               ("' count' : ' counts'", "' equation' : ' equations'"), ("' counts'", "' equations'"),

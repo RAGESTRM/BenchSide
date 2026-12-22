@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>BenchSide</title>
 <meta name="description" content="BenchSide: a phone-first lab companion with protocol timers, bench calculators, colony and cell counters, and plate maps.">
 <meta name="theme-color" content="#F2F4F3">
@@ -147,7 +147,7 @@ input.bad{border-color:var(--dead)}
 /* colonies */
 .canvaswrap{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:#000;max-height:70vh;touch-action:pan-x pan-y}
 .canvaswrap canvas{display:block;width:100%;height:auto}
-.canvaswrap.zoom canvas{width:200%}
+.canvaswrap canvas{width:calc(var(--z,1)*100%)}
 .count{font-family:var(--f-display);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.03em}
 input[type=range]{width:100%;accent-color:var(--accent)}
 /* cells */
@@ -274,13 +274,6 @@ table.grid .rn button,table.grid th .colx{border:0;background:transparent;color:
 .msg.bot ul,.msg.bot ol{margin:4px 0 6px;padding-left:20px}
 .msg.bot code{font-family:var(--f-mono);font-size:13px;background:var(--surface-2);padding:0 4px;border-radius:4px}
 .msg.bot pre{background:var(--surface-2);padding:8px;border-radius:8px;overflow-x:auto;font-size:12px}
-.toolchip{align-self:flex-start;font-family:var(--f-mono);font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:3px 8px;max-width:88%;overflow-wrap:anywhere}
-.toolchip.err{color:var(--dead)}
-.toolchip a{color:var(--accent)}
-.composer{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:8px;display:flex;gap:8px;align-items:flex-end;z-index:5}
-.composer textarea{min-height:44px;max-height:140px;resize:none}
-.suggest{display:flex;flex-direction:column;gap:8px}
-.suggest button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px}
 /* ===== 2.3 friendlier look: tinted cards, colour-coded tiles. Per-element hue comes from --c (one of --g1..--g8). ===== */
 .card{border-radius:var(--r)}
 .btn{border-radius:12px}
@@ -297,7 +290,7 @@ input.searchbar{color:var(--ink);width:100%}
 .home .sechead h2::before{content:"";width:10px;height:10px;border-radius:4px;background:var(--dot,var(--accent));flex:0 0 auto}
 .toolrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 4px}
 .toolrow::-webkit-scrollbar{display:none}
-.toolrow .tile{flex:0 0 138px;min-height:100px;scroll-snap-align:start;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 17%,var(--surface)),color-mix(in srgb,var(--c) 6%,var(--surface)))}
+.toolrow .tile{flex:0 0 138px;min-height:116px;scroll-snap-align:start;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 17%,var(--surface)),color-mix(in srgb,var(--c) 6%,var(--surface)))}
 .tipcard{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--g4) 11%,var(--surface));border:1.5px solid color-mix(in srgb,var(--g4) 34%,transparent)}
 .tipcard .tag{flex:0 0 auto}
 .tipcard p{margin:0;font-size:14.5px;line-height:1.4}
@@ -809,6 +802,96 @@ body{font-size:16px}
 .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px));border-radius:14px;font-size:15px;z-index:60}
 .scrim,.sheetwrap{z-index:50}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+/* assistant */
+header.top.mid .hdrcenter{flex:1;justify-content:center;font-size:20px}header.top.mid .hdrcenter .hic{display:grid}header.top .hdrcenter .hic svg{width:28px;height:28px}
+header.top.mid .hdrleft{flex:1}
+.askpage{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 212px);min-height:calc(100dvh - 212px)}
+.askpage.off{min-height:0;gap:18px}header.top.mid{background:color-mix(in srgb,var(--c) 18%,var(--bg))}
+.askpage .chat{flex:1;gap:12px}
+.askhero{text-align:center;padding:22px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink)}.askhero h2{margin:4px 0 0;font-size:21px;font-weight:700}.askhero p{margin:0;max-width:27em;font-size:16px;line-height:1.45;color:var(--muted)}
+.askhero .sp{transform-box:fill-box;transform-origin:center;animation:askSp 4.5s ease-in-out infinite}@keyframes askSp{0%,70%,100%{transform:none}80%{transform:scale(1.18) rotate(18deg)}90%{transform:scale(.96)}}
+.askpage .msg{font-size:16px;line-height:1.5;border:2px solid var(--ink);border-radius:20px;padding:11px 15px;max-width:86%;animation:wIn .26s cubic-bezier(.2,.9,.3,1) backwards}
+.askpage .msg.user{background:color-mix(in srgb,var(--c) 22%,var(--surface));color:var(--ink);border-bottom-right-radius:6px}.askpage .msg.bot{background:var(--surface);border-bottom-left-radius:6px;position:relative;padding-right:46px}
+.askpage .msg.bot code{font-size:14.5px;border-radius:6px;padding:1px 5px}.askpage .msg.bot pre{border-radius:12px;font-size:13.5px;padding:10px}
+.askcopy{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:14px}
+.askdid{align-self:flex-start;max-width:92%;display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--surface));color:var(--ink);font-size:14.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.askdid svg{flex:0 0 auto;color:var(--c)}.askdid a{flex:0 0 auto;min-height:40px;display:flex;align-items:center;padding:0 4px 0 8px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.askdid.err{background:color-mix(in srgb,var(--dead) 10%,var(--surface));color:var(--dead)}.askdid.err svg{color:inherit}
+.askpage .askthink{display:flex;gap:7px;padding:17px 18px}.askthink i{width:9px;height:9px;border-radius:50%;background:var(--c);animation:askDot 1.1s ease-in-out infinite}.askthink i:nth-child(2){animation-delay:.15s}.askthink i:nth-child(3){animation-delay:.3s}@keyframes askDot{0%,70%,100%{transform:none;opacity:.45}35%{transform:translateY(-6px);opacity:1}}
+.asksug{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
+.asksug button{min-height:68px;display:flex;align-items:center;gap:13px;padding:9px 14px 9px 10px;border:2px solid var(--ink);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;line-height:1.35;text-align:left;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}.asksug button:active,.askgo:active,.asksend:active{transform:scale(.96)}
+.asksug .ai{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 78%,var(--ink))}
+.askbar{position:sticky;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:flex-end;gap:6px;padding:5px;border:2px solid var(--ink);border-radius:26px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.askbar textarea{flex:1;min-width:0;min-height:48px;max-height:140px;resize:none;border:0;background:transparent;font:inherit;font-size:17px;line-height:1.4;color:var(--ink);padding:12px 6px 12px 14px;outline:0;box-shadow:none}.askbar:focus-within{outline:3px solid color-mix(in srgb,var(--c) 45%,transparent);outline-offset:1px}
+.asksend{flex:0 0 48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--surface-2);color:var(--ink);display:grid;place-items:center;padding:0;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .16s ease}.asksend[hidden]{display:none}.asksend.on,.asksend.stop{background:var(--accent);color:var(--accent-ink)}
+.askgo{width:100%;max-width:420px;align-self:center;min-height:58px;border-radius:18px;border:2px solid var(--ink);background:var(--accent);color:var(--accent-ink);font:inherit;font-size:17px;font-weight:700}
+.askfine{margin:0;text-align:center;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.askpins{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}.askpins div{display:flex;gap:8px;flex-wrap:wrap}.askpin{display:inline-flex;align-items:center;min-height:44px;padding-left:14px;border:2px solid var(--ink);border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px}.askpin button{width:44px;height:44px;border:0;background:transparent;color:inherit;display:grid;place-items:center}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){.askbar{bottom:20px}.askpage{max-width:860px;margin-inline:auto;width:100%;min-height:calc(100dvh - 150px)}.askpage .msg{max-width:76%}}
+/* it is an app, not a web page: two fingers never zoom the screen itself. Photos and gels have a pinch of their own. */
+html{touch-action:pan-x pan-y}
+/* tables & graphs, and the other light pages */
+:root{--strk:#C4CDC9;--spri:var(--accent)}:root[data-theme="dark"]{--strk:#4C4C4C}
+#cmpOut{scroll-margin:150px 0 110px}
+.dt{display:flex;flex-direction:column;gap:14px}.dt h2{margin:0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dtnew{min-height:58px;border-radius:18px;border:2px solid var(--ink);background:var(--accent);color:var(--accent-ink);font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.dtlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.dtcard,.dtlink{display:flex;align-items:center;gap:14px;min-height:84px;padding:12px 14px;border:2px solid var(--ink);border-radius:20px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;text-decoration:none;box-sizing:border-box}
+.dtcard .th{flex:0 0 64px;height:64px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--c)}.dtcard .tx,.dtlink>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dtcard b,.dtlink b{font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}.dtcard .tx span{font-size:14.5px}.dtcard small,.dtlink small{font-size:13.5px;line-height:1.35;color:var(--muted)}.dtcard>svg,.dtlink>svg{flex:0 0 auto;color:var(--muted)}
+.dtcard:active,.dtnew:active,.dtpick:active,.dtchip:active,.dttypes button:active{transform:scale(.98)}.dtcard,.dtnew,.dtpick,.dtchip,.dttypes button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .16s ease}
+.dtex{position:relative;min-height:60px;margin-top:6px;border:2px dashed var(--ink);border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:16.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}.dtex i{position:absolute;top:-12px;right:14px;font-style:normal;font-size:13px;line-height:1;padding:5px 10px;border-radius:9px;background:var(--ink);color:var(--bg)}
+.dtpick{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 16px;border:2px dashed var(--ink);border-radius:18px;background:var(--surface-2);color:var(--ink);cursor:pointer;box-sizing:border-box}.dtpick span{min-width:0}.dtpick b,.dtpick small{display:block;overflow-wrap:anywhere}.dtpick b{font-size:16px}.dtpick small{font-size:14px;color:var(--muted)}.dtpick svg{flex:0 0 auto}
+.dtpick.tall{flex-direction:column;justify-content:center;gap:8px;min-height:112px;text-align:center}.dtpick:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.dttabs{position:sticky;top:var(--hdr,64px);z-index:6;box-shadow:0 -14px 0 4px var(--bg);display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:4px;padding:4px;border:2px solid var(--ink);border-radius:18px;background:var(--surface)}
+.dttabs button,.dtseg button{min-height:46px;border:0;border-radius:13px;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:700;padding:4px 2px}.dttabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
+.dtseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border:2px solid var(--ink);border-radius:16px;background:var(--surface)}.dtseg button{min-height:44px;border-radius:11px}.dtseg [aria-checked=true]{background:color-mix(in srgb,var(--c) 24%,var(--surface));color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.dtgrid .pane{display:none;flex-direction:column;gap:14px;min-width:0}.dt.open[data-tab=table] .p-table,.dt.open[data-tab=graph] .p-graph,.dt.open[data-tab=stats] .p-stats,.dt.open[data-tab=curve] .p-curve{display:flex;animation:wIn .22s cubic-bezier(.2,.9,.3,1) backwards}
+.dtsec{border:2px solid var(--ink);border-radius:20px;background:var(--surface);padding:16px 14px;display:flex;flex-direction:column;gap:14px;min-width:0}.dtsec.ai{background:color-mix(in srgb,var(--g4) 9%,var(--surface))}
+.dttop{display:flex;flex-direction:column;gap:0}.dttop input#dsName{border:0;background:transparent;padding:0;min-height:44px;font-size:20px;font-weight:700;border-radius:8px}.dttop span{font-size:14px;color:var(--muted)}
+.dtnote{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}.dtnote:empty,.dtfit:empty{display:none}.dtfit{margin:0;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dterr{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--dead) 10%,var(--surface));color:var(--dead);font-size:15px;font-weight:600}
+.dtf{display:flex;flex-direction:column;gap:8px}.dtf>span,.dt label.f{font-size:14.5px;font-weight:600;color:var(--muted)}.dt label.f{gap:6px}
+.dtchips{display:flex;flex-wrap:wrap;gap:8px}.dtchip{min-height:46px;max-width:100%;padding:6px 14px;border:2px solid var(--strk);border-radius:14px;background:var(--surface);color:var(--muted);font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-align:left;overflow-wrap:anywhere}.dtchip i{flex:0 0 12px;height:12px;border-radius:50%}.dtchip[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.dttypes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dttypes button{min-height:70px;border:2px solid var(--strk);border-radius:16px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:700;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 1px}.dttypes [aria-checked=true]{border-color:var(--ink);color:var(--ink);background:color-mix(in srgb,var(--c) 18%,var(--surface))}
+.dtsw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.dtsw>span{flex:1;min-width:0}.dtsw b,.dtsw small{display:block}.dtsw b{font-size:16px}.dtsw small{font-size:14px;color:var(--muted)}
+.dtres{border-radius:16px;padding:12px 14px;border:2px solid var(--ink);display:flex;flex-direction:column;gap:2px;background:var(--surface-2)}.dtres.yes{background:color-mix(in srgb,var(--live) 16%,var(--surface))}.dtres b{font-size:18px}.dtres span{font-size:15px}
+.dt .grid-wrap{border:2px solid var(--ink);border-radius:16px;max-height:54vh;overscroll-behavior:contain}.dt table.grid{font-size:15px}.dt table.grid input{min-height:46px;width:100%;min-width:96px;field-sizing:content;max-width:240px;font-family:inherit;font-size:16px;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:0}.dt table.grid thead input{min-width:76px;font-weight:700}.dt table.grid td:focus-within,.dt table.grid th:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+.dt table.grid thead .rn{left:0;z-index:2;vertical-align:middle}.dt .tablewrap td small{display:block;font-weight:600;font-size:13.5px;color:var(--dead)}.dt table.grid .rn{position:sticky;left:0;font-family:inherit;font-size:13.5px;min-width:46px;padding:0}.dt table.grid .rn button{width:46px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;padding:0}.dt table.grid .rn svg{opacity:.55}.dt table.grid th .colx{width:44px;min-height:46px;display:grid;place-items:center;flex:0 0 44px}
+.dt .tablewrap{border:2px solid var(--strk);border-radius:14px}.dt .tablewrap table{width:100%;border-collapse:collapse;font-size:15px}.dt .tablewrap th{font-family:inherit;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;color:var(--muted);background:var(--surface-2)}.dt .tablewrap th,.dt .tablewrap td{padding:10px 12px;border-bottom:1.5px solid var(--strk);white-space:nowrap}.dt .tablewrap tr:last-child td{border-bottom:0}.dt .tablewrap .n{font-family:inherit;font-variant-numeric:tabular-nums;text-align:right}.dt .tablewrap td:first-child{font-weight:600;white-space:normal;min-width:92px}
+.dtacts{display:grid;gap:10px}.dtacts.three{grid-template-columns:2fr 1fr 1fr}.colcount{display:flex;align-items:baseline;gap:10px}.colcount b{font-size:52px;line-height:1;font-variant-numeric:tabular-nums}.colcount span{font-size:17px;font-weight:600;color:var(--muted)}
+:is(.dt,body[data-r=scan] #main,body[data-r=colonies] #main,body[data-r=sync] #main,body[data-r=bin] #main,body[data-r=search] #main) :is(.btn,.card,input:not([type=checkbox],[type=range],[type=file],.sr),select,textarea){border:2px solid var(--ink)}
+:is(.dt,body[data-r=scan] #main,body[data-r=colonies] #main,body[data-r=sync] #main,body[data-r=bin] #main) .btn{border-radius:16px;font-weight:700;font-size:16px;justify-content:center}.dt .btn.dash{border-style:dashed}.dt .grid2>.btn{padding-inline:8px}
+:is(body[data-r=scan],body[data-r=colonies],body[data-r=sync],body[data-r=bin]) #main .card{border-radius:20px;padding:16px}:is(body[data-r=scan],body[data-r=colonies],body[data-r=sync],body[data-r=bin]) #main h2{font-size:18px;font-weight:700}
+:is(.dt,body[data-r=scan] #main,body[data-r=colonies] #main,body[data-r=sync] #main) :is(input:not([type=checkbox],[type=range],[type=file],.sr),select,textarea){border-color:var(--strk);border-radius:14px;font-size:16.5px;font-family:inherit}.dt :is(input,select,textarea):focus{border-color:var(--ink)}
+.dt table.grid input,.dt .dttop input#dsName{border:0!important}.dt table.grid input{border-radius:0!important}body[data-r=search] #main .searchbar{border-radius:18px;min-height:58px;font-size:17px;padding-left:18px}body[data-r=search] #main a.tip{border:2px solid var(--ink);border-radius:18px;min-height:64px}
+:is(body[data-r=scan],body[data-r=colonies],body[data-r=sync],body[data-r=bin],body[data-r=search]) #main .small{font-size:14.5px;line-height:1.45}body[data-r=sync] #main .bkrow{min-height:56px;border-bottom:1.5px solid var(--strk);font-weight:600;font-size:16px}
+@media (min-width:900px){.dt:not(.open){max-width:1040px;margin-inline:auto;width:100%}.dt.open .dtgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.dt.open .p-table{display:flex!important;position:sticky;top:calc(var(--hdr,64px) + 74px)}.dt.open[data-tab=table] .p-graph{display:flex}:is(body[data-r=scan],body[data-r=colonies],body[data-r=sync],body[data-r=bin],body[data-r=search]) #main>.stack{max-width:760px;margin-inline:auto}}
+/* the login page */
+#welcome{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;transition:opacity .24s ease,transform .24s ease}
+#welcome.out{opacity:0;transform:scale(1.02);pointer-events:none}
+#welcome .whero{position:relative;flex:1 0 auto;min-height:258px;background:#A9660F;color:#FFFDF9;display:grid;place-items:center;padding:calc(26px + env(safe-area-inset-top,0px)) 24px 14px;text-align:center;box-sizing:border-box}
+#welcome .wedge{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:34px;fill:#A9660F}
+#welcome .wh{display:flex;flex-direction:column;align-items:center;gap:8px}#welcome .wfl{width:clamp(104px,17vh,168px);height:auto}
+#welcome h1{margin:0;font-size:36px;line-height:1.1;font-weight:700;color:inherit;overflow-wrap:anywhere}#welcome p{margin:0}#welcome .wh p{font-size:18px;line-height:1.35;opacity:.92}
+#welcome .wbody{flex:0 0 auto;display:grid;place-items:center;padding:52px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+#welcome .wbox{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+#welcome.go .wbox>*{animation:wIn .46s .08s cubic-bezier(.2,.9,.3,1) backwards}#welcome.go .wbox>:nth-child(2){animation-delay:.16s}#welcome.go .wbox>:nth-child(n+3){animation-delay:.24s}#welcome.go .wh{animation:wIn .4s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes wIn{from{opacity:0;transform:translateY(14px)}}
+#welcome .wnote{font-size:15.5px;line-height:1.45;color:var(--muted)}
+#welcome .wpoints{list-style:none;margin:0;padding:0 4px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:left;box-sizing:border-box}
+#welcome li{display:flex;gap:14px;align-items:center}#welcome li b,#welcome li span span{display:block}#welcome li b{font-size:16.5px}#welcome li span span{font-size:14.5px;line-height:1.35;color:var(--muted)}
+#welcome .wico{flex:0 0 46px;height:46px;border-radius:14px;border:2px solid var(--ink);background:var(--accent-soft);display:grid;place-items:center}
+#welcome .wact{width:100%;display:flex;flex-direction:column;gap:8px;align-items:center}
+#welcome .wgo{width:100%;min-height:60px;border-radius:18px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:inherit;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+#welcome .wgo.ink{background:var(--accent);color:var(--accent-ink)}#welcome .wgo:active{transform:scale(.97)}#welcome .wgo:disabled{opacity:.6}#welcome .wgo svg{width:23px;height:23px}
+#welcome .wskip{min-height:48px;padding:0 18px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#welcome .wfine{font-size:13.5px;line-height:1.4;color:var(--muted)}#welcome .wfine button{min-height:44px;margin:-12px 0;padding:0 6px;border:0;background:transparent;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline}
+#welcome .wmsg:empty{display:none}#welcome .wmsg{font-size:15px;color:var(--muted)}#welcome .wmsg.bad{color:var(--dead)}
+#welcome .wname{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:16px;font-weight:700}#welcome .wname input{min-height:60px;border:2px solid var(--ink);border-radius:18px;font-size:19px;font-weight:600;padding:0 16px;background:var(--surface);color:var(--ink);box-sizing:border-box;width:100%}
+#welcome .wav{position:relative;width:104px;height:104px;border-radius:50%;border:3px solid #FFFDF9;background:#FBF1E2;color:#6E4208;display:grid;place-items:center;font-size:42px;font-weight:700;overflow:hidden}#welcome .wav img{width:100%;height:100%;object-fit:cover}
+#welcome .wspin{width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--accent);animation:wSpin .8s linear infinite}@keyframes wSpin{to{transform:rotate(360deg)}}
+@media (max-height:700px){#welcome .whero{min-height:200px;padding-top:calc(16px + env(safe-area-inset-top,0px))}#welcome .wfl{width:88px}#welcome h1{font-size:30px}#welcome .wh p{font-size:16px}#welcome .wbody{padding-top:44px}#welcome .wbox{gap:12px}}
+@media (min-width:640px) and (orientation:landscape),(min-width:1000px){#welcome{flex-direction:row}#welcome .whero{flex:1 1 46%;min-height:100%;padding:24px 40px}#welcome .wbody{flex:1 1 54%;overflow:auto;padding:24px 40px 24px 72px}#welcome .wfl{width:min(24vw,38vh,260px)}#welcome h1{font-size:clamp(30px,4.4vw,54px)}#welcome .wh p{font-size:clamp(16px,1.8vw,22px)}
+  #welcome .wedge{left:calc(100% - 1px);top:0;width:44px;height:100%}#welcome .wedge path{d:path("M0 0H140C400 6 400 10 220 16S-60 24 180 30 340 38 220 40H0Z")}#welcome .wbox{max-width:480px;margin:auto}}
 /* Tablets and wide windows. --rail is the room the side menu takes; everything else sits to the right of it and fills the rest.
    Portrait tablets keep the bottom bar. A phone on its side gets the slim side menu too, because height is what it lacks.
    The same two rules are in js/boards-wide.js (rail, short). */
@@ -905,8 +988,7 @@ body.labedit #protoBack{display:none}
 .tipcard .dots i.on{width:20px;border-radius:4px;background:var(--g4)}
 .sechead h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:8px;background:var(--dot,var(--accent))}
 .toolrow .tile{position:relative;gap:8px;justify-content:space-between}
-.toolrow .tile .tic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}
-.toolrow .tile .tic svg{width:20px;height:20px;color:#fff;stroke:#fff}
+.toolrow .tile .tic{display:block;color:var(--ink);height:55px;margin:-2px 0 0 -4px}.toolrow .tile .tic svg{display:block;width:66px;height:55px}
 .toolrow .tile .pinmark{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface);color:var(--c)}
 .ptab{display:block;position:relative;margin-top:16px;text-decoration:none;color:#16201C}
 .ptabtop{position:absolute;top:-14px;left:16px;width:58px;height:17px;box-sizing:border-box;border:2px solid #16201C;border-bottom:0;border-radius:10px 10px 0 0;background:var(--pf)}
@@ -966,7 +1048,7 @@ input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sdiv{border-top:1.5px solid var(--sdiv);padding-top:2px}
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.9.0";
+<script>window.BENCHSIDE_VERSION = "2.10.0";
 /* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
 (function () {
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -998,12 +1080,17 @@ input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <script src="js/flask.js"></script>
 <script src="js/gel.js"></script>
 <script src="js/photo-measure.js"></script>
+<script src="js/xlsx-read.js"></script>
 <script src="js/labtools.js"></script>
 <script src="js/boards-wide.js"></script>
 <script src="js/boards.js"></script>
 <script src="js/boards-gen.js"></script>
 </head>
 <body>
+<script src="js/splash.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/art-flask.js"></script>
+<script src="js/art.js"></script>
 <header class="top" id="top">
   <div class="wrap" id="hdr">
     <div id="hdrLeft" class="hdrleft"></div>
@@ -1077,6 +1164,7 @@ function parseDuration(str) {
   let mm; while ((mm = re.exec(s))) { matched = true; const v = parseFloat(mm[1]), u = mm[2]; total += u[0] === "h" ? v * 3600 : u[0] === "m" ? v * 60 : v; }
   return matched && total > 0 ? Math.round(total) : null;
 }
+function copyNow(text, msg) { const no = () => toast("Copy blocked here. Select the text and copy it manually."); try { navigator.clipboard.writeText(text).then(() => toast(msg), no); } catch { no(); } }
 function copyText(text, btn) {
   const done = () => { if (btn) { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => (btn.textContent = o), 1400); } };
   try { navigator.clipboard.writeText(text).then(done, () => toast("Copy blocked here. Select the text and copy it manually.")); }
@@ -1373,7 +1461,7 @@ function render() {
 }
 function renderRoute() {
   const r = route(); const prevRoute = state.lastRoute; state.lastRoute = r;
-  if (r.startsWith("ds-")) { state.dataId = r.slice(3); state.dataImport = false; swapTo("data"); return; }
+  if (r.startsWith("ds-")) { state.dataId = r.slice(3); if (!Store.get(state.dataId)) { swapTo("data"); return; } }
   if (r.startsWith("pl-")) { state.plateId = r.slice(3); if (window.BSBoards && BSBoards.has("PlateMaps")) boardOpen = { open: r.slice(3) }; swapTo("plates"); return; }
   if ((r.startsWith("p-") || r.startsWith("run-")) && window.BSBoards && BSBoards.has("Protocols")) { boardOpen = { open: r.slice(r.indexOf("-") + 1) }; swapTo("protocols"); return; }
   if (r.startsWith("el-")) { state.elZ = +r.slice(3) || 6; if (window.BSBoards && BSBoards.has("Ptable")) boardOpen = { open: state.elZ }; swapTo("lib-ptable"); return; }
@@ -1411,7 +1499,7 @@ function renderRoute() {
   else if (r === "cells") renderCells();
   else if (r === "culture") renderCulture();
   else if (r === "plates") renderPlates();
-  else if (r === "data") renderData();
+  else if (r === "data" || r.startsWith("ds-")) renderData();
   else if (r === "ask") renderAsk();
   else if (r === "tools") renderTools();
   else if (r === "settings") { renderSettings(); paintSettingsSyncLink(); }
@@ -1428,7 +1516,7 @@ function renderRoute() {
 const TAB_ROUTES = new Set(["home", "protocols", "tools", "settings"]);
 function routeDepth(r) {
   if (TAB_ROUTES.has(r)) return 0;
-  if (r.startsWith("run-") || r.startsWith("rec-") || r.startsWith("note-")) return 2;
+  if (r.startsWith("run-") || r.startsWith("rec-") || r.startsWith("note-") || r.startsWith("ds-")) return 2;
   return 1;
 }
 let prevRoute = route();
@@ -1455,23 +1543,10 @@ Store.subs.add(() => render());
 const HUE_HEX = { g1: "#2F7FB0", g2: "#C1532C", g3: "#3E9B5C", g4: "#8C5BB5", g5: "#C99A1E", g6: "#C24A84", g7: "#3A9C9A", g8: "#6B7280", g9: "#8A7352", g10: "#7F9A1C", g11: "#D07A22", g12: "#5B6F8F", g13: "#A24BB0", g14: "#2A8CA6", g15: "#2F55A4" };
 const HUE_TINT = { g1: "#E2EEF6", g2: "#F6E5DE", g3: "#E5F1E9", g4: "#EFE8F6", g5: "#F6EED8", g6: "#F6E3EC", g7: "#E0F1F0", g8: "#ECEDEF", g9: "#EFEAE2", g10: "#EEF3D3", g11: "#FBE8D6", g12: "#E7EBF1", g13: "#F3E4F4", g14: "#DDF1F6", g15: "#E1E8F5" };
 const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5: "#6E520C", g6: "#8A2F5B", g7: "#236E6C", g8: "#4B5160", g9: "#54442C", g10: "#4D5F0B", g11: "#8A4E0E", g12: "#34445F", g13: "#6B2A76", g14: "#14566A", g15: "#1D3B7A" };
-const TOOL_PATH = {
-  colonies: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 9h.01M14 8h.01M10 14h.01M15 13h.01M12 11h.01", cells: "M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
-  culture: "M3 8h13l3 3v6H3zM16 8v9M19 11h2v4h-2", blood: "M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z", plates: "M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M7 14h.01M12 14h.01M17 14h.01",
-  mix: "M8 3h8M9 3v4l-4 6v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6l-4-6V3M5 14h14", buffer: "M9 3h6v4l3 3v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l3-3zM6 13h12",
-  dilution: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9", serial: "M5 4v13a2 2 0 0 0 4 0V4M15 4v13a2 2 0 0 0 4 0V4M4 4h6M14 4h6M5 12h4M15 14h4",
-  molarity: "M12 3v3M5 21h14M12 6l-7 3M12 6l7 3M5 9l-2.5 6a3 3 0 0 0 5 0zM19 9l-2.5 6a3 3 0 0 0 5 0z", convert: "M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8",
-  gel: "M4 4h16v16H4zM7.500 8h2M7.500 12h2M7.500 16h2M13 10h1.500M13 15h1.500M17 12.500h.5", measure: "M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2",
-  aa: "M6 18l6-12 6 12M8.5 13h7", codon: "M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16", ladder: "M6 3v18M18 3v18M6 7h12M6 11h12M6 15h12M6 19h12",
-  ptable: "M3 4h6v6H3zM9 4h6v6H9zM15 4h6v6h-6zM3 10h6v6H3zM9 10h6v6H9zM15 10h6v6h-6z", seqt: "M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8 7h8M8 17h8",
-  timer: "M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", counter: "M5 5v14M9 5v14M13 5v14M17 5v14M3 15L21 9", eq: "M5 8h14M5 16h14M9 4l-2 16M17 4l-2 16", curve: "M4 4v16h16M7 16c3 0 4-3 6-6s3-3 5-4",
-  notes: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5",
-  calendar: "M4 6.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM8 2.5v3M16 2.5v3M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01", sci: "M5 3h14v18H5zM8 7h8v3H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01",
-  data: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8", scan: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8",
-  ask: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z", settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
-};
+const TOOL_PATH = Object.fromEntries(BSIcons.ids.map(id => [id, "@" + id])); // js/icons.js; js/boards.js draws them
 const SEC_NAME = { lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
 window.BSApp = {
+  toast,
   back() { haptic("tap"); if (navDepth() > 0) history.back(); else swapTo(TAB_ROUTES.has(route()) ? "home" : "tools"); },
   menu() { haptic("tap"); openMenu(); },
   swap(el) { haptic("tap"); openSwitcher(el); },
@@ -1963,7 +2038,7 @@ function renderProtocols() {
         <div class="seg" style="flex:0 0 140px"><button data-sort="recent" aria-pressed="${sort !== "az"}">Recent</button><button data-sort="az" aria-pressed="${sort === "az"}">A–Z</button></div></div>
       <div class="plist" id="plist">${list.map(p => protoCardHTML(p, running.has(p.id))).join("")}</div>
       <div id="pNone" class="card empty" hidden>No protocol matches that filter.</div>`
-    : `<div class="empty"><div style="font-size:44px" aria-hidden="true">📋</div><b>No protocols yet</b><div class="small muted">Create one, import one with AI, or start from the example.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="example">Use example protocol</button></div></div>
+    : `<div class="empty">${BSArt.svg("proto", 170)}<b>No protocols yet</b><div class="small muted">Create one, import one with AI, or start from the example.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="example">Use example protocol</button></div></div>
        <a class="tip" href="#scan" style="--c:var(--g2)"><span class="ticon">${ICON_SCAN}</span><div><b>Import a protocol</b><div class="small muted">From a PDF, a photo of a printed sheet, or pasted text.</div></div></a>
        <button class="tip" data-act="new" style="--c:var(--g1);font:inherit;text-align:left;width:100%"><span class="ticon" style="font-size:22px">✍️</span><div><b>Write your own</b><div class="small muted">Steps with titles, to-dos, tables, links and timers.</div></div></button>`}
     <p class="note">Timers keep counting while you switch tabs. Keep the app open and the screen awake for the alarm to sound; on Android the app also posts a notification.</p>
@@ -2061,7 +2136,7 @@ function followLink(l) {
   const target = Store.get(l.id);
   if (target && target.binnedAt) { toast(`“${binLabel(target)}” is in the Bin.`, "Restore", () => { delete target.binnedAt; Store.put(target); toast("Restored."); }); return; }
   if (l.kind === "plate") { state.plateId = l.id; go("plates"); }
-  else if (l.kind === "dataset") { state.dataId = l.id; state.dataImport = false; go("data"); }
+  else if (l.kind === "dataset") dtOpen(l.id);
   else if (l.kind === "protocol") go("p-" + l.id);
 }
 function stepTableHTML(t) {
@@ -2594,21 +2669,21 @@ function renderScan() {
   const canAI = HOST === "claude" || keyAI;
   $("#main").innerHTML = `
   <div class="stack">
-    <h1>Import a protocol</h1>
     ${HOST === "streamlit" && !keyAI ? `<div class="card stack"><h2>Scan a PDF or photo with AI</h2><p class="small muted" style="margin:0">Claude reads the protocol on the Scan page and sends it back here as a new protocol.</p><div><button class="btn primary" id="hostScan">Open Scan page</button></div></div>` : ""}
     <div class="card stack">
       ${!canAI && HOST !== "streamlit" ? `<p class="small muted" style="margin:0">To scan PDFs and photos with AI, add an API key in <a href="#settings">Settings</a>.</p>` : ""}
       <div id="aiBox" class="stack" ${canAI ? "" : "hidden"}>
         <p class="muted" style="margin:0">Add photos of a printed protocol or a PDF. Claude turns it into steps, materials and timers you can edit before running.</p>
-        <label class="f">Photos or PDF<input type="file" id="scanFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
+        <label class="dtpick">${S_ICO(DT_ICO.file, 26)}<span><b id="scanPicked">Add photos or a PDF</b><small>You can pick several</small></span><input type="file" class="sr" id="scanFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
       </div>
       <label class="f">Paste the protocol text<textarea id="scanText" rows="8" placeholder="1. Thaw cells at 37 °C for 2 min.&#10;2. Spin at 300 × g for 5 min.&#10;3. Resuspend in 10 mL medium."></textarea></label>
-      <div class="row"><button class="btn primary" id="scanGo" ${canAI ? "" : "hidden"}>Read with AI</button><button class="btn" id="splitGo">Split into steps (no AI)</button><button class="btn" id="scanStop" hidden>Stop</button></div>
+      <div class="dtacts"><button class="btn primary" id="scanGo" ${canAI ? "" : "hidden"}>Read with AI</button><button class="btn ${canAI ? "" : "primary"}" id="splitGo">Split into steps</button><button class="btn" id="scanStop" hidden>Stop</button></div>
       <div id="scanStatus" class="small muted" aria-live="polite"></div>
     </div>
-    <p class="note">“Split into steps” works offline: each numbered line becomes a step, and durations like “5 min” become timers. AI extraction can misread numbers, especially from blurry photos. Imported protocols are flagged until you check them.</p>
+    <p class="note">“Split into steps” needs no AI and works offline: each numbered line becomes a step, and durations like “5 min” become timers. AI extraction can misread numbers, especially from blurry photos. Imported protocols are flagged until you check them.</p>
   </div>`;
   const status = m => ($("#scanStatus").textContent = m);
+  $("#scanFile").onchange = e => { const f = Array.from(e.target.files || []); $("#scanPicked").textContent = !f.length ? "Add photos or a PDF" : f.length === 1 ? f[0].name : f.length + " files added"; };
   if ($("#hostScan")) $("#hostScan").onclick = () => {
     // Same-origin srcdoc frame: hand the Scan URL to Streamlit's client-side router through a history
     // change (a click on its sidebar link would also pop the sidebar open on phones).
@@ -3248,7 +3323,8 @@ const S_CAM = S_ICO('<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5
 function avatarInner() {
   const img = pref("avatar", ""), name = userName(), u = Account.user;
   if (img) return `<img src="${esc(img)}" alt="">`;
-  return esc((name || (u && u.email) || "B").trim().charAt(0).toUpperCase());
+  const letter = esc((name || (u && u.email) || "B").trim().charAt(0).toUpperCase()), g = googleProfile().photo;
+  return letter + (g ? `<img src="${esc(g)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="position:absolute;inset:0">` : ""); // offline: the letter shows
 }
 /* A profile photo stays on this device (never synced); it is shrunk to a small square first. */
 function setAvatarFromFile(file) {
@@ -3285,7 +3361,7 @@ function openAccountSettings() {
     <div class="sgroup pad">
       <div class="btnrow" style="gap:12px;flex-wrap:nowrap"><span class="avatarbtn" id="asAv" style="cursor:default" aria-hidden="true">${avatarInner()}</span>
         <div class="btnrow"><label class="sbtn" style="cursor:pointer">Change photo<input type="file" id="asFile" accept="image/*" hidden></label><button type="button" class="sbtn red" id="asRm" ${pref("avatar", "") ? "" : "hidden"}>Remove</button></div></div>
-      <label class="sfld"><span>Display name</span><input id="as-name" maxlength="30" autocomplete="given-name" value="${esc(String(pref("userName", "") || ""))}" placeholder="e.g. Kristen"></label>
+      <label class="sfld"><span>Display name</span><input id="as-name" maxlength="30" autocomplete="given-name" value="${esc(userName())}" placeholder="Your name"></label>
       <button type="button" class="sbtn pri" id="as-save">Save</button>
     </div>
     <div class="sgroup pad">${u ? `<div class="srows" style="margin:0">Signed in as</div><div style="font-weight:700;overflow-wrap:anywhere">${esc(u.email || "your account")}</div><button type="button" class="sbtn red" id="as-out">Sign out</button>`
@@ -3294,11 +3370,11 @@ function openAccountSettings() {
   sh.querySelector("#asRm").onclick = () => { setPref("avatar", ""); paintAcctCard(); paintAcctSheetAvatar(); toast("Photo removed."); };
   sh.querySelector("#as-save").onclick = () => { setPref("userName", (sh.querySelector("#as-name").value || "").trim().slice(0, 30)); state.greet = null; closeSheet(); paintAcctCard(); toast("Saved."); };
   sh.querySelector("#as-name").onkeydown = e => { if (e.key === "Enter") sh.querySelector("#as-save").click(); };
-  const out = sh.querySelector("#as-out"); if (out) out.onclick = async () => { await Account.signOut(); closeSheet(); toast("Signed out of your account."); paintAcctCard(); };
+  const out = sh.querySelector("#as-out"); if (out) out.onclick = async () => { await Account.signOut(); closeSheet(); paintAcctCard(); BSWelcome.show("Signed out. Your work is still on this device."); };
   const inn = sh.querySelector("#as-in"); if (inn) inn.onclick = () => openAccountSheet();
 }
 function openPrivacySheet() {
-  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in your own Google Drive. The optional account keeps only your email and app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div></div>`, { label: "Privacy" });
+  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in your own Google Drive. The optional account keeps your email, your name and photo from Google if you sign in that way, and your app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div></div>`, { label: "Privacy" });
 }
 function openAccountSheet() {
   const g = googleMode();
@@ -3309,7 +3385,7 @@ function openAccountSheet() {
   return sh;
 }
 function openNameSheet() {
-  const sh = openSheet(sheetHead("Your name", "Shown in the Home greeting. It stays on your devices.") + `<div class="stack"><label class="f">First name or nickname<input id="nm-in" maxlength="30" autocomplete="given-name" value="${esc(String(pref("userName", "") || ""))}" placeholder="e.g. Kristen"></label>
+  const sh = openSheet(sheetHead("Your name", "Shown in the Home greeting.") + `<div class="stack"><label class="f">First name or nickname<input id="nm-in" maxlength="30" autocomplete="given-name" value="${esc(userName())}" placeholder="Your name"></label>
     <button class="btn primary" id="nm-go" style="justify-content:center">Save</button></div>`, { label: "Your name", focus: "#nm-in" });
   const go = () => { setPref("userName", ($("#nm-in").value || "").trim().slice(0, 30)); state.greet = null; closeSheet(); paintAcctCard(); toast("Saved."); };
   sh.onclick = e => { if (e.target.closest("#nm-go")) go(); };
@@ -3350,7 +3426,7 @@ function renderSettings() {
       <div class="srow" style="flex-direction:column;align-items:flex-start;gap:8px"><button type="button" class="sbtn" data-act="al-test">Test full alert</button><span class="srows" style="margin:0">On the Android app a notification also fires when the phone is locked; its sound follows the phone’s notification settings.</span></div>
     </div>
 
-    <div class="sgrplbl">AI assistant</div>
+    <div class="sgrplbl" id="aiBlock">AI assistant</div>
     <div class="sgroup pad">
       <div class="srows" style="margin:0">Powers Ask and AI protocol import. Pick a provider, paste your API key, and choose a model. A small, cheap model is plenty for most bench questions.</div>
       <label class="sfld"><span>Provider</span><select id="ai-prov">${Object.entries(BenchAI.PROVIDERS).map(([k, p]) => `<option value="${k}" ${k === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>
@@ -3407,6 +3483,7 @@ function renderSettings() {
   if ($("#ai-sync")) $("#ai-sync").onchange = e => { setPref("aiSync", e.target.checked); $("#aiNote").textContent = aiNoteText(); if (e.target.checked && Drive.engine) Drive.schedule(300); };
   $$("[data-theme-pick]").forEach(btn => (btn.onclick = () => { setPref("theme", btn.dataset.themePick); applyTheme(); $$("[data-theme-pick]").forEach(x => x.setAttribute("aria-checked", String(x === btn))); }));
   syncHints();
+  if (state.toAi) { state.toAi = false; setTimeout(() => { const b = $("#aiBlock"); if (b) window.scrollTo({ top: b.getBoundingClientRect().top + scrollY - 96, behavior: "smooth" }); }, 260); }
   $("#main").onclick = async e => {
     const o = e.target.closest("[data-open]");
     if (o) {
@@ -3423,7 +3500,7 @@ function renderSettings() {
     else if (a === "priv-sheet") openPrivacySheet();
     else if (a === "acct-name") openNameSheet();
     else if (a === "pin-sheet") openSwitcher(e.target.closest("[data-act]"));
-    else if (a === "acct-out") { await Account.signOut(); toast("Signed out of your account."); paintAcctCard(); }
+    else if (a === "acct-out") { await Account.signOut(); paintAcctCard(); BSWelcome.show("Signed out. Your work is still on this device."); }
     else if (a === "save") { setPref("ai", read()); Drive.aiChanged(); $("#aiForget").hidden = !read().apiKey; status(aiSyncOn() ? "Saved. It will sync to your other devices." : "Saved on this device."); }
     else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); Drive.aiChanged(); $("#ai-key").value = ""; $("#aiForget").hidden = true; status(aiSyncOn() ? "Key removed here and, at the next sync, from your other devices." : "Key removed from this device."); }
     else if (a === "export") exportBackup();
@@ -3501,7 +3578,7 @@ const ASSISTANT_TOOLS = [
       return { id: d.id, name: d.name, columns: d.columns, total_rows: d.rows.length, rows: d.rows.slice(0, n), stats }; } },
   { name: "create_table", description: "Create a new data table in the app (e.g. a plate plan, reagent list or results table). Cells are strings or numbers.",
     parameters: { type: "object", properties: { name: { type: "string" }, columns: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: {} } } }, required: ["name", "columns", "rows"] },
-    run: ({ name, columns, rows }) => { if (!Array.isArray(columns) || !columns.length) throw new Error("columns must be a non-empty list"); const d = makeDataset(name, columns, Array.isArray(rows) ? rows : []); Store.put(d, true); state.dataId = d.id; return { id: d.id, name: d.name, rows: d.rows.length, link: "#data" }; } },
+    run: ({ name, columns, rows }) => { if (!Array.isArray(columns) || !columns.length) throw new Error("columns must be a non-empty list"); const d = makeDataset(name, columns, Array.isArray(rows) ? rows : []); Store.put(d, true); state.dataId = d.id; return { id: d.id, name: d.name, rows: d.rows.length, link: "#ds-" + d.id }; } },
   { name: "set_chart", description: "Set the chart for a table in the Data tab. type: auto | line | scatter | bar | meansd (bars of group mean ± error, grouped by the x column's labels). x is a column name ('#' = row number). Either y (column names, one series each) or series: groups of replicate columns, each plotted as their mean with error bars. error: sd or sem. Returns linear-fit results when linear_fit is true.",
     parameters: { type: "object", properties: { id: { type: "string" }, type: { type: "string", enum: ["auto", "line", "scatter", "bar", "meansd"] }, x: { type: "string" }, y: { type: "array", items: { type: "string" } },
       series: { type: "array", description: "Replicate groups, e.g. [{name:'Wild type', columns:['WT1','WT2','WT3']}]", items: { type: "object", properties: { name: { type: "string" }, columns: { type: "array", items: { type: "string" } } }, required: ["name", "columns"] } },
@@ -3516,7 +3593,7 @@ const ASSISTANT_TOOLS = [
       if (a.x_label !== undefined) c.xLabel = String(a.x_label); if (a.y_label !== undefined) c.yLabel = String(a.y_label);
       if (a.log_y !== undefined) c.logY = !!a.log_y; if (a.linear_fit !== undefined) c.fit = !!a.linear_fit; if (a.title !== undefined) c.title = String(a.title);
       d.chart = c; Store.put(d, true); state.dataId = d.id;
-      const sp = chartSpec(d), out = { ok: true, table: d.name, type: sp.type, x: sp.xi < 0 ? "#" : d.columns[sp.xi], series: sp.series.map(s => ({ name: s.name, columns: s.cols.map(i => d.columns[i]) })), link: "#data" };
+      const sp = chartSpec(d), out = { ok: true, table: d.name, type: sp.type, x: sp.xi < 0 ? "#" : d.columns[sp.xi], series: sp.series.map(s => ({ name: s.name, columns: s.cols.map(i => d.columns[i]) })), link: "#ds-" + d.id };
       if (sp.fit && (sp.type === "line" || sp.type === "scatter")) out.fits = sp.series.map(s => { const xs = [], ys = []; d.rows.forEach((r, ri) => { const st = rowStat(r, s.cols, "sd"); const x = sp.xi < 0 ? ri + 1 : BenchCore.toNumber(r[sp.xi]); if (Number.isFinite(x) && Number.isFinite(st.y)) { xs.push(x); ys.push(st.y); } }); const f = BenchCore.linearFit(xs, ys); return f ? { series: s.name, slope: f.slope, intercept: f.intercept, r2: f.r2, n: f.n } : { series: s.name, error: "not enough points" }; });
       return out; } },
   { name: "run_test", description: "Run a statistical test on a table. Either columns (each column is one group; 2 columns = Welch t-test, or paired t-test if paired=true; 3+ = one-way ANOVA with Holm-corrected pairwise Welch tests) or group_column + value_column (group labels in one column). Returns test statistic, df, p, means and the post-hoc table.",
@@ -3527,7 +3604,7 @@ const ASSISTANT_TOOLS = [
       d.compare = spec; Store.put(d, true); state.dataId = d.id;
       const out = compareGroups(d, spec);
       return { test: out.r.test, statistic: out.kind === "t" ? { t: out.r.t, df: out.r.df } : { F: out.r.F, df1: out.r.df1, df2: out.r.df2, eta_squared: out.r.etaSquared }, p: out.r.p, mean_difference: out.r.diff, ci95: out.r.ci95,
-        groups: out.groups.map(g => ({ label: g.label, ...BenchCore.describe(g.values) })), posthoc_holm: out.posthoc, link: "#data" }; } },
+        groups: out.groups.map(g => ({ label: g.label, ...BenchCore.describe(g.values) })), posthoc_holm: out.posthoc, link: "#ds-" + d.id }; } },
   { name: "standard_curve", description: "Fit a standard curve in a table (concentration column vs one or more signal columns, replicates averaged) and convert unknown signals to concentrations. model: linear or quadratic. Flags unknowns outside the standards' range.",
     parameters: { type: "object", properties: { id: { type: "string" }, concentration_column: { type: "string" }, signal_columns: { type: "array", items: { type: "string" } }, model: { type: "string", enum: ["linear", "quadratic"] }, unknowns: { type: "array", items: { type: "object", properties: { label: { type: "string" }, signal: { type: "number" } }, required: ["signal"] } }, dilution_factor: { type: "number" } }, required: ["concentration_column", "signal_columns"] },
     run: a => { const d = findDataset(a.id); if (!d) throw new Error("No tables yet");
@@ -3535,7 +3612,7 @@ const ASSISTANT_TOOLS = [
       const cv = { xCol: col(a.concentration_column), yCols: (a.signal_columns || []).map(col), model: a.model === "quadratic" ? "quadratic" : "linear", dilution: a.dilution_factor || 1,
         unknowns: (a.unknowns || []).map((u, i) => `${u.label || "Sample " + (i + 1)}, ${u.signal}`).join("\n") };
       d.curve = cv; Store.put(d, true); state.dataId = d.id;
-      const r = curveCalc(d, cv); return { model: r.model, fit: r.fit, standards_signal_range: [r.range.yMin, r.range.yMax], results: r.results, link: "#data" }; } }
+      const r = curveCalc(d, cv); return { model: r.model, fit: r.fit, standards_signal_range: [r.range.yMin, r.range.yMax], results: r.results, link: "#ds-" + d.id }; } }
 ];
 let nlCtl = null;
 async function describeAndPlot(ds) {
@@ -3565,7 +3642,7 @@ Work only through the tools. Steps:
   } catch (e) { last = e && e.name === "AbortError" ? "Stopped." : (e && e.message) || "Something went wrong."; }
   finally {
     nlCtl = null;
-    if (route() === "data") { renderData(); const el = $("#nlStatus"); if (el) el.innerHTML = mdLite(last || "Done."); }
+    if (route().startsWith("ds-")) { renderData(); const el = $("#nlStatus"); if (el) el.innerHTML = mdLite(last || "Done."); }
   }
 }
 function pinnedContext(limit = 12000) {
@@ -3613,36 +3690,47 @@ function mdLite(src) {
   close(); if (code) html += "</pre>";
   return html;
 }
-const SUGGESTIONS = ["How much NaCl do I weigh for 500 mL of 150 mM?", "Make 1 mL of 70% ethanol from absolute ethanol.", "Fit a line to my table and tell me the R².", "Make a table for a 6-point BSA standard curve, 0 to 2000 µg/mL."];
+const ASK_ICO = { calc: '<path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>', tube: '<path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4"/>', chart: '<path d="M4 4v16h16M7 15l4-5 3 3 5-7"/>', table: '<path d="M4 5h16v14H4zM4 10h16M10 5v14"/>', list: '<path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2"/>', copy: '<path d="M9 9h10v11H9zM5 15V4h10"/>', spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>' };
+const SUGGESTIONS = [["calc", "g1", "How much NaCl do I weigh for 500 mL of 150 mM?"], ["tube", "g3", "Make 1 mL of 70% ethanol from absolute ethanol."], ["chart", "g2", "Fit a line to my table and tell me the R²."], ["table", "g5", "Make a table for a 6-point BSA standard curve, 0 to 2000 µg/mL."]];
+// what the assistant did, in plain words, with the way to it
+const ASK_DID = [[/^calculate /, "calc", s => s.replace(/^calculate /, "")], [/^created protocol/, "list", s => s.replace(/^created/, "Made the")], [/^created table/, "table", s => s.replace(/^created/, "Made the")], [/^updated chart/, "chart", s => s.replace(/^updated chart/, "Drew the chart")]];
 let askCtl = null;
+function aiSetup() { state.toAi = true; go("settings"); }
 function renderAsk() {
   const log = pref("chat", []);
   const ready = aiReady();
-  $("#main").innerHTML = `<div class="stack">
-    <div class="row between"><h1>Ask</h1><span class="row"><a class="btn sm" href="#settings">Settings</a>${log.length ? `<button class="btn sm" data-act="clear">New chat</button>` : ""}</span></div>
-    ${(() => { const pins = Object.values(Store.items).filter(i => i && i.pinned && !i.binnedAt && (i.kind === "protocol" || i.kind === "dataset")); return pins.length ? `<div class="stack" style="gap:6px"><span class="eyebrow">Pinned for the assistant</span><div class="chips">${pins.map(i => `<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(i.title || i.name)}<button class="colx" data-unpin="${esc(i.id)}" aria-label="Unpin" style="border:0;background:transparent;padding:0 2px">×</button></span>`).join("")}</div></div>` : ""; })()}
-    ${ready ? "" : `<div class="card stack"><h2>Connect an AI model</h2><p class="small muted" style="margin:0">Add an API key from Anthropic, OpenAI, OpenRouter, Groq or Google in Settings. The assistant can then do exact calculations, read your protocols and tables, draw charts, and write new protocols into the app.</p><div><a class="btn primary" href="#settings">Open Settings</a></div></div>`}
+  const pins = Object.values(Store.items).filter(i => i && i.pinned && !i.binnedAt && (i.kind === "protocol" || i.kind === "dataset"));
+  const hero = `<div class="askhero">${BSArt.svg("ask", 180)}
+    <h2>${ready ? "What are you working on?" : "Your bench assistant"}</h2><p>${ready ? "It can do the maths, read your protocols and tables, and save new ones." : "Ask in plain words. It does the maths with BenchSide’s own calculators, reads your protocols and tables, draws charts and writes protocols for you."}</p></div>`;
+  $("#main").innerHTML = `<div class="askpage ${ready ? "" : "off"}" style="${cv("g4")}">
+    ${pins.length ? `<div class="askpins"><span>Pinned for the assistant</span><div>${pins.map(i => `<span class="askpin">${esc(i.title || i.name)}<button data-unpin="${esc(i.id)}" aria-label="Unpin ${esc(i.title || i.name)}">${S_ICO('<path d="M6 6l12 12M18 6L6 18"/>', 16, 2.4)}</button></span>`).join("")}</div></div>` : ""}
     <div class="chat" id="chat"></div>
-    <form class="composer" id="composer"><textarea id="ask" rows="1" placeholder="Ask about a calculation, your data or a protocol" ${ready ? "" : "disabled"}></textarea><button class="btn primary" id="send" ${ready ? "" : "disabled"}>Send</button><button type="button" class="btn" id="stop" hidden>Stop</button></form>
-    <p class="note">Answers come from ${esc(aiModelName())} and can be wrong. Check numbers before you use them at the bench. Your chat stays on this device; messages go to your chosen provider.</p>
+    ${ready ? `<form class="askbar" id="composer"><textarea id="ask" rows="1" aria-label="Your question" placeholder="Ask anything"></textarea><button class="asksend" id="send" aria-label="Send">${S_ICO('<path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/>', 24, 2.6)}</button><button type="button" class="asksend stop" id="stop" aria-label="Stop" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg></button></form>
+    <p class="askfine">${esc(aiModelName())} can be wrong. Check numbers before you use them.</p>` : `<button type="button" class="askgo" id="askSet">Connect an AI model</button><p class="askfine">You need a key from Anthropic, OpenAI, OpenRouter, Groq or Google. It stays with you.</p>`}
   </div>`;
+  if (!ready) {
+    $("#chat").innerHTML = hero + log.map(m => m.t === "tool" ? "" : `<div class="msg ${m.t === "user" ? "user" : "bot"}">${m.t === "user" ? esc(m.text) : mdLite(m.text)}</div>`).join("");
+    $("#askSet").onclick = aiSetup;
+    $("#main").onclick = e => { const u = e.target.closest("[data-unpin]"); if (u) { const it = Store.get(u.dataset.unpin); if (it) { it.pinned = false; Store.put(it, true); } renderAsk(); } };
+    return;
+  }
   const chat = $("#chat");
   const draw = () => {
-    chat.innerHTML = log.length ? log.map(m => m.t === "user" ? `<div class="msg user">${esc(m.text)}</div>`
-      : m.t === "bot" ? `<div class="msg bot">${mdLite(m.text)}</div>`
-      : `<div class="toolchip ${m.err ? "err" : ""}">${esc(m.text)}${m.link ? ` · <a href="${esc(m.link)}">open</a>` : ""}</div>`).join("")
-      : ready ? `<div class="suggest">${SUGGESTIONS.map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : "";
+    const did = m => { const k = ASK_DID.find(x => x[0].test(m.text)); return `<div class="askdid ${m.err ? "err" : ""}">${S_ICO(m.err ? '<path d="M12 7v6M12 16.500v.2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>' : ASK_ICO[k ? k[1] : "spark"], 18, 2.1)}<span>${esc(k ? k[2](m.text) : m.text.charAt(0).toUpperCase() + m.text.slice(1))}</span>${m.link ? `<a href="${esc(m.link)}">Open</a>` : ""}</div>`; };
+    chat.innerHTML = log.length ? log.map((m, i) => m.t === "user" ? `<div class="msg user">${esc(m.text)}</div>`
+      : m.t === "bot" ? `<div class="msg bot">${mdLite(m.text)}<button type="button" class="askcopy" data-copy="${i}" aria-label="Copy this answer">${S_ICO(ASK_ICO.copy, 18, 2)}</button></div>` : did(m)).join("")
+      : hero + `<div class="asksug">${SUGGESTIONS.map(q => `<button type="button" data-q="${esc(q[2])}" style="${cv(q[1])}"><span class="ai" aria-hidden="true">${S_ICO(ASK_ICO[q[0]], 24, 2)}</span><span>${esc(q[2])}</span></button>`).join("")}</div>`;
   };
-  const scrollEnd = () => { const last = chat.lastElementChild; if (last) last.scrollIntoView({ block: "end" }); };
+  const scrollEnd = () => { if (log.length) window.scrollTo(0, document.documentElement.scrollHeight); };
   draw(); scrollEnd();
-  const box = $("#ask");
-  box.oninput = () => { box.style.height = "auto"; box.style.height = Math.min(140, box.scrollHeight) + "px"; };
+  const box = $("#ask"), sendB = $("#send");
+  box.oninput = () => { box.style.height = "auto"; box.style.height = Math.min(140, box.scrollHeight) + "px"; sendB.classList.toggle("on", !!box.value.trim()); };
   box.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !/Android|iPhone/i.test(navigator.userAgent)) { e.preventDefault(); $("#composer").requestSubmit(); } };
   $("#stop").onclick = () => askCtl && askCtl.abort();
   const send = async text => {
     text = text.trim(); if (!text || askCtl) return;
     log.push({ t: "user", text }); box.value = ""; box.oninput(); draw(); scrollEnd();
-    const thinking = document.createElement("div"); thinking.className = "toolchip"; thinking.textContent = "Thinking…"; chat.appendChild(thinking); scrollEnd();
+    const thinking = document.createElement("div"); thinking.className = "msg bot askthink"; thinking.setAttribute("role", "status"); thinking.setAttribute("aria-label", "Thinking"); thinking.innerHTML = "<i></i><i></i><i></i>"; chat.appendChild(thinking); scrollEnd();
     const history = [];
     log.filter(m => m.t !== "tool").slice(-24).forEach(m => {
       const role = m.t === "user" ? "user" : "assistant";
@@ -3650,7 +3738,7 @@ function renderAsk() {
       else history.push({ role, content: m.text });
     });
     while (history.length && history[0].role !== "user") history.shift();
-    askCtl = new AbortController(); $("#send").hidden = true; $("#stop").hidden = false;
+    const gen = state.askGen = (state.askGen || 0) + 1; askCtl = new AbortController(); $("#send").hidden = true; $("#stop").hidden = false;
     const describeTool = ev => {
       const r = ev.result || {};
       if (ev.error) return `${ev.name} failed: ${ev.error}`;
@@ -3664,30 +3752,31 @@ function renderAsk() {
       await BenchAI.runAgent({
         cfg: aiSettings(), system: assistantSystemPrompt(), history, tools: ASSISTANT_TOOLS, signal: askCtl.signal,
         onEvent: ev => {
+          if (gen !== state.askGen) return; // the chat was cleared meanwhile
           if (ev.type === "text") log.push({ t: "bot", text: ev.text });
           else log.push({ t: "tool", text: describeTool(ev), err: !!ev.error, link: ev.result && ev.result.link });
-          setPref("chat", log.slice(-60)); draw(); chat.appendChild(thinking); scrollEnd();
+          setPref("chat", log.slice(-60)); if (!chat.isConnected) return; draw(); chat.appendChild(thinking); scrollEnd();
         }
       });
     } catch (e) {
       if (!(e && e.name === "AbortError")) log.push({ t: "tool", text: e.message || String(e), err: true });
       else log.push({ t: "tool", text: "Stopped." });
     } finally {
-      askCtl = null; setPref("chat", log.slice(-60));
-      if (route() === "ask") { draw(); scrollEnd(); $("#send").hidden = false; $("#stop").hidden = true; }
+      askCtl = null; if (gen === state.askGen) { setPref("chat", log.slice(-60));
+        if (route() === "ask") { if (chat.isConnected) { draw(); scrollEnd(); $("#send").hidden = false; $("#stop").hidden = true; } else renderAsk(); } }
     }
   };
   $("#composer").onsubmit = e => { e.preventDefault(); send(box.value); };
   $("#main").onclick = e => {
     const q = e.target.closest("[data-q]"); if (q) { send(q.dataset.q); return; }
     const u = e.target.closest("[data-unpin]"); if (u) { const it = Store.get(u.dataset.unpin); if (it) { it.pinned = false; Store.put(it, true); } renderAsk(); return; }
-    const b = e.target.closest("[data-act]"); if (b && b.dataset.act === "clear") { setPref("chat", []); renderAsk(); }
+    const c = e.target.closest("[data-copy]"); if (c) { haptic("tap"); copyNow(log[+c.dataset.copy].text, "Answer copied."); }
   };
 }
 
 /* ---------- data: tables + graphs ---------- */
 const MAX_ROWS = 5000, MAX_COLS = 40, GRID_ROWS = 300;
-const CHART_TYPES = [["auto", "Auto"], ["line", "Line"], ["scatter", "Scatter"], ["bar", "Bar"], ["meansd", "Mean ± SD"]];
+const CHART_TYPES = [["auto", "Auto"], ["line", "Line"], ["scatter", "Scatter"], ["bar", "Bar"], ["meansd", "Means"]];
 function exampleDataset() {
   return {
     id: newId(), kind: "dataset", example: true, name: "Bradford standard curve (example)", createdAt: Date.now(),
@@ -3776,7 +3865,7 @@ async function drawChart(ds) {
     if (spec.fit) datasets.slice().forEach((d, k) => {
       const f = BenchCore.linearFit(d.data.map(p => p.x), d.data.map(p => p.y)); if (!f) return;
       const xs = d.data.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
-      datasets.push({ label: d.label + " fit", data: [{ x: x0, y: f.slope * x0 + f.intercept }, { x: x1, y: f.slope * x1 + f.intercept }], showLine: true, borderDash: [6, 4], pointRadius: 0, borderColor: colors[k % 8], borderWidth: 1.5 });
+      datasets.push({ isFit: true, label: d.label + " fit", data: [{ x: x0, y: f.slope * x0 + f.intercept }, { x: x1, y: f.slope * x1 + f.intercept }], showLine: true, borderDash: [6, 4], pointRadius: 0, borderColor: colors[k % 8], borderWidth: 1.5 });
       notes.push(`${d.label}: y = ${fmt(f.slope, 5)}·x ${f.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(f.intercept), 5)} · R² = ${f.r2.toFixed(4)} · n = ${f.n}`);
     });
     if (anyAgg) notes.push(`Points show the mean of each replicate group; whiskers show ± 1 ${errLabel}.`);
@@ -3804,7 +3893,7 @@ async function drawChart(ds) {
   config.options = Object.assign(config.options, { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", intersect: false } });
   config.options.scales.y = { type: spec.logY ? "logarithmic" : "linear", title: { display: !!yName, text: yName }, grid: { color: line }, beginAtZero: config.type === "bar" && !spec.logY };
   config.options.plugins = {
-    legend: { display: spec.series.length > 1 || spec.fit, labels: { boxWidth: 12, color: ink } },
+    legend: { display: spec.series.length > 1 || spec.fit, labels: { boxWidth: 12, color: ink, font: { size: 13 }, filter: (it, data) => !data.datasets[it.datasetIndex].isFit } },
     title: { display: !!spec.title, text: spec.title, color: ink, font: { size: 15, weight: "600" } },
     tooltip: { callbacks: { label: c => { const d = c.dataset, e = d.errs && d.errs[c.dataIndex], n = d.ns && d.ns[c.dataIndex]; const v = c.parsed.y; return `${d.label}: ${fmt(v)}${isFinite(e) ? ` ± ${fmt(e)} ${errLabel}` : ""}${n > 1 ? ` (n = ${n})` : ""}`; } } }
   };
@@ -3813,14 +3902,14 @@ async function drawChart(ds) {
 }
 function statsHTML(ds) {
   const rows = ds.columns.map((c, i) => [c, i]).filter(([, i]) => BenchCore.isNumericColumn(ds, i)).map(([c, i]) => [c, BenchCore.describe(BenchCore.columnValues(ds, i))]);
-  if (!rows.length) return `<p class="small muted" style="margin:0">No numeric columns yet.</p>`;
+  if (!rows.length) return `<p class="dtnote">No numeric columns yet. Type some numbers in the table first.</p>`;
   return `<div class="tablewrap"><table><thead><tr><th>Column</th><th class="n">n</th><th class="n">Mean</th><th class="n">SD</th><th class="n">SEM</th><th class="n">CV%</th><th class="n">Min</th><th class="n">Max</th></tr></thead><tbody>${rows.map(([c, d]) =>
     `<tr><td>${esc(c)}</td><td class="n">${d.n}</td><td class="n">${fmt(d.mean)}</td><td class="n">${fmt(d.sd)}</td><td class="n">${fmt(d.sem)}</td><td class="n">${isFinite(d.cv) ? fmt(d.cv, 3) : "—"}</td><td class="n">${fmt(d.min)}</td><td class="n">${fmt(d.max)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function gridHTML(ds) {
   const shown = ds.rows.slice(0, GRID_ROWS);
-  return `<table class="grid"><thead><tr><th class="rn">#</th>${ds.columns.map((c, j) => `<th><div class="row" style="flex-wrap:nowrap;gap:0"><input id="h-${ds.id}-${j}" data-h="${j}" value="${esc(c)}" aria-label="Column ${j + 1} name"><button class="colx" data-delcol="${j}" aria-label="Delete column ${esc(c)}">×</button></div></th>`).join("")}</tr></thead>
-    <tbody>${shown.map((r, i) => `<tr><td class="rn"><button data-delrow="${i}" aria-label="Delete row ${i + 1}">${i + 1}</button></td>${ds.columns.map((_, j) => `<td><input id="c-${ds.id}-${i}-${j}" data-r="${i}" data-c="${j}" value="${esc(r[j] ?? "")}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  return `<table class="grid"><thead><tr><th class="rn">#</th>${ds.columns.map((c, j) => `<th><div class="row" style="flex-wrap:nowrap;gap:0"><input id="h-${ds.id}-${j}" data-h="${j}" value="${esc(c)}" aria-label="Column ${j + 1} name"><button class="colx" data-delcol="${j}" aria-label="Delete column ${esc(c)}">${S_ICO(DT_ICO.x, 16, 2.4)}</button></div></th>`).join("")}</tr></thead>
+    <tbody>${shown.map((r, i) => `<tr><td class="rn"><button data-delrow="${i}" aria-label="Delete row ${i + 1}" title="Delete row ${i + 1}"><span>${i + 1}</span>${S_ICO(DT_ICO.x, 11, 2.6)}</button></td>${ds.columns.map((c, j) => `<td><input id="c-${ds.id}-${i}-${j}" data-r="${i}" data-c="${j}" value="${esc(r[j] ?? "")}" aria-label="${esc(c)}, row ${i + 1}" autocomplete="off"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 /* ---------- data: statistics and standard curves ---------- */
 const fmtP = p => !isFinite(p) ? "—" : p < 1e-4 ? "< 0.0001" : p.toPrecision(3);
@@ -3838,6 +3927,10 @@ function compareGroups(ds, spec) {
   const groups = buildGroups(ds, spec);
   if (groups.length < 2) throw new Error("Pick at least two groups to compare");
   if (groups.length === 2) {
+    if (spec.paired && spec.mode !== "group") { // describe the same rows that the paired test uses
+      const [p, q] = groups.map(g => g.raw), ok = p.map((v, i) => i).filter(i => Number.isFinite(p[i]) && Number.isFinite(q[i]));
+      groups.forEach(g => { g.values = ok.map(i => g.raw[i]); });
+    }
     const r = spec.paired && spec.mode !== "group" ? BenchCore.pairedT(groups[0].raw, groups[1].raw) : BenchCore.welchT(groups[0].values, groups[1].values);
     return { kind: "t", groups, r };
   }
@@ -3846,13 +3939,13 @@ function compareGroups(ds, spec) {
 function compareHTML(out) {
   const { groups, r } = out;
   const gtable = `<div class="tablewrap"><table><thead><tr><th>Group</th><th class="n">n</th><th class="n">Mean</th><th class="n">SD</th></tr></thead><tbody>${groups.map(g => { const d = BenchCore.describe(g.values); return `<tr><td>${esc(g.label)}</td><td class="n">${d.n}</td><td class="n">${fmt(d.mean)}</td><td class="n">${fmt(d.sd)}</td></tr>`; }).join("")}</tbody></table></div>`;
-  const sig = r.p < 0.05 ? "<b>Statistically significant</b> at α = 0.05." : "<b>Not statistically significant</b> at α = 0.05.";
+  const sig = `<div class="dtres ${r.p < 0.05 ? "yes" : "no"}"><b>${!isFinite(r.p) ? "No result" : r.p < 0.05 ? "Significant difference" : "No significant difference"}</b><span>p ${r.p < 1e-4 ? "" : "= "}${fmtP(r.p)}, tested at 0.05</span></div>`;
   const small = groups.some(g => g.values.length < 5) ? " Some groups have fewer than 5 values, so treat the p-value with caution." : "";
   let head;
-  if (out.kind === "t") head = `<p style="margin:0"><b>${r.test}</b>: t(${fmt(r.df, 3)}) = ${fmt(r.t, 4)}, p = ${fmtP(r.p)}. Mean difference ${fmt(r.diff)} (95% CI ${fmt(r.ci95[0])} to ${fmt(r.ci95[1])}). ${sig}</p>`;
-  else head = `<p style="margin:0"><b>One-way ANOVA</b>: F(${r.df1}, ${r.df2}) = ${fmt(r.F, 4)}, p = ${fmtP(r.p)}, η² = ${fmt(r.etaSquared, 3)}. ${sig}</p>
+  if (out.kind === "t") head = `${sig}<p class="dtfit"><b>${r.test}</b>: t(${fmt(r.df, 3)}) = ${fmt(r.t, 4)}, p = ${fmtP(r.p)}. Mean difference ${fmt(r.diff)} (95% CI ${fmt(r.ci95[0])} to ${fmt(r.ci95[1])}).</p>`;
+  else head = `${sig}<p class="dtfit"><b>One-way ANOVA</b>: F(${r.df1}, ${r.df2}) = ${fmt(r.F, 4)}, p = ${fmtP(r.p)}, η² = ${fmt(r.etaSquared, 3)}.</p>
     <div class="tablewrap"><table><thead><tr><th>Pair</th><th class="n">Diff</th><th class="n">p (Holm)</th></tr></thead><tbody>${out.posthoc.map(x => `<tr><td>${esc(x.a)} vs ${esc(x.b)}</td><td class="n">${fmt(x.diff)}</td><td class="n">${fmtP(x.pHolm)}${x.pHolm < 0.05 ? " *" : ""}</td></tr>`).join("")}</tbody></table></div>
-    <p class="small muted" style="margin:0">Post-hoc: pairwise Welch t-tests with Holm correction. * = p &lt; 0.05.</p>`;
+    <p class="dtnote">Pairs: pairwise Welch t-tests with Holm correction. * = p &lt; 0.05.</p>`;
   return `${head}${gtable}<p class="note">Assumes independent samples${out.kind === "t" && r.test.startsWith("Paired") ? " (pairs matched by row)" : ""} and roughly normal data. Welch's test does not assume equal variances.${small}</p>`;
 }
 function parseUnknowns(text) {
@@ -3871,219 +3964,236 @@ function curveCalc(ds, cv) {
 function curveHTML(res, ds, cv) {
   const f = res.fit, unit = ds.columns[cv.xCol];
   const eq = res.model === "quadratic" ? `y = ${fmt(f.a, 5)} + ${fmt(f.b, 5)}·x + ${fmt(f.c, 5)}·x²` : `y = ${fmt(f.slope, 5)}·x ${f.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(f.intercept), 5)}`;
-  return `<p class="fit" style="margin:0">${esc(eq)} · R² = ${f.r2.toFixed(4)} · standards span signal ${fmt(res.range.yMin)}–${fmt(res.range.yMax)}</p>
+  return `<p class="dtfit">${esc(eq)} · R² = ${f.r2.toFixed(4)} · standards span signal ${fmt(res.range.yMin)}–${fmt(res.range.yMax)}</p>
     ${f.r2 < 0.98 ? `<div class="banner">R² is below 0.98. Check for an outlier standard${res.model === "linear" ? ", or try the quadratic model if the curve bends (common for Bradford)" : ""}.</div>` : ""}
-    ${res.results.length ? `<div class="tablewrap"><table><thead><tr><th>Sample</th><th class="n">Signal</th><th class="n">${esc(unit)}${Number(cv.dilution) > 1 ? ` × ${esc(cv.dilution)}` : ""}</th><th>Note</th></tr></thead><tbody>${res.results.map(r => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.signal)}</td><td class="n">${fmt(r.conc)}</td><td class="small" style="color:${r.note ? "var(--dead)" : "inherit"}">${esc(r.note)}</td></tr>`).join("")}</tbody></table></div>
-    <div><button class="btn sm" data-act="curve-copy">Copy results</button></div>` : `<p class="small muted" style="margin:0">Add unknown signals above to read their concentrations.</p>`}`;
+    ${res.results.length ? `<div class="tablewrap"><table><thead><tr><th>Sample</th><th class="n">Signal</th><th class="n">${esc(unit)}${Number(cv.dilution) > 1 ? ` × ${esc(cv.dilution)}` : ""}</th></tr></thead><tbody>${res.results.map(r => `<tr><td>${esc(r.label)}${r.note ? `<small>${esc(r.note[0].toUpperCase() + r.note.slice(1))}</small>` : ""}</td><td class="n">${fmt(r.signal)}</td><td class="n">${fmt(r.conc)}</td></tr>`).join("")}</tbody></table></div>
+    <button type="button" class="btn" data-act="curve-copy">Copy results</button>` : `<p class="dtnote">Type your samples' signals above to read their concentrations.</p>`}`;
 }
 
-function renderData() {
-  const list = Store.list("dataset");
-  if (!state.dataId || !Store.get(state.dataId)) state.dataId = list[0] ? list[0].id : null;
-  const ds = state.dataId && Store.get(state.dataId);
-  const showImport = !ds || state.dataImport;
-  $("#main").innerHTML = `<div class="stack">
-    <a class="btn sm ghost" href="#curve" style="align-self:flex-start">‹ Calibration curves</a>
-    <div class="row between"><h1>Tables, stats &amp; graphs</h1><div class="row">${ds ? `<button class="btn" data-act="toggle-import">${showImport ? "Close" : "Import"}</button>` : ""}<button class="btn primary" data-act="blank">New table</button></div></div>
-    ${list.length > 1 ? `<div class="chips">${list.map(d => `<button class="chip" data-ds="${d.id}" aria-pressed="${ds && d.id === ds.id}">${esc(d.name)}</button>`).join("")}</div>` : ""}
-    <section class="card stack" ${showImport ? "" : "hidden"}>
-      <h2>Load data</h2>
-      <label class="f">CSV, TSV or Excel file<input type="file" id="dataFile" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/plain,text/tab-separated-values"></label>
-      <label class="f">Or paste cells copied from Excel or Google Sheets<textarea id="dataPaste" rows="5" placeholder="Conc&#9;A595&#10;0&#9;0.002&#10;125&#9;0.081"></textarea></label>
-      <div class="grid2"><label class="f">First row<select id="dataHdr"><option value="auto">Detect automatically</option><option value="yes">Is column names</option><option value="no">Is data</option></select></label><label class="f">Table name<input id="dataName" placeholder="e.g. Growth curve 14 Dec"></label></div>
-      <div class="row"><button class="btn primary" data-act="load-paste">Use pasted data</button>${list.some(d => d.example) ? "" : `<button class="btn" data-act="example">Load example data</button>`}</div>
-      <div id="dataStatus" class="small muted" aria-live="polite"></div>
-    </section>
-    ${ds ? `
-    <section class="card stack">
-      <input id="dsName" value="${esc(ds.name)}" aria-label="Table name" style="font-family:var(--f-display);font-weight:600;font-size:18px;border:0;padding:0;background:transparent">
-      ${ds.example ? `<div class="banner">Example data so you can see how charts and stats work. Load or paste your own data above.</div>` : ""}
-      ${ds.clipped ? `<div class="banner">This file was larger than ${MAX_ROWS} rows or ${MAX_COLS} columns, so only the first part was kept.</div>` : ""}
-      <div class="stack" style="gap:6px">
-        <label class="f">Describe your data and the plot you want<textarea id="nlText" rows="3" placeholder="Column A is time in hours. B–D are OD600 replicates of wild type, E–G of the mutant. Plot mean ± SD growth curves with a log y-axis.">${esc(ds.describe || "")}</textarea></label>
-        <div class="row"><button class="btn sm primary" data-act="nl-plot" ${aiReady() ? "" : "disabled"}>Plot with AI</button><button class="btn sm" id="nlStop" hidden>Stop</button><span class="small muted grow" id="nlStatus">${aiReady() ? "The assistant can group replicate columns, label axes, reshape raw tables and pick the chart." : `Needs an AI key in <a href="#settings">Settings</a>.`}</span></div>
-      </div>
-      <div class="chartbox" id="chartBox"></div>
-      <p class="small muted" id="chartWhy" style="margin:0"></p>
-      <div class="fit" id="fitText"></div>
-      <div class="grid2"><label class="f">Chart<select id="ch-type">${CHART_TYPES.map(([v, l]) => `<option value="${v}" ${((ds.chart || {}).type || "auto") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-        <label class="f">X axis<select id="ch-x"><option value="-1">Row number</option>${ds.columns.map((c, i) => `<option value="${i}" ${chartSpec(ds).xi === i ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
-      ${chartSpec(ds).custom ? `<div class="banner row between"><span>Series set by the assistant: ${chartSpec(ds).series.map(x => `<b>${esc(x.name)}</b> (${x.cols.length} column${x.cols.length > 1 ? "s" : ""})`).join(", ")}</span><button class="btn sm" data-act="reset-series">Reset</button></div>`
-        : `<div class="stack" style="gap:6px"><span class="eyebrow">Y series · tap to show or hide</span><div class="chips" id="ch-ys">${ds.columns.map((c, i) => i === chartSpec(ds).xi ? "" : `<button class="ychip" data-y="${i}" aria-pressed="${chartSpec(ds).yis.includes(i)}"><span class="dot" style="background:${GCOL[chartSpec(ds).yis.indexOf(i) >= 0 ? chartSpec(ds).yis.indexOf(i) % 8 : 7]}"></span>${esc(c)}</button>`).join("")}</div>
-          ${chartSpec(ds).yis.length > 1 ? `<label class="row small"><input type="checkbox" id="ch-rep" ${(ds.chart || {}).replicates ? "checked" : ""}> Selected columns are replicates: plot their mean with error bars</label>` : ""}</div>`}
-      <label class="f">Chart title<input id="ch-title" value="${esc((ds.chart || {}).title || "")}" placeholder="Optional"></label>
-      <div class="grid2"><label class="f">X axis label<input id="ch-xl" value="${esc((ds.chart || {}).xLabel || "")}" placeholder="e.g. Time (h)"></label><label class="f">Y axis label<input id="ch-yl" value="${esc((ds.chart || {}).yLabel || "")}" placeholder="e.g. OD600"></label></div>
-      <div class="row"><label class="row small"><input type="checkbox" id="ch-log" ${(ds.chart || {}).logY ? "checked" : ""}> Log Y axis</label><label class="row small"><input type="checkbox" id="ch-fit" ${(ds.chart || {}).fit ? "checked" : ""}> Linear fit (R²)</label><label class="row small">Error bars <select id="ch-err" style="width:auto;padding:4px 6px"><option value="sd" ${(ds.chart || {}).err !== "sem" ? "selected" : ""}>SD</option><option value="sem" ${(ds.chart || {}).err === "sem" ? "selected" : ""}>SEM</option></select></label><span class="grow"></span><button class="btn sm" data-act="png">Save image</button></div>
-    </section>
-    <section class="card stack"><h2>Summary</h2><div id="statsBox">${statsHTML(ds)}</div></section>
-    <section class="card stack"><h2>Compare groups</h2>
-      <div class="grid2"><label class="f">Groups are<select id="cmp-mode"><option value="cols" ${(ds.compare || {}).mode !== "group" ? "selected" : ""}>Separate columns</option><option value="group" ${(ds.compare || {}).mode === "group" ? "selected" : ""}>Labels in one column</option></select></label><span></span></div>
-      ${(ds.compare || {}).mode === "group"
-        ? `<div class="grid2"><label class="f">Group column<select id="cmp-g"><option value="-1">Choose…</option>${ds.columns.map((c, i) => `<option value="${i}" ${(ds.compare || {}).groupCol === i ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label><label class="f">Value column<select id="cmp-v"><option value="-1">Choose…</option>${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<option value="${i}" ${(ds.compare || {}).valueCol === i ? "selected" : ""}>${esc(c)}</option>` : "").join("")}</select></label></div>`
-        : `<div class="chips">${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<button class="ychip" data-cmpcol="${i}" aria-pressed="${((ds.compare || {}).cols || []).includes(i)}">${esc(c)}</button>` : "").join("")}</div>
-           ${((ds.compare || {}).cols || []).length === 2 ? `<label class="row small"><input type="checkbox" id="cmp-paired" ${(ds.compare || {}).paired ? "checked" : ""}> Paired (same subjects or wells in each row)</label>` : ""}`}
-      <div><button class="btn sm primary" data-act="cmp-run">Run test</button> <span class="small muted">2 groups: t-test. 3 or more: one-way ANOVA with post-hoc.</span></div>
-      <div id="cmpOut" class="stack" style="gap:8px"></div>
-    </section>
-    <section class="card stack"><h2>Standard curve</h2>
-      <p class="small muted" style="margin:0">Fit known standards, then read unknown samples' concentrations off the curve (Bradford, BCA, Lowry, DNA standards…). For an S-curve, a formula of your own, or an uncertainty on each unknown, open <a href="#curve">Calibration curves</a>.</p>
-      <div class="grid2"><label class="f">Concentration column<select id="cv-x"><option value="-1">Choose…</option>${ds.columns.map((c, i) => BenchCore.isNumericColumn(ds, i) ? `<option value="${i}" ${(ds.curve || {}).xCol === i ? "selected" : ""}>${esc(c)}</option>` : "").join("")}</select></label>
-        <label class="f">Model<select id="cv-model"><option value="linear">Linear</option><option value="quadratic" ${(ds.curve || {}).model === "quadratic" ? "selected" : ""}>Quadratic</option></select></label></div>
-      <div class="stack" style="gap:6px"><span class="eyebrow">Signal columns · replicates are averaged</span><div class="chips">${ds.columns.map((c, i) => i !== (ds.curve || {}).xCol && BenchCore.isNumericColumn(ds, i) ? `<button class="ychip" data-cvy="${i}" aria-pressed="${((ds.curve || {}).yCols || []).includes(i)}">${esc(c)}</button>` : "").join("")}</div></div>
-      <div class="grid2"><label class="f">Unknowns: one per line, “name, signal”<textarea id="cv-unk" rows="4" placeholder="Lysate A, 0.231&#10;Lysate B, 0.415">${esc((ds.curve || {}).unknowns || "")}</textarea></label><label class="f">Sample dilution factor<input type="number" id="cv-dil" value="${esc((ds.curve || {}).dilution || 1)}"></label></div>
-      <div id="cvOut" class="stack" style="gap:8px"></div>
-    </section>
-    <section class="card stack">
-      <div class="row between"><h2>Table</h2><span class="eyebrow">${ds.rows.length} rows × ${ds.columns.length} columns</span></div>
-      ${ds.rows.length > GRID_ROWS ? `<p class="small muted" style="margin:0">Showing the first ${GRID_ROWS} rows for editing. Charts and stats use all ${ds.rows.length}.</p>` : ""}
-      <div class="grid-wrap" id="gridBox">${gridHTML(ds)}</div>
-      <div class="row"><button class="btn sm" data-act="add-row">+ Row</button><button class="btn sm" data-act="add-col" ${ds.columns.length >= MAX_COLS ? "disabled" : ""}>+ Column</button><span class="grow"></span><button class="btn sm" data-act="copy">Copy for Excel</button><button class="btn sm" data-act="csv">Save CSV</button></div>
-      <div class="row"><button class="btn sm ghost" data-act="ds-pin">${ds.pinned ? "Unpin from assistant" : "Pin for assistant"}</button><span class="grow"></span><span id="dsDel"><button class="btn sm danger" data-act="del">Delete table</button></span></div>
-    </section>` : `<div class="card empty">No tables yet. Load a file, paste cells, start a blank table, or load the example data.</div>`}
-  </div>`;
-  const main = $("#main");
-  const status = m => { const el = $("#dataStatus"); if (el) el.textContent = m; };
-  const open = d => { Store.put(d, true); state.dataId = d.id; state.dataImport = false; renderData(); };
-  const hdrOpt = () => ({ auto: undefined, yes: true, no: false })[$("#dataHdr").value];
+/* Tables & graphs: "#data" is the list, "#ds-<id>" one open table with four tabs. On a wide screen the table stays on the left. */
+const DT_TABS = [["table", "Table"], ["graph", "Graph"], ["stats", "Stats"], ["curve", "Unknowns"]];
+const DT_ICO = {
+  auto: '<path d="M12 3l2.2 5.800L20 11l-5.8 2.200L12 19l-2.2-5.800L4 11l5.8-2.200z"/>', line: '<path d="M4 17l5-6 4 3 7-9"/><circle cx="9" cy="11" r="1.4"/><circle cx="13" cy="14" r="1.4"/>', scatter: '<path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.3"/><circle cx="12" cy="9" r="1.3"/><circle cx="16" cy="12" r="1.3"/><circle cx="18" cy="6" r="1.3"/>',
+  bar: '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>', meansd: '<path d="M4 20h16M8 20v-8M16 20V9M8 12V8M6.5 8h3M16 9V4M14.5 4h3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', imp: '<path d="M12 4v11M7.5 10.500L12 15l4.5-4.500M5 20h14"/>', down: '<path d="M12 4v11M7.5 10.500L12 15l4.5-4.500M5 20h14"/>', copy: ASK_ICO.copy, chev: '<path d="M9 5l7 7-7 7"/>', paste: '<path d="M8 5h8v3H8zM8 6H5v15h14V6h-3M9 13h6M9 17h4"/>', file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', table: ASK_ICO.table
+};
+const dtPlural = (n, w) => n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s");
+function dtOpen(id) { state.dataTab = state.dataTab || "graph"; go("ds-" + id); }
+// a small picture of the data for the list: the first numeric column against the row order
+function dtThumb(ds) {
+  try {
+    const sp = chartSpec(ds), pts = sp.series.slice(0, 3).map(s => ds.rows.map(r => rowStat(r, s.cols, "sd").y).filter(Number.isFinite).slice(0, 40)), all = pts.flat();
+    if (all.length < 2) return S_ICO(DT_ICO.table, 30, 1.8);
+    const lo = Math.min(0, ...all), hi = Math.max(...all), Y = v => (46 - (v - lo) / (hi - lo || 1) * 36).toFixed(1), C = SERIES();
+    if (sp.type === "bar" || sp.type === "meansd") { const v = pts[0].slice(0, 8), w = 44 / v.length; return `<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">${v.map((y, i) => `<rect x="${(6 + i * w).toFixed(1)}" y="${Y(y)}" width="${(w * .7).toFixed(1)}" height="${(46 - Y(y)).toFixed(1)}" rx="1.5" fill="${C[0]}"/>`).join("")}</svg>`; }
+    return `<svg viewBox="0 0 56 56" width="56" height="56" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pts.map((v, k) => v.length > 1 ? `<path stroke="${C[k]}" d="M${v.map((y, i) => (6 + i * 44 / (v.length - 1)).toFixed(1) + " " + Y(y)).join("L")}"/>` : "").join("")}</svg>`;
+  } catch { return S_ICO(DT_ICO.table, 30, 1.8); }
+}
+function dtImportSheet() {
+  const ex = !Store.list("dataset").some(d => d.example);
+  const sh = openSheet(sheetHead("New table", "Bring your data in, or start empty.") + `<div class="dt stack" style="gap:14px">
+    <label class="dtpick">${S_ICO(DT_ICO.file, 26)}<span><b>Open a file</b><small>CSV, TSV or Excel</small></span><input type="file" class="sr" id="dataFile" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/plain,text/tab-separated-values"></label>
+    <label class="f">Or paste cells from Excel or Google Sheets<textarea id="dataPaste" rows="4" placeholder="Conc&#9;A595&#10;0&#9;0.002&#10;125&#9;0.081"></textarea></label>
+    <div class="grid2"><label class="f">First row<select id="dataHdr"><option value="auto">Work it out</option><option value="yes">Column names</option><option value="no">Data</option></select></label><label class="f">Table name<input id="dataName" placeholder="Growth curve"></label></div>
+    <div id="dataStatus" class="small" role="status" aria-live="polite"></div>
+    <button type="button" class="btn primary" data-dt="paste">Use the pasted cells</button>
+    <div class="grid2"><button type="button" class="btn" data-dt="blank">Empty table</button>${ex ? `<button type="button" class="btn" data-dt="example">Example table</button>` : ""}</div></div>`, { label: "New table" });
+  const status = m => { const el = sh.querySelector("#dataStatus"); if (el) el.textContent = m; };
+  const open = (d, tab) => { Store.put(d, true); state.dataTab = tab; closeSheet(); dtOpen(d.id); };
   const fromRows = (rows, name) => {
     if (!rows.length) { status("No rows found in that data."); return; }
-    const t = BenchCore.toDataset(rows, hdrOpt());
-    open(makeDataset($("#dataName").value || name, t.columns, t.rows));
+    const t = BenchCore.toDataset(rows, { auto: undefined, yes: true, no: false }[sh.querySelector("#dataHdr").value]);
+    open(makeDataset(sh.querySelector("#dataName").value.trim() || name, t.columns, t.rows), "graph");
   };
-  let redraw = null;
-  const refresh = (grid = false) => {
-    clearTimeout(redraw);
-    redraw = setTimeout(() => { if (!ds || !$("#statsBox")) return; drawChart(ds); $("#statsBox").innerHTML = statsHTML(ds); if (grid && $("#gridBox")) $("#gridBox").innerHTML = gridHTML(ds); }, grid ? 0 : 350);
+  sh.onclick = e => {
+    const b = e.target.closest("[data-dt]"); if (!b) return; const a = b.dataset.dt;
+    if (a === "paste") { const t = sh.querySelector("#dataPaste").value; if (!t.trim()) { status("Paste some cells first."); return; } fromRows(BenchCore.parseDelimited(t), "Pasted data"); }
+    else if (a === "blank") open(makeDataset(sh.querySelector("#dataName").value.trim() || "New table", ["Sample", "Value"], Array.from({ length: 5 }, () => ["", ""])), "table");
+    else if (a === "example") open(exampleDataset(), "graph");
   };
-  const setChart = patch => { ds.chart = Object.assign({}, ds.chart || {}, patch); Store.put(ds, true); };
+  sh.querySelector("#dataFile").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return; const base = f.name.replace(/\.[^.]+$/, "");
+    try {
+      if (/\.xlsx$/i.test(f.name)) { status("Reading the Excel file…"); fromRows(await BSXlsx.read(await f.arrayBuffer()), base); }
+      else if (/\.xls$/i.test(f.name)) {
+        status("Reading the Excel file…");
+        const XLSX = await loadLib("xlsx", "XLSX").catch(() => { throw new Error("Old .xls files need an internet connection the first time. Saving the sheet as .xlsx or CSV works offline."); });
+        const wb = XLSX.read(await f.arrayBuffer(), { type: "array", cellDates: true }), ws = wb.Sheets[wb.SheetNames[0]];
+        fromRows(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" }).map(r => r.map(c => c instanceof Date ? c.toISOString().slice(0, 16).replace("T", " ").replace(" 00:00", "") : String(c).trim())).filter(r => r.some(Boolean)), base);
+      } else fromRows(BenchCore.parseDelimited(await f.text()), base);
+    } catch (err) { status(err.message || "That file couldn't be read."); }
+    e.target.value = "";
+  };
+}
+function renderDataList() {
+  const list = Store.list("dataset").sort(byRecent);
+  $("#main").innerHTML = `<div class="dt" style="${cv("g15")}"><button type="button" class="dtnew" data-dt="new">${S_ICO(DT_ICO.plus, 20, 2.6)}New table</button>
+    ${list.length ? `<div class="dtlist">${list.map(d => `<button type="button" class="dtcard" data-ds="${esc(d.id)}"><span class="th">${dtThumb(d)}</span><span class="tx"><b>${esc(d.name || "Untitled table")}</b><span>${dtPlural(d.rows.length, "row")} · ${dtPlural(d.columns.length, "column")}</span><small>${esc(fmtWhen(d.updatedAt || d.createdAt))}${d.pinned ? " · pinned for the assistant" : ""}</small></span>${S_ICO(DT_ICO.chev, 20, 2.2)}</button>`).join("")}</div>`
+    : `<div class="askhero">${BSArt.svg("data", 180)}<h2>No tables yet</h2><p>Paste cells or open a file, then plot them, compare groups and read unknowns off a curve.</p></div>
+      <button type="button" class="dtex" data-dt="example"><i>Recommended</i>${S_ICO(DT_ICO.plus, 18, 2.4)}Example table</button>`}</div>`;
+  $("#main").onclick = e => {
+    const d = e.target.closest("[data-ds]"); if (d) { dtOpen(d.dataset.ds); return; }
+    const b = e.target.closest("[data-dt]"); if (!b) return;
+    if (b.dataset.dt === "new") dtImportSheet(); else { const x = exampleDataset(); Store.put(x, true); state.dataTab = "graph"; dtOpen(x.id); }
+  };
+}
+function renderData() {
+  const ds = state.dataId && Store.get(state.dataId);
+  if (!ds || ds.binnedAt || ds.kind !== "dataset" || !route().startsWith("ds-")) { renderDataList(); return; }
+  const sp = chartSpec(ds), C = ds.chart || {}, cmp = ds.compare || {}, cvv = ds.curve || {}, ready = aiReady(), tab = state.dataTab || "graph";
+  const numeric = ds.columns.map((c, i) => [c, i]).filter(([, i]) => BenchCore.isNumericColumn(ds, i));
+  const opt = (v, l, on) => `<option value="${v}" ${on ? "selected" : ""}>${esc(l)}</option>`;
+  const chip = (attr, i, on, label, dot) => `<button type="button" class="dtchip" ${attr}="${i}" aria-pressed="${on}">${dot ? `<i style="background:${dot}"></i>` : ""}${esc(label)}</button>`;
+  const sw = (id, on, t, s) => `<label class="dtsw"><span><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span><input type="checkbox" class="sw2" id="${id}" ${on ? "checked" : ""}></label>`;
+  const seg = (attr, list, cur, label) => `<div class="dtseg" role="radiogroup" aria-label="${label}">${list.map(([v, l]) => `<button type="button" role="radio" ${attr}="${v}" aria-checked="${v === cur}">${l}</button>`).join("")}</div>`;
+  $("#main").innerHTML = `<div class="dt open" data-tab="${tab}" style="${cv("g15")}">
+    <div class="dttabs" role="tablist" aria-label="Table views">${DT_TABS.map(([k, l]) => `<button type="button" role="tab" data-tab-go="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+    ${ds.clipped ? `<div class="banner">This file was larger than ${MAX_ROWS} rows or ${MAX_COLS} columns, so only the first part was kept.</div>` : ""}
+    <div class="dtgrid">
+    <div class="pane p-table">
+      <section class="dtsec"><div class="dttop"><input id="dsName" value="${esc(ds.name)}" aria-label="Table name"><span>${dtPlural(ds.rows.length, "row")} × ${dtPlural(ds.columns.length, "column")}</span></div>
+        <div class="grid-wrap" id="gridBox">${gridHTML(ds)}</div>
+        ${ds.rows.length > GRID_ROWS ? `<p class="dtnote">You can edit the first ${GRID_ROWS} rows here. Graphs and stats use all ${ds.rows.length}.</p>` : ""}
+        <div class="grid2"><button type="button" class="btn dash" data-act="add-row">${S_ICO(DT_ICO.plus, 18, 2.4)}Row</button><button type="button" class="btn dash" data-act="add-col" ${ds.columns.length >= MAX_COLS ? "disabled" : ""}>${S_ICO(DT_ICO.plus, 18, 2.4)}Column</button></div></section>
+      <div class="grid2"><button type="button" class="btn" data-act="copy">Copy for Excel</button><button type="button" class="btn" data-act="csv">Save CSV</button></div>
+    </div>
+    <div class="pane p-graph">
+      <section class="dtsec"><div class="chartbox" id="chartBox"></div><p class="dtnote" id="chartWhy"></p><div class="dtfit" id="fitText"></div><button type="button" class="btn" data-act="png">Save image</button></section>
+      <section class="dtsec"><h2>Chart</h2><div class="dttypes" role="radiogroup" aria-label="Chart type">${CHART_TYPES.map(([v, l]) => `<button type="button" role="radio" data-type="${v}" aria-checked="${(C.type || "auto") === v}">${S_ICO(DT_ICO[v], 24, 2)}<span>${l}</span></button>`).join("")}</div>
+        <label class="f">Along the bottom (X)<select id="ch-x"><option value="-1">Row number</option>${ds.columns.map((c, i) => opt(i, c, sp.xi === i)).join("")}</select></label>
+        ${sp.custom ? `<div class="banner row between"><span>Set by the assistant: ${sp.series.map(x => `<b>${esc(x.name)}</b> (${dtPlural(x.cols.length, "column")})`).join(", ")}</span><button type="button" class="btn sm" data-act="reset-series">Reset</button></div>`
+        : `<div class="dtf"><span>Plot these columns</span><div class="dtchips" id="ch-ys">${ds.columns.map((c, i) => i === sp.xi ? "" : chip("data-y", i, sp.yis.includes(i), c, sp.yis.includes(i) ? GCOL[sp.yis.indexOf(i) % 8] : "var(--line)")).join("")}</div></div>
+          ${sp.yis.length > 1 ? sw("ch-rep", C.replicates, "These are replicates", "Plot their mean with error bars") : ""}`}
+        ${sw("ch-fit", C.fit, "Straight-line fit", "With its equation and R²")}${sw("ch-log", C.logY, "Log scale", "For the Y axis")}
+        <div class="dtf"><span>Error bars</span>${seg("data-err", [["sd", "SD"], ["sem", "SEM"]], C.err === "sem" ? "sem" : "sd", "Error bars")}</div></section>
+      <section class="dtsec"><h2>Labels</h2><label class="f">Title<input id="ch-title" value="${esc(C.title || "")}" placeholder="None"></label><div class="grid2"><label class="f">X axis<input id="ch-xl" value="${esc(C.xLabel || "")}" placeholder="${esc(sp.xi < 0 ? "Row" : ds.columns[sp.xi])}"></label><label class="f">Y axis<input id="ch-yl" value="${esc(C.yLabel || "")}" placeholder="OD600"></label></div></section>
+      <section class="dtsec ai"><h2>${S_ICO(DT_ICO.auto, 22, 2)}Describe the plot</h2>${ready ? `<textarea id="nlText" rows="3" aria-label="Describe your data and the plot you want" placeholder="Column A is hours. B to D are OD600 replicates of wild type, E to G of the mutant. Plot the means on a log scale.">${esc(ds.describe || "")}</textarea><div class="grid2"><button type="button" class="btn primary" data-act="nl-plot">Plot it</button><button type="button" class="btn" id="nlStop" hidden>Stop</button></div><div class="dtnote" id="nlStatus" role="status"></div>`
+        : `<p class="dtnote">The assistant can group replicates, label the axes and pick the chart from a sentence.</p><button type="button" class="btn" data-act="ai-set">Connect an AI model</button>`}</section>
+    </div>
+    <div class="pane p-stats">
+      <section class="dtsec"><h2>Summary</h2><div id="statsBox">${statsHTML(ds)}</div></section>
+      <section class="dtsec"><h2>Compare groups</h2><div class="dtf"><span>My groups are in</span>${seg("data-cmpmode", [["cols", "Separate columns"], ["group", "One column"]], cmp.mode === "group" ? "group" : "cols", "Where the groups are")}</div>
+        ${cmp.mode === "group" ? `<div class="grid2"><label class="f">Group names<select id="cmp-g"><option value="-1">Choose</option>${ds.columns.map((c, i) => opt(i, c, cmp.groupCol === i)).join("")}</select></label><label class="f">Values<select id="cmp-v"><option value="-1">Choose</option>${numeric.map(([c, i]) => opt(i, c, cmp.valueCol === i)).join("")}</select></label></div>`
+        : `<div class="dtf"><span>Pick two or more</span><div class="dtchips">${numeric.map(([c, i]) => chip("data-cmpcol", i, (cmp.cols || []).includes(i), c)).join("") || `<p class="dtnote">No numeric columns yet.</p>`}</div></div>${(cmp.cols || []).length === 2 ? sw("cmp-paired", cmp.paired, "Paired", "The same subject or well in each row") : ""}`}
+        <button type="button" class="btn primary" data-act="cmp-run">Run the test</button><p class="dtnote">Two groups: Welch's t-test. Three or more: one-way ANOVA, then each pair.</p><div id="cmpOut" class="stack" style="gap:12px"></div></section>
+    </div>
+    <div class="pane p-curve">
+      <section class="dtsec"><h2>Standards</h2><p class="dtnote">Fit your known standards, then read unknowns off the line: Bradford, BCA, Lowry, DNA.</p>
+        <label class="f">Known amounts<select id="cv-x"><option value="-1">Choose a column</option>${numeric.map(([c, i]) => opt(i, c, cvv.xCol === i)).join("")}</select></label>
+        <div class="dtf"><span>Signal columns, replicates are averaged</span><div class="dtchips">${numeric.filter(([, i]) => i !== cvv.xCol).map(([c, i]) => chip("data-cvy", i, (cvv.yCols || []).includes(i), c)).join("")}</div></div>
+        <div class="dtf"><span>Shape</span>${seg("data-cvmodel", [["linear", "Straight line"], ["quadratic", "Curve"]], cvv.model === "quadratic" ? "quadratic" : "linear", "Shape of the fit")}</div></section>
+      <section class="dtsec"><h2>Your samples</h2><label class="f">One per line: name, signal<textarea id="cv-unk" rows="4" placeholder="Lysate A, 0.231&#10;Lysate B, 0.415">${esc(cvv.unknowns || "")}</textarea></label><label class="f">Samples were diluted (fold)<input type="number" inputmode="decimal" min="1" id="cv-dil" value="${esc(cvv.dilution || 1)}"></label><div id="cvOut" class="stack" style="gap:12px"></div></section>
+      <a class="dtlink" href="#curve"><span><b>Calibration curve tool</b><small>S-curves, your own formula, and the uncertainty on each unknown</small></span>${S_ICO(DT_ICO.chev, 20, 2.2)}</a>
+    </div></div></div>`;
+  const main = $("#main"), root = main.firstElementChild;
+  root.style.setProperty("--hdr", ($("#top").offsetHeight + 8) + "px");
+  let redraw = null, curveTimer = null;
+  const refresh = (grid = false) => { clearTimeout(redraw); redraw = setTimeout(() => { if (!root.isConnected) return; drawChart(ds); $("#statsBox").innerHTML = statsHTML(ds); drawCurve(); if (grid) { $("#gridBox").innerHTML = gridHTML(ds); $(".dttop span").textContent = `${dtPlural(ds.rows.length, "row")} × ${dtPlural(ds.columns.length, "column")}`; } }, grid ? 0 : 350); };
+  const put = patch => { Object.assign(ds, patch); Store.put(ds, true); };
+  const setChart = patch => put({ chart: Object.assign({}, ds.chart || {}, patch) });
+  const again = () => { const y = scrollY, box = $("#gridBox"), gx = box ? box.scrollLeft : 0, gy = box ? box.scrollTop : 0; renderData(); scrollTo(0, y); const b2 = $("#gridBox"); if (b2) { b2.scrollLeft = gx; b2.scrollTop = gy; } };
+  const toggle = (l, i) => (l || []).includes(i) ? l.filter(x => x !== i) : (l || []).concat(i);
   main.onclick = async e => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.ds) { state.dataId = b.dataset.ds; renderData(); return; }
-    if (b.dataset.y !== undefined) {
-      const sp = chartSpec(ds), i = +b.dataset.y, ys = sp.yis.includes(i) ? sp.yis.filter(x => x !== i) : sp.yis.concat(i);
-      setChart({ yis: ys.length ? ys : sp.yis, xi: sp.xi }); renderData(); return;
-    }
-    if (b.dataset.delrow !== undefined) { ds.rows.splice(+b.dataset.delrow, 1); Store.put(ds, true); refresh(true); return; }
-    if (b.dataset.delcol !== undefined) {
-      const j = +b.dataset.delcol; if (ds.columns.length <= 1) return;
+    const b = e.target.closest("button"); if (!b) return; const D = b.dataset;
+    if (D.tabGo) { state.dataTab = D.tabGo; root.dataset.tab = D.tabGo; $$(".dttabs button", root).forEach(x => x.setAttribute("aria-selected", String(x === b))); scrollTo(0, 0); drawChart(ds); return; }
+    if (D.type) { setChart({ type: D.type }); again(); return; }
+    if (D.err) { setChart({ err: D.err }); again(); return; }
+    if (D.cmpmode) { put({ compare: Object.assign({}, ds.compare, { mode: D.cmpmode }) }); again(); return; }
+    if (D.cvmodel) { put({ curve: Object.assign({}, ds.curve, { model: D.cvmodel }) }); again(); return; }
+    if (D.y !== undefined) { const ys = toggle(sp.yis, +D.y); setChart({ yis: ys.length ? ys : sp.yis, xi: sp.xi }); again(); return; }
+    if (D.cmpcol !== undefined) { put({ compare: Object.assign({ mode: "cols" }, ds.compare, { cols: toggle((ds.compare || {}).cols, +D.cmpcol) }) }); again(); return; }
+    if (D.cvy !== undefined) { put({ curve: Object.assign({}, ds.curve, { yCols: toggle((ds.curve || {}).yCols, +D.cvy) }) }); again(); return; }
+    if (D.delrow !== undefined) { const i = +D.delrow, row = ds.rows[i]; ds.rows.splice(i, 1); put({}); refresh(true); toast(`Row ${i + 1} deleted.`, "Undo", () => { ds.rows.splice(i, 0, row); put({}); if (route() === "ds-" + ds.id) again(); }); return; }
+    if (D.delcol !== undefined) {
+      const j = +D.delcol; if (ds.columns.length <= 1) { toast("A table needs at least one column."); return; }
+      const was = JSON.stringify([ds.columns, ds.rows, ds.chart, ds.compare, ds.curve]), name = ds.columns[j], at = i => i === j ? -1 : i > j ? i - 1 : i, all = l => (l || []).filter(i => i !== j).map(at);
       ds.columns.splice(j, 1); ds.rows.forEach(r => r.splice(j, 1));
-      const c = ds.chart || {}; ds.chart = { type: c.type, logY: c.logY, fit: c.fit, title: c.title };
-      Store.put(ds, true); renderData(); return;
+      const c = ds.chart || {}; ds.chart = Object.assign({}, c, { series: null, xi: Number.isInteger(c.xi) && c.xi !== j ? at(c.xi) : undefined, yis: c.yis ? all(c.yis) : undefined });
+      if (ds.compare) Object.assign(ds.compare, { cols: all(ds.compare.cols), groupCol: at(ds.compare.groupCol), valueCol: at(ds.compare.valueCol) });
+      if (ds.curve) Object.assign(ds.curve, { yCols: all(ds.curve.yCols), xCol: at(ds.curve.xCol) });
+      put({}); again(); toast(`“${name}” deleted.`, "Undo", () => { const v = JSON.parse(was); put({ columns: v[0], rows: v[1], chart: v[2], compare: v[3], curve: v[4] }); if (route() === "ds-" + ds.id) again(); }); return;
     }
-    if (b.dataset.cmpcol !== undefined) { const c = Object.assign({ mode: "cols", cols: [] }, ds.compare); const i = +b.dataset.cmpcol; c.cols = c.cols.includes(i) ? c.cols.filter(x => x !== i) : c.cols.concat(i); ds.compare = c; Store.put(ds, true); renderData(); return; }
-    if (b.dataset.cvy !== undefined) { const c = Object.assign({ yCols: [] }, ds.curve); const i = +b.dataset.cvy; c.yCols = c.yCols.includes(i) ? c.yCols.filter(x => x !== i) : c.yCols.concat(i); ds.curve = c; Store.put(ds, true); renderData(); return; }
-    const a = b.dataset.act;
-    if (a === "reset-series") { setChart({ series: null }); renderData(); return; }
-    if (a === "ds-pin") { ds.pinned = !ds.pinned; Store.put(ds, true); renderData(); toast(ds.pinned ? "Pinned: the assistant will always see this table." : "Unpinned."); return; }
-    if (a === "cmp-run") {
-      try { $("#cmpOut").innerHTML = compareHTML(compareGroups(ds, Object.assign({ mode: "cols", cols: [] }, ds.compare))); }
-      catch (err) { $("#cmpOut").innerHTML = `<p class="small" style="color:var(--dead);margin:0">${esc(err.message)}</p>`; }
-      return;
-    }
-    if (a === "curve-copy") { try { const r = curveCalc(ds, ds.curve || {}); copyText(["Sample\tSignal\tConcentration\tNote", ...r.results.map(x => [x.label, x.signal, x.conc, x.note].join("\t"))].join("\n"), b); } catch {} return; }
-    if (a === "nl-plot") { describeAndPlot(ds); return; }
-    if (a === "toggle-import") { state.dataImport = !state.dataImport; renderData(); }
-    else if (a === "blank") open(makeDataset("New table", ["Sample", "Value"], Array.from({ length: 5 }, () => ["", ""])));
-    else if (a === "example") open(exampleDataset());
-    else if (a === "load-paste") { const t = $("#dataPaste").value; if (!t.trim()) { status("Paste some cells first."); return; } fromRows(BenchCore.parseDelimited(t), "Pasted data"); }
-    else if (a === "add-row") { ds.rows.push(ds.columns.map(() => "")); Store.put(ds, true); refresh(true); }
-    else if (a === "add-col") { ds.columns = BenchCore.dedupeNames(ds.columns.concat("New column")); ds.rows.forEach(r => r.push("")); Store.put(ds, true); renderData(); }
-    else if (a === "copy") copyText(BenchCore.toDelimited(ds.columns, ds.rows, "\t"), b);
+    const a = D.act;
+    if (a === "reset-series") { setChart({ series: null }); again(); }
+    else if (a === "ai-set") aiSetup();
+    else if (a === "cmp-run") { try { $("#cmpOut").innerHTML = compareHTML(compareGroups(ds, Object.assign({ mode: "cols", cols: [] }, ds.compare))); } catch (err) { $("#cmpOut").innerHTML = `<p class="dterr" role="alert">${esc(err.message)}</p>`; } $("#cmpOut").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    else if (a === "curve-copy") { try { const r = curveCalc(ds, ds.curve || {}); copyNow(["Sample\tSignal\tConcentration\tNote", ...r.results.map(x => [x.label, x.signal, x.conc, x.note].join("\t"))].join("\n"), "Results copied."); } catch { /* nothing to copy */ } }
+    else if (a === "nl-plot") describeAndPlot(ds);
+    else if (a === "add-row") { ds.rows.push(ds.columns.map(() => "")); put({}); refresh(true); setTimeout(() => { const w = $("#gridBox"); if (w) w.scrollTop = w.scrollHeight; }, 30); }
+    else if (a === "add-col") { ds.columns = BenchCore.dedupeNames(ds.columns.concat("New column")); ds.rows.forEach(r => r.push("")); put({}); again(); const w = $("#gridBox"); if (w) w.scrollLeft = w.scrollWidth; }
+    else if (a === "copy") copyNow(BenchCore.toDelimited(ds.columns, ds.rows, "\t"), "Table copied.");
     else if (a === "csv") saveFile((ds.name || "table").replace(/[^\w.-]+/g, "_") + ".csv", BenchCore.toDelimited(ds.columns, ds.rows), "text/csv");
     else if (a === "png") {
-      const cv = $("#chartCv"); if (!cv) return;
-      const out = document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
-      const g = out.getContext("2d"); g.fillStyle = cssVar("--surface") || "#fff"; g.fillRect(0, 0, out.width, out.height); g.drawImage(cv, 0, 0);
+      const c = $("#chartCv"); if (!c) { toast("Add some numbers first."); return; }
+      const out = document.createElement("canvas"); out.width = c.width; out.height = c.height;
+      const g = out.getContext("2d"); g.fillStyle = cssVar("--surface") || "#fff"; g.fillRect(0, 0, out.width, out.height); g.drawImage(c, 0, 0);
       saveFile((ds.name || "chart").replace(/[^\w.-]+/g, "_") + ".png", out.toDataURL("image/png").split(",")[1], "image/png", true);
     }
-    else if (a === "del") { $("#dsDel").innerHTML = `<div class="banner row between"><span>Delete “${esc(ds.name)}”?</span><span class="row"><button class="btn sm" data-act="del-no">Keep</button><button class="btn sm danger" data-act="del-yes">Delete</button></span></div>`; }
-    else if (a === "del-no") renderData();
-    else if (a === "del-yes") { state.dataId = null; binWithUndo(ds); }
   };
   main.oninput = e => {
-    const el = e.target; if (!ds) return;
-    if (el.dataset.r !== undefined) { ds.rows[+el.dataset.r][+el.dataset.c] = el.value; Store.put(ds, true); refresh(); }
-    else if (el.dataset.h !== undefined) { ds.columns[+el.dataset.h] = el.value; Store.put(ds, true); refresh(); }
-    else if (el.id === "dsName") { ds.name = el.value; Store.put(ds, true); }
+    const el = e.target;
+    if (el.dataset.r !== undefined) { ds.rows[+el.dataset.r][+el.dataset.c] = el.value; put({}); refresh(); }
+    else if (el.dataset.h !== undefined) { ds.columns[+el.dataset.h] = el.value; put({}); refresh(); }
+    else if (el.id === "dsName") { put({ name: el.value }); }
     else if (el.id === "ch-title") { setChart({ title: el.value }); refresh(); }
     else if (el.id === "ch-xl") { setChart({ xLabel: el.value }); refresh(); }
     else if (el.id === "ch-yl") { setChart({ yLabel: el.value }); refresh(); }
-    else if (el.id === "nlText") { ds.describe = el.value; Store.put(ds, true); }
-    else if (el.id === "cv-unk" || el.id === "cv-dil") { ds.curve = Object.assign({}, ds.curve, el.id === "cv-unk" ? { unknowns: el.value } : { dilution: el.value }); Store.put(ds, true); clearTimeout(curveTimer); curveTimer = setTimeout(drawCurve, 300); }
+    else if (el.id === "nlText") put({ describe: el.value });
+    else if (el.id === "cv-unk" || el.id === "cv-dil") { put({ curve: Object.assign({}, ds.curve, el.id === "cv-unk" ? { unknowns: el.value } : { dilution: el.value }) }); clearTimeout(curveTimer); curveTimer = setTimeout(drawCurve, 300); }
   };
-  main.onchange = async e => {
+  main.onchange = e => {
     const el = e.target;
-    if (el.id === "dataFile") {
-      const f = el.files && el.files[0]; if (!f) return;
-      const base = f.name.replace(/\.[^.]+$/, "");
-      try {
-        if (/\.xlsx?$/i.test(f.name)) {
-          status("Reading Excel file…");
-          const XLSX = await loadLib("xlsx", "XLSX").catch(() => { throw new Error("Excel import needs an internet connection the first time. You can also save the sheet as CSV."); });
-          const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          fromRows(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" }).map(r => r.map(c => String(c).trim())).filter(r => r.some(Boolean)), base);
-        } else fromRows(BenchCore.parseDelimited(await f.text()), base);
-      } catch (err) { status(err.message || "That file couldn't be read."); }
-      return;
-    }
-    if (!ds) return;
-    if (el.id === "ch-type") { setChart({ type: el.value }); renderData(); }
-    else if (el.id === "ch-x") { const sp = chartSpec(ds), xi = +el.value; setChart({ xi, yis: sp.yis.filter(i => i !== xi) }); renderData(); }
+    if (el.id === "ch-x") { const xi = +el.value; setChart({ xi, yis: sp.yis.filter(i => i !== xi) }); again(); }
     else if (el.id === "ch-log") { setChart({ logY: el.checked }); refresh(); }
     else if (el.id === "ch-fit") { setChart({ fit: el.checked }); refresh(); }
     else if (el.id === "ch-rep") { setChart({ replicates: el.checked }); refresh(); }
-    else if (el.id === "ch-err") { setChart({ err: el.value }); refresh(); }
-    else if (el.id === "cmp-mode") { ds.compare = Object.assign({}, ds.compare, { mode: el.value }); Store.put(ds, true); renderData(); }
-    else if (el.id === "cmp-g" || el.id === "cmp-v") { ds.compare = Object.assign({}, ds.compare, el.id === "cmp-g" ? { groupCol: +el.value } : { valueCol: +el.value }); Store.put(ds, true); }
-    else if (el.id === "cmp-paired") { ds.compare = Object.assign({}, ds.compare, { paired: el.checked }); Store.put(ds, true); }
-    else if (el.id === "cv-x" || el.id === "cv-model") { ds.curve = Object.assign({}, ds.curve, el.id === "cv-x" ? { xCol: +el.value, yCols: ((ds.curve || {}).yCols || []).filter(i => i !== +el.value) } : { model: el.value }); Store.put(ds, true); renderData(); }
+    else if (el.id === "cmp-g" || el.id === "cmp-v") put({ compare: Object.assign({}, ds.compare, el.id === "cmp-g" ? { groupCol: +el.value } : { valueCol: +el.value }) });
+    else if (el.id === "cmp-paired") put({ compare: Object.assign({}, ds.compare, { paired: el.checked }) });
+    else if (el.id === "cv-x") { put({ curve: Object.assign({}, ds.curve, { xCol: +el.value, yCols: ((ds.curve || {}).yCols || []).filter(i => i !== +el.value) }) }); again(); }
+    else if (el.dataset.h !== undefined) again(); // a new column name shows on every tab
   };
-  let curveTimer = null;
   function drawCurve() {
-    const out = $("#cvOut"); if (!out || !ds) return;
-    const cv = ds.curve || {};
-    if (!(cv.xCol >= 0) || !(cv.yCols || []).length) { out.innerHTML = ""; return; }
-    try { out.innerHTML = curveHTML(curveCalc(ds, cv), ds, cv); } catch (err) { out.innerHTML = `<p class="small" style="color:var(--dead);margin:0">${esc(err.message)}</p>`; }
+    const out = $("#cvOut"); if (!out) return; const c = ds.curve || {};
+    if (!(c.xCol >= 0) || !(c.yCols || []).length) { out.innerHTML = `<p class="dtnote">Choose the known amounts and a signal column first.</p>`; return; }
+    try { out.innerHTML = curveHTML(curveCalc(ds, c), ds, c); } catch (err) { out.innerHTML = `<p class="dterr" role="alert">${esc(err.message)}</p>`; }
   }
-  if (ds) { drawChart(ds); drawCurve(); }
+  drawChart(ds); drawCurve();
 }
 
-const ICON_COLONY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="13" cy="15" r="1.6" fill="currentColor"/></svg>`;
-const ICON_CELLS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="16.5" r="1.2" fill="currentColor"/></svg>`;
-const ICON_CULTURE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="13" height="10" rx="2"/><path d="M15.5 9.5l3-1v7l-3-1"/><path d="M18.5 9h2.5v6h-2.5"/><circle cx="7" cy="11" r=".9" fill="currentColor"/><circle cx="10" cy="13.5" r=".9" fill="currentColor"/><circle cx="6.5" cy="14" r=".9" fill="currentColor"/></svg>`;
-const ICON_PLATES = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="7" cy="9.5" r="1.4"/><circle cx="12" cy="9.5" r="1.4"/><circle cx="17" cy="9.5" r="1.4"/><circle cx="7" cy="14.5" r="1.4"/><circle cx="12" cy="14.5" r="1.4"/><circle cx="17" cy="14.5" r="1.4"/></svg>`;
-const ICON_CALC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>`;
-const ICON_DATA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>`;
-const ICON_GEAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`;
+const ICON_COLONY = BSIcons.svg("colonies");
+const ICON_CELLS = BSIcons.svg("cells");
+const ICON_CULTURE = BSIcons.svg("culture");
+const ICON_PLATES = BSIcons.svg("plates");
+const ICON_CALC = BSIcons.svg("sci");
+const ICON_DATA = BSIcons.svg("data");
+const ICON_GEAR = BSIcons.svg("settings");
 
 /* ---------- tools catalogue: Tools hub, Home and search ---------- */
-const ICON_PROTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>`;
+const ICON_PROTO = BSIcons.svg("proto");
 const ICON_SEARCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>`;
-const ICON_SCAN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>`;
-const ICON_SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>`;
-const ICON_TUBE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v13a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/></svg>`;
-const ICON_FLASK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>`;
-const ICON_DROP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>`;
-const ICON_BLOOD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><circle cx="10" cy="14" r="1.6"/><circle cx="14.2" cy="12.4" r="1.2"/></svg>`;
-const ICON_SERIAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="4" height="11" rx="1.5"/><rect x="10" y="7" width="4" height="11" rx="1.5"/><rect x="17.5" y="7" width="4" height="11" rx="1.5"/><path d="M3 14h3M10.5 15.5h3M18 17h3"/></svg>`;
-const ICON_SCALE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg>`;
-const ICON_RULER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4M13 8v3M16.5 8v4"/></svg>`;
+const ICON_SCAN = BSIcons.svg("scan");
+const ICON_SPARK = BSIcons.svg("ask");
+const ICON_TUBE = BSIcons.svg("mix");
+const ICON_FLASK = BSIcons.svg("buffer");
+const ICON_DROP = BSIcons.svg("dilution");
+const ICON_BLOOD = BSIcons.svg("blood");
+const ICON_SERIAL = BSIcons.svg("serial");
+const ICON_SCALE = BSIcons.svg("molarity");
+const ICON_RULER = BSIcons.svg("convert");
 const ICON_SWAP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>`;
-const ICON_AA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M12 11v8M12 11l7-4M12 11L5 7"/></svg>`;
-const ICON_CODON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`;
-const ICON_CURVE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 16c3 0 4-3 6-6s3-3 5-4"/><path d="M7 16h.01M10 13h.01M13 10h.01M18 6h.01" stroke-width="2.6"/></svg>`;
-const ICON_GEL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M7.500 7.500h2M7.500 11h2M7.500 14h2M7.500 17h2M12.500 10h1.500M12.500 15h1.500M17 8h.01M16.500 12.500h1"/></svg>`;
-const ICON_MEASURE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2"/></svg>`;
-const ICON_LADDER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8M8 8.5h8M8 11.5h8M8 15.5h8M9 19h6"/></svg>`;
-const ICON_ATOM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="1.8" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>`;
-const ICON_HELIX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 6.5h7M8.5 17.5h7M10 12h4"/></svg>`;
-const ICON_TIMER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18.5 6.5l1.5-1.5"/></svg>`;
-const ICON_TALLY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 16L20 8"/></svg>`;
-const ICON_FX = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4c-2 0-2.5 1.5-3 4l-2 10c-.4 2-1 2.5-2 2.5M4 10h6"/><path d="M14 11l6 7M20 11l-6 7"/></svg>`;
-const ICON_NOTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/></svg>`;
+const ICON_AA = BSIcons.svg("aa");
+const ICON_CODON = BSIcons.svg("codon");
+const ICON_CURVE = BSIcons.svg("curve");
+const ICON_GEL = BSIcons.svg("gel");
+const ICON_MEASURE = BSIcons.svg("measure");
+const ICON_LADDER = BSIcons.svg("ladder");
+const ICON_ATOM = BSIcons.svg("ptable");
+const ICON_HELIX = BSIcons.svg("seqt");
+const ICON_TIMER = BSIcons.svg("timer");
+const ICON_TALLY = BSIcons.svg("counter");
+const ICON_FX = BSIcons.svg("eq");
+const ICON_NOTE = BSIcons.svg("notes");
 const ICON_SHUF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3a5 5 0 0 1 4 2l4 6a5 5 0 0 0 4 2h3M18 4l3 3-3 3M3 17h3a5 5 0 0 0 3-1M18 14l3 3-3 3M14 8a5 5 0 0 1 4-1h3"/></svg>`;
-const ICON_CAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>`;
+const ICON_CAL = BSIcons.svg("calendar");
 const ICON_HOME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>`;
 const TOOLS = [
   { id: "curve", href: "curve", sec: "lab", hue: "g15", icon: ICON_CURVE, title: "Calibration curve", text: "Standard curves, unknowns, tables, stats and graphs.", kw: "standard curve calibration bradford bca elisa 4pl hill linear fit unknown concentration interpolate r2 plot chart graph csv excel table t-test anova statistics data" },
@@ -4162,9 +4272,14 @@ const HOME_TIPS = [
 const userName = () => {
   const n = String(pref("userName", "") || "").trim();
   if (n) return n;
-  const m = Account.user && Account.user.user_metadata, full = m && (m.full_name || m.name || m.given_name);
-  return full ? String(full).trim().split(/\s+/)[0] : "";
+  return googleProfile().first;
 };
+// What Google says about the signed-in person: a first name and a photo, used until they choose their own.
+function googleProfile() {
+  const m = (Account.user && Account.user.user_metadata) || {}, g = pref("gProfile", null) || {}, full = String(g.name || m.given_name || m.full_name || m.name || "").trim();
+  const photo = String(g.photo || m.avatar_url || m.picture || "");
+  return { first: full.split(/\s+/)[0].slice(0, 30), photo: /^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(photo) ? photo : "" };
+}
 const dayKey = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 function dayList(key = dayKey()) { return Store.get("day-" + key) || { id: "day-" + key, kind: "daylist", date: key, tasks: [] }; }
 function saveDayList(l) { l.updatedAt = Date.now(); Store.put(l, true); }
@@ -4423,10 +4538,10 @@ function renderHome() {
     </div>` : ""}
     ${recents.length ? `<div class="sechead"><h2>Recent</h2></div><div class="recent">${recents.map(r => `<a href="${esc(r.href)}" style="${cv(r.hue)}"><span class="thumb">${r.thumb}</span><b>${esc(r.title)}</b><span class="small">${esc(r.sub)}</span></a>`).join("")}</div>` : ""}
     <div class="sechead" style="--dot:var(--g1)"><h2>Tools</h2><a href="#tools">View all ›</a></div>
-    <div class="toolrow">${rowTools.map((x, i) => `<a class="tile" href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${x.icon}</span><b>${esc(x.title)}</b>${x.id === q.t.id ? `<span class="pinmark" aria-label="Pinned">Pinned</span>` : ""}</a>`).join("")}</div>
+    <div class="toolrow">${rowTools.map((x, i) => `<a class="tile" href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${BSArt.svg(x.id, 66) || x.icon}</span><b>${esc(x.title)}</b>${x.id === q.t.id ? `<span class="pinmark" aria-label="Pinned">Pinned</span>` : ""}</a>`).join("")}</div>
     <div class="sechead" style="--dot:var(--g6)"><h2>Protocols</h2><a href="#protocols">View all ›</a></div>
     ${protos.length ? `<div class="stack hprot" style="gap:6px">${protos.slice(0, matchMedia("(min-width:700px)").matches ? 4 : 3).map(p => homeProtoCard(p)).join("")}</div>`
-      : `<div class="tip" style="--c:var(--g6)"><span class="ticon" style="font-size:24px">🧬</span><div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
+      : `<div class="tip" style="--c:var(--g6)">${BSArt.svg("proto", 76)}<div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
   </div></div>`;
   state.greetSaid = greet; state.justTick = state.justNew = null;
   const main = $("#main");
@@ -4461,7 +4576,7 @@ const QUICK_SHORT = { curve: "Curve", colonies: "Colonies", cells: "Cells", bloo
 const NOT_QUICK = new Set(["ask", "settings", "scan"]);
 // The Tools-page tool a route belongs to (null for Home, Protocols, Settings, Ask…).
 function toolForRoute(r) {
-  if (r === "data") r = "curve";
+  if (r === "data" || r.startsWith("ds-")) r = "curve";
   if (r.startsWith("note-")) r = "notes";
   if (r === "calc") r = "calc-" + state.calcTab;
   const t = TOOLS.find(x => x.href === r);
@@ -4472,7 +4587,7 @@ function toolForRoute(r) {
 const DEFAULT_PIN = { id: "sci", route: "calc-sci" };
 function toolBackRoute(t, r) {
   if (r === "plates" && state.plateId) return "pl-" + state.plateId;
-  if (r === "data") return "curve";
+  if (r === "data" || r.startsWith("ds-")) return "curve";
   if (r === "calc") return "calc-" + state.calcTab;
   return r;
 }
@@ -4523,7 +4638,7 @@ const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_SWITCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg>`;
 const BRAND_SVG = `<img src="${window.BENCHSIDE_MARK || "icons/mark.png"}" alt="" width="30" height="30" style="border-radius:8px;display:block">`;
 const PAGE_TITLES = { scan: "Import protocol", search: "Search", sync: "Sync & backup", ask: "Assistant", bin: "Bin" };
-const PAGE_BACK = { scan: "protocols", search: "home", sync: "settings", ask: "tools", bin: "protocols" };
+const PAGE_LOOK = { scan: ["g1", ICON_SCAN], search: ["g4", BSIcons.svg("search")], sync: ["g7", BSIcons.svg("sync")], bin: ["g8", BSIcons.svg("bin")] };
 function paintHeader(r, tool) {
   paintHeaderInner(r, tool);
   // 2.8: roll the title when it changes (old slides up and out, new rises in)
@@ -4533,17 +4648,20 @@ function paintHeader(r, tool) {
 }
 function paintHeaderInner(r, tool) {
   const top = $("#top"), left = $("#hdrLeft"), menu = $("#hdrMenu"); if (!top || !left) return;
-  top.classList.remove("tinted"); top.removeAttribute("style"); top.classList.remove("sub"); top.classList.remove("plain");
+  top.classList.remove("tinted"); top.removeAttribute("style"); top.classList.remove("sub", "plain", "mid");
   menu.hidden = true; state.menuFor = null;
   $("#hdrAsk").hidden = r === "ask";
+  const mid = (hue, icon, title) => { top.classList.add("tinted", "sub", "mid"); top.setAttribute("style", cv(hue));
+    left.innerHTML = `<button type="button" class="iconbtn" data-hdr="back" aria-label="Back" title="Back">${ICON_BACK}</button><span class="hdrtitle hdrcenter"><span class="hic">${icon}</span><span>${esc(title)}</span></span>`; };
+  if (r === "data" || r.startsWith("ds-")) { mid("g15", ICON_DATA, "Tables & graphs"); if (r !== "data") { menu.hidden = false; state.menuFor = { kind: "table" }; } return; }
   if (tool) {
-    top.classList.add("tinted", "sub"); top.setAttribute("style", cv(tool.hue));
+    top.classList.add("tinted", "sub", "mid"); top.setAttribute("style", cv(tool.hue));
     if (r.startsWith("note-")) {
       left.innerHTML = `<a class="iconbtn" href="#notes" aria-label="Back to notes" title="Back to notes">${ICON_BACK}</a><span class="hdrtitle"><span class="hic">${tool.icon}</span><span>Note</span></span>`;
       menu.hidden = false; state.menuFor = { kind: "tool", tool };
       return;
     }
-    left.innerHTML = `<button class="iconbtn" data-hdr="switch" aria-label="Swap the pinned tool" title="Swap the pinned tool">${ICON_SWITCH}</button><span class="hdrtitle"><span class="hic">${tool.icon}</span><span>${esc(tool.hdr || tool.title)}</span></span>`;
+    left.innerHTML = `<button class="iconbtn" data-hdr="switch" aria-label="Swap the pinned tool" title="Swap the pinned tool">${ICON_SWITCH}</button><span class="hdrtitle hdrcenter"><span class="hic">${tool.icon}</span><span>${esc(tool.hdr || tool.title)}</span></span>`;
     menu.hidden = false; state.menuFor = { kind: "tool", tool };
     return;
   }
@@ -4558,9 +4676,13 @@ function paintHeaderInner(r, tool) {
     if (r.startsWith("rec-")) { menu.hidden = false; state.menuFor = { kind: "record", rec: p }; }
     return;
   }
+  if (r === "ask") {
+    mid("g4", ICON_SPARK, "Assistant");
+    menu.hidden = false; state.menuFor = { kind: "ask" };
+    return;
+  }
   if (PAGE_TITLES[r]) {
-    top.classList.add("sub");
-    left.innerHTML = `<a class="iconbtn" href="#${PAGE_BACK[r]}" aria-label="Back" title="Back">${ICON_BACK}</a><span class="hdrtitle">${esc(PAGE_TITLES[r])}</span>`;
+    mid(...PAGE_LOOK[r], PAGE_TITLES[r]);
     return;
   }
   if (r === "settings") { top.classList.add("plain"); left.innerHTML = `<span class="hdrtitle hdrcenter">Settings</span><span style="width:44px;flex:0 0 44px" aria-hidden="true"></span>`; return; }
@@ -4616,7 +4738,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSwitche
 
 /* tool guides (⋮ > Tool guide) */
 const TOOL_GUIDES = {
-  colonies: [["How do I count?", "Take or pick a photo of the plate, then tap each colony. Tap a mark again to remove it. Pinch to zoom on crowded plates."], ["How is CFU/mL worked out?", "CFU/mL = colonies ÷ (volume plated in mL × dilution). A 10⁻⁵ dilution with 100 µL plated and 123 colonies gives 123 ÷ (0.1 × 10⁻⁵) = 1.23 × 10⁸ CFU/mL."], ["Which plates should I count?", "Plates with roughly 30–300 colonies. Below 30 the count is noisy; above 300 colonies merge and are undercounted."]],
+  colonies: [["How do I count?", "Take or pick a photo of the plate, then tap each colony. Tap a mark again to remove it. Pinch the photo to zoom in on crowded plates."], ["How is CFU/mL worked out?", "CFU/mL = colonies ÷ (volume plated in mL × dilution). A 10⁻⁵ dilution with 100 µL plated and 123 colonies gives 123 ÷ (0.1 × 10⁻⁵) = 1.23 × 10⁸ CFU/mL."], ["Which plates should I count?", "Plates with roughly 30–300 colonies. Below 30 the count is noisy; above 300 colonies merge and are undercounted."]],
   cells: [["How do I use it?", "Count each large square of the haemocytometer, enter the counts (or tap to tally), and set the dilution, including trypan blue."], ["What's the maths?", "Cells/mL = mean count per large square × dilution factor × 10⁴, because one large square of a Neubauer chamber holds 0.1 µL."], ["Viability?", "Count live (clear) and dead (blue) cells separately. Viability = live ÷ (live + dead) × 100%."]],
   culture: [["What does it estimate?", "How confluent your flask is now and when it will reach your split point, assuming exponential growth with a constant doubling time."], ["The maths", "Time to split = doubling time × log₂(split confluence ÷ current confluence). From 40% to 78% with a 28 h doubling time: 28 × log₂(1.95) ≈ 27 h."], ["Caveats", "Growth slows near confluence and after a split (lag phase). Use your own line's doubling time and treat the result as a reminder, not a rule."]],
   plates: [["How do I label wells?", "Pick a label and colour, then tap wells, or drag across a row. Tap a row or column header to fill it."], ["Plate sizes?", "6, 12, 24, 48, 96 and 384 wells. The map is saved and syncs with your other devices."], ["Sharing a map", "Use ⋮ > Share for a link to the tool, or export the map from its page."]],
@@ -4663,11 +4785,11 @@ async function shareLink(title, hash) {
   } catch (e) { if (/cancel|abort/i.test(String(e && (e.name || e.message)))) return; }
   copyText(url); toast("Link copied.");
 }
-const MI = (act, icon, label, cls = "") => `<button data-mact="${act}" class="${cls}"><span class="mi">${icon}</span><span class="grow">${label}</span></button>`;
+const MI = (act, icon, label, cls = "") => `<button data-mact="${act}" class="${cls}"><span class="mi">${BSIcons.svg(icon, 24)}</span><span class="grow">${label}</span></button>`;
 function currentProject() {
   const r = route();
   if (r === "plates" && state.plateId && Store.get(state.plateId)) return Store.get(state.plateId);
-  if (r === "data" && state.dataId && Store.get(state.dataId)) return Store.get(state.dataId);
+  if (r.startsWith("ds-") && Store.get(r.slice(3))) return Store.get(r.slice(3));
   if (r.startsWith("note-") && Store.get(r.slice(5))) return Store.get(r.slice(5));
   return null;
 }
@@ -4676,26 +4798,39 @@ function openMenu() {
   if (m.kind === "tool") {
     const proj = currentProject();
     openSheet(sheetHead(m.tool.title) + `<div class="menu">
-      ${MI("guide", "?", "Tool guide")}
-      ${MI("share-tool", "↗", "Share a link to this tool")}
-      ${MI("all-tools", "▦", "All tools")}
-      ${proj ? MI("bin-proj", "🗑", `Move “${esc(proj.title || proj.name || "Untitled")}” to the Bin`, "danger") : ""}
+      ${MI("guide", "help", "Tool guide")}
+      ${MI("share-tool", "share", "Share a link to this tool")}
+      ${MI("all-tools", "grid", "All tools")}
+      ${proj ? MI("bin-proj", "bin", `Move “${esc(proj.title || proj.name || "Untitled")}” to the Bin`, "danger") : ""}
     </div>`, { label: "Tool options" });
   } else if (m.kind === "protocol") {
     const p = m.p, run = activeRun(p);
     openSheet(sheetHead(p.title || "Untitled protocol") + `<div class="menu">
-      ${MI("p-run", "▶", run ? "Resume run" : "Start a run")}
-      ${MI("p-edit", "✎", "Edit")}
-      ${MI("p-pdf", "⎙", "Export as PDF")}
-      ${MI("p-share", "↗", "Share protocol file")}
-      ${MI("p-dup", "⧉", "Duplicate")}
-      ${MI("p-bin", "🗑", "Move to Bin", "danger")}
+      ${MI("p-run", "play", run ? "Resume run" : "Start a run")}
+      ${MI("p-edit", "edit", "Edit")}
+      ${MI("p-pdf", "pdf", "Export as PDF")}
+      ${MI("p-share", "share", "Share protocol file")}
+      ${MI("p-dup", "copy", "Duplicate")}
+      ${MI("p-bin", "bin", "Move to Bin", "danger")}
     </div>`, { label: "Protocol options" });
+  } else if (m.kind === "table") {
+    const d = currentProject(); if (!d) return;
+    openSheet(sheetHead(d.name || "Untitled table") + `<div class="menu">
+      ${MI("ds-dup", "copy", "Duplicate")}
+      ${MI("ds-pin", "pin", d.pinned ? "Unpin from the assistant" : "Pin for the assistant")}
+      ${MI("bin-proj", "bin", "Move to the Bin", "danger")}
+    </div>`, { label: "Table options" });
+  } else if (m.kind === "ask") {
+    const has = pref("chat", []).length > 0;
+    openSheet(sheetHead("Assistant") + `<div class="menu">
+      ${has ? MI("ask-new", "plus", "New chat") + MI("ask-copy", "copy", "Copy this chat") : ""}
+      ${MI("ask-set", "settings", "AI settings")}
+    </div>`, { label: "Assistant options" });
   } else if (m.kind === "record") {
     openSheet(sheetHead("Run record") + `<div class="menu">
-      ${MI("rec-pdf", "⎙", "Export as PDF")}
-      ${MI("rec-csv", "⤓", "Export as CSV")}
-      ${MI("rec-bin", "🗑", "Delete this record", "danger")}
+      ${MI("rec-pdf", "pdf", "Export as PDF")}
+      ${MI("rec-csv", "down", "Export as CSV")}
+      ${MI("rec-bin", "bin", "Delete this record", "danger")}
     </div>`, { label: "Run record options" });
   }
 }
@@ -4703,13 +4838,19 @@ document.addEventListener("click", e => {
   const h = e.target.closest("[data-hdr]");
   if (h && h.dataset.hdr === "switch") { openSwitcher(h); return; }
   if (e.target.closest("#hdrMenu")) { openMenu(); return; }
+  if (e.target.closest("[data-hdr=back]")) { BSApp.back(); return; }
   const b = e.target.closest("[data-mact]"); if (!b) return;
   const a = b.dataset.mact, m = state.menuFor || {};
   closeSheet();
   if (a === "guide") openToolGuide(m.tool);
   else if (a === "share-tool") shareLink("BenchSide · " + m.tool.title, m.tool.href);
   else if (a === "all-tools") location.hash = "tools";
-  else if (a === "bin-proj") { const proj = currentProject(); if (proj) { if (proj.kind === "plate") state.plateId = null; if (proj.kind === "dataset") state.dataId = null; binWithUndo(proj); if (proj.kind === "note") location.hash = "notes"; } }
+  else if (a === "ask-new") { const was = pref("chat", []); state.askGen = (state.askGen || 0) + 1; if (askCtl) askCtl.abort(); askCtl = null; setPref("chat", []); renderAsk(); toast("Chat cleared.", "Undo", () => { setPref("chat", was); if (route() === "ask") renderAsk(); }); }
+  else if (a === "ask-copy") copyNow(pref("chat", []).filter(m => m.t !== "tool").map(m => (m.t === "user" ? "You: " : "Assistant: ") + m.text).join("\n\n"), "Chat copied.");
+  else if (a === "ask-set") aiSetup();
+  else if (a === "bin-proj") { const proj = currentProject(); if (proj) { if (proj.kind === "plate") state.plateId = null; if (proj.kind === "dataset") { state.dataId = null; swapTo("data"); } binWithUndo(proj); if (proj.kind === "note") location.hash = "notes"; } }
+  else if (a === "ds-dup") { const d = currentProject(); if (d) { const c = clone(d); c.id = newId(); c.name = (d.name || "Untitled table") + " (copy)"; c.createdAt = Date.now(); delete c.example; delete c.pinned; Store.put(c); swapTo("ds-" + c.id); toast("Duplicated."); } }
+  else if (a === "ds-pin") { const d = currentProject(); if (d) { d.pinned = !d.pinned; Store.put(d, true); toast(d.pinned ? "Pinned. The assistant always sees this table." : "Unpinned."); } }
   else if (a === "p-run") { if (activeRun(m.p)) location.hash = "run-" + m.p.id; else startRun(m.p); }
   else if (a === "p-edit") { state.editing = m.p.id; render(); }
   else if (a === "p-pdf") exportProtocolPDF(m.p).catch(err => toast("Couldn't make the PDF: " + (err.message || err)));
@@ -4742,10 +4883,10 @@ function purgeBin() { const cut = Date.now() - BIN_DAYS * 86400000; binned().for
 function renderBin() {
   const list = binned();
   $("#main").innerHTML = `<div class="stack">
-    <p class="small muted" style="margin:0">Deleted items stay here for ${BIN_DAYS} days, on every synced device, then go for good.</p>
-    ${list.length ? `<div class="card" style="padding:4px 16px">${list.map(i => `<div class="binrow"><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(binLabel(i))}</b><div class="small muted">${esc(KIND_NAME[i.kind] || i.kind)} · deleted ${esc(fmtWhen(i.binnedAt))} · ${Math.max(1, Math.ceil((i.binnedAt + BIN_DAYS * 86400000 - Date.now()) / 86400000))} days left</div></div><button class="btn sm" data-bin="restore" data-id="${esc(i.id)}">Restore</button><button class="iconbtn" data-bin="kill" data-id="${esc(i.id)}" aria-label="Delete for good" title="Delete for good" style="color:var(--dead)">✕</button></div>`).join("")}</div>
-      <div id="binConfirm"></div><button class="btn danger" data-bin="empty" style="align-self:flex-start">Empty the Bin</button>`
-      : `<div class="empty"><div style="font-size:40px">🗑</div><b>The Bin is empty</b><div class="small muted">Deleted protocols, tables, plate maps and notes appear here.</div></div>`}
+    ${list.length ? `<p class="small muted" style="margin:0">Deleted items stay here for ${BIN_DAYS} days, on every synced device, then go for good.</p>` : ""}
+    ${list.length ? `<div class="card" style="padding:4px 14px">${list.map(i => `<div class="binrow"><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(binLabel(i))}</b><div class="small muted">${esc(KIND_NAME[i.kind] || i.kind)} · deleted ${esc(fmtWhen(i.binnedAt))} · ${Math.max(1, Math.ceil((i.binnedAt + BIN_DAYS * 86400000 - Date.now()) / 86400000))} days left</div></div><button class="btn sm" data-bin="restore" data-id="${esc(i.id)}">Restore</button><button class="iconbtn" data-bin="kill" data-id="${esc(i.id)}" aria-label="Delete for good" title="Delete for good" style="color:var(--dead)">✕</button></div>`).join("")}</div>
+      <div id="binConfirm"></div><button class="btn danger" data-bin="empty">Empty the Bin</button>`
+      : `<div class="askhero" style="${cv("g8")}">${BSArt.svg("bin", 160)}<h2>The Bin is empty</h2><p>Deleted protocols, tables, plate maps and notes wait here for ${BIN_DAYS} days.</p></div>`}
   </div>`;
   $("#main").onclick = e => {
     const b = e.target.closest("[data-bin]"); if (!b) return;
@@ -4860,7 +5001,7 @@ function renderSearch() {
     const res = searchResults(q.value);
     $("#qres").innerHTML = res === null ? `<p class="small muted" style="margin:0">Searches protocol titles, steps, to-dos and materials; table names and columns; plate maps; and every tool.</p>`
       : res.length ? res.map(([title, rows]) => `<div class="sechead"><h2>${title}</h2><span class="eyebrow">${rows.length}</span></div><div class="stack" style="gap:8px">${rows.slice(0, 25).map(resRow).join("")}</div>`).join("")
-      : `<div class="card empty">Nothing matches “${esc(q.value)}”.</div>`;
+      : `<div class="askhero" style="${cv("g4")}">${S_ICO('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', 64, 1.6)}<h2>Nothing found</h2><p>Nothing matches “${esc(q.value)}”. Try fewer letters or another word.</p></div>`;
   };
   q.oninput = paint; paint();
   q.focus();
@@ -5297,18 +5438,17 @@ SEARCH_EXTRA.push((terms, has) => [["Amino acids", Object.entries(BenchCore.AA).
 SEARCH_EXTRA.push((terms, has) => [["Elements", BenchCore.ELEMENTS.filter(e => terms.length === 1 && (terms[0] === e.symbol.toLowerCase() || (terms[0].length > 2 && e.name.toLowerCase().startsWith(terms[0])))).map(e => ({ title: `${e.name} (${e.symbol})`, href: "el-" + e.z, hue: EL_HUE[BenchCore.elementCategory(e.z)], icon: `<b>${e.symbol}</b>`, sub: esc(`Z ${e.z} · ${fmt(e.mass, 6)} g/mol`) }))]]);
 
 /* ---------- colony counter ---------- */
-const Col = { base: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: false, df: 1e6, vol: 100, info: "" };
+const Col = { base: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto", sens: 6, minA: 12, zoom: 1, df: 1e6, vol: 100, info: "" };
 function renderColonies() {
   $("#main").innerHTML = `<div class="stack">
-    <h1>Colony counter</h1>
     <div class="card stack">
-      <label class="f">Plate photo<input type="file" id="col-file" accept="image/*" capture="environment"></label>
-      <p class="small muted" style="margin:0">Shoot straight down on a dark, even background with the lid off and no glare.</p>
+      <div class="grid2"><label class="dtpick tall">${S_ICO('<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', 30)}<b>Take a photo</b><input type="file" class="sr" data-colfile accept="image/*" capture="environment"></label><label class="dtpick tall">${S_ICO('<rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4 16l4.500-4.500 4 4 3-3L20 16"/><circle cx="15" cy="9.500" r="1.200"/>', 30)}<b>Choose a photo</b><input type="file" class="sr" data-colfile accept="image/*"></label></div>
+      ${Col.base ? "" : `<div style="text-align:center">${BSArt.svg("colonies", 180)}</div>`}<p class="small muted" style="margin:0">Shoot straight down on a dark, even background with the lid off and no glare.</p>
     </div>
     <div id="col-work" ${Col.base ? "" : "hidden"} class="stack">
-      <div class="row between"><div><div class="eyebrow">Count</div><div class="count mono" id="col-count">0</div></div>
-        <div class="row"><button class="btn primary" id="col-auto">Auto-count</button><button class="btn" id="col-clear">Clear</button><button class="btn" id="col-zoom" aria-pressed="${Col.zoom}">${Col.zoom ? "Fit" : "Zoom"}</button></div></div>
-      <div class="canvaswrap ${Col.zoom ? "zoom" : ""}" id="col-wrap"><canvas id="col-cv"></canvas></div>
+      <div class="card stack"><div class="colcount"><b id="col-count">0</b><span>colonies</span></div>
+        <div class="dtacts three"><button class="btn primary" id="col-auto">Auto-count</button><button class="btn" id="col-clear">Clear</button><button class="btn" id="col-zoom">${Col.zoom > 1 ? "Fit" : "Zoom"}</button></div></div>
+      <div class="canvaswrap" id="col-wrap" style="--z:${Col.zoom}"><canvas id="col-cv"></canvas></div>
       <p class="small muted" style="margin:0" id="col-info">Tap a colony to add it. Tap a marker to remove it.</p>
       <details class="card"><summary style="cursor:pointer;font-weight:600">Detection settings</summary>
         <div class="stack" style="margin-top:10px">
@@ -5324,7 +5464,7 @@ function renderColonies() {
         <div><button class="btn sm" id="col-copy">Copy result</button></div></div>
     </div></div>`;
   $("#col-pol").value = Col.pol;
-  $("#col-file").onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadPlate(f); };
+  $$("[data-colfile]").forEach(el => { el.onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadPlate(f); e.target.value = ""; }; });
   if (Col.base) colWire();
 }
 function loadPlate(file) {
@@ -5346,7 +5486,18 @@ function colWire() {
   labels(); colDraw();
   $("#col-auto").onclick = autoCount;
   $("#col-clear").onclick = () => { Col.marks = []; colDraw(); };
-  $("#col-zoom").onclick = () => { Col.zoom = !Col.zoom; $("#col-wrap").classList.toggle("zoom", Col.zoom); $("#col-zoom").textContent = Col.zoom ? "Fit" : "Zoom"; };
+  const wrap = $("#col-wrap");
+  // zoom the photo around a point of the frame (px, py), keeping what is under it in place
+  const zoomTo = (z, px, py, fx = px, fy = py) => {
+    z = Math.min(6, Math.max(1, z)); const k = z / Col.zoom, x = (wrap.scrollLeft + px) * k, y = (wrap.scrollTop + py) * k;
+    Col.zoom = z; wrap.style.setProperty("--z", z.toFixed(3)); wrap.scrollLeft = x - fx; wrap.scrollTop = y - fy; $("#col-zoom").textContent = z > 1.02 ? "Fit" : "Zoom";
+  };
+  $("#col-zoom").onclick = () => zoomTo(Col.zoom > 1.02 ? 1 : 2.5, wrap.clientWidth / 2, wrap.clientHeight / 2);
+  let last = null;
+  const two = e => { const r = wrap.getBoundingClientRect(), [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top }; };
+  wrap.ontouchstart = e => { if (e.touches.length === 2) { e.preventDefault(); last = two(e); } };
+  wrap.addEventListener("touchmove", e => { if (!last || e.touches.length !== 2) return; e.preventDefault(); const n = two(e); zoomTo(Col.zoom * n.d / last.d, last.x, last.y, n.x, n.y); last = n; }, { passive: false });
+  wrap.ontouchend = wrap.ontouchcancel = e => { if (e.touches.length < 2) last = null; };
   $("#col-pol").onchange = e => { Col.pol = e.target.value; autoCount(); };
   $("#col-sens").onchange = e => { Col.sens = +e.target.value; labels(); autoCount(); };
   $("#col-min").onchange = e => { Col.minA = +e.target.value; labels(); autoCount(); };
@@ -5684,7 +5835,7 @@ const Account = {
     this.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: googleMode() === "web", flowType: "pkce", storageKey: "benchside.auth" } });
     const { data } = await this.client.auth.getSession();
     const s = data && data.session;
-    if (s && s.provider_token && pref("pendingGoogle", false)) { setPref("pendingGoogle", false); setPref("lastSignInError", null); Drive.setToken(s.provider_token, 3300); Drive.connect(s.user.email); }
+    if (s && s.provider_token && pref("pendingGoogle", false)) { setPref("pendingGoogle", false); setPref("lastSignInError", null); if (await Drive.takeOver(s.user.email)) { Drive.setToken(s.provider_token, 3300); Drive.connect(s.user.email); } }
     if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
     this.setUser(s ? s.user : null);
     this.client.auth.onAuthStateChange((_ev, session) => this.setUser(session ? session.user : null));
@@ -5695,10 +5846,14 @@ const Account = {
     this.user = u || null;
     if ((this.user ? this.user.id : null) === before) return;
     setPref("acctOn", !!this.user);
-    if (this.user) this.pullSettings();
-    paintSync();
+    if (this.user) {
+      const was = pref("acctUid", "");
+      if (was && was !== this.user.id) { this.applying = true; setPref("userName", ""); setPref("avatar", ""); setPref("settingsAt", 0); this.applying = false; } // someone else: their name and photo, not the last person's
+      setPref("acctUid", this.user.id); this.settled = this.pullSettings();
+    }
+    paintSync(); if (window.BSWelcome) BSWelcome.user();
   },
-  async googleSignIn() {
+  async googleSignIn(opts = {}) {
     const mode = googleMode();
     if (!mode) throw new Error("Google sign-in works in the Android app and on the website, not here.");
     if (mode === "web") {
@@ -5709,11 +5864,14 @@ const Account = {
       return;
     }
     const r = mode === "test" ? await window.BENCHSIDE_TEST_GOOGLE.signIn() : await GoogleNative.signIn();
-    Drive.setToken(r.accessToken, 3300); Drive.connect(r.email);
+    if (!(await Drive.takeOver(r.email))) { if (mode === "native") await GoogleNative.signOut(); throw new Error("Nothing was changed."); }
+    setPref("gProfile", { name: r.givenName || r.displayName || "", photo: r.imageUrl || "" });
+    if (r.accessToken) { Drive.setToken(r.accessToken, 3300); Drive.connect(r.email); }
     try {
       await this.init();
       if (!this.user && r.idToken) { const { error } = await this.client.auth.signInWithIdToken({ provider: "google", token: r.idToken }); if (error) throw error; }
-    } catch (e) { toast("Google Drive connected. Account sign-in failed: " + ((e && e.message) || e)); }
+    } catch (e) { if (!r.accessToken) throw e; toast("Sync is on, but the account sign-in failed: " + ((e && e.message) || e)); }
+    if (!r.accessToken && !opts.accountIsEnough) throw new Error("Google didn't give permission to use its hidden BenchSide folder, so sync is off. Tap again and allow it.");
   },
   async sendCode(email) {
     await this.init();
@@ -5726,7 +5884,12 @@ const Account = {
     if (error) throw new Error(cloudError(error));
     this.codeSent = false;
   },
-  async signOut() { if (this.client) await this.client.auth.signOut({ scope: "local" }).catch(() => {}); this.setUser(null); },
+  // One sign-out for both halves, the account and Drive. Everything already on the device stays there.
+  async signOut() {
+    if (Drive.connected()) await Drive.disconnect().catch(() => {});
+    if (this.client) await this.client.auth.signOut({ scope: "local" }).catch(() => {});
+    setPref("gProfile", null); this.setUser(null);
+  },
   async pullSettings() {
     try {
       const { data, error } = await this.client.from("user_settings").select("settings,updated_at").maybeSingle();
@@ -5755,7 +5918,7 @@ const GoogleNative = {
   ready: null,
   plugin() { const P = Native.plugin("GoogleSignIn"); if (!P) throw new Error("Google sign-in isn't available in this build of the app. Update the app."); return P; },
   init() { if (!this.ready) this.ready = this.plugin().initialize({ clientId: GOOGLE.webClientId, scopes: [DRIVE_SCOPE] }); return this.ready; },
-  async signIn() { await this.init(); const r = await this.plugin().signIn(); if (!r.accessToken) throw new Error("Google didn't grant Drive access."); return r; },
+  async signIn() { await this.init(); return this.plugin().signIn(); },
   async token() { await this.init(); const r = await this.plugin().authorize({ scopes: [DRIVE_SCOPE] }); return r.accessToken; },
   async signOut() { try { await this.init(); await this.plugin().signOut(); } catch {} }
 };
@@ -5777,8 +5940,31 @@ const Drive = {
   connected() { return !!this.email; },
   setToken(t, secs) { setPref("driveTok", { t, exp: Date.now() + secs * 1000 }); this.needsReconnect = false; },
   connect(email) {
-    setPref("drive", { email, at: Date.now() }); this.email = email; this.engine = null; this.makeEngine();
+    setPref("drive", { email, at: Date.now() }); setPref("lastDrive", email); this.email = email; this.engine = null; this.makeEngine();
     this.schedule(50); paintSync();
+  },
+  /* A shared tablet: when a different Google account signs in, one person's work must not slip into the next person's Drive.
+     Resolves true to go on, false to stop. */
+  takeOver(email) {
+    const last = pref("lastDrive", "") || this.email || "", mine = Object.values(Store.items).filter(i => i && BenchSync.SYNCED_KINDS.includes(i.kind));
+    if (!last || last === email || !mine.length) return Promise.resolve(true);
+    const waiting = (pref(`drive.${last}.syncDirty`, null) || []).length;
+    return new Promise(done => {
+      const end = v => { closeSheet(); done(v); }, sh = openSheet(sheetHead("Whose work is this?", `This device has ${mine.length} item${mine.length === 1 ? "" : "s"} from ${esc(last)}.`) + `<div class="stack" style="gap:10px">
+        <p style="margin:0">You are signing in as <b style="overflow-wrap:anywhere">${esc(email)}</b>.</p>
+        ${waiting ? `<div class="banner small">${waiting} change${waiting === 1 ? " has" : "s have"} not reached ${esc(last)}'s Drive yet. Starting fresh would lose ${waiting === 1 ? "it" : "them"}.</div>` : ""}
+        <button class="btn primary" data-own="clean" style="justify-content:center">Start fresh for ${esc(email.split("@")[0])}</button>
+        <button class="btn" data-own="keep" style="justify-content:center">Copy this work into my Drive</button>
+        <button class="btn ghost" data-own="stop" style="justify-content:center">Cancel</button>
+        <p class="small muted" style="margin:0">Starting fresh clears protocols, notes and counts from this device. They stay in the other person's Drive. Gel / Blot and Photo Measure projects stay on this device.</p></div>`, { label: "Whose work is this?" });
+      sh.parentNode.addEventListener("click", e => { const b = e.target.closest("[data-own]"); if (!b) { if (!document.getElementById("sheetBg")) done(false); return; }
+        if (b.dataset.own === "clean") {
+          this.cancel();
+          Object.keys(localStorage).filter(k => k.startsWith(`benchside.drive.${last}.`)).forEach(k => localStorage.removeItem(k)); // so that person gets everything back when they return
+          mine.forEach(i => { if (i.kind === "protocol") (i.steps || []).forEach(x => (x.timers || []).forEach(cancelTimerNotif)); delete Store.items[i.id]; }); this.engine = null; this.email = null; setPref("drive", null); Store.saveLocal(); Store.emit();
+        }
+        end(b.dataset.own !== "stop"); });
+    });
   },
   key(k) { return `drive.${this.email}.${k}`; },
   storage() { return { get: k => pref(this.key(k), null), set: (k, v) => setPref(this.key(k), v) }; },
@@ -5880,7 +6066,7 @@ const Drive = {
 };
 function cloudError(e) {
   const m = String((e && e.message) || e || "");
-  if (/not authori[sz]ed/i.test(m)) return "Supabase's built-in mailer only sends to members of the Supabase organisation. Use Sign in with Google, or set up custom SMTP.";
+  if (/not authori[sz]ed/i.test(m)) return "Sign-in codes can't be sent to this address yet. Use Continue with Google instead.";
   if (/rate limit/i.test(m)) return "Too many sign-in emails for now. Wait and try again, or use Sign in with Google.";
   if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return "That code is wrong or has expired. Request a new one.";
   if (/fetch|network/i.test(m)) return "Couldn't reach the server. Check your connection.";
@@ -5891,7 +6077,6 @@ function cloudError(e) {
 const GOOGLE_G = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>`;
 function renderSyncPage() {
   $("#main").innerHTML = `<div class="stack">
-    <h1>Sync, backup & restore</h1>
     <section class="card stack" id="syncDrive"></section>
     <section class="card stack" id="syncAcct"></section>
     <section class="card stack" id="syncBk"></section>
@@ -5918,11 +6103,11 @@ function paintDriveBox() {
   const box = document.getElementById("syncDrive"); if (!box) return;
   const mode = googleMode();
   if (!mode) {
-    box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside ${HOST === "streamlit" ? "Streamlit's frame" : "this preview"}. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the BenchSide website</a>`;
+    box.innerHTML = `<h2>Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside ${HOST === "streamlit" ? "Streamlit's frame" : "this preview"}. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the BenchSide website</a>`;
     return;
   }
   if (!Drive.connected()) {
-    box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
+    box.innerHTML = `<h2>Google Drive</h2>
       <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden BenchSide folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. Your AI provider, key and model come along too unless you turn that off in Settings; assistant chats stay on each device.</p>
       <button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Sign in with Google</button>
       ${(() => { const e = pref("lastSignInError", null); return e && Date.now() - e.at < 86400000 ? `<div class="banner small">Last attempt (${esc(fmtStamp(e.at))}) failed: ${esc(e.msg)}</div>` : ""; })()}
@@ -5930,12 +6115,12 @@ function paintDriveBox() {
     return;
   }
   const n = Drive.engine ? Drive.engine.pending() : 0;
-  box.innerHTML = `<h2 style="color:var(--accent)">Synchronization with Google Drive</h2>
+  box.innerHTML = `<h2>Google Drive</h2>
     <b>${esc(Drive.email)}</b>
-    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Autostart</b><div class="small muted">Automatically sync protocols, runs, tables, plate maps, notes, counters and equations with Google Drive</div></span><input type="checkbox" class="switch" id="sAuto" ${pref("syncAuto", true) ? "checked" : ""}></label>
+    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Sync by itself</b><div class="small muted">Automatically sync protocols, runs, tables, plate maps, notes, counters and equations with Google Drive</div></span><input type="checkbox" class="sw2" id="sAuto" ${pref("syncAuto", true) ? "checked" : ""}></label>
     <div id="syncStatus"></div>
     ${Drive.needsReconnect && googleMode() === "web" && !(window.google && google.accounts) ? (loadScript("https://accounts.google.com/gsi/client").catch(() => {}), "") : ""}
-    ${Drive.needsReconnect ? `<button class="btn primary" data-sact="reconnect" style="justify-content:center">${GOOGLE_G} Reconnect Google Drive</button><p class="small muted" style="margin:0">On the website Google's permission lasts about an hour; one tap renews it.</p>` : `<button class="btn" data-sact="sync" style="justify-content:center">Synchronize now${n ? ` · ${n} waiting` : ""}</button>`}
+    ${Drive.needsReconnect ? `<button class="btn primary" data-sact="reconnect" style="justify-content:center">${GOOGLE_G} Reconnect Google Drive</button><p class="small muted" style="margin:0">On the website Google's permission lasts about an hour; one tap renews it.</p>` : `<button class="btn" data-sact="sync" style="justify-content:center">Sync now${n ? ` · ${n} waiting` : ""}</button>`}
     <div id="sMsg" class="small" aria-live="polite"></div>
     <button class="btn sm ghost" data-sact="disconnect" style="align-self:flex-start">Disconnect Google Drive</button>`;
   paintSyncStatus();
@@ -5946,24 +6131,24 @@ function paintAcctBox() {
   const A = Account;
   if (A.user) {
     box.innerHTML = `<h2>Account</h2><div class="row between"><div><b>${esc(A.user.email || "Signed in")}</b><div class="small muted">Signed in since ${esc(fmtWhen(Date.parse(A.user.last_sign_in_at || A.user.created_at) || Date.now()))}</div></div><button class="btn sm ghost" data-sact="out">Sign out</button></div>
-      <p class="small muted" style="margin:0">Your account keeps only your email and app preferences (alert sound, sort order, calculator tab, sync switches) in step across devices. Research data never goes here.</p>`;
+      <p class="small muted" style="margin:0">Your account keeps your email, name and app preferences (alert sound, sort order, calculator tab, sync switches) in step across devices. Research data never goes here.</p>`;
     return;
   }
   box.innerHTML = `<h2>Account</h2><p class="small muted" style="margin:0">${Drive.connected() ? "Signing in with Google also signs you in here." : "Syncs your app preferences. For your data, use Sign in with Google."} Or use your email: we send a one-time code, and a new email creates your account.</p>
     ${A.codeSent ? `<label class="f">Code sent to ${esc(A.pendingEmail)}<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code"></label>
       <div class="row"><button class="btn sm primary" data-sact="verify">Sign in</button><button class="btn sm ghost" data-sact="resend">Send again</button><button class="btn sm ghost" data-sact="change">Different email</button></div>`
-    : `<div class="row" style="flex-wrap:nowrap"><input id="cEmail" class="grow" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.pendingEmail)}"><button class="btn sm" data-sact="send">Email me a code</button></div>`}
+    : `<div class="row" style="flex-wrap:nowrap"><input id="cEmail" class="grow" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(A.pendingEmail)}"><button class="btn sm" data-sact="send">Send code</button></div>`}
     <div id="cMsg" class="small" aria-live="polite"></div>`;
 }
 async function paintBackups(reload) {
   const box = document.getElementById("syncBk"); if (!box) return;
-  const head = `<h2 style="color:var(--accent)">Backup & Restore</h2>
+  const head = `<h2>Backups</h2>
     <p class="small muted" style="margin:0">Backups hold protocols, runs, tables, plate maps, notes, counters and equations. ${Drive.connected() ? "They're kept in your Google Drive's hidden BenchSide folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
-    ${Drive.connected() ? `<label class="row between" style="flex-wrap:nowrap"><b>Auto Backup</b><input type="checkbox" class="switch" id="sAutoBk" ${pref("autoBackup", true) ? "checked" : ""}></label><p class="small muted" style="margin:-6px 0 0">Once a day after a sync; the last 14 are kept.</p>` : ""}
+    ${Drive.connected() ? `<label class="row between" style="flex-wrap:nowrap"><b>Daily backup</b><input type="checkbox" class="sw2" id="sAutoBk" ${pref("autoBackup", true) ? "checked" : ""}></label><p class="small muted" style="margin:-6px 0 0">Once a day after a sync; the last 14 are kept.</p>` : ""}
     <div class="stack" style="gap:0">
-      ${Drive.connected() ? `<button class="bkrow" data-sact="bk-create"><span>Create a backup</span><span aria-hidden="true">⊕</span></button>` : ""}
-      <label class="bkrow"><span>Import file</span><span aria-hidden="true">🔗</span><input type="file" id="bkImport" accept="application/json,.json" hidden></label>
-      <button class="bkrow" data-sact="bk-export"><span>Save a backup to this device</span><span aria-hidden="true">⤓</span></button>
+      ${Drive.connected() ? `<button class="bkrow" data-sact="bk-create"><span>Create a backup</span>${S_ICO(DT_ICO.plus, 20, 2.2)}</button>` : ""}
+      <label class="bkrow"><span>Import file</span>${S_ICO(DT_ICO.file, 20)}<input type="file" id="bkImport" accept="application/json,.json" hidden></label>
+      <button class="bkrow" data-sact="bk-export"><span>Save a backup to this device</span>${S_ICO(DT_ICO.down, 20)}</button>
     </div>`;
   if (!Drive.connected()) { box.innerHTML = head; return; }
   if (reload || !Drive._bk) {
@@ -5987,7 +6172,7 @@ document.addEventListener("click", async e => {
     else if (a === "cancel") Drive.cancel();
     else if (a === "reconnect") await Drive.reconnect();
     else if (a === "disconnect") { await Drive.disconnect(); toast("Google Drive disconnected. Your data stays on this device."); }
-    else if (a === "out") { await Account.signOut(); toast("Signed out of your account."); }
+    else if (a === "out") { await Account.signOut(); BSWelcome.show("Signed out. Your work is still on this device."); }
     else if (a === "send" || a === "resend") {
       const email = a === "send" ? ($("#cEmail").value || "").trim() : Account.pendingEmail;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("Enter a valid email address.", true, "cMsg"); return; }
@@ -6018,6 +6203,65 @@ document.addEventListener("change", e => {
   else if (e.target.id === "bkImport" && e.target.files[0]) { restoreBackup(e.target.files[0]); e.target.value = ""; }
 });
 
+/* ---------- the first screen: sign in once, for the account, the sync and the name ---------- */
+const BSWelcome = (() => {
+  let el = null, step = "", busy = false;
+  const q = s => el && el.querySelector(s);
+  const say = (m, bad) => { const n = q(".wmsg"); if (n) { n.textContent = m || ""; n.classList.toggle("bad", !!bad); } };
+  const point = (d, title, text) => `<li><span class="wico" aria-hidden="true">${S_ICO(d, 22, 2)}</span><span><b>${title}</b><span>${text}</span></span></li>`;
+  // amber top with the flask, then the content: side by side on a tablet
+  function draw(title, lead, html, name, pic) {
+    step = name;
+    q(".whero").innerHTML = `<div class="wh">${pic || BSSplash.flask("wfl")}<h1>${title}</h1><p>${lead}</p></div><svg class="wedge" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V14C350 40 310 40 260 22S150-6 90 18 20 34 0 22Z"/></svg>`;
+    q(".wbody").innerHTML = `<div class="wbox">${html}</div>`;
+    el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+  }
+  function hello(note) {
+    const mode = googleMode();
+    draw("BenchSide", "Your lab bench, in your pocket", `
+      ${note ? `<p class="wnote" role="status">${esc(note)}</p>` : ""}
+      <ul class="wpoints">${point('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 5v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 19v-4h4"/>', "In step everywhere", "Your protocols, notes and counts on phone and tablet.")}
+        ${point('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', "Your data stays yours", "It syncs to a hidden folder in your own Google Drive.")}
+        ${point('<path d="M5 13l4.500 4.500L19 7"/>', "Free", "No ads and no locked tools.")}</ul>
+      <div class="wact">${mode ? `<button type="button" class="wgo" data-w="google">${GOOGLE_G}<span>Continue with Google</span></button>` : `<p class="wnote">Sign-in works in the Android app.</p>`}
+        <p class="wmsg small" aria-live="polite"></p>
+        <button type="button" class="wskip" data-w="skip">Use without an account</button></div>
+      <p class="wfine">Signing in shares your email, name and photo with BenchSide. <button type="button" data-w="privacy">Privacy</button></p>`, "hello");
+  }
+  function wait(text) { draw("BenchSide", esc(text), `<span class="wspin" aria-hidden="true"></span><p class="wmsg small" aria-live="polite"></p><button type="button" class="wskip" data-w="skip">Carry on without waiting</button>`, "wait"); }
+  function name() {
+    const on = Drive.connected(), who = userName();
+    draw(who ? `Hello, ${esc(who)}` : "Hello", on ? "You are signed in and sync is on" : "You are signed in", `
+      <label class="wname"><span>What should we call you?</span><input id="w-name" maxlength="30" autocomplete="given-name" enterkeyhint="done" value="${esc(who)}" placeholder="Your name"></label>
+      <p class="wnote">${on ? "Your work will show up on every device where you sign in." : "Sync is off for now. Turn it on in Settings, under Sync, backup & restore."}</p>
+      <div class="wact"><button type="button" class="wgo ink" data-w="done"><span>Start</span></button></div>`, "name", `<span class="avatarbtn wav" aria-hidden="true">${avatarInner()}</span>`);
+    q("#w-name").onkeydown = e => { if (e.key === "Enter") finish(); };
+  }
+  function close() { setPref("welcomed", true); if (!el) return; const old = el; el = null; step = ""; old.classList.add("out"); document.body.classList.remove("welcoming"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = false; }); setTimeout(() => old.remove(), 260); state.greet = null; render(); }
+  function finish() { const v = (q("#w-name").value || "").trim().slice(0, 30); if (v && v !== pref("userName", "")) setPref("userName", v); close(); }
+  async function google() {
+    if (busy) return; busy = true; const b = q("[data-w=google]"); if (b) b.disabled = true; say("Opening Google…");
+    try { await Account.googleSignIn({ accountIsEnough: true }); if (googleMode() !== "web") { say("Getting your settings…"); await settled(); if (el && step !== "name") name(); } }
+    catch (e) { const m = String((e && e.message) || e || ""); say(/cancell?ed/i.test(m) ? "Sign-in was cancelled. Tap to try again." : /network|fetch|offline/i.test(m) || !navigator.onLine ? "Couldn't reach Google. Check your connection, or carry on without an account." : m, true); }
+    finally { busy = false; if (b && b.isConnected) b.disabled = false; }
+  }
+  // a returning person's own name and settings, if they come quickly
+  const settled = () => Promise.race([Promise.resolve(Account.settled).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+  function show(note, waiting) {
+    if (!el) {
+      closeSheet(); el = document.createElement("section"); el.id = "welcome"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Welcome to BenchSide"); el.innerHTML = '<div class="whero"></div><div class="wbody"></div>'; document.body.appendChild(el);
+      document.body.classList.add("welcoming"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = true; });
+      el.addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return; haptic("tap"); const a = b.dataset.w; if (a === "google") google(); else if (a === "skip") close(); else if (a === "done") finish(); else if (a === "privacy") openPrivacySheet(); });
+    }
+    if (waiting) { wait("Signing you in…"); setTimeout(() => { if (el && step === "wait" && !Account.user) hello("That is taking longer than usual. You can try again."); }, 15000); } else hello(note);
+  }
+  return { show, close, get open() { return !!el; },
+    // the website comes back from Google with a fresh page, so the account can appear while this screen waits
+    async user() { if (el && step === "wait" && Account.user) { await settled(); if (el && step === "wait") name(); } },
+    boot(back) { if (back) show("", true); else if (!pref("welcomed", false) && !pref("acctOn", false) && !Drive.connected() && HOST !== "streamlit") show(); else if (!pref("welcomed", false)) setPref("welcomed", true); } };
+})();
+window.BSWelcome = BSWelcome;
+
 /* ---------- boot ---------- */
 navKeep = true; navMark();
 Store.loadLocal();
@@ -6041,6 +6285,7 @@ if (googleMode() && Drive.connected()) { Drive.makeEngine(); Drive.label(); if (
   setTimeout(() => toast("Google sign-in failed: " + err + "." + hint), 400);
   if (route() !== "sync") location.hash = "sync";
 })();
+BSWelcome.boot(pref("pendingGoogle", false) && !pref("welcomed", false) && /[?&]code=/.test(location.search));
 if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); planCalendar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
 // the same app open in two browser tabs: take over what the other one saved, instead of writing over it

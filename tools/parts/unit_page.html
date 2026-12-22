@@ -35,13 +35,9 @@
     </sc-if>
     <sc-if value="{{isRpm}}" hint-placeholder-val="{{false}}">
       <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
-        <span style="font-size:13px;font-weight:700;color:#5A6862">Rotor</span>
-        <div role="radiogroup" aria-label="Rotor" style="display:flex;flex-wrap:wrap;gap:8px">
-          <sc-for list="{{rotChips}}" as="r" hint-placeholder-count="2"><button class="press" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px solid {{r.line}};background:{{r.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;max-width:100%;overflow-wrap:anywhere;text-align:left">{{r.label}}</button></sc-for>
-          <button class="press" onClick="{{openRotors}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px dashed #5B6F8F;background:transparent;font:inherit;font-size:15px;font-weight:700;color:#34445F">+ Save a rotor</button>
-        </div>
+        <button class="press" aria-label="{{rotAria}}" aria-haspopup="dialog" onClick="{{openPick}}" style="min-height:64px;border-radius:16px;border:2px solid #16201C;background:#CDD6E4;font:inherit;color:#16201C;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="display:block;font-size:13.5px;font-weight:600;color:#34445F">Rotor</span><span style="display:block;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere">{{rotShow}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="press" aria-label="{{radAria}}" onClick="{{padRad}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Radius r<span style="font-size:12px">max</span> (cm)</span><span>{{radShow}}</span></button>
-        <span style="font-size:13px;color:#5A6862;line-height:1.4">Use your rotor’s maximum radius (r_max) from its manual.</span>
+        <span style="font-size:13px;color:#5A6862;line-height:1.4">{{rotNote}}</span>
       </section>
       <section style="flex:0 0 auto;border-radius:22px;border:2px solid #5B6F8F;background:#E7EBF1;padding:14px;display:flex;flex-direction:column;gap:10px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">

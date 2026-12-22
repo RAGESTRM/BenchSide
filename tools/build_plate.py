@@ -66,7 +66,7 @@ cfg = {
     'tint': TINT, 'accent': ACC, 'ink': INK, 'soft': SOFT,
     'newLabel': 'New plate map', 'exampleLabel': 'Example plate map',
     'blurb': 'Plan every well of a plate: titles, colours and volumes, then pipette it well by well.',
-    'emptyArt': '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="22" y="22" width="106" height="72" rx="10" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><g stroke="#16201C" stroke-width="2"><circle cx="44" cy="44" r="8" fill="#F2C7D8"/><circle cx="66" cy="44" r="8" fill="#F6D3BE"/><circle cx="88" cy="44" r="8" fill="#F3E3A6"/><circle cx="110" cy="44" r="8" fill="#FFFFFF"/><circle cx="44" cy="72" r="8" fill="#BFE3CB"/><circle cx="66" cy="72" r="8" fill="#BFDCF0"/><circle cx="88" cy="72" r="8" fill="#FFFFFF"/><circle cx="110" cy="72" r="8" fill="#FFFFFF"/></g><path d="M8 34c0 0 4-6 8 0s8 0 8 0M126 100c0 0 4-6 8 0s8 0 8 0" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+    'emptyArt': '<svg data-art="plates" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>',
     'words': [('No counts yet', 'No plate maps yet'), ('Tap counts to select', 'Tap plate maps to select'),
               ("'this count' : ids.length + ' counts'", "'this plate map' : ids.length + ' plate maps'"),
               ("' count' : ' counts'", "' map' : ' maps'"), ("' counts'", "' plate maps'"),

@@ -10,10 +10,10 @@ class H:
         self.base = 'http://127.0.0.1:%d/index.html' % self.srv.server_address[1]
         self.pw = sync_playwright().start(); self.b = self.pw.chromium.launch()
         self.ctx = self.b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, service_workers='block')
-        self.pg = self.ctx.new_page(); self.errs = []; self.shots = shots; self.n = 0; self.results = []
+        self.ctx.add_init_script("try{if(!sessionStorage.__w){localStorage.setItem('benchside.welcomed','true')}}catch(e){}") if not os.environ.get('WELCOME') else None; self.pg = self.ctx.new_page(); self.errs = []; self.shots = shots; self.n = 0; self.results = []
         self.pg.on('pageerror', lambda e: self.errs.append(str(e)[:300]))
         self.pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and self.errs.append(m.text[:300]))
-        self.pg.goto(self.base + '#home'); self.pg.wait_for_timeout(1200)
+        self.pg.goto(self.base + "#home"); self.pg.wait_for_timeout(300); os.environ.get("WELCOME") or self.pg.evaluate("window.BSSplash&&BSSplash.end()"); self.pg.wait_for_timeout(1000)
     def go(self, h, w=600): self.pg.evaluate("h => { location.hash = h }", h); self.pg.wait_for_timeout(w)
     def sr(self): return self.pg.evaluate_handle("() => [...document.querySelectorAll('*')].map(e=>e.shadowRoot).filter(Boolean)[0]")
     def text(self): return self.pg.evaluate("() => { const r=[...document.querySelectorAll('*')].map(e=>e.shadowRoot).filter(Boolean)[0]; return r? r.querySelector('.dc-root').textContent.replace(/\\s+/g,' ') : '' }")

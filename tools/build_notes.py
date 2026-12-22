@@ -9,7 +9,7 @@ cfg = {
     'tint': '#EFEAE2', 'accent': '#8A7352', 'ink': '#54442C', 'soft': '#DED4C3',
     'newLabel': 'New note', 'exampleLabel': 'Example note',
     'blurb': 'Bench notes made of lines: text, headings, to-dos, bullets, numbered steps and small tables. Undo is always one tap away.',
-    'emptyArt': '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="34" y="10" width="82" height="92" rx="12" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M48 34h54M48 50h54M48 66h34" stroke="#16201C" stroke-width="4" stroke-linecap="round"/><rect x="48" y="78" width="16" height="12" rx="3" fill="#DED4C3" stroke="#16201C" stroke-width="2"/></svg>',
+    'emptyArt': '<svg data-art="notes" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>',
     'words': [('No counts yet', 'No notes yet'), ('Tap counts to select', 'Tap notes to select'),
               ("'this count' : ids.length + ' counts'", "'this note' : ids.length + ' notes'"),
               ("' count' : ' counts'", "' note' : ' notes'"), ("' counts'", "' notes'"),

@@ -1,4 +1,4 @@
-"""The cell culture flask drawn from Kristen's cell-culture-flask.html (side view T-flask, blue cap, sloshing media).
+"""The cell culture flask drawn from cell-culture-flask.html (side view T-flask, blue cap, sloshing media).
 
 The artwork's paths are copied as they are. Hex colours become rgb() so dark mode leaves the illustration alone (boards
 recolour hex in dark mode, never rgb). The media is two paths (.fk-m and .fk-d) that BenchFlask (docs/js/flask.js) moves;

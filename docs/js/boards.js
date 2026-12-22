@@ -118,6 +118,7 @@
       if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { live.replaceChild(b, a); continue; }
       if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; continue; }
       syncAttrs(a, b);
+      if (a.nodeType === 1 && a.hasAttribute("data-art")) continue; // js/art.js fills these
       morph(a, b);
     }
     for (let i = N.length; i < L.length; i++) L[i].remove();
@@ -216,12 +217,14 @@
         if (!vals.appMenu) vals.appMenu = () => window.BSApp && BSApp.menu();
         let html = renderNodes(compile(this.name).childNodes, [vals], ctx);
         if (this.dark) html = toDark(html);
+        if (window.BSIcons) html = BSIcons.expand(html);
         const t = document.createElement("template"); t.innerHTML = html; return t.content;
       };
       const page = paint();
       if (wide) this.widen(page, paint, W);
       this.handlers = ctx.handlers;
       morph(this.box, page);
+      if (window.BSArt) BSArt.fill(this.box);
       if (wide) this.settle();
       /* tool boards get a quick-change button beside the menu button (the app header does this on every other tool page) */
       if (window.BSApp && BSApp.swap && BSApp.swappable && BSApp.swappable() && !this.box.querySelector("[data-swbtn]")) {

@@ -1,6 +1,6 @@
 # Calculator (v2)
 
-The Calculator tool is Kristen's v2 design (`orig/uploaded-v2.html`, one self-contained page) installed into the app.
+The Calculator tool is the v2 design (`orig/uploaded-v2.html`, one self-contained page) installed into the app.
 
 - `orig/` holds the parts of that page: `engine.js`, `math.js` (equation editor), `ui.js` (screen), `v2_nofont.css`, `body.html`.
 - `python3 tools/calc_v2/apply.py` installs them into `docs/js/`:

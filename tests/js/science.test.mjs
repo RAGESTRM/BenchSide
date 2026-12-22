@@ -44,3 +44,11 @@ test("a sequence is never changed quietly", () => {
   const r = C.readSeq(">one\nACGU ryk\n>two\nGG", "dna"); assert.equal(r.seq, "ACGT"); assert.equal(r.records, 2); assert.equal(r.name, "one"); assert.deepEqual(r.dropped, ["R", "Y", "K"]);
   assert.deepEqual(C.dimerRun("GAATTC", "GAATTC"), { run: 6, end3: 6 }); assert.equal(C.hairpinStem("GGGGTTTTCCCC"), 4); assert.equal(C.hairpinStem("GGGGTTCCCC"), 3);
 });
+
+// Rotor radii: each preset must give back the maker's own top force at its top speed (Eppendorf operating manuals and selection guides).
+test("common rotors agree with the makers' published speed and force", () => {
+  const src = read("tools/parts/unit_head.js"), list = new Function(src.slice(src.indexOf("const ROTORS"), src.indexOf("const rcfOf")) + "return ROTORS;")(), r = Object.fromEntries(list.map(x => [x.id, x.r]));
+  const pub = { k12: [13400, 12100], k18: [14000, 16873], k24: [15000, 21130], k30: [14000, 20817], f15: [12100, 19642], f50: [12100, 20133], pl: [3700, 2250], s62: [4000, 3220], s104: [3900, 3214] };
+  assert.deepEqual(Object.keys(r).sort(), Object.keys(pub).sort());
+  for (const [id, [rpm, g]] of Object.entries(pub)) assert.ok(Math.abs(1.118e-5 * r[id] * rpm * rpm / g - 1) < 0.006, id + " " + 1.118e-5 * r[id] * rpm * rpm);
+});

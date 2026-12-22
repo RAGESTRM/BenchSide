@@ -990,7 +990,7 @@
         onmenu ? el("button", { class: "gl-ib", "aria-label": "More options", "aria-haspopup": "menu", onclick: e => onmenu(e.currentTarget) }, ic("more")) : el("span", { style: "width:44px" }));
     }
 
-    const HOME = { title: "Gel / Blot", tint: "var(--g6)", mark: () => { const m = ic("lanes", 22); m.style.cssText = "color:var(--g6);transform:rotate(90deg)"; return m; } };
+    const HOME = { title: "Gel / Blot", tint: "var(--g6)", mark: () => { const m = el("span", { style: "display:grid;flex:none;color:var(--g6)", "aria-hidden": "true" }); m.innerHTML = window.BSIcons ? BSIcons.svg("gel", 28) : ""; return m; } };
     const SORT = [["edited", "Last edited"], ["created", "Newest first"], ["name", "Name A to Z"]];
     const homeMenu = a => menu(a, c => [
       mi(c, "guide", "Tool guide", guide),
@@ -1105,6 +1105,7 @@
       const t = document.createElement("template"), bar = (x, y, c, o) => `<rect x="${x}" y="${y}" width="14" height="5" rx="2.500" fill="${c}" opacity="${o || 1}"/>`;
       t.innerHTML = `<svg width="150" height="118" viewBox="0 0 150 118" fill="none" aria-hidden="true"><rect x="8" y="92" width="134" height="18" rx="7" fill="var(--surface-2)" stroke="var(--edge)" stroke-width="2.500"/><circle cx="126" cy="101" r="3" fill="var(--live)"/><rect x="20" y="10" width="110" height="78" rx="9" fill="var(--g14)" fill-opacity=".22" stroke="var(--edge)" stroke-width="2.500"/>` +
         [30, 53, 76, 99].map(x => `<path d="M${x + 1} 19v4h16v-4" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round"/>`).join("") + [34, 43, 52, 61, 71].map((y, i) => bar(32, y, "var(--g5)", i === 2 ? 1 : 0.75)).join("") + bar(55, 47, "var(--g6)") + bar(78, 47, "var(--g6)", 0.6) + bar(78, 66, "var(--g6)") + bar(101, 57, "var(--g6)") + "</svg>";
+      if (window.BSArt) t.innerHTML = BSArt.svg("gel", 180);
       return t.content.firstChild;
     }
 

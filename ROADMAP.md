@@ -25,13 +25,14 @@
 - [x] **2.8.1** the app runs the approved mockup boards as its screens (design/ → scripts/port_boards.py → docs/js/boards-gen.js), so drawn screens match the canvas 1:1: Tools, Molarity, Buffers & media (saved recipes, presets, editable components), Master mix (saved mixes, presets, editable reagents), Serial dilution, Timers, Cell culture, Hemocytometer, Plate map, protocol overview and run. Figtree is the only font; calculator chip row removed; shared floating bottom bar; dark theme for every drawn screen; app icon flask at 70% of the icon
 - [ ] 2.8.x: protocol editor and "Tools for this step" cards on the boards, plate-map list, Home / protocol list / Settings drawn as boards
 - [ ] 2.7.x: account sheet (display name, sign out everywhere, delete account), named samples and staggered timers in runs
-- [ ] **2.8.0** calculators: dilution, molarity, master mix, medium builder, equations with solve-for, unit converter (hints as "e.g.", honest significant figures)
-- [ ] **2.9.0** counting: calibration curves (linear, 4PL), cell / blood / colony counters, multi-counter, camera
-- [ ] **2.10.0** calendar, cell culture, plate labelling with auto-label, library fixes
-- [ ] **2.11.0** gel annotator, image measurer, attachments synced to Drive
+- [x] **2.8.0** calculators: dilution, molarity, master mix, medium builder, equations with solve-for, unit converter (hints as "e.g.", honest significant figures)
+- [x] **2.9.0** counting: calibration curves (linear, 4PL), cell / blood / colony counters, multi-counter, camera
+- [x] **2.9.0** calendar, cell culture, plate labelling with auto-label, library fixes, gel labeller, photo measure
+- [x] **2.10.0** login page, tool drawings and icons, tables remodel, offline Excel, common rotors
+- [ ] **2.11.0** attachments synced to Drive
 
 ## Ideas for biotech and life-science students
-- [ ] 4-parameter logistic (4PL) curves for ELISA, plus IC50/EC50 dose–response fits
+- [x] 4-parameter logistic (4PL) curves for ELISA (IC50/EC50 dose–response fits still to do)
 - [ ] Growth-curve analysis: doubling time and specific growth rate from the exponential phase
 - [ ] Enzyme kinetics: Michaelis–Menten fit (Km, Vmax), with a Lineweaver–Burk view
 - [ ] qPCR: ΔΔCt relative expression with reference-gene normalisation and primer efficiency

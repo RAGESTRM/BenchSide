@@ -11,7 +11,7 @@ cfg = {
     'tint': TINT, 'accent': ACC, 'ink': INK, 'soft': SOFT,
     'newLabel': 'New counter', 'exampleLabel': 'Example counter',
     'blurb': 'Tally anything by tap: one big counter, or several colour-coded ones with a running total and the share of each.',
-    'emptyArt': '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="14" y="18" width="122" height="74" rx="14" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><rect x="24" y="28" width="48" height="24" rx="7" fill="#DCCDF0" stroke="#16201C" stroke-width="2"/><rect x="78" y="28" width="48" height="24" rx="7" fill="#E3F0A6" stroke="#16201C" stroke-width="2"/><rect x="24" y="58" width="102" height="24" rx="7" fill="#BFDCF0" stroke="#16201C" stroke-width="2"/></svg>',
+    'emptyArt': '<svg data-art="counter" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>',
     'words': [('No counts yet', 'No counters yet'), ('Tap counts to select', 'Tap counters to select'),
               ("'this count' : ids.length + ' counts'", "'this counter' : ids.length + ' counters'"),
               ("' count' : ' counts'", "' counter' : ' counters'"), ("' counts'", "' counters'"),

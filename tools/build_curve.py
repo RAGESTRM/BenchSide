@@ -14,7 +14,7 @@ cfg = {
     'tint': TINT, 'accent': ACC, 'ink': INK, 'soft': SOFT,
     'newLabel': 'New curve', 'exampleLabel': 'Example curve',
     'blurb': 'Fit a standard curve to your standards, then read unknown samples off it, with an uncertainty. Lines, S-curves, exponentials or your own formula.',
-    'emptyArt': '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="14" y="14" width="122" height="82" rx="14" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><path d="M30 80c18-2 26-14 40-30s26-18 42-22" fill="none" stroke="#2F55A4" stroke-width="4" stroke-linecap="round"/><g fill="#1D3B7A"><circle cx="34" cy="78" r="4"/><circle cx="56" cy="64" r="4"/><circle cx="78" cy="44" r="4"/><circle cx="100" cy="34" r="4"/><circle cx="116" cy="28" r="4"/></g></svg>',
+    'emptyArt': '<svg data-art="curve" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>',
     'words': [('No counts yet', 'No curves yet'), ('Tap counts to select', 'Tap curves to select'),
               ("'this count' : ids.length + ' counts'", "'this curve' : ids.length + ' curves'"),
               ("' count' : ' counts'", "' curve' : ' curves'"), ("' counts'", "' curves'"),
@@ -29,7 +29,7 @@ cfg = {
               </div>
 ''',
     'listTop': '''      <sc-if value="{{notSelecting}}" hint-placeholder-val="{{true}}">
-        <button class="press" onClick="{{openTables}}" style="flex:0 0 auto;min-height:60px;border-radius:16px;border:2px solid #16201C;background:#E1E8F5;font:inherit;text-align:left;padding:8px 14px;color:#16201C;display:flex;align-items:center;gap:12px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D3B7A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8"/></svg><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">Tables, stats &amp; graphs</span><span style="display:block;font-size:13px;color:#3D4944;line-height:1.3">Paste a table, plot it, run tests</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="press" onClick="{{openTables}}" style="flex:0 0 auto;min-height:60px;border-radius:16px;border:2px solid #16201C;background:#E1E8F5;font:inherit;text-align:left;padding:8px 14px;color:#16201C;display:flex;align-items:center;gap:12px"><svg data-art="data" viewBox="0 0 120 100" width="50" height="42" aria-hidden="true" style="flex:0 0 auto"></svg><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">Tables, stats &amp; graphs</span><span style="display:block;font-size:13px;color:#3D4944;line-height:1.3">Paste a table, plot it, run tests</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </sc-if>''',
     'state': "tab: 'curve', pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '', padSign: true, fmTxt: null, impDs: null, impX: 0, impY: [],",
     'stateNew': "newName: '', newPre: 0,",

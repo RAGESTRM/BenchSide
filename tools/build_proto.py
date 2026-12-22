@@ -35,7 +35,7 @@ cfg = {
     'tint': '#FBE9EC', 'accent': '#C2415A', 'ink': '#8A2740', 'soft': '#F5D4DB',
     'newLabel': 'New protocol', 'exampleLabel': 'Example protocol',
     'blurb': 'Write a protocol once as steps, timers and checklists, then run it at the bench one step at a time.',
-    'emptyArt': '<svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true"><rect x="38" y="10" width="74" height="94" rx="10" fill="#FFFFFF" stroke="#16201C" stroke-width="2.5"/><rect x="58" y="3" width="34" height="15" rx="5" fill="#C2415A" stroke="#16201C" stroke-width="2.5"/><rect x="50" y="32" width="50" height="12" rx="6" fill="#BFE3CB" stroke="#16201C" stroke-width="2"/><rect x="50" y="52" width="40" height="12" rx="6" fill="#BFDCF0" stroke="#16201C" stroke-width="2"/><rect x="50" y="72" width="46" height="12" rx="6" fill="#F6D3BE" stroke="#16201C" stroke-width="2"/><path d="M12 40c0 0 5-7 10 0s10 0 10 0M118 80c0 0 5-7 10 0s10 0 10 0" stroke="#16201C" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>',
+    'emptyArt': '<svg data-art="proto" viewBox="0 0 120 100" width="180" height="150" aria-hidden="true"></svg>',
     'words': [('No counts yet', 'No protocols yet'), ('Tap counts to select', 'Tap protocols to select'),
               ("'this count' : ids.length + ' counts'", "'this protocol' : ids.length + ' protocols'"),
               ("' count' : ' counts'", "' protocol' : ' protocols'"), ("' counts'", "' protocols'"),

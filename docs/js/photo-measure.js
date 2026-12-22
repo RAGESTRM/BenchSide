@@ -515,7 +515,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
         onmenu ? el("button", { class: "pm-ib", "aria-label": "More options", "aria-haspopup": "menu", onclick: e => onmenu(e.currentTarget) }, ic("more")) : el("span", { style: "width:44px" }));
     }
 
-    const HOME = { title: "Photo Measure", tint: "var(--g14)", mark: () => { const m = ic("ruler", 22); m.style.cssText = "color:var(--g14)"; return m; } };
+    const HOME = { title: "Photo Measure", tint: "var(--g14)", mark: () => { const m = el("span", { style: "display:grid;flex:none;color:var(--g14)", "aria-hidden": "true" }); m.innerHTML = window.BSIcons ? BSIcons.svg("measure", 28) : ""; return m; } };
     const SORT = [["edited", "Last edited"], ["created", "Newest first"], ["name", "Name A to Z"]];
     const homeMenu = a => menu(a, c => [
       mi(c, "guide", "Tool guide", guide),
@@ -629,6 +629,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     function art() { // a leaf on paper, with a ruler
       const t = document.createElement("template");
       t.innerHTML = `<svg width="150" height="122" viewBox="0 0 150 122" fill="none" stroke="var(--edge)" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="8" width="110" height="106" rx="10" fill="var(--g14)" fill-opacity=".2"/><path d="M49 68C44 40 66 24 101 26c2 30-16 50-44 46z" fill="var(--g3)"/><path d="M44 78c10-16 24-30 42-40M62 57l-2-14M73 48l14 2"/><rect x="30" y="88" width="90" height="18" rx="4" fill="var(--g5)"/><path d="M39 88v8M48 88v5M57 88v8M66 88v5M75 88v8M84 88v5M93 88v8M102 88v5M111 88v8" stroke-width="2"/></svg>`;
+      if (window.BSArt) t.innerHTML = BSArt.svg("measure", 180);
       return t.content.firstChild;
     }
 

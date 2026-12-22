@@ -68,6 +68,7 @@ jobs:
           npx cap add android
           python3 scripts/android/patch_android.py android --version-code "$BUILD_NUMBER" --version-name "$VERSION"
           npx capacitor-assets generate --android
+          python3 scripts/android/patch_icons.py android
           npx cap sync android
 
       - name: Build

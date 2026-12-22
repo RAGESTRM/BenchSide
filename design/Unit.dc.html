@@ -41,7 +41,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   <header style="background:#E7EBF1;border-bottom:2px solid #5B6F8F;border-radius:0 0 24px 24px;height:76px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20">
     <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6F8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5B6F8F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="@convert"/></svg>
       <span style="font-weight:700;font-size:20px">Unit converter</span>
     </div>
     <button class="press" aria-label="More options" onClick="{{openKebab}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
@@ -84,13 +84,9 @@ a{color:#965A0B}a:hover{color:#6E4208}
     </sc-if>
     <sc-if value="{{isRpm}}" hint-placeholder-val="{{false}}">
       <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
-        <span style="font-size:13px;font-weight:700;color:#5A6862">Rotor</span>
-        <div role="radiogroup" aria-label="Rotor" style="display:flex;flex-wrap:wrap;gap:8px">
-          <sc-for list="{{rotChips}}" as="r" hint-placeholder-count="2"><button class="press" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px solid {{r.line}};background:{{r.bg}};font:inherit;font-size:15px;font-weight:700;color:#16201C;max-width:100%;overflow-wrap:anywhere;text-align:left">{{r.label}}</button></sc-for>
-          <button class="press" onClick="{{openRotors}}" style="min-height:48px;padding:0 14px;border-radius:14px;border:2px dashed #5B6F8F;background:transparent;font:inherit;font-size:15px;font-weight:700;color:#34445F">+ Save a rotor</button>
-        </div>
+        <button class="press" aria-label="{{rotAria}}" aria-haspopup="dialog" onClick="{{openPick}}" style="min-height:64px;border-radius:16px;border:2px solid #16201C;background:#CDD6E4;font:inherit;color:#16201C;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="display:block;font-size:13.5px;font-weight:600;color:#34445F">Rotor</span><span style="display:block;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere">{{rotShow}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="press" aria-label="{{radAria}}" onClick="{{padRad}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Radius r<span style="font-size:12px">max</span> (cm)</span><span>{{radShow}}</span></button>
-        <span style="font-size:13px;color:#5A6862;line-height:1.4">Use your rotor’s maximum radius (r_max) from its manual.</span>
+        <span style="font-size:13px;color:#5A6862;line-height:1.4">{{rotNote}}</span>
       </section>
       <section style="flex:0 0 auto;border-radius:22px;border:2px solid #5B6F8F;background:#E7EBF1;padding:14px;display:flex;flex-direction:column;gap:10px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -135,11 +131,18 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <sc-if value="{{isUnitSheet}}" hint-placeholder-val="{{false}}">
           <div role="radiogroup" aria-label="Unit" style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{unitChips}}" as="u" hint-placeholder-count="12"><button class="press" role="radio" aria-checked="{{u.on}}" onClick="{{u.pick}}" style="min-height:52px;min-width:64px;padding:0 14px;border-radius:14px;border:2px solid {{u.line}};background:{{u.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{u.label}}</button></sc-for></div>
         </sc-if>
+        <sc-if value="{{isPickSheet}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{rotGroups}}" as="g" hint-placeholder-count="2">
+            <span style="font-size:14.5px;font-weight:700;color:#5A6862;margin-top:2px">{{g.title}}</span>
+            <div role="radiogroup" aria-label="{{g.title}}" style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4"><div style="display:flex;gap:8px;align-items:stretch"><button class="press" role="radio" aria-checked="{{r.on}}" aria-label="{{r.aria}}" onClick="{{r.pick}}" style="flex:1;min-width:0;min-height:60px;border-radius:16px;border:2px solid {{r.line}};background:{{r.bg}};font:inherit;color:#16201C;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere">{{r.name}}</span><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{true}}"><span style="display:block;font-size:13.5px;color:#5A6862;line-height:1.35">{{r.sub}}</span></sc-if></span><span style="flex:0 0 auto;font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums">{{r.r}}</span></button><sc-if value="{{r.mine}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Delete {{r.name}}" onClick="{{r.del}}" style="flex:0 0 52px;border-radius:16px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center;color:#C8323C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></sc-if></div></sc-for></div>
+          </sc-for>
+          <button class="press" onClick="{{openRotors}}" style="min-height:56px;flex:0 0 auto;border-radius:16px;border:2px dashed #16201C;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#16201C">+ Save my own rotor</button>
+          <span style="font-size:13.5px;color:#5A6862;line-height:1.45">Common radii come from makers’ published figures for the rotor named. Another make with the same tubes can differ, so check yours for a spin that matters.</span>
+        </sc-if>
         <sc-if value="{{isRotorSheet}}" hint-placeholder-val="{{false}}">
-          <sc-if value="{{hasRotors}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{rotRows}}" as="r" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:8px;border-radius:14px;border:2px solid #C4CDC9;padding:6px 6px 6px 14px"><span style="flex:1;min-width:0;font-size:16px;font-weight:700;overflow-wrap:anywhere">{{r.name}}<span style="font-weight:500;color:#5A6862"> · {{r.r}} cm</span></span><button class="press" aria-label="Delete {{r.name}}" onClick="{{r.del}}" style="flex:0 0 48px;height:48px;border-radius:12px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center;color:#C8323C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></sc-for></div></sc-if>
           <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Rotor name</span><input class="fld" aria-label="Rotor name" value="{{rname}}" placeholder="For example: F-45-24-11" onChange="{{setRname}}"></label>
-          <button class="press" aria-label="{{rrAria}}" onClick="{{padRR}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Maximum radius r_max (cm)</span><span>{{rrShow}}</span></button>
-          <span style="font-size:13px;color:#5A6862;line-height:1.4">Find r_max in the rotor’s manual. BenchSide does not ship rotor sizes, because they differ between makes.</span>
+          <button class="press" aria-label="{{rrAria}}" onClick="{{padRR}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Maximum radius (cm)</span><span>{{rrShow}}</span></button>
+          <span style="font-size:13px;color:#5A6862;line-height:1.4">Find it on the rotor or in its manual, as r_max or maximum radius.</span>
           <button class="press" onClick="{{saveRotor}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#5B6F8F;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;flex:0 0 auto">Save rotor</button>
         </sc-if>
 
@@ -356,13 +359,25 @@ const GUIDE = [
   ['How do I convert?', 'Tap the number to type it, pick the From and To units, and read the result below. The arrows change the number by 1. Swap flips the two units.'],
   ['How does the Molar tab work?', 'Molar to molar (mM to µM) needs nothing else. To go between a molar and a mass unit (mM to mg/mL) type the molar mass in g/mol, or tap Look up molar mass to work it out from a formula.'],
   ['What does % and ppm assume?', 'It assumes a dilute water-like solution: 1 % w/v is 10 mg/mL, which is 10 000 ppm. Other solvents and dense solutions differ.'],
-  ['How do RPM and RCF work?', 'RCF = 1.118 × 10⁻⁵ × r × rpm², with r in cm. Save your own rotors with their maximum radius (r_max) from the rotor manual. Tap RPM or RCF to type it and the other box works itself out.'],
+  ['How do RPM and RCF work?', 'RCF = 1.118 × 10⁻⁵ × r × rpm², with r in cm. Pick a common rotor, save your own with its maximum radius (r_max) from the manual, or type a radius. Tap RPM or RCF to type it and the other box works itself out.'],
   ['What about rounding?', 'Auto shows up to 10 significant digits. Open Rounding to fix the decimal places or the significant figures instead.']
 ];
 const UP = { vol: 'volume', mass: 'mass', conc: 'concentration', molar: 'concentration', pct: 'concentration', temp: 'temperature' };
 const numS = x => { if (x === '' || x == null) return null; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
 const tempConv = (val, from, to) => { if (from === to) return val; const c = from === 'C' ? val : from === 'F' ? (val - 32) * 5 / 9 : val - 273.15; return to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15; };
 const tempFormula = (a, b) => a === b ? '' : ({ CF: '°F = °C × 9/5 + 32', FC: '°C = (°F − 32) × 5/9', CK: 'K = °C + 273.15', KC: '°C = K − 273.15', FK: 'K = (°F − 32) × 5/9 + 273.15', KF: '°F = (K − 273.15) × 9/5 + 32' })[a + b];
+// Maximum radius in cm. Each one agrees with the maker's published top speed and top force for that rotor (tests/js/science.test.mjs checks them).
+const ROTORS = [
+  { id: 'k12', name: '12 × 1.5/2 mL tubes', sub: 'Mini, like Eppendorf F-45-12-11', r: 6 },
+  { id: 'k18', name: '18 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-18-11', r: 7.7 },
+  { id: 'k24', name: '24 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-24-11', r: 8.4 },
+  { id: 'k30', name: '30 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-30-11', r: 9.5 },
+  { id: 'f15', name: '15 mL tubes, fixed angle', sub: 'Eppendorf FA-45-6-30 with 15 mL adapter', r: 12 },
+  { id: 'f50', name: '6 × 50 mL tubes, fixed angle', sub: 'Like Eppendorf FA-45-6-30', r: 12.3 },
+  { id: 'pl', name: 'Plates, swing-out', sub: 'Like Eppendorf A-2-DWP', r: 14.7 },
+  { id: 's62', name: 'Swing-out buckets, 4 × 250 mL', sub: 'Like Eppendorf A-4-62', r: 18 },
+  { id: 's104', name: 'Swing-out buckets, 4 × 750 mL', sub: 'Like Eppendorf S-4-104', r: 18.9 }
+];
 const rcfOf = (r, rpm) => 1.118e-5 * r * rpm * rpm, rpmOf = (r, rcf) => Math.sqrt(rcf / (1.118e-5 * r));
 // returns { ok, val, err, note }
 const convert = (mode, x, from, to, mw) => {
@@ -378,7 +393,7 @@ const convert = (mode, x, from, to, mw) => {
 function TOOL_STATE() { return { mode: 'vol', data: { vol: { val: '', from: 'mL', to: 'µL' }, mass: { val: '', from: 'mg', to: 'g' }, conc: { val: '', from: 'mg/mL', to: 'mg/L' }, molar: { val: '', from: 'mM', to: 'µM' }, pct: { val: '', from: '% w/v', to: 'ppm' }, temp: { val: '', from: 'C', to: 'F' } },
   mw: '', rnd: { mode: 'auto', n: 3 }, rotors: [], rot: 'custom', customR: '', rpm: '', rcf: '', solve: 'rcf', rname: '', rr: '', unitFor: null,
   pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '' }; }
-const SHEET_TITLES = { unit: 'Choose a unit', round: 'Rounding', rotors: 'Save a rotor' }, SHEET_MAX = { rotors: 760 };
+const SHEET_TITLES = { unit: 'Choose a unit', round: 'Rounding', rotors: 'Save my own rotor', rotpick: 'Choose a rotor' }, SHEET_MAX = { rotors: 760, rotpick: 760 };
 
 class Component extends DCLogic {
   constructor(p) {
@@ -434,7 +449,7 @@ class Component extends DCLogic {
     }
 
     const m = s.mode, sh = s.sheet, d = s.data[m] || null, rnd = s.rnd || { mode: 'auto', n: 3 };
-    v.isRoundSheet = sh === 'round'; v.isUnitSheet = sh === 'unit'; v.isRotorSheet = sh === 'rotors';
+    v.isRoundSheet = sh === 'round'; v.isUnitSheet = sh === 'unit'; v.isRotorSheet = sh === 'rotors'; v.isPickSheet = sh === 'rotpick';
     // rounding
     const setRnd = r => { hap(10); this.setState({ rnd: r, sheet: null }); };
     v.rndAuto = rnd.mode === 'auto'; v.autoLine = v.rndAuto ? '#16201C' : '#C4CDC9'; v.autoBg = v.rndAuto ? '#CDD6E4' : '#FFFFFF'; v.pickAuto = () => setRnd({ mode: 'auto', n: 3 });
@@ -443,7 +458,7 @@ class Component extends DCLogic {
     v.rndLabel = rnd.mode === 'auto' ? 'Rounding: auto' : rnd.n + (rnd.mode === 'dp' ? ' dp' : ' sig. fig.'); v.openRound = () => { hap(8); this.setState({ sheet: 'round' }); };
     v.modes = MODES.map(mm => ({ label: mm[1], on: m === mm[0], line: m === mm[0] ? '#16201C' : '#C4CDC9', bg: m === mm[0] ? '#CDD6E4' : '#FFFFFF', pick: () => { hap(8); this.setState({ mode: mm[0] }); } }));
     v.notRpm = m !== 'rpm'; v.isRpm = m === 'rpm';
-    Object.assign(v, { unitChips: [], rotChips: [], rboxes: [], rotRows: [], hasRotors: false });
+    Object.assign(v, { unitChips: [], rotGroups: [], rboxes: [] });
     const clear = () => { if (m === 'rpm') this.setState({ rpm: '', rcf: '' }); else { const nd = Object.assign({}, s.data); nd[m] = Object.assign({}, d, { val: '' }); this.setState({ data: nd }); } hap(10); };
     const extra = [{ label: m === 'rpm' ? 'Clear RPM and RCF' : 'Clear the value', icon: IC.reset, go: clear }];
     if (m !== 'rpm') {
@@ -466,23 +481,28 @@ class Component extends DCLogic {
       v.hasNote = !!note && r.ok; v.note = note;
       v.copyRes = () => { if (!r.ok) { hap(30); this.say(r.err || r.note || 'Nothing to copy yet'); return; } hap(10); this.clip(v.resText.replace(/×10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/, (a, g) => 'e' + g.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, ch => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(ch)])) + ' ' + tl, 'Result copied'); };
     } else {
-      const sav = s.rotors.find(x => x.id === s.rot), custom = !sav, r = custom ? numS(s.customR) : sav.r;
-      v.rotChips = s.rotors.map(x => ({ label: x.name + ' · ' + x.r + ' cm', on: s.rot === x.id, line: s.rot === x.id ? '#16201C' : '#C4CDC9', bg: s.rot === x.id ? '#CDD6E4' : '#FFFFFF', pick: () => { hap(8); this.setState({ rot: x.id }); } }))
-        .concat([{ label: 'Custom radius', on: custom, line: custom ? '#16201C' : '#C4CDC9', bg: custom ? '#CDD6E4' : '#FFFFFF', pick: () => { hap(8); this.setState({ rot: 'custom' }); } }]);
-      v.openRotors = () => { hap(8); this.setState({ sheet: 'rotors', rname: '', rr: '' }); };
-      v.radShow = r ? r + ' cm' : 'Tap to enter'; v.radAria = 'Rotor radius: ' + (r ? r + ' centimetres' : 'empty') + (custom ? '. Tap to type' : '. Saved rotor, tap to manage');
-      v.padRad = () => { if (custom) this.openPad('cr', s.customR, 'Rotor radius r_max (cm)'); else { hap(8); this.setState({ sheet: 'rotors', rname: '', rr: '' }); } };
+      const mine = s.rotors.find(x => x.id === s.rot), known = ROTORS.find(x => x.id === s.rot), sav = mine || known, custom = !sav, r = custom ? numS(s.customR) : sav.r;
+      const pick = id => () => { hap(8); this.setState({ rot: id, sheet: null }); };
+      const row = (x, own) => { const on = s.rot === x.id; return { name: x.name, sub: x.sub || '', hasSub: !!x.sub, r: x.r + ' cm', aria: x.name + ', ' + x.r + ' centimetres', on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#CDD6E4' : '#FFFFFF', pick: pick(x.id), mine: !!own,
+        del: () => { hap(14); const was = { rotors: s.rotors, rot: s.rot }; this.setState({ rotors: s.rotors.filter(q => q.id !== x.id), rot: on ? 'custom' : s.rot, customR: on ? String(x.r) : s.customR }); if (APP() && APP().toast) APP().toast('Rotor deleted.', 'Undo', () => this.setState(was)); else this.say('Rotor deleted'); } }; };
+      v.rotGroups = (s.rotors.length ? [{ title: 'My rotors', rows: s.rotors.map(x => row(x, true)) }] : []).concat([{ title: 'Common rotors', rows: ROTORS.map(x => row(x)) },
+        { title: 'Something else', rows: [{ name: 'Type a radius', sub: '', hasSub: false, r: '', aria: 'Type a radius', on: custom, line: custom ? '#16201C' : '#C4CDC9', bg: custom ? '#CDD6E4' : '#FFFFFF', mine: false, pick: () => { this.setState({ rot: 'custom', sheet: null }); this.openPad('cr', custom ? s.customR : String(r), 'Rotor radius r_max (cm)'); } }] }]);
+      v.rotShow = custom ? (r ? 'My own radius' : 'Choose a rotor') : sav.name; v.rotAria = 'Rotor: ' + v.rotShow + '. Tap to choose'; v.openPick = () => { hap(8); this.setState({ sheet: 'rotpick' }); };
+      v.rotNote = known ? known.sub + '. Check the radius on your own rotor.' : 'The maximum radius (r_max) is on the rotor or in its manual.';
+      v.openRotors = () => { hap(8); this.setState({ sheet: 'rotors', rname: '', rr: custom && r ? String(r) : '' }); };
+      v.radShow = r ? r + ' cm' : 'Tap to enter'; v.radAria = 'Rotor radius: ' + (r ? r + ' centimetres' : 'empty') + '. Tap to type';
+      v.padRad = () => { if (!custom) this.setState({ rot: 'custom', customR: String(r) }); this.openPad('cr', r == null ? '' : String(r), 'Rotor radius r_max (cm)'); };
       const typed = s.solve === 'rcf' ? numS(s.rpm) : numS(s.rcf); let rpm = null, rcf = null, hint = '';
       if (!(r > 0)) hint = 'Enter the rotor radius'; else if (typed == null) hint = s.solve === 'rcf' ? 'Enter the RPM' : 'Enter the RCF';
       else if (s.solve === 'rcf') { rpm = typed; rcf = rcfOf(r, typed); } else { rcf = typed; rpm = rpmOf(r, typed); }
-      const show = (x, calc) => calc ? (x == null ? '—' : eqFmt(x, rnd)) : (x == null ? 'Tap to type' : eqFmt(x, { mode: 'auto' }));
+      const whole = x => rnd.mode === 'auto' && x >= 100 ? Math.round(x) : x; // nobody sets a third of an rpm
+      const show = (x, calc) => calc ? (x == null ? '—' : eqFmt(whole(x), rnd)) : (x == null ? 'Tap to type' : eqFmt(x, { mode: 'auto' }));
       const rpmCalc = s.solve === 'rpm', rcfCalc = s.solve === 'rcf';
       const box = (label, key, val, calc, unit) => { const raw = key === 'rpm' ? numS(s.rpm) : numS(s.rcf), shown = calc ? val : (raw == null ? null : raw); return { label, aria: label + (calc ? ' (calculated)' : ' (typed)') + ': ' + (shown == null ? 'empty' : eqFmt(shown, { mode: 'auto' })) + '. Tap to type',
         line: calc ? '#6C8F78' : '#16201C', bg: calc ? '#DDEFE4' : '#FFFFFF', val: show(shown, calc), sz: 28, ink: shown == null ? '#7C8782' : '#16201C', tag: calc ? 'calculated' : 'typed', pad: () => this.openPad(key, calc ? '' : (key === 'rpm' ? s.rpm : s.rcf), label) }; };
       v.rboxes = [box('RPM', 'rpm', rpm, rpmCalc), box('RCF (× g)', 'rcf', rcf, rcfCalc)];
       v.rHint = !!hint; v.rHintText = hint;
-      v.copyRpm = () => { if (rpm == null || rcf == null) { hap(30); this.say(hint || 'Nothing to copy yet'); return; } hap(10); this.clip('RPM ' + eqFmt(rpm, rnd) + ' = RCF ' + eqFmt(rcf, rnd) + ' × g (r = ' + r + ' cm)', 'Copied'); };
-      v.hasRotors = s.rotors.length > 0; v.rotRows = s.rotors.map(x => ({ name: x.name, r: x.r, del: () => { hap(14); this.setState({ rotors: s.rotors.filter(q => q.id !== x.id), rot: s.rot === x.id ? 'custom' : s.rot }); this.say('Rotor deleted'); } }));
+      v.copyRpm = () => { if (rpm == null || rcf == null) { hap(30); this.say(hint || 'Nothing to copy yet'); return; } hap(10); this.clip('RPM ' + eqFmt(whole(rpm), rnd) + ' = RCF ' + eqFmt(whole(rcf), rnd) + ' × g (r = ' + r + ' cm)', 'Copied'); };
       v.rname = s.rname; v.setRname = e => this.setState({ rname: e.target.value }); v.rrShow = numS(s.rr) ? numS(s.rr) + ' cm' : 'Tap to enter'; v.rrAria = 'Maximum radius: ' + (numS(s.rr) ? s.rr + ' centimetres' : 'empty') + '. Tap to type';
       v.padRR = () => this.openPad('rr', s.rr, 'Maximum radius r_max (cm)');
       v.saveRotor = () => { const nm = (s.rname || '').trim(), rr = numS(s.rr); if (!nm) { hap(30); this.say('Give the rotor a name'); return; } if (!(rr > 0)) { hap(30); this.say('Enter the maximum radius in cm'); return; }

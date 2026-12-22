@@ -14,7 +14,7 @@ const example = () => {
     doses.forEach((d, c) => { w[wid(r, c)] = { t: 'Drug X ' + d + ' µM', d: 'Replicate ' + (r + 1), col: c, comps: [comp('Medium', 450), comp('Drug X', 50)] }; });
     w[wid(r, 5)] = { t: 'Vehicle', d: '0.1% DMSO', col: 5, comps: [comp('Medium', 450), comp('DMSO', 50)] };
   }
-  for (let c = 0; c < 3; c++) w[wid(3, c)] = { t: 'Untreated', d: '', col: 4, comps: [comp('Medium', 500)] };
+  for (let c = 0; c < 3; c++) w[wid(3, c)] = { t: 'No drug', d: '', col: 4, comps: [comp('Medium', 500)] };
   for (let c = 3; c < 6; c++) w[wid(3, c)] = { t: 'Blank', d: 'No cells', col: 9, comps: [comp('Medium', 500)] };
   return p;
 };
