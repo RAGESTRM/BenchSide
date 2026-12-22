@@ -1,0 +1,39 @@
+# What changed
+
+Newest first. Download any version from the [releases page](https://github.com/RAGESTRM/BenchSide/releases).
+
+## 2.11.0 (23 Dec 2026)
+
+- **Opening animation** plays on every fresh launch, once the phone has cleared the app from memory, and never when the app comes back from the background. (In 2.10.0 it played only once a day.)
+- **Tool tiles** on Home and the Tools page use the line icons from the page headers. The colour drawings stay on empty screens only.
+- **Colony counter** finds the plate in the photo (`docs/js/colony.js`) and counts inside it, so the plate no longer has to fill a ring in the middle. The rim and the bench never count. If the edge of the plate is not a clear circle it falls back to the middle of the photo and says so. Tested on drawn plates with known counts; **check with real photos**.
+- **AI settings:** Google Gemini and Groq need only a key, because the model is filled in. Each provider has a link to its key page. Changing the provider no longer carries the old key or model over. Google's error for a wrong key is explained. Groq says it cannot read photos.
+
+## 2.10.0 (22 Dec 2026)
+
+- **Sign in on first open:** a login page (Google or email, or skip) that sets up sync and the name in the greeting. An opening animation plays once a day, on a fresh start only.
+- **New look:** a shaded drawing for every tool on the Tools page, Home and the empty screens (`docs/js/art.js`), one matching icon set for headers and menus (`docs/js/icons.js`), a new app icon, and a redesigned Assistant, Tables & graphs, Colony counter, Import, Sync, Search and Bin.
+- **Tables & graphs:** a list of tables, then Table, Graph, Stats and Unknowns tabs. The statistics match SciPy on 300 random data sets. Fixed: the paired test's group table counted half-empty pairs.
+- **Excel:** `.xlsx` files open offline at full precision (`docs/js/xlsx-read.js`).
+- **RPM and RCF:** nine common rotors with radii checked against the maker's published figures, plus saved rotors.
+- **Fixed:** two fingers no longer zoom the whole screen; the colony photo has its own pinch.
+
+## 2.9.0 (22 Dec 2026)
+
+- New tools: Gel / Blot labeller, Photo Measure, Calendar, scientific calculator, Notes, Counters, My equations, Unit converter, Calibration curve, and board versions of Amino acids, Codon wheel, Ladders, Periodic table and Sequence.
+- 48 ladders, shared with Gel / Blot; 409 molar masses in one checked list (`tools/reagents`).
+- Protocols link to any tool, the calendar links to protocols, and timers, alarms and calendar events send phone notifications.
+- Tablet layouts, a safety net for saved data (`docs/js/safety.js`), page motion, new greetings.
+
+## 2.8 (18 to 21 Dec 2026)
+
+- One design for every tool: a single font, large controls for gloved hands, and the same path from a list to a page.
+- Molarity: tap the letter you want to solve for; a searchable list of molar masses; decimal places and the working shown if you want them.
+- Dilution with four modes in one tool, Master mix and Medium / buffer with moving figures, Protocols with a run mode and a timer per sample.
+- Cell culture, cell and blood counters, plate maps, timers with a stopwatch and alarms, folders for saved items.
+
+## 2.7 (17 Dec 2026)
+
+- Named BenchSide, with the amber flask logo.
+- Lighter vibration on taps, a sharper one on a long press, and none while scrolling.
+- Light and dark themes, a Bin with undo, and AI settings that sync through your own Google Drive.

@@ -125,7 +125,7 @@ npm test && pytest -q && python scripts/check_js.py && ruff check .
 - **Tap tests:** `tools/checks/` opens the app in a phone-sized browser and taps through it.
 - **Sync setup:** a Google Cloud OAuth client with the `drive.appdata` scope, Google sign-in enabled in Supabase, and [`supabase/schema.sql`](supabase/schema.sql) run once. A [keep-alive workflow](.github/workflows/keepalive.yml) stops the free project pausing.
 - **Streamlit:** `streamlit_app.py` runs the same app. An optional `ANTHROPIC_API_KEY` secret, with `SCAN_PASSCODE`, turns on server-side protocol scanning.
-- **Plans:** [ROADMAP.md](ROADMAP.md) and [NEXT_BUILD.md](NEXT_BUILD.md).
+- **Plans and changes:** [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
 
 </details>
 
