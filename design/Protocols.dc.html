@@ -44,12 +44,8 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <sc-if value="{{showBack}}" hint-placeholder-val="{{true}}">
     <button class="press" aria-label="Back" onClick="{{goBack}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C;flex:0 0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     </sc-if>
-    <sc-if value="{{noBack}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width:48px;height:48px;flex:0 0 auto"></span></sc-if>
     <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
-      <div style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C2415A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="@proto"/></svg>
-        <span style="font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Protocols</span>
-      </div>
+      <h1 style="flex:1;min-width:0;margin:0;font-weight:700;font-size:42px;line-height:1;letter-spacing:-.04em;white-space:nowrap;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">Protocols</h1>
     </sc-if>
     <sc-if value="{{isCount}}" hint-placeholder-val="{{false}}">
       <button class="press" aria-label="Rename this protocol" onClick="{{openRename}}" style="flex:1;min-height:44px;min-width:0;border:0;background:transparent;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:#16201C;animation:{{titleAnim}} 260ms cubic-bezier(.2,1.2,.4,1) backwards">
@@ -73,10 +69,9 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </div>
       </sc-if>
       <sc-if value="{{showImport}}" hint-placeholder-val="{{true}}">
-        <button class="press" onClick="{{openImport}}" aria-label="Import a protocol with AI. From a PDF, a photo or pasted text." style="flex:0 0 auto;width:100%;min-height:84px;border-radius:20px;border:2px solid #16201C;background:linear-gradient(135deg,#FBE9EC,#F6D3BE);font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left">
-          <svg width="64" height="52" viewBox="0 0 64 52" aria-hidden="true" style="flex:0 0 auto"><rect x="3" y="8" width="22" height="30" rx="4" fill="#FFFFFF" stroke="#16201C" stroke-width="2"/><path d="M8 17h12M8 22h12M8 27h8" stroke="#8A2740" stroke-width="2" stroke-linecap="round"/><path d="M29 24h10M35 19l5 5-5 5" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="6" width="19" height="9" rx="4.5" fill="#BFE3CB" stroke="#16201C" stroke-width="1.8"/><rect x="42" y="19" width="19" height="9" rx="4.5" fill="#BFDCF0" stroke="#16201C" stroke-width="1.8"/><rect x="42" y="32" width="19" height="9" rx="4.5" fill="#F3E3A6" stroke="#16201C" stroke-width="1.8"/></svg>
-          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:17px;line-height:1.2">Import a protocol with AI</span><span style="font-size:14px;color:#5A6862;line-height:1.3">Turn a PDF, a photo or pasted text into steps.</span></span>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M9 5l7 7-7 7"/></svg>
+        <button class="press" onClick="{{openImport}}" aria-label="Import a protocol with AI. From a PDF, a photo or pasted text." style="flex:0 0 auto;width:100%;min-height:92px;border-radius:24px;border:2px solid #16201C;background:#F2BE62;font:inherit;color:rgb(22,32,28);display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left">
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-weight:700;font-size:19px;line-height:1.15;letter-spacing:-.02em">Import a PDF or a photo</span><span style="font-size:14.5px;line-height:1.3">The assistant turns it into steps. You check them.</span></span>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#A24A29" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;box-sizing:content-box;padding:11px;border:2px solid #16201C;border-radius:16px;background:#F3DDD5;transform:rotate(6deg)"><path d="@scan"/></svg>
         </button>
       </sc-if>
       <sc-if value="{{selecting}}" hint-placeholder-val="{{false}}">
@@ -112,23 +107,25 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <sc-if value="{{hasItems}}" hint-placeholder-val="{{true}}">
         <div style="display:grid;grid-template-columns:{{gridCols}};gap:12px;flex:0 0 auto">
           <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
-            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;margin-top:14px;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
-              <span aria-hidden="true" style="position:absolute;z-index:1;top:-14px;left:16px;width:58px;height:17px;box-sizing:border-box;border:2px solid {{it.border}};border-bottom:0;border-radius:10px 10px 0 0;background:{{it.bg}}"></span>
-              <div style="position:relative;background:{{it.bg}};border:2px solid {{it.border}};border-radius:6px 20px 20px 20px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;min-height:104px">
-                <div style="font-weight:700;font-size:17px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2;padding-right:34px;padding-left:{{it.nameInset}}px">{{it.name}}</div>
+            <div role="button" tabindex="0" aria-label="{{it.aria}}" class="press" onClick="{{it.open}}" style="position:relative;animation:rise 300ms cubic-bezier(.2,1,.3,1) {{it.delay}}ms backwards">
+              <div style="background:{{it.face}};border:2px solid #16201C;border-radius:22px;padding:14px 14px 13px;display:flex;flex-direction:{{it.dir}};gap:12px;min-height:84px;box-sizing:border-box">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{it.ink}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;box-sizing:content-box;padding:10px;border:2px solid #16201C;border-radius:15px;background:{{it.bg}}"><path d="@proto"/></svg>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center">
+                <div style="font-weight:700;font-size:18px;letter-spacing:-.02em;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2;padding-right:{{it.nameInset}}px">{{it.name}}</div>
                 <sc-if value="{{it.hasDesc}}" hint-placeholder-val="{{true}}">
                   <div style="font-size:14px;color:#33413B;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere">{{it.desc}}</div>
                 </sc-if>
-                <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#33413B;font-variant-numeric:tabular-nums"><span>{{it.sub}}</span><span style="font-weight:700;color:{{it.ink}}">{{it.progLabel}}</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#33413B;font-variant-numeric:tabular-nums"><span>{{it.sub}}</span><span style="font-weight:700;color:#16201C">{{it.progLabel}}</span></div>
                 <sc-if value="{{it.hasProg}}" hint-placeholder-val="{{true}}">
-                  <div aria-hidden="true" style="height:8px;border-radius:4px;background:rgba(22,32,28,.14);overflow:hidden"><div style="height:100%;width:{{it.progW}}%;background:{{it.ink}};border-radius:4px"></div></div>
+                  <div aria-hidden="true" style="height:12px;box-sizing:border-box;border-radius:6px;border:2px solid #16201C;background:#FFFFFF;overflow:hidden"><div style="height:100%;width:{{it.progW}}%;background:#F2BE62"></div></div>
                 </sc-if>
+                </div>
               </div>
               <sc-if value="{{it.showMore}}" hint-placeholder-val="{{true}}">
-                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+                <button class="press" aria-label="{{it.moreAria}}" onClick="{{it.more}}" style="position:absolute;top:4px;right:4px;width:48px;height:48px;border-radius:14px;border:0;background:transparent;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
               </sc-if>
               <sc-if value="{{it.showCheck}}" hint-placeholder-val="{{false}}">
-                <span aria-hidden="true" style="position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
+                <span aria-hidden="true" style="position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:9px;border:2px solid #16201C;background:{{it.checkBg}};display:grid;place-items:center;color:#FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{it.checkOp}}"><path d="M5 12l5 5 9-10"/></svg></span>
               </sc-if>
             </div>
           </sc-for>
@@ -398,16 +395,18 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
     <!-- ===================== RUN MODE ===================== -->
     <sc-if value="{{isRun}}" hint-placeholder-val="{{false}}">
-    <main class="noscroll col" style="flex:1;overflow:auto;padding:12px 16px 180px;display:flex;flex-direction:column;gap:11px;animation:{{runAnim}} 260ms cubic-bezier(.2,1,.3,1) backwards">
+    <div aria-hidden="true" class="bs-level" style="position:absolute;left:0;right:0;bottom:0;height:{{levelPx}}px;z-index:0;background:#F2BE62;transition:height 900ms cubic-bezier(.3,1.25,.5,1)"><svg width="100%" height="26" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;bottom:calc(100% - 1px);display:block"><path d="M0 12C58 -4 122 -3 188 12S310 31 390 4V26H0Z" fill="#F8D9A2"/><path d="M0 20C54 30 108 28 172 18S300 6 390 22V26H0Z" fill="#F2BE62"/></svg></div>
+    <main class="noscroll col" style="position:relative;z-index:1;flex:1;overflow:auto;padding:12px 16px 180px;display:flex;flex-direction:column;gap:11px;animation:{{runAnim}} 260ms cubic-bezier(.2,1,.3,1) backwards">
       <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
-        <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A2740">Run mode</span>
+        <span style="font-size:15px;font-weight:700;color:#16201C">Running</span>
         <span style="flex:1"></span>
         <button class="press" onClick="{{openSamples}}" style="flex:0 0 auto;min-height:30px;padding:0 11px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:13px;font-weight:700;color:#16201C">{{samplePill}}</button>
       </div>
 
       <div style="flex:0 0 auto">
         <div style="display:flex;justify-content:space-between;font-size:13px;color:#5A6862;margin:0 2px 5px"><span>Step {{stepNo}} of {{stepTotal}}</span><span>{{tickSub}}</span></div>
-        <div style="height:10px;border-radius:6px;background:#E2E6E4;border:2px solid #16201C;overflow:hidden"><div style="height:100%;width:{{progPct}}%;background:#C2415A;transition:width 320ms cubic-bezier(.2,1,.3,1)"></div></div>
+        <sc-if value="{{fewSteps}}" hint-placeholder-val="{{true}}"><div aria-hidden="true" style="display:flex;justify-content:space-between;gap:3px"><sc-for list="{{wellDots}}" as="w" hint-placeholder-count="6"><span style="width:24px;height:24px;flex:0 1 24px;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:{{w.bw}}px solid {{w.line}};background:{{w.bg}};transition:background-color 300ms,border-color 300ms"></span></sc-for></div></sc-if>
+        <sc-if value="{{manySteps}}" hint-placeholder-val="{{false}}"><div style="height:14px;box-sizing:border-box;border-radius:7px;background:#FFFFFF;border:2px solid #16201C;overflow:hidden"><div style="height:100%;width:{{progPct}}%;background:#F2BE62;transition:width 320ms cubic-bezier(.2,1,.3,1)"></div></div></sc-if>
       </div>
 
       <sc-if value="{{inGroup}}" hint-placeholder-val="{{false}}">
@@ -421,10 +420,10 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <section style="flex:0 0 auto;background:{{runBg}};border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;align-items:flex-start;gap:9px">
           <span style="flex:0 0 34px;height:34px;border-radius:11px;background:#FFFFFF;border:2px solid #16201C;display:grid;place-items:center;font-size:15px;font-weight:700">{{stepNo}}</span>
-          <span style="flex:1;font-size:19px;font-weight:700;line-height:1.3;padding-top:3px">{{runName}}</span>
+          <span style="flex:1;font-size:26px;font-weight:700;line-height:1.12;letter-spacing:-.03em;padding-top:3px">{{runName}}</span>
         </div>
         <sc-if value="{{hasRunDesc}}" hint-placeholder-val="{{true}}">
-          <p style="margin:0;font-size:15px;line-height:1.5;color:#16201C">{{runDesc}}</p>
+          <p style="margin:0;font-size:18px;line-height:1.42;color:#16201C">{{runDesc}}</p>
         </sc-if>
       </section>
 
@@ -495,7 +494,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </sc-if>
     </main>
 
-    <div style="position:absolute;left:0;right:0;bottom:84px;padding:8px 16px 8px;background:linear-gradient(to top,#F2F2F0 62%,rgba(242,242,240,0));display:flex;gap:10px">
+    <div class="bs-dock" style="position:absolute;left:0;right:0;bottom:84px;padding:12px 16px 10px;z-index:2;background:#F2BE62;display:flex;gap:10px"><svg width="100%" height="22" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;bottom:calc(100% - 1px);display:block"><path d="M0 10C58 -4 122 -3 188 10S310 26 390 3V22H0Z" fill="#F8D9A2"/><path d="M0 17C54 25 108 23 172 15S300 5 390 18V22H0Z" fill="#F2BE62"/></svg>
       <button class="press" onClick="{{prevStep}}" style="flex:0 0 104px;min-height:56px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:6px;opacity:{{prevOp}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</button>
       <button class="press" onClick="{{nextStep}}" style="flex:1;min-height:56px;border-radius:18px;border:2px solid #16201C;background:{{nextBg}};font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px">{{nextLabel}}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{nextIcon}}"/></svg></button>
     </div>
@@ -972,7 +971,7 @@ class Component extends DCLogic {
       const pr = APP() && APP().runProgress ? APP().runProgress(x.id) : null, ink = SCOL[(x.col || 0) % SCOL.length][2], desc = (x.desc || '').trim();
       return { name: x.name, desc: desc, hasDesc: !!desc, sub: st.length ? st.length + (st.length === 1 ? ' step' : ' steps') + (ng ? ' · ' + ng + (ng === 1 ? ' group' : ' groups') : '') : 'No steps yet', delay: Math.min(k, 8) * 40,
         ink: ink, hasProg: !!pr, progW: pr ? Math.round(pr.done / Math.max(1, pr.total) * 100) : 0, progLabel: pr ? 'Run open · ' + pr.done + '/' + pr.total + ' done' : '',
-        nameInset: s.selecting ? 34 : 0,
+        nameInset: 38, dir: grid ? 'column' : 'row', face: on ? '#F8D9A2' : '#FFFFFF',
         bg: SCOL[(x.col || 0) % SCOL.length][1], border: on ? '#C2415A' : '#16201C',
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#C2415A' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
@@ -1258,7 +1257,7 @@ class Component extends DCLogic {
       const i = Math.min(s.runIdx, seqAll.length - 1), n = seqAll[i], now = Date.now(), last = i === seqAll.length - 1;
       const grp = n.parent ? nodes.find(g => g.id === n.parent) : null;
       v.samplePill = ns + (ns === 1 ? ' sample' : ' samples');
-      v.stepNo = i + 1; v.stepTotal = seqAll.length; v.progPct = Math.round(i / seqAll.length * 100);
+      v.stepNo = i + 1; v.stepTotal = seqAll.length; v.progPct = Math.round(i / seqAll.length * 100); v.fewSteps = seqAll.length <= 13; v.manySteps = !v.fewSteps; v.wellDots = v.fewSteps ? seqAll.map((_, k) => ({ bg: k < i ? '#F2BE62' : '#FFFFFF', line: k === i ? '#965A0B' : '#16201C', bw: k === i ? 6 : 2 })) : []; v.levelPx = Math.round(150 + (seqAll.length > 1 ? i / (seqAll.length - 1) : 0) * 420);
       v.inGroup = !!grp; if (grp) { const gk = seqAll.filter(y => y.parent === grp.id); v.groupName = grp.name; v.groupPos = (gk.indexOf(n) + 1) + ' of ' + gk.length; }
       v.runBg = col(n)[1]; v.runName = n.name; v.runDesc = n.desc; v.hasRunDesc = !!n.desc;
       v.runAnim = (s.runDir > 0 ? 'inR' : 'inL') + (s.runGen % 2 ? 'B' : 'A');
@@ -1282,7 +1281,7 @@ class Component extends DCLogic {
         keys.push({ key, x, run, fin, e, name });
         v.clocks.push({ name, sub: isT ? (fin ? 'Done · ' : 'Timer · ') + fmtLong(x.ms) : 'Stopwatch', icon: KINDS[x.k].icon,
           time: isT ? fmtMs(Math.ceil(Math.max(0, x.ms - e) / 1000) * 1000) : fmtMs(Math.floor(e / 1000) * 1000),
-          ink: fin ? '#C8323C' : '#16201C', bg: fin ? '#F3E3A6' : '#FFFFFF', pct: isT ? Math.min(100, e / x.ms * 100) : (e % 60000) / 600, fill: fin ? '#C8323C' : '#C2415A',
+          ink: fin ? '#C8323C' : '#16201C', bg: fin ? '#F3E3A6' : '#FFFFFF', pct: isT ? Math.min(100, e / x.ms * 100) : (e % 60000) / 600, fill: fin ? '#C8323C' : '#F2BE62',
           btn: fin ? 'Restart' : run ? 'Pause' : e > 0 ? 'Resume' : 'Start', btnBg: run ? '#FFFFFF' : '#C2415A', btnInk: run ? '#16201C' : '#FFFFFF', resetAria: 'Reset ' + name,
           main: () => { const t = Date.now(); hap(run ? 8 : 12);
             setClock(key, fin ? { acc: 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name } : run ? Object.assign({}, c, { acc: c.acc + t - c.t0, t0: 0, run: false }) : { acc: c ? c.acc : 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name }); },

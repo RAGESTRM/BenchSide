@@ -8,6 +8,7 @@ Usage: python scripts/make_icons.py      (needs Pillow and playwright with chrom
 * assets/launcher-flask.png    the same art at the sharpest size Android draws (used by scripts/android/patch_icons.py)
 * assets/icon-background.png   adaptive icon background (scripts/android/patch_icons.py draws the same glow edge to edge)
 * assets/splash.png, splash-dark.png   the still picture Android shows before the animated opening (docs/js/splash.js)
+* assets/launcher/<id>.png, <id>-flat.png   the launcher art and the flat icon for each other colour in docs/js/theme.js
 * docs/icons/*, docs/js/brand.js       browser, header and login marks
 """
 
@@ -15,12 +16,16 @@ from __future__ import annotations
 
 import base64
 import io
+import sys
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "android"))
+from patch_android import themes  # noqa: E402
+
 CENTRE = (212, 250)  # the optical middle of the artwork, which is drawn on a 512 grid
 TICK = '<path d="M245 356L284 396L393 288" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
 ART = f"""<defs><mask id="cut" maskUnits="userSpaceOnUse" x="-200" y="-200" width="912" height="912">
@@ -47,6 +52,21 @@ def svg(scale: float, bg: str = "glow", radius: int = 0) -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">{tile}{art}</svg>'
 
 
+def tinted(markup: str, t: dict) -> str:
+    """The same drawing in another colour of docs/js/theme.js."""
+    top = "#" + "".join(f"{round(int(t['pale'][i : i + 2], 16) * 0.7 + 255 * 0.3):02X}" for i in (1, 3, 5))
+    swaps = {
+        "#C67C1A": t["glow"][0],
+        "#A9660F": t["glow"][1],
+        "#8A4F08": t["glow"][2],
+        "#FBE3B8": top,
+        "#F2BE62": t["amb"],
+    }
+    for a, b in swaps.items():
+        markup = markup.replace(a, b)
+    return markup
+
+
 def main() -> None:
     assets, icons = ROOT / "assets", ROOT / "docs" / "icons"
     with sync_playwright() as p:
@@ -68,6 +88,10 @@ def main() -> None:
         still = draw(svg(0.22, "flat"), 2732).convert("RGB")
         still.save(assets / "splash.png")
         still.save(assets / "splash-dark.png")
+        (assets / "launcher").mkdir(exist_ok=True)
+        for t in themes()[1:]:
+            draw(tinted(svg(0.8, "none"), t), 432).save(assets / "launcher" / f"{t['id']}.png", optimize=True)
+            draw(tinted(svg(0.8, radius=112), t), 192).save(assets / "launcher" / f"{t['id']}-flat.png", optimize=True)
         for n in (192, 512):
             draw(svg(0.8), n).save(icons / f"icon-{n}.png")
         draw(svg(0.92, radius=120), 128).save(icons / "mark.png")

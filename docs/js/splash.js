@@ -19,15 +19,15 @@
   }
   const css = document.createElement("style");
   css.textContent = `
-.bsfl{display:block;overflow:visible;--am:#A9660F}
+.bsfl{display:block;overflow:visible;--am:var(--glow,#A9660F)}
 .bsfl .gl path{fill:none;stroke:#FFFDF9;stroke-width:36}.bsfl .gl rect{fill:#FFFDF9}.bsfl .hl,.bsfl .tk{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 200}.bsfl .hl{stroke:var(--am);stroke-width:78}.bsfl .tk{stroke:#FFFDF9;stroke-width:38}
-.bsfl .ln rect{fill:#FFFDF9;opacity:.76}.bsfl .lv{transform:translateY(292px)}.bsfl .wv path{fill:#F8D795}.bsfl .wv.b{opacity:.5}
+.bsfl .ln rect{fill:#FFFDF9;opacity:.76}.bsfl .lv{transform:translateY(292px)}.bsfl .wv path{fill:var(--fill,#F8D795)}.bsfl .wv.b{opacity:.5}
 .bsfl .bb circle{fill:var(--am);opacity:0}
 .bsfl .wv{animation:bsW 3.6s linear infinite}.bsfl .wv.b{animation-duration:5.2s;animation-direction:reverse}
 .bsfl .bb circle{animation:bsB 2.6s ease-in infinite}.bsfl .bb :nth-child(2){animation-delay:.7s}.bsfl .bb :nth-child(3){animation-delay:1.3s}.bsfl .bb :nth-child(4){animation-delay:1.9s}
 @keyframes bsW{to{transform:translateX(260px)}}@keyframes bsB{0%{transform:none;opacity:0}15%{opacity:.4}80%{opacity:.35}100%{transform:translateY(-92px);opacity:0}}
-#splash{position:fixed;inset:0;z-index:100;background:#A9660F;color:#FFFDF9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:Figtree,system-ui,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:24px;box-sizing:border-box}
-#splash .edge{position:absolute;left:0;right:0;top:calc(100% - 1px);height:64px;width:100%;fill:#A9660F}
+#splash{position:fixed;inset:0;z-index:100;background:var(--glow,#A9660F);color:#FFFDF9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:Figtree,system-ui,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:24px;box-sizing:border-box}
+#splash .edge{position:absolute;left:0;right:0;top:calc(100% - 1px);height:64px;width:100%;fill:var(--glow,#A9660F)}
 #splash .bsfl{width:min(46vw,34vh,230px);height:auto}
 #splash b{font-size:clamp(34px,9vw,46px);line-height:1.1;font-weight:700;letter-spacing:-.01em}#splash span{font-size:clamp(16px,4.4vw,20px);line-height:1.35;opacity:.9;max-width:20em}
 #splash.go .bsfl{animation:bsPop .6s cubic-bezier(.2,1.3,.4,1) backwards}

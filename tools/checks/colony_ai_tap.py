@@ -9,8 +9,8 @@ SH = os.environ.get('SHOTS')
 def snap(n):
     if SH: pg.screenshot(path=f'{SH}/{n}.png')
 DEEP = """sel=>{const o=[];const w=n=>{n.querySelectorAll('*').forEach(e=>{if(e.matches(sel)&&e.getClientRects().length)o.push(e);if(e.shadowRoot)w(e.shadowRoot)})};w(document);return o.length}"""
-h.go('tools', 900); ok('no drawings on the Tools page', pg.evaluate(DEEP, 'svg[data-art],svg.art') == 0); ok('line icons on the tiles', pg.evaluate(DEEP, 'button.press svg[width="38"] path[fill-opacity]') >= 12, pg.evaluate(DEEP, 'button.press svg[width="38"]')); snap('tools')
-h.go('home', 900); ok('Home row has line icons', pg.locator('.toolrow .tic svg[viewBox="0 0 24 24"]').count() >= 3 and pg.locator('.toolrow svg.art').count() == 0); snap('home')
+h.go('tools', 900); ok('no drawings on the Tools page', pg.evaluate(DEEP, 'svg[data-art],svg.art') == 0); ok('line icons on the tiles', pg.evaluate(DEEP, '.toolgrid svg path[fill-opacity]') >= 12, pg.evaluate(DEEP, '.toolgrid svg')); snap('tools')
+h.go('home', 900); ok('Home row has line icons', pg.locator('.tgrid .tic svg[viewBox="0 0 24 24"]').count() >= 3 and pg.locator('.tgrid svg.art').count() == 0); snap('home')
 h.go('plates', 900); ok('an empty tool still has its drawing', pg.evaluate(DEEP, 'svg[data-art="plates"]') == 1); snap('empty')
 im = Image.new('RGB', (1000, 750), (24, 28, 32)); d = ImageDraw.Draw(im); d.ellipse((140, 110, 720, 690), fill=(222, 196, 132)); n = 0
 for i in range(9):

@@ -19,8 +19,8 @@
   window.DCLogic = DCLogic;
 
   /* Dark theme: the boards are drawn in light. In dark mode every colour on a board is mapped the way the app's
-     own dark theme is built: page and cards go near-black, pastel tints become deep tints of the same hue, ink and
-     lines flip, and accents are lifted so they read on black. Illustrations (liquids, caps) keep their colours. */
+     own dark theme is built: page and cards go grey, pastel tints become deep tints of the same hue, ink and
+     lines flip, and accents are lifted so they read on grey. Illustrations (liquids, caps) keep their colours. */
   const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
   const darkCache = {};
   function darkHex(hex) {
@@ -31,17 +31,17 @@
     if (mx !== mn) { const d = mx - mn; sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
       h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
     let L = l, S = sat;
-    if (sat < 0.12) { L = l >= 0.97 ? 0.1 : l >= 0.9 ? 0.055 : 1 - l; S = sat * 0.5; }
-    else if (l >= 0.79) { L = 0.1 + (1 - l) * 0.9; S = sat * 0.5; }
-    else if (l <= 0.22) { L = 0.88; S = sat * 0.25; }
-    else if (l < 0.5) { L = Math.min(0.72, l + 0.25); }
+    if (sat < 0.12 || (sat < 0.24 && l < 0.5)) { L = l >= 0.97 ? 0.2294 : l >= 0.93 ? 0.1725 : l > 0.5 ? 0.2 + (1 - l) * 0.75 : 0.95 - l * 0.5; h = 0.583; S = 0.045; } // white cards, the page, lines, text: greys, never black
+    else if (l >= 0.79) { L = 0.22 + (1 - l) * 0.46; S = Math.min(0.42, sat * 0.42); }
+    else if (l <= 0.22) { L = 0.93; S = sat * 0.25; }
+    else if (l < 0.6) { L = Math.min(0.8, Math.max(0.7, l + 0.32)); S = sat * 0.85; }
     const q = L < 0.5 ? L * (1 + S) : L + S - L * S, p2 = 2 * L - q;
     const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q - p2) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p2 + (q - p2) * (2 / 3 - t) * 6 : p2; };
     const to = v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
     return (darkCache[k] = "#" + (S === 0 ? to(L) + to(L) + to(L) : to(f(h + 1 / 3)) + to(f(h)) + to(f(h - 1 / 3))).toUpperCase());
   }
   // see-through white panels on a tinted card become see-through black ones; the white shine drawn on glass (fill, stroke) stays
-  const toDark = str => str.replace(/(background(?:-color)?:\s*)rgba\(255,\s*255,\s*255,/g, "$1rgba(16,16,16,").replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/g, darkHex);
+  const toDark = str => str.replace(/(background(?:-color)?:\s*)rgba\(255,\s*255,\s*255,/g, "$1rgba(42,44,46,").replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/g, darkHex);
 
   const defs = {};
   const compiled = {};
@@ -130,7 +130,7 @@
       this.root = el.shadowRoot || el.attachShadow({ mode: "open" });
       const def = defs[name];
       this.root.innerHTML = `<style></style><div class="dc-root"></div>`;
-      this.style = this.root.querySelector("style"); this.css = def.css; this.theme();
+      this.style = this.root.querySelector("style"); this.css0 = def.css; this.theme();
       this.box = this.root.querySelector(".dc-root");
       const C = def.make(DCLogic);
       this.c = new C(props || {});
@@ -184,7 +184,7 @@
       this.render();
       if (this.c.componentDidMount) { try { this.c.componentDidMount(); } catch (e) { console.error(e); if (window.BSSafe) BSSafe.note(this.name, e); } }
     }
-    theme() { this.dark = isDark(); this.style.textContent = BASE_CSS + (this.dark ? ":host{color-scheme:dark}" + toDark(this.css) : this.css); }
+    theme() { this.dark = isDark(); this.css = window.BSSkin ? BSSkin.css(this.css0, this.dark) : this.css0; this.style.textContent = BASE_CSS + (this.dark ? ":host{color-scheme:dark}" + toDark(this.css) : this.css); }
     schedule() { if (this.pending || this.dead) return; this.pending = true; requestAnimationFrame(() => { if (this.pending) this.render(); }); }
     flush() { if (this.pending) this.render(); }
     /* A board that cannot draw first goes back to its own list (an item or a sheet it was showing may be the cause). If that
@@ -216,6 +216,7 @@
         if (!vals.appBack) vals.appBack = () => window.BSApp && BSApp.back();
         if (!vals.appMenu) vals.appMenu = () => window.BSApp && BSApp.menu();
         let html = renderNodes(compile(this.name).childNodes, [vals], ctx);
+        if (window.BSSkin) html = BSSkin.html(html, this.name, this.dark);
         if (this.dark) html = toDark(html);
         if (window.BSIcons) html = BSIcons.expand(html);
         const t = document.createElement("template"); t.innerHTML = html; return t.content;
@@ -224,6 +225,7 @@
       if (wide) this.widen(page, paint, W);
       this.handlers = ctx.handlers;
       morph(this.box, page);
+      document.body.classList.toggle("poured", !!this.box.querySelector(".bs-dock")); // the page brings its own liquid: the bar's wave would cut through it
       if (window.BSArt) BSArt.fill(this.box);
       if (wide) this.settle();
       /* tool boards get a quick-change button beside the menu button (the app header does this on every other tool page) */
@@ -287,14 +289,14 @@
 
   const BASE_CSS = "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
     ".dc-root{position:absolute;inset:0}.dc-root>*{width:100% !important;height:100% !important}button{font-family:inherit}" +
-    "*:focus-visible{outline:3px solid #965A0B;outline-offset:2px}" +
+    "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +
     // very narrow phones: the value matters more than its arrows (tap the value to type it)
-    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
+    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root:not(.bs-rail) [style*='bottom:84px']{bottom:102px!important}.dc-root:not(.bs-rail) .bs-dock{bottom:82px!important}.bs-rail .bs-dock{bottom:0!important}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
 
   let current = null;
   new MutationObserver(() => { if (current) { current.theme(); current.render(); } window.dispatchEvent(new Event("bs-theme")); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-tint"] });
   if (window.BSWide) BSWide.onRail(() => { if (current) current.schedule(); });
   window.BSBoards = {
     register(name, def) { defs[name] = def; },

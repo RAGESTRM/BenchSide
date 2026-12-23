@@ -27,7 +27,7 @@ _PWA_BLOCK = re.compile(r"<!--BENCHSIDE:PWA-->.*?<!--/BENCHSIDE:PWA-->", re.S)
 _FONTS_BLOCK = re.compile(r"<!--BENCHSIDE:FONTS-->.*?<!--/BENCHSIDE:FONTS-->", re.S)
 GOOGLE_FONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@400;500;600;700&display=swap">'
 )
 _LOCAL_SCRIPT = re.compile(r'<script src="(js/[\w.-]+\.js)"></script>')
 

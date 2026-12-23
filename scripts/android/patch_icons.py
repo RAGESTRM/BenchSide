@@ -4,6 +4,9 @@ capacitor-assets shrinks the adaptive icon's background as well as its art, whic
 launcher animates the icon, and its 192 px art is soft on sharp screens. This draws the amber glow edge to edge, uses the
 432 px art (assets/launcher-flask.png) and adds the one-colour layer Android 13+ uses for themed icons.
 
+Every other colour in docs/js/theme.js gets the same icon in its own colour (assets/launcher/<id>.png), as
+ic_launcher_<id>, for the launcher entries that patch_android.py writes.
+
 Usage: python3 scripts/android/patch_icons.py android
 """
 
@@ -13,6 +16,10 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from patch_android import themes  # noqa: E402
+
+THEMED = Path(__file__).resolve().parents[2] / "assets" / "launcher"
 ART = Path(__file__).resolve().parents[2] / "assets" / "launcher-flask.png"
 GLOW = """<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -45,6 +52,21 @@ def patch(android: Path) -> list[str]:
     names = ["ic_launcher.xml", "ic_launcher_round.xml"]
     for name in names:
         (folder / name).write_text(ICON, encoding="utf-8")
+    old = res / "mipmap-xxxhdpi"  # Android 7 and older: one flat picture
+    old.mkdir(parents=True, exist_ok=True)
+    for t in themes()[1:]:
+        k = t["id"]
+        glow = GLOW
+        for was, now in zip(("#C67C1A", "#A9660F", "#8A4F08"), t["glow"], strict=True):
+            glow = glow.replace(was, now)
+        (res / "drawable" / f"ic_benchside_glow_{k}.xml").write_text(glow, encoding="utf-8")
+        shutil.copyfile(THEMED / f"{k}.png", res / "drawable-nodpi" / f"ic_benchside_flask_{k}.png")
+        icon = ICON.replace("ic_benchside_glow", f"ic_benchside_glow_{k}").replace(
+            "ic_benchside_flask", f"ic_benchside_flask_{k}"
+        )
+        (folder / f"ic_launcher_{k}.xml").write_text(icon, encoding="utf-8")
+        shutil.copyfile(THEMED / f"{k}-flat.png", old / f"ic_launcher_{k}.png")
+        names.append(f"ic_launcher_{k}.xml")
     return names
 
 

@@ -85,7 +85,7 @@
 .bs-mason{columns:3 320px;column-gap:14px;flex:0 0 auto}.bs-mason>*{break-inside:avoid;margin-bottom:14px}
 .bs-wide main [data-w=c]{columns:3 300px;column-gap:0}.bs-wide main [data-w=c]>*{break-inside:avoid}
 .bs-wide main [data-w=s]{width:100%;max-width:820px;margin-left:auto;margin-right:auto;box-sizing:border-box}
-.bs-wide.bs-b-Nav [style*="grid-template-columns:repeat(2"]{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:12px!important}
+.bs-wide.bs-b-Nav .toolgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important;gap:20px 10px!important}
 .bs-wide.bs-b-Ptable #ptscroll>div{grid-template-columns:repeat(18,minmax(46px,1fr))!important;width:auto!important;min-width:max-content}
 .bs-wide [role=dialog]:not([style*="inset:0"]){left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;max-width:620px}
 .bs-side{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;border-right:2px solid rgba(90,104,98,.28);box-sizing:border-box;z-index:2}
