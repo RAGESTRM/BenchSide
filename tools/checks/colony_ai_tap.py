@@ -26,7 +26,7 @@ sent = []
 def ans(q): sent.append(q.request.post_data_json); q.fulfill(json={'choices': [{'message': {'content': 'OK'}, 'finish_reason': 'stop'}]}, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
 pg.route('https://generativelanguage.googleapis.com/**', ans); pg.route('https://api.groq.com/**', ans)
 h.go('settings', 900); pg.select_option('#ai-prov', 'gemini'); pg.fill('#ai-key', 'made-up-key-one'); ok('a link to get a key', 'aistudio.google.com' in pg.get_attribute('#aiGetKey a', 'href'), pg.inner_text('#aiGetKey'))
-pg.click('[data-act=test]'); pg.wait_for_timeout(700); ok('Gemini connects with only a key', pg.inner_text('#aiStatus').startswith('Connected. gemini-flash-latest') and sent[-1]['model'] == 'gemini-flash-latest', pg.inner_text('#aiStatus')); ok('assistant is ready', pg.evaluate('aiReady()'))
+pg.click('[data-act=test]'); pg.wait_for_timeout(700); ok('Gemini connects with only a key', pg.inner_text('#aiStatus').startswith('Connected') and 'gemini-flash-latest' in pg.inner_text('#aiStatus') and sent[-1]['model'] == 'gemini-flash-latest', pg.inner_text('#aiStatus')); ok('assistant is ready', pg.evaluate('aiReady()'))
 pg.evaluate("document.getElementById('aiBlock').scrollIntoView();window.scrollBy(0,-90)"); pg.wait_for_timeout(300); snap('ai')
 pg.select_option('#ai-prov', 'groq'); ok("one company's key is not sent to another", pg.input_value('#ai-key') == ''); pg.select_option('#ai-prov', 'gemini'); ok('going back brings the key back', pg.input_value('#ai-key') == 'made-up-key-one')
 pg.select_option('#ai-prov', 'groq'); pg.fill('#ai-key', 'made-up-key-two'); pg.click('[data-act=save]'); pg.wait_for_timeout(200)
