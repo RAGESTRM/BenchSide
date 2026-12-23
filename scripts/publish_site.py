@@ -1,0 +1,50 @@
+"""Copy the browser app, and optionally a released APK, into a checkout of the website repo.
+
+usage: python3 scripts/publish_site.py SITE_FOLDER [APK_FILE BUILD_NUMBER "What is new"]
+
+SITE/app/       the browser version (docs/, minus the build stamp that belongs in the APK)
+SITE/download/  the newest APK and latest.json, which the app's update check and the download buttons read
+"""
+
+import datetime
+import json
+import pathlib
+import shutil
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def main(argv):
+    site = pathlib.Path(argv[0]).resolve()
+    if not (site / "index.html").exists():
+        raise SystemExit(f"{site} does not look like the website")
+    app = site / "app"
+    if app.exists():
+        shutil.rmtree(app)
+    shutil.copytree(ROOT / "docs", app, ignore=shutil.ignore_patterns("build.json"))
+    version = json.loads((ROOT / "package.json").read_text())["version"]
+    print("app", version, sum(1 for p in app.rglob("*") if p.is_file()), "files")
+    if len(argv) < 4:
+        return
+    apk, build, notes = pathlib.Path(argv[1]), int(argv[2]), argv[3]
+    out = site / "download"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.apk"):
+        old.unlink()
+    name = f"BenchSide-{version}.apk"
+    shutil.copy(apk, out / name)
+    info = {
+        "version": version,
+        "build": build,
+        "file": name,
+        "size": apk.stat().st_size,
+        "notes": notes,
+        "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    (out / "latest.json").write_text(json.dumps(info, indent=1) + "\n")
+    print("download", name, info["size"])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

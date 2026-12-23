@@ -1211,7 +1211,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 .tints [aria-checked="true"]{font-weight:700}.tints [aria-checked="true"] img{outline:3px solid var(--ink);transform:rotate(-4deg)}
 </style>
 <!--BENCHSIDE:BOOT-->
-<script>window.BENCHSIDE_VERSION = "2.11.0";
+<script>window.BENCHSIDE_VERSION = "2.12.0";
 /* Theme before first paint: "light" (default), "dark" (black and grey) or "auto" (follow the phone). */
 (function () {
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -1259,6 +1259,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <script src="js/exp.js"></script>
 <script src="js/exp-store.js"></script>
 <script src="js/report.js"></script>
+<script src="js/moved.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/art-flask.js"></script>
@@ -1266,7 +1267,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <header class="top" id="top">
   <div class="wrap" id="hdr">
     <div id="hdrLeft" class="hdrleft"></div>
-    <a class="sync" id="sync" href="#sync" aria-label="Sync status: on this device" title="on this device"><span class="sic" aria-hidden="true"></span><span class="stext">on this device</span></a>
+    <a class="sync" id="sync" href="#sync" aria-label="Sync status: on this device" title="on this device"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg></span><span class="stext">on this device</span></a>
     <a class="iconbtn askbtn" id="hdrAsk" href="#ask" aria-label="Ask the assistant" title="Ask the assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></a>
     <button class="iconbtn" id="hdrMenu" type="button" aria-label="More options" title="More options" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
@@ -1551,9 +1552,10 @@ function cancelTimerNotif(t) {
 }
 
 /* ---------- app updates (Android APK) ----------
- * CI writes docs/build.json ({version, build, repo}) into each APK and publishes every signed build as a
- * GitHub Release tagged build-N. The app compares its own build with the latest Release. Android requires the
+ * CI writes docs/build.json ({version, build}) into each APK. The website holds the newest APK and latest.json beside it
+ * (scripts/publish_site.py); the app compares its own build with that. Android requires the
  * user to confirm any sideloaded install, so "update" = one tap to download, then tap the file to install. */
+const UPDATE_URL = "https://benchsideapp.github.io/download/";
 const Updates = {
   info: undefined, latest: null,
   async local() {
@@ -1564,16 +1566,13 @@ const Updates = {
   enabled() { return !!Native.cap(); },
   async check(force = false) {
     const me = await this.local();
-    if (!this.enabled() || !me || !me.repo || !me.build) return null;
+    if (!this.enabled() || !me || !me.build) return null;
     const last = pref("updateCheck", null);
     if (!force && last && last.latest && Date.now() - last.at < 6 * 3600e3) { this.latest = last.latest; return this.status(); }
-    const r = await fetch(`https://api.github.com/repos/${me.repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
-    if (r.status === 404) throw new Error("No releases have been published yet.");
+    const r = await fetch(UPDATE_URL + "latest.json", { cache: "no-store" });
     if (!r.ok) throw new Error(`The update server answered ${r.status}. Try again later.`);
-    const rel = await r.json();
-    const m = /build-?(\d+)/i.exec(rel.tag_name || "") || /build (\d+)/i.exec(rel.name || "");
-    const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name) && !/debug/i.test(a.name));
-    this.latest = { build: m ? +m[1] : 0, name: rel.name || rel.tag_name, url: apk ? apk.browser_download_url : rel.html_url, page: rel.html_url, notes: String(rel.body || "").slice(0, 800), published: rel.published_at };
+    const rel = await r.json(), file = String(rel.file || ""); if (!/^[\w.-]+\.apk$/.test(file)) throw new Error("The update server sent something unexpected. Try again later.");
+    this.latest = { build: Number(rel.build) || 0, name: `BenchSide ${rel.version} (build ${rel.build})`, url: UPDATE_URL + file, page: SITE_URL + "#get", notes: String(rel.notes || "").slice(0, 800), published: rel.published };
     setPref("updateCheck", { at: Date.now(), latest: this.latest });
     return this.status();
   },
@@ -2347,7 +2346,7 @@ async function restoreBackup(file) {
     });
     Store.saveLocal(); Store.emit();
     if (Array.isArray(d.projects) && d.projects.length) { const m = await BenchProjects.unpack(d); n += m; if (m && Drive.engine) Drive.schedule(800); }
-    toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
+    toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup."); return n;
   } catch { toast("That file isn't a BenchSide backup."); }
 }
 /* ---------- protocol run log ---------- */
@@ -6120,7 +6119,7 @@ function applyHostImports() {
 // Google Drive (a visible BenchSide folder, scope drive.file; the AI settings in the hidden app folder, scope drive.appdata). The publishable key and the web client ID are
 // public identifiers; row-level security and Google's consent screen protect the data.
 const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
-const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://ragestrm.github.io/BenchSide/" }, window.BENCHSIDE_GOOGLE || {});
+const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://benchsideapp.github.io/app/" }, window.BENCHSIDE_GOOGLE || {});
 // Two permissions, both the narrow kind: the files BenchSide itself makes, and its hidden settings (the AI key).
 const DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/drive.appdata"], DRIVE_SCOPE = DRIVE_SCOPES.join(" ");
 const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "tint", "haptics", "userName"];
@@ -6680,7 +6679,8 @@ if (googleMode() && Drive.mustAllow()) { Drive.needsReconnect = true; Drive.labe
     <p class="small muted" style="margin:0">Sync waits until you do. It is also in Settings, under Sync, backup &amp; restore.</p></div>`, { label: "Allow the BenchSide folder" });
   sh.addEventListener("click", e => { const b = e.target.closest("[data-da]"); if (!b) return; closeSheet(); if (b.dataset.da === "yes") Drive.reconnect().catch(err => toast((err && err.message) || "Google didn't answer. Try again in Settings.")); });
 }, 1500); }
-BSWelcome.boot(pref("pendingGoogle", false) && !pref("welcomed", false) && /[?&]code=/.test(location.search));
+const MOVED = BSMoved.boot({ Store, esc, pref, setPref, toast, saveFile, render, to: GOOGLE.pagesUrl, restore: b => restoreBackup(b) });
+if (!MOVED) BSWelcome.boot(pref("pendingGoogle", false) && !pref("welcomed", false) && /[?&]code=/.test(location.search));
 if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); planCalendar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
 // the same app open in two browser tabs: take over what the other one saved, instead of writing over it

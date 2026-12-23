@@ -1,6 +1,18 @@
 # What changed
 
-Newest first. Download any version from the [releases page](https://github.com/RAGESTRM/BenchSide/releases).
+Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.github.io/).
+
+## 2.12.0 (23 Dec 2026)
+
+- **New look:** white cards, bold outlines, big titles and a pool of liquid along the bottom, the same as the website. Dark mode is grey instead of black. Eight app colours, and the app icon follows the one you choose.
+- **Experimental tools:** qPCR (ΔΔCt and measured efficiencies), growth curves, enzyme kinetics, restriction sites, plate reader files, reagent stock and a freezer map. Checked on random data against SciPy, Biopython and NumPy.
+- **Protocols:** name your samples, start them a set time apart, and add photos and PDFs to steps. Imported protocols keep the original file. Every finished run is saved.
+- **Reports:** the protocol, the run, photos, results and graphs in one PDF.
+- **Sync** uses a visible BenchSide folder in your Google Drive, and now carries gels, photos and files. Google asks you to allow the folder once.
+- **Account page:** sign out on every device, or delete the account.
+- **Browser version** moved to [benchsideapp.github.io/app](https://benchsideapp.github.io/app/). The old address offers to bring your work along.
+- **Assistant** answers faster, shows the answer as it is written, and recovers from a dropped connection.
+- **Fixed:** decimal commas (0,045) in tables; calendar reminders after a restart; a double tap on Next skipping a step; the Next bar floating on tablets; buttons hidden behind the bottom bar.
 
 ## 2.11.0 (23 Dec 2026)
 
