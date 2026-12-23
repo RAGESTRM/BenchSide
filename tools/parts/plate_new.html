@@ -1,6 +1,0 @@
-        <sc-if value="{{isNewSheet}}" hint-placeholder-val="{{false}}">
-          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="Map name" placeholder="{{newPh}}" value="{{newName}}" onChange="{{setNewName}}"></label>
-          <span style="font-size:15px;font-weight:600;color:#5A6862">Which plate type?</span>
-          @@TYPEPICK:newTypes@@
-          <button class="press" onClick="{{createNew}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;margin-top:4px">Create map</button>
-        </sc-if>

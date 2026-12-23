@@ -1,7 +1,0 @@
-        <sc-if value="{{isRoundSheet}}" hint-placeholder-val="{{false}}">
-          <button class="press" role="radio" aria-checked="{{rndAuto}}" onClick="{{pickAuto}}" style="min-height:56px;border-radius:14px;border:2px solid {{autoLine}};background:{{autoBg}};font:inherit;text-align:left;padding:0 14px;color:#16201C"><span style="display:block;font-size:16px;font-weight:700">Full precision</span><span style="font-size:13px;color:#5A6862">Up to 10 significant digits, nothing rounded</span></button>
-          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Decimal places</span>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{dpChips}}" as="c" hint-placeholder-count="8"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
-          <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Significant figures</span>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{sfChips}}" as="c" hint-placeholder-count="8"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
-        </sc-if>
