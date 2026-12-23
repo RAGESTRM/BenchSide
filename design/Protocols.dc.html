@@ -174,6 +174,9 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
 
+      <sc-for list="{{originals}}" as="og" hint-placeholder-count="0"><button class="press" onClick="{{og.open}}" style="flex:0 0 auto;min-height:54px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left"><span style="flex:0 0 34px;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></span><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">{{og.title}}</span><span style="display:block;font-size:13px;color:#5A6862;overflow-wrap:anywhere">{{og.name}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-for>
+      <sc-if value="{{hasRuns}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{openRuns}}" style="flex:0 0 auto;min-height:54px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left"><span style="flex:0 0 34px;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5M12 8v4.500l3 1.800"/></svg></span><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">Past runs</span><span style="display:block;font-size:13px;color:#5A6862">{{runsSub}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if>
+
       <sc-if value="{{noSteps}}" hint-placeholder-val="{{false}}">
         <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px 10px;text-align:center">
           <svg data-art="steps" viewBox="0 0 120 100" width="168" height="140" aria-hidden="true"></svg>
@@ -256,6 +259,19 @@ a{color:#965A0B}a:hover{color:#6E4208}
                           <button class="press" onClick="{{it.del}}" aria-label="{{it.delAria}}" style="flex:0 0 32px;height:32px;border-radius:10px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
                         </div>
                       </sc-if>
+                      <sc-if value="{{it.isImg}}" hint-placeholder-val="{{false}}">
+                        <div style="border-radius:14px;border:2px solid #16201C;background:#FFFFFF;padding:7px;display:flex;flex-direction:column;gap:7px">
+                          <button class="press" onClick="{{it.open}}" aria-label="{{it.aria}}" style="border:0;padding:0;background:#ECEFEE;border-radius:10px;overflow:hidden;min-height:110px;display:grid;place-items:center;font:inherit;font-size:14px;color:#5A6862"><sc-if value="{{it.src}}" hint-placeholder-val="{{false}}"><img src="{{it.src}}" alt="" style="display:block;width:100%;max-height:230px;object-fit:cover"></sc-if><sc-if value="{{it.wait}}" hint-placeholder-val="{{false}}"><span style="padding:12px">{{it.wait}}</span></sc-if></button>
+                          <div style="display:flex;align-items:center;gap:8px"><input class="fld" aria-label="Caption" placeholder="Caption" value="{{it.label}}" onChange="{{it.setLabel}}" style="flex:1;min-width:0;height:44px;border-width:2px;border-radius:11px;padding:0 10px;font-size:15px"><button class="press" onClick="{{it.del}}" aria-label="{{it.delAria}}" style="flex:0 0 44px;height:44px;border-radius:12px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{it.isPdf}}" hint-placeholder-val="{{false}}">
+                        <div style="display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;padding:7px 9px">
+                          <span style="flex:0 0 32px;height:32px;border-radius:10px;background:{{it.tint}};border:2px solid #16201C;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></span>
+                          <button class="press" onClick="{{it.open}}" aria-label="{{it.aria}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;text-align:left;padding:0;color:#16201C"><span style="display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.2">{{it.label}}</span><span style="display:block;font-size:12px;color:#5A6862">{{it.sub}}</span></button>
+                          <button class="press" onClick="{{it.del}}" aria-label="{{it.delAria}}" style="flex:0 0 32px;height:32px;border-radius:10px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+                        </div>
+                      </sc-if>
                       <sc-if value="{{it.isLink}}" hint-placeholder-val="{{false}}">
                         <div style="display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid #16201C;background:{{it.tint}};padding:7px 9px">
                           <span style="flex:0 0 32px;height:32px;border-radius:10px;background:#FFFFFF;border:2px solid #16201C;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{it.hue}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"/></svg></span>
@@ -335,6 +351,19 @@ a{color:#965A0B}a:hover{color:#6E4208}
                         <div style="display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;padding:7px 9px">
                           <span style="flex:0 0 32px;height:32px;border-radius:10px;background:{{it.tint}};border:2px solid #16201C;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v4l-2 2v10a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9L8 7zM9 13h6"/></svg></span>
                           <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700">Sample checklist</span><span style="display:block;font-size:12px;color:#5A6862">{{it.sub}}</span></span>
+                          <button class="press" onClick="{{it.del}}" aria-label="{{it.delAria}}" style="flex:0 0 32px;height:32px;border-radius:10px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{it.isImg}}" hint-placeholder-val="{{false}}">
+                        <div style="border-radius:14px;border:2px solid #16201C;background:#FFFFFF;padding:7px;display:flex;flex-direction:column;gap:7px">
+                          <button class="press" onClick="{{it.open}}" aria-label="{{it.aria}}" style="border:0;padding:0;background:#ECEFEE;border-radius:10px;overflow:hidden;min-height:110px;display:grid;place-items:center;font:inherit;font-size:14px;color:#5A6862"><sc-if value="{{it.src}}" hint-placeholder-val="{{false}}"><img src="{{it.src}}" alt="" style="display:block;width:100%;max-height:230px;object-fit:cover"></sc-if><sc-if value="{{it.wait}}" hint-placeholder-val="{{false}}"><span style="padding:12px">{{it.wait}}</span></sc-if></button>
+                          <div style="display:flex;align-items:center;gap:8px"><input class="fld" aria-label="Caption" placeholder="Caption" value="{{it.label}}" onChange="{{it.setLabel}}" style="flex:1;min-width:0;height:44px;border-width:2px;border-radius:11px;padding:0 10px;font-size:15px"><button class="press" onClick="{{it.del}}" aria-label="{{it.delAria}}" style="flex:0 0 44px;height:44px;border-radius:12px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{it.isPdf}}" hint-placeholder-val="{{false}}">
+                        <div style="display:flex;align-items:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;padding:7px 9px">
+                          <span style="flex:0 0 32px;height:32px;border-radius:10px;background:{{it.tint}};border:2px solid #16201C;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></span>
+                          <button class="press" onClick="{{it.open}}" aria-label="{{it.aria}}" style="flex:1;min-width:0;border:0;background:transparent;font:inherit;text-align:left;padding:0;color:#16201C"><span style="display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.2">{{it.label}}</span><span style="display:block;font-size:12px;color:#5A6862">{{it.sub}}</span></button>
                           <button class="press" onClick="{{it.del}}" aria-label="{{it.delAria}}" style="flex:0 0 32px;height:32px;border-radius:10px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
                         </div>
                       </sc-if>
@@ -427,6 +456,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </sc-if>
       </section>
 
+      <sc-for list="{{runFiles}}" as="rf" hint-placeholder-count="0">
+        <div style="flex:0 0 auto"><sc-if value="{{rf.isImg}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{rf.open}}" aria-label="{{rf.aria}}" style="width:100%;border:2px solid #16201C;padding:0;background:#ECEFEE;border-radius:16px;overflow:hidden;min-height:120px;display:grid;place-items:center;font:inherit;font-size:14px;color:#5A6862"><sc-if value="{{rf.src}}" hint-placeholder-val="{{false}}"><img src="{{rf.src}}" alt="" style="display:block;width:100%;max-height:300px;object-fit:contain"></sc-if><sc-if value="{{rf.wait}}" hint-placeholder-val="{{false}}"><span style="padding:12px">{{rf.wait}}</span></sc-if><sc-if value="{{rf.label}}" hint-placeholder-val="{{false}}"><span style="width:100%;box-sizing:border-box;padding:8px 12px;background:#FFFFFF;border-top:2px solid #16201C;font-size:15px;font-weight:600;color:#16201C;text-align:left">{{rf.label}}</span></sc-if></button></sc-if>
+        <sc-if value="{{rf.isPdf}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{rf.open}}" aria-label="{{rf.aria}}" style="width:100%;min-height:54px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span style="flex:1;min-width:0;font-size:15.5px;font-weight:700;overflow-wrap:anywhere">{{rf.label}}</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if></div>
+      </sc-for>
+
       <sc-for list="{{runTables}}" as="tb" hint-placeholder-count="1">
         <div style="flex:0 0 auto;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;padding:9px;display:flex;flex-direction:column;gap:7px">
           <span style="font-size:13px;font-weight:700;color:#5A6862">{{tb.sub}}</span>
@@ -459,6 +493,16 @@ a{color:#965A0B}a:hover{color:#6E4208}
               <button class="press" onClick="{{resetClocks}}" aria-label="Reset all timers" style="flex:0 0 38px;height:38px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
             </sc-if>
           </div>
+          <sc-if value="{{showGap}}" hint-placeholder-val="{{false}}">
+            <div style="border-radius:16px;border:2px solid #16201C;background:#FFFFFF;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:14px;font-weight:700;color:#16201C">{{gapLabel}}</span>
+              <div role="radiogroup" aria-label="Time between samples" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+                <sc-for list="{{gaps}}" as="g" hint-placeholder-count="5"><button class="press" role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="min-height:46px;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:14px;font-weight:700;color:#16201C;padding:0">{{g.t}}</button></sc-for>
+              </div>
+              <sc-if value="{{gapNote}}" hint-placeholder-val="{{false}}"><span aria-live="polite" style="font-size:14.5px;line-height:1.4;color:#5A6862">{{gapNote}}</span></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{nextUp}}" hint-placeholder-val="{{false}}"><div style="border-radius:16px;border:2px solid #16201C;background:#F3E3A6;padding:12px 14px;display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:17px;font-weight:700;color:#16201C;overflow-wrap:anywhere">Next: {{nextUp.name}}</span><span style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;color:#16201C">{{nextUp.time}}</span></div></sc-if>
           <sc-for list="{{clocks}}" as="c" hint-placeholder-count="2">
             <div style="border-radius:16px;border:2px solid #16201C;background:{{c.bg}};padding:9px 11px;display:flex;flex-direction:column;gap:7px">
               <div style="display:flex;align-items:center;gap:9px">
@@ -515,6 +559,8 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <div style="display:flex;justify-content:space-between;min-height:44px;align-items:center;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;padding:0 13px"><span style="font-size:14px;color:#5A6862">Steps</span><span style="font-size:15px;font-weight:700">{{doneSteps}}</span></div>
         <div style="display:flex;justify-content:space-between;min-height:44px;align-items:center;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;padding:0 13px"><span style="font-size:14px;color:#5A6862">To-dos ticked</span><span style="font-size:15px;font-weight:700">{{doneTicks}}</span></div>
         <div style="display:flex;justify-content:space-between;min-height:44px;align-items:center;border-radius:13px;border:2px solid #16201C;background:#FFFFFF;padding:0 13px"><span style="font-size:14px;color:#5A6862">Time taken</span><span style="font-size:15px;font-weight:700">{{runTook}}</span></div>
+        <sc-if value="{{hasRecord}}" hint-placeholder-val="{{false}}"><label style="display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px;font-weight:600;color:#5A6862;margin-top:6px">What was different this time?<textarea class="fld" rows="3" value="{{runNotes}}" onChange="{{setRunNotes}}" placeholder="Spun 12 min instead of 10; lysate was viscous" style="height:auto;padding:10px 12px;font-size:16px;line-height:1.4;border-width:2px;resize:none">{{runNotes}}</textarea></label>
+        <button class="press" onClick="{{makeReport}}" style="min-height:54px;border-radius:17px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg>Make a report (PDF)</button></sc-if>
       </div>
     </main>
     <div style="position:absolute;left:0;right:0;bottom:84px;padding:8px 16px 8px;background:linear-gradient(to top,#F2F2F0 62%,rgba(242,242,240,0))">
@@ -645,7 +691,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
               </button>
             </sc-for>
           </div>
-          <div style="display:flex;gap:9px;align-items:flex-start;border-radius:14px;border:2px dashed #8A958F;padding:10px 12px;font-size:13px;line-height:1.45;color:#5A6862"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:1px" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5L13 16M14.5 13.5L17 11l3 3"/></svg><span><b style="color:#16201C">Images and PDFs</b> come once BenchSide can store files on your phone. Until then they are left out rather than shown as a button that does nothing.</span></div>
+          
         </sc-if>
         <sc-if value="{{isTimerSheet}}" hint-placeholder-val="{{false}}">
           <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Timer name</span><input class="fld" aria-label="Timer name" placeholder="Timer" value="{{tName}}" onChange="{{setTName}}"></label>
@@ -718,6 +764,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
             <span style="flex:1;text-align:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums">{{sampVal}}</span>
             <button class="press" onClick="{{sampInc}}" aria-label="More samples" style="flex:0 0 52px;height:52px;border-radius:15px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;opacity:{{sampIncOp}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:700;color:#16201C">Names, if you like</span>
+            <sc-for list="{{sampNames}}" as="sn" hint-placeholder-count="2"><label style="display:flex;align-items:center;gap:10px"><span style="flex:0 0 28px;font-size:15px;font-weight:700;color:#5A6862;text-align:right">{{sn.n}}</span><input class="fld" aria-label="{{sn.aria}}" placeholder="{{sn.ph}}" value="{{sn.v}}" onChange="{{sn.set}}" onPaste="{{sn.paste}}" maxlength="40" style="flex:1;min-width:0;height:48px;border-width:2px;border-radius:13px;padding:0 12px;font-size:16px"></label></sc-for>
+            <sc-if value="{{sampMany}}" hint-placeholder-val="{{false}}"><span style="font-size:13.5px;line-height:1.4;color:#5A6862">You can paste a column of names from a sheet into the first box.</span></sc-if>
+          </div>
           <button class="press" onClick="{{startRun}}" style="min-height:54px;border-radius:16px;border:2px solid #16201C;background:#C2415A;font:inherit;font-size:17px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>{{startLabel}}</button>
         </sc-if>
 
@@ -774,8 +825,8 @@ const KINDS = {
   table: { label: 'Table', icon: 'M4 5h16v14H4zM4 10h16M4 14.5h16M9.5 5v14M15 5v14' },
   todo:  { label: 'To-do', icon: 'M4 6.5h3l1.5 1.5L12 4M4 13h3l1.5 1.5L12 10.5M4 19.5h3l1.5 1.5L12 17M14 7h6M14 13.5h6M14 20h6' },
   samples: { label: 'Sample checklist', icon: 'M8 3h8v4l-2 2v10a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9L8 7zM9 13h6' },
-  img:   { label: 'Image', icon: 'M4 5h16v14H4zM4 16l4.5-4.5L13 16M14.5 13.5L17 11l3 3M15 9.2h.01' },
-  pdf:   { label: 'PDF (file)', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M9.5 13H11a1.5 1.5 0 0 1 0 3H9.5zM9.5 13v5M14 13h2M14 13v5M14 15.5h1.6' },
+  img:   { label: 'Photo', icon: 'M4 5h16v14H4zM4 16l4.5-4.5L13 16M14.5 13.5L17 11l3 3M15 9.2h.01' },
+  pdf:   { label: 'PDF', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M9.5 13H11a1.5 1.5 0 0 1 0 3H9.5zM9.5 13v5M14 13h2M14 13v5M14 15.5h1.6' },
   link:  { label: 'Tool link', icon: 'M10.5 13.5a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.2 1.2M13.5 10.5a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.2-1.2' }
 };
 const ADDGRID = ['timer','watch','table','todo','samples','img','pdf','link'];
@@ -798,6 +849,8 @@ if (APP() && APP().names) LTOOLS.forEach(t => { t.items = LKIND[t.id] ? APP().na
 if (LTB) { const all = APP().linkTools(LTOOLS); LTOOLS.length = 0; all.forEach(t => LTOOLS.push(t)); }
 const linkNm = x => (x.itemId && APP() && APP().linkName && APP().linkName(x.itemId)) || x.item;
 const linkIn = x => (x.itemId && APP() && APP().linkInfo && APP().linkInfo(x.itemId)) || '';
+const sName = (p, k) => String(((p && p.sampleNames) || [])[k] || '').trim() || 'Sample ' + (k + 1);
+const GAPS = [[0, 'None'], [15, '15 s'], [30, '30 s'], [60, '1 min'], [120, '2 min']];
 const fmtMs = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0'); };
 const fmtLong = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
@@ -857,9 +910,10 @@ const outdentN = (nodes, id) => { const st = pS(nodes), n = nodes.find(x => x.id
   const arr = st.kids[n.parent]; arr.splice(arr.indexOf(n), 1); st.top.splice(st.top.findIndex(g => g.id === n.parent) + 1, 0, n); return pF(st); };
 const GUIDE = [
   ['Steps and groups', 'A protocol is a list of steps in the order you do them. Put steps that belong together, such as everything for seeding, in a group. Tap a step’s name to rename it, describe it or change its colour.'],
-  ['What can go in a step?', 'Tap Add under a step for a timer, a stopwatch, a table, a to-do list, a sample checklist or a link to another tool. Images and PDFs come later, once BenchSide can store files on your phone.'],
+  ['What can go in a step?', 'Tap Add under a step for a timer, a stopwatch, a table, a to-do list, a sample checklist or a link to another tool. You can also add a photo, such as how the gel should look, or a PDF, such as the kit’s manual.'],
   ['Changing the order', 'Tap Reorder steps. The arrows move a step up or down, and the indent button puts a step into the group above it or takes it back out. Nothing changes until you tap Save order. Each step’s ⋮ menu can also move it.'],
-  ['Running a protocol', 'Tap Run protocol and say how many samples you are running. Every timer and stopwatch gets one per sample. Tick to-dos as you go and move through the steps with Next step. Each run starts with fresh ticks.'],
+  ['Running a protocol', 'Tap Run protocol, say how many samples you are running and name them if you like. Every timer and stopwatch gets one per sample. With several samples you can start them a set time apart: choose the gap, tap Start, and BenchSide counts you in for each one. Tick to-dos as you go and move through the steps with Next step. Each run starts with fresh ticks.'],
+  ['Past runs and reports', 'Every finished run is kept with its times, ticks, tables and your notes. Make a report puts the protocol, the run, photos and results into one PDF.'],
   ['Materials & reagents', 'Keep what you need at the top of the protocol and tick things off as you set them out. The list stays with the protocol between runs.']
 ];
 const WH = 44;
@@ -876,7 +930,7 @@ class Component extends DCLogic {
     super(p);
     const items = APP() ? APP().list('protocol') : [];
     this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
-      pmode: 'edit', descOpen: false, stepMenu: null, menuY: 220, nodeFor: null, nodeName: '', nodeDesc: '', nodeCol: 0, addFor: null, timerFor: null, tName: '', tH: 0, tM: 5, tS: 0, tblFor: null, tblR: 3, tblC: 3, linkFor: null, linkQ: '', ord: null, ordDirty: false, runIdx: 0, runStart: 0, runEnd: 0, runDir: 1, runGen: 0, clocks: {}, sampTicks: {}, sampDraft: 1, tick: 0, toast: null, last: null, lastGen: 0,
+      pmode: 'edit', descOpen: false, stepMenu: null, menuY: 220, nodeFor: null, nodeName: '', nodeDesc: '', nodeCol: 0, addFor: null, timerFor: null, tName: '', tH: 0, tM: 5, tS: 0, tblFor: null, tblR: 3, tblC: 3, linkFor: null, linkQ: '', ord: null, ordDirty: false, runIdx: 0, runStart: 0, runEnd: 0, runDir: 1, runGen: 0, clocks: {}, sampTicks: {}, sampDraft: 1, sampDraftN: [], runLog: [], runId: null, filesAt: 0, tick: 0, toast: null, last: null, lastGen: 0,
       newName: '', newDesc: '', newCol: 5, renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
   componentWillUnmount() { clearTimeout(this.tt); clearInterval(this.iv); clearInterval(this.wv); }
@@ -896,9 +950,12 @@ class Component extends DCLogic {
     this.iv = setInterval(() => {
       const s = this.state; if (s.screen !== 'count' || s.pmode !== 'run') return;
       const now = Date.now(), cl = s.clocks, fin = []; let any = false;
-      Object.keys(cl).forEach(k => { const c = cl[k]; if (!c.run) return; any = true; if (c.ms && c.acc + now - c.t0 >= c.ms) fin.push(k); });
+      const begin = [];
+      Object.keys(cl).forEach(k => { const c = cl[k]; if (!c.run) return; any = true; const e = c.acc + now - c.t0; if (c.wait && e >= 0) begin.push(k); if (c.ms && e >= c.ms) fin.push(k); });
+      if (begin.length) { const n = Object.assign({}, s.clocks), log = s.runLog.concat(begin.map(k => ({ type: 'timer', label: n[k].label, what: 'started', at: n[k].t0 - n[k].acc }))); begin.forEach(k => { n[k] = Object.assign({}, n[k], { wait: false }); });
+        hap(250); this.setState({ clocks: n, runLog: log }); this.say('Now: ' + (n[begin[0]].who || n[begin[0]].label)); return; }
       if (fin.length) { const n = Object.assign({}, cl); fin.forEach(k => { n[k] = Object.assign({}, n[k], { run: false, acc: n[k].ms, t0: 0 }); });
-        hap(400); this.setState({ clocks: n }); this.say((cl[fin[0]].label || 'Timer') + ' is done'); }
+        hap(400); this.setState({ clocks: n, runLog: s.runLog.concat(fin.map(k => ({ type: 'timer', label: cl[k].label, what: 'finished', at: cl[k].t0 - cl[k].acc + cl[k].ms }))) }); this.say((cl[fin[0]].label || 'Timer') + ' is done'); }
       else if (any) this.setState({ tick: now });
     }, 250);
   }
@@ -1002,6 +1059,8 @@ class Component extends DCLogic {
         { label: 'Plan in the calendar', icon: 'M4 6h16v14H4zM8 3v4M16 3v4M4 10h16M12 13v4M10 15h4', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().planProtocol(it.id); } }
       ] : [], APP() && APP().exportProtocol ? [
         { label: 'Export as PDF', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9 14l3 3 3-3', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().exportProtocol(it); } }
+      ] : [], APP() && APP().report ? [
+        { label: 'Make a report', icon: 'M5 20h14M7 16v-5M12 16V5M17 16v-8', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().report(it.id); } }
       ] : [], [
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this protocol?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
       ]) : [
@@ -1066,6 +1125,9 @@ class Component extends DCLogic {
     v.descLabel = p.desc ? p.desc.slice(0, 40) + (p.desc.length > 40 ? '…' : '') : 'Add a description';
     v.toggleDesc = () => { hap(6); this.setState({ descOpen: !s.descOpen }); };
     v.setDesc = e => this.edit(n => { n.desc = e.target.value; });
+    const ogs = (p.originals || []).filter(o => o && o.key), runs = APP() && APP().runsOf ? APP().runsOf(p.id) : [];
+    v.originals = ogs.map((o, i) => ({ title: ogs.length > 1 ? 'The original, ' + (i + 1) + ' of ' + ogs.length : 'The original', name: o.name || 'File', open: () => { hap(8); if (APP() && APP().viewFile) APP().viewFile({ key: o.key, name: o.name }); } }));
+    v.hasRuns = runs.length > 0; v.runsSub = runs.length ? runs.length + (runs.length === 1 ? ' run, ' : ' runs, last ') + runs[0].when : ''; v.openRuns = () => { hap(8); APP().openRuns(p.id); };
     const md = p.mats.filter(m => m.done).length;
     v.matsSub = p.mats.length ? md + ' of ' + p.mats.length + ' ready' : 'Nothing listed yet';
     v.hasMats = p.mats.length > 0;
@@ -1109,11 +1171,13 @@ class Component extends DCLogic {
     // ---------- edit mode: the step tree ----------
     const openTimer = (sid, x) => { hap(8); const t = Math.round((x ? x.ms : 300000) / 1000);
       this.setState({ sheet: 'timer', timerFor: { sid, iid: x ? x.id : null }, tName: x ? x.label : '', tH: Math.floor(t / 3600), tM: Math.floor(t % 3600 / 60), tS: t % 60 }); };
+    const fileV = x => { const pdf = x.k === 'pdf', app = APP(), u = pdf || !app || !app.fileUrl ? '' : app.fileUrl(x.key, () => this.setState({ filesAt: Date.now() })), nm = x.label || (pdf ? 'PDF' : '');
+      return { isImg: !pdf, isPdf: pdf, src: u || '', wait: u ? '' : u === null ? 'Not on this device yet. It comes with the next sync.' : 'Loading the photo…', label: nm, sub: 'PDF · tap to read', aria: pdf ? 'Open ' + nm : 'Look at the photo' + (nm ? ', ' + nm : ''), open: () => { hap(8); if (app && app.viewFile) app.viewFile({ key: x.key, name: nm || 'Photo' }); } }; };
     const iv = (n, x) => {
       const K = KINDS[x.k] || KINDS.timer, tint = col(n)[1], kl = K.label.toLowerCase();
-      const o = { isTimer: x.k === 'timer', isWatch: x.k === 'watch', isTable: x.k === 'table', isTodo: x.k === 'todo', isSamples: x.k === 'samples', isLink: x.k === 'link', tint, delAria: 'Remove ' + kl + ' from ' + n.name,
+      const o = { isImg: x.k === 'img', isPdf: x.k === 'pdf', isTimer: x.k === 'timer', isWatch: x.k === 'watch', isTable: x.k === 'table', isTodo: x.k === 'todo', isSamples: x.k === 'samples', isLink: x.k === 'link', tint, delAria: 'Remove ' + kl + ' from ' + n.name,
         del: () => { const go = () => { this.edit(m => { const t = m.nodes.find(y => y.id === n.id); t.items = t.items.filter(y => y.id !== x.id); }); hap(12); this.say(K.label + ' removed'); };
-          const typed = (x.k === 'table' && x.cells.some((c, ci) => ci >= x.c && c)) || (x.k === 'todo' && x.rows.some(r => r.t));
+          const typed = x.k === 'img' || x.k === 'pdf' || (x.k === 'table' && x.cells.some((c, ci) => ci >= x.c && c)) || (x.k === 'todo' && x.rows.some(r => r.t));
           if (typed) this.ask('Remove this ' + kl + '?', 'What you typed in it goes too.', 'Remove', go); else go(); } };
       if (x.k === 'timer') Object.assign(o, { label: x.label || 'Timer', sub: 'Timer · tap to change', time: fmtMs(x.ms), aria: 'Timer ' + (x.label || '') + ', ' + fmtLong(x.ms) + '. Change', edit: () => openTimer(n.id, x) });
       if (x.k === 'watch') Object.assign(o, { label: x.label, aria: 'Stopwatch name', setLabel: e => editItem(n.id, x.id, y => { y.label = e.target.value; }) });
@@ -1124,6 +1188,7 @@ class Component extends DCLogic {
           set: e => editItem(n.id, x.id, y => { y.rows.find(z => z.id === r.id).t = e.target.value; }),
           del: () => { hap(10); editItem(n.id, x.id, y => { y.rows = y.rows.filter(z => z.id !== r.id); }); } })),
         addRow: () => { hap(8); editItem(n.id, x.id, y => { y.rows.push({ id: nid('t'), t: '', done: false }); }); } });
+      if (x.k === 'img' || x.k === 'pdf') Object.assign(o, fileV(x), { setLabel: e => editItem(n.id, x.id, y => { y.label = e.target.value; }) });
       if (x.k === 'samples') Object.assign(o, { sub: 'One tick per sample in the run (' + ns + (ns === 1 ? ' sample' : ' samples') + ')' });
       if (x.k === 'link') { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
         const nm = linkNm(x), inf = linkIn(x); Object.assign(o, { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : ' · saved item') : 'Opens ' + L.name, icon: L.icon, hue: L.hue, tint: L.tint, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }); }
@@ -1176,7 +1241,7 @@ class Component extends DCLogic {
     if (sh === 'add' && s.addFor) { const n = nodes.find(y => y.id === s.addFor);
       if (n) { v.sheetTitle = 'Add to step ' + stepNo[n.id];
         const hasS = n.items.some(x => x.k === 'samples');
-        v.addKinds = ['timer', 'watch', 'table', 'todo', 'samples', 'link'].map(k => { const off = k === 'samples' && hasS;
+        v.addKinds = ['timer', 'watch', 'table', 'todo', 'samples', 'link'].concat(APP() && APP().attach ? ['img', 'pdf'] : []).map(k => { const off = k === 'samples' && hasS;
           return { label: KINDS[k].label, icon: KINDS[k].icon, off, opacity: off ? .45 : 1, bg: off ? '#F2F2F0' : col(n)[1], aria: 'Add ' + KINDS[k].label.toLowerCase() + (off ? ', already in this step' : ''),
             go: () => {
               if (k === 'timer') return openTimer(n.id, null);
@@ -1184,6 +1249,7 @@ class Component extends DCLogic {
               if (k === 'table') { hap(8); return this.setState({ sheet: 'table', tblFor: n.id, tblR: 3, tblC: 3 }); }
               if (k === 'todo') return pushItem(n.id, { id: nid('i'), k: 'todo', rows: [{ id: nid('t'), t: '', done: false }] }, 'To-do list added');
               if (k === 'samples') { if (off) { hap(20); return this.say('This step already has one'); } return pushItem(n.id, { id: nid('i'), k: 'samples' }, 'Sample checklist added'); }
+              if (k === 'img' || k === 'pdf') { hap(8); APP().attach(k, f => pushItem(n.id, { id: nid('i'), k, key: f.key, label: k === 'pdf' ? f.name : '', w: f.w, h: f.h }, k === 'pdf' ? 'PDF added' : 'Photo added')); return; }
               hap(8); this.setState({ sheet: 'link', linkFor: n.id, linkQ: '' }); } }; }); } }
 
     // ---------- timer sheet ----------
@@ -1224,13 +1290,18 @@ class Component extends DCLogic {
     v.sampDecOp = s.sampDraft > 1 ? 1 : .35; v.sampIncOp = s.sampDraft < 24 ? 1 : .35;
     v.sampDec = () => { if (s.sampDraft > 1) { hap(6); this.setState({ sampDraft: s.sampDraft - 1 }); } else { hap(20); this.say('At least 1 sample'); } };
     v.sampInc = () => { if (s.sampDraft < 24) { hap(6); this.setState({ sampDraft: s.sampDraft + 1 }); } else { hap(20); this.say('Up to 24 samples'); } };
+    v.sampNames = Array.from({ length: s.sampDraft }, (_, k) => ({ n: k + 1, v: s.sampDraftN[k] || '', ph: 'Sample ' + (k + 1), aria: 'Name of sample ' + (k + 1),
+      set: e => { const a = this.state.sampDraftN.slice(); a[k] = e.target.value.slice(0, 40); this.setState({ sampDraftN: a }); },
+      paste: e => { const t = e.clipboardData ? e.clipboardData.getData('text') : '', l = t.replace(/\r/g, '').split(/[\n\t]/).map(q => q.trim().slice(0, 40)).filter(Boolean); if (l.length < 2) return; e.preventDefault(); const a = this.state.sampDraftN.slice(); l.slice(0, 24 - k).forEach((q, j) => { a[k + j] = q; }); this.setState({ sampDraftN: a, sampDraft: Math.max(this.state.sampDraft, Math.min(24, k + l.length)) }); this.say(Math.min(24 - k, l.length) + ' names pasted'); } }));
+    v.sampMany = s.sampDraft > 3;
     v.startLabel = pm === 'run' ? 'Apply' : 'Start run';
-    v.openRun = () => { hap(8); this.setState({ sheet: 'samples', sampDraft: ns }); };
+    v.openRun = () => { hap(8); this.setState({ sheet: 'samples', sampDraft: ns, sampDraftN: (p.sampleNames || []).slice() }); };
     v.openSamples = v.openRun;
-    v.startRun = e => { const k = s.sampDraft; if (pm !== 'run') this.toTop(e);
-      if (pm === 'run') { this.edit(m => { m.samples = k; }, { sheet: null }); hap(12); this.say(k + (k === 1 ? ' sample' : ' samples')); return; }
-      hap(14); this.edit(m => { m.samples = k; m.nodes.forEach(y => y.items.forEach(x => { if (x.k === 'todo') x.rows.forEach(r => { r.done = false; }); })); },
-        { sheet: null, pmode: 'run', runIdx: 0, runStart: Date.now(), runEnd: 0, clocks: {}, sampTicks: {}, runDir: 1, runGen: s.runGen + 1 }); };
+    v.startRun = e => { const k = s.sampDraft, names = Array.from({ length: k }, (_, q) => String(s.sampDraftN[q] || '').trim()); if (pm !== 'run') this.toTop(e);
+      if (pm === 'run') { const cl = {}; Object.keys(s.clocks).forEach(q => { if (+q.split('#')[1] < k) cl[q] = s.clocks[q]; });
+        this.edit(m => { m.samples = k; m.sampleNames = names; }, { sheet: null, clocks: cl }); hap(12); this.say(k + (k === 1 ? ' sample' : ' samples')); return; }
+      hap(14); this.edit(m => { m.samples = k; m.sampleNames = names; m.nodes.forEach(y => y.items.forEach(x => { if (x.k === 'todo') x.rows.forEach(r => { r.done = false; }); })); },
+        { sheet: null, pmode: 'run', runIdx: 0, runStart: Date.now(), runEnd: 0, clocks: {}, sampTicks: {}, runLog: [], runId: null, runDir: 1, runGen: s.runGen + 1 }); };
 
     // ---------- reorder ----------
     v.openReorder = e => { this.toTop(e); hap(8); this.setState({ pmode: 'reorder', ord: JSON.parse(JSON.stringify(nodes)), ordDirty: false, gen: s.gen + 1, dir: 1 }); };
@@ -1263,13 +1334,14 @@ class Component extends DCLogic {
       v.runAnim = (s.runDir > 0 ? 'inR' : 'inL') + (s.runGen % 2 ? 'B' : 'A');
       v.runTables = n.items.filter(x => x.k === 'table').map(x => ({ sub: 'Table · type as you go', c: x.c, cells: x.cells.map((cv, ci) => ({ v: cv, fw: ci < x.c ? 700 : 500, bg: ci < x.c ? col(n)[1] : '#FFFFFF',
         aria: (ci < x.c ? 'Header, column ' : 'Row ' + Math.floor(ci / x.c) + ', column ') + (ci % x.c + 1), set: e => editItem(n.id, x.id, y => { y.cells[ci] = e.target.value; }) })) }));
+      v.runFiles = n.items.filter(x => x.k === 'img' || x.k === 'pdf').map(fileV);
       const tick = (t, done, fn) => ({ t, done, bg: done ? '#F2F2F0' : '#FFFFFF', box: done ? '#C2415A' : '#FFFFFF', border: done ? '#8A2740' : '#16201C', op: done ? 1 : 0, sc: 1, strike: done ? 'line-through' : 'none', toggle: () => { hap(done ? 8 : 12); fn(); } });
       let tot = 0, dnN = 0;
       v.runTodos = n.items.filter(x => x.k === 'todo' || x.k === 'samples').map(x => {
         if (x.k === 'todo') { const rows = x.rows.filter(r => r.t.trim()); tot += rows.length; dnN += rows.filter(r => r.done).length;
           return rows.length ? { sub: 'To-do', rows: rows.map(r => tick(r.t, r.done, () => editItem(n.id, x.id, y => { const z = y.rows.find(q => q.id === r.id); z.done = !z.done; }))) } : null; }
         return { sub: 'Sample checklist', rows: Array.from({ length: ns }, (_, k) => { const key = x.id + '#' + k, d = !!s.sampTicks[key]; tot++; if (d) dnN++;
-          return tick('Sample ' + (k + 1), d, () => this.setState({ sampTicks: Object.assign({}, s.sampTicks, { [key]: !d }) })); }) };
+          return tick(sName(p, k), d, () => this.setState({ sampTicks: Object.assign({}, s.sampTicks, { [key]: !d }) })); }) };
       }).filter(Boolean);
       v.tickSub = tot ? dnN + ' of ' + tot + ' ticked' : '';
       // timers and stopwatches: one per sample
@@ -1277,24 +1349,30 @@ class Component extends DCLogic {
       const setClock = (key, c) => { const cl = Object.assign({}, this.state.clocks); if (c) cl[key] = c; else delete cl[key]; this.setState({ clocks: cl }); };
       v.clocks = [];
       n.items.filter(x => x.k === 'timer' || x.k === 'watch').forEach(x => { for (let k = 0; k < ns; k++) {
-        const key = x.id + '#' + k, c = s.clocks[key], e = el(c), isT = x.k === 'timer', run = !!(c && c.run), fin = isT && e >= x.ms, name = (x.label || KINDS[x.k].label) + (ns > 1 ? ' · Sample ' + (k + 1) : '');
-        keys.push({ key, x, run, fin, e, name });
-        v.clocks.push({ name, sub: isT ? (fin ? 'Done · ' : 'Timer · ') + fmtLong(x.ms) : 'Stopwatch', icon: KINDS[x.k].icon,
-          time: isT ? fmtMs(Math.ceil(Math.max(0, x.ms - e) / 1000) * 1000) : fmtMs(Math.floor(e / 1000) * 1000),
-          ink: fin ? '#C8323C' : '#16201C', bg: fin ? '#F3E3A6' : '#FFFFFF', pct: isT ? Math.min(100, e / x.ms * 100) : (e % 60000) / 600, fill: fin ? '#C8323C' : '#F2BE62',
-          btn: fin ? 'Restart' : run ? 'Pause' : e > 0 ? 'Resume' : 'Start', btnBg: run ? '#FFFFFF' : '#C2415A', btnInk: run ? '#16201C' : '#FFFFFF', resetAria: 'Reset ' + name,
+        const key = x.id + '#' + k, c = s.clocks[key], e = el(c), isT = x.k === 'timer', run = !!(c && c.run), fin = isT && e >= x.ms, who = ns > 1 ? sName(p, k) : '', name = (x.label || KINDS[x.k].label) + (who ? ' · ' + who : ''), q = e < 0;
+        keys.push({ key, x, run, fin, e, name, who, k });
+        v.clocks.push({ name, sub: q ? 'Waiting for its turn' : isT ? (fin ? 'Done · ' : 'Timer · ') + fmtLong(x.ms) : 'Stopwatch', icon: KINDS[x.k].icon,
+          time: q ? 'in ' + fmtMs(Math.ceil(-e / 1000) * 1000) : isT ? fmtMs(Math.ceil(Math.max(0, x.ms - e) / 1000) * 1000) : fmtMs(Math.floor(e / 1000) * 1000),
+          ink: fin ? '#C8323C' : '#16201C', bg: fin ? '#F3E3A6' : '#FFFFFF', pct: q ? 0 : isT ? Math.min(100, e / x.ms * 100) : (e % 60000) / 600, fill: fin ? '#C8323C' : '#F2BE62',
+          btn: fin ? 'Restart' : q ? 'Start now' : run ? 'Pause' : e > 0 ? 'Resume' : 'Start', btnBg: run ? '#FFFFFF' : '#C2415A', btnInk: run ? '#16201C' : '#FFFFFF', resetAria: 'Reset ' + name,
           main: () => { const t = Date.now(); hap(run ? 8 : 12);
-            setClock(key, fin ? { acc: 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name } : run ? Object.assign({}, c, { acc: c.acc + t - c.t0, t0: 0, run: false }) : { acc: c ? c.acc : 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name }); },
+            if (fin || q || (!run && !e)) this.setState({ runLog: this.state.runLog.concat([{ type: 'timer', label: name, what: 'started', at: t }]) });
+            setClock(key, fin || q ? { acc: 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name, who } : run ? Object.assign({}, c, { acc: c.acc + t - c.t0, t0: 0, run: false }) : { acc: c ? c.acc : 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name, who }); },
           reset: () => { hap(10); setClock(key, null); } }); } });
-      const anyRun = keys.some(k => k.run);
+      const anyRun = keys.some(k => k.run), gap = p.gap || 0;
+      v.showGap = ns > 1 && keys.length > 1 && !anyRun; v.gapLabel = 'Time between samples';
+      v.gaps = GAPS.map(g => ({ t: g[1], on: gap === g[0], pick: () => { hap(8); this.edit(m => { m.gap = g[0]; }); } }));
+      v.gapNote = gap && ns > 1 ? sName(p, 0) + ' starts at once and the last, ' + sName(p, ns - 1) + ', after ' + fmtLong((ns - 1) * gap * 1000) + '. You get a beep for each one.' : '';
+      const wait = keys.filter(k => k.e < 0 && k.run).sort((a, b) => b.e - a.e)[0]; v.nextUp = wait ? { name: wait.who || wait.name, time: fmtMs(Math.ceil(-wait.e / 1000) * 1000) } : null;
       v.hasClocks = v.clocks.length > 0; v.showResetAll = keys.some(k => k.e > 0);
       const canStart = keys.some(k => !k.fin), restartAll = !anyRun && !canStart;
-      v.allLabel = anyRun ? 'Pause all' : restartAll ? 'Restart all' : 'Start all'; v.allBg = anyRun ? '#FFFFFF' : '#C2415A'; v.allInk = anyRun ? '#16201C' : '#FFFFFF';
-      v.allClocks = () => { const t = Date.now(), cl = Object.assign({}, s.clocks); hap(14);
+      v.allLabel = anyRun ? 'Pause all' : restartAll ? 'Restart all' : gap && ns > 1 && !keys.some(k => k.e) ? 'Start in turn' : 'Start all'; v.allBg = anyRun ? '#FFFFFF' : '#C2415A'; v.allInk = anyRun ? '#16201C' : '#FFFFFF';
+      v.allClocks = () => { const t = Date.now(), cl = Object.assign({}, s.clocks), fresh = ns > 1 && (restartAll || !keys.some(k => k.e)), log = []; hap(14);
         keys.forEach(k => { const c = cl[k.key];
           if (anyRun) { if (k.run) cl[k.key] = Object.assign({}, c, { acc: c.acc + t - c.t0, t0: 0, run: false }); }
-          else if (restartAll || !k.fin) cl[k.key] = { acc: restartAll ? 0 : (c ? c.acc : 0), t0: t, run: true, ms: k.x.k === 'timer' ? k.x.ms : 0, label: k.name }; });
-        this.setState({ clocks: cl }); };
+          else if (restartAll || !k.fin) { const lag = fresh ? k.k * gap * 1000 : 0; cl[k.key] = { acc: restartAll ? 0 : (c ? c.acc : 0), t0: t, run: true, ms: k.x.k === 'timer' ? k.x.ms : 0, label: k.name, who: k.who };
+            if (lag) Object.assign(cl[k.key], { acc: -lag, wait: true }); else if (c && c.wait) cl[k.key].wait = true; else if (!k.e || restartAll) log.push({ type: 'timer', label: k.name, what: 'started', at: t }); } });
+        this.setState({ clocks: cl, runLog: s.runLog.concat(log) }); if (APP() && APP().cueReady) APP().cueReady(); };
       v.resetClocks = () => { const cl = Object.assign({}, s.clocks); keys.forEach(k => { delete cl[k.key]; }); hap(12); this.setState({ clocks: cl }); this.say('Timers reset'); };
       v.runLinks = n.items.filter(x => x.k === 'link').map(x => { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
         const nm = linkNm(x), inf = linkIn(x); return { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : '') : 'Open the tool', tint: L.tint, hue: L.hue, icon: L.icon, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }; });
@@ -1303,12 +1381,15 @@ class Component extends DCLogic {
       v.prevStep = e => { if (!i) { hap(20); this.say('This is the first step'); return; } hap(8); this.toTop(e); this.setState({ runIdx: i - 1, runDir: -1, runGen: s.runGen + 1 }); };
       v.nextLabel = last ? 'Finish' : 'Next step'; v.nextIcon = last ? 'M5 12.5l4.5 4.5L19 7' : 'M9 6l6 6-6 6'; v.nextBg = last ? '#2F7A4A' : '#C2415A';
       v.nextStep = e => { hap(14); this.toTop(e);
-        if (last) { this.setState({ pmode: 'done', runEnd: Date.now(), clocks: {}, gen: s.gen + 1, dir: 1 }); return; }
-        this.setState({ runIdx: i + 1, runDir: 1, runGen: s.runGen + 1 }); };
+        const log = s.runLog.concat([{ type: 'step', step: i + 1, done: true, at: Date.now() }]);
+        if (last) { const end = Date.now(), rid = APP() && APP().saveRun ? APP().saveRun({ protocol: p, startedAt: s.runStart, endedAt: end, events: log, sampTicks: s.sampTicks, clocks: s.clocks, names: Array.from({ length: ns }, (_, k) => sName(p, k)), named: (p.sampleNames || []).some(Boolean) }) : null;
+          this.setState({ pmode: 'done', runEnd: end, clocks: {}, runLog: log, runId: rid, gen: s.gen + 1, dir: 1 }); return; }
+        this.setState({ runIdx: i + 1, runLog: log, runDir: 1, runGen: s.runGen + 1 }); };
     }
 
     // ---------- run complete ----------
     if (v.isDone) {
+      v.hasRecord = !!(s.runId && APP() && APP().report); v.runNotes = v.hasRecord ? APP().runNotes(s.runId) : ''; v.setRunNotes = e => { APP().runNotes(s.runId, e.target.value); this.setState({ tick: Date.now() }); }; v.makeReport = () => { hap(10); APP().report(p.id, s.runId); };
       v.runTitle = '“' + p.name + '”'; v.doneSteps = seqAll.length + ' of ' + seqAll.length;
       let t = 0, d = 0;
       nodes.forEach(y => y.items.forEach(x => {

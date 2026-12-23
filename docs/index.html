@@ -1037,7 +1037,7 @@ input.sw2:focus-visible{outline:3px solid var(--out);outline-offset:2px}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sbtn{min-height:44px;padding:0 14px;border-radius:13px;border:2px solid var(--out);background:var(--surface);font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none}
 .sbtn.pri{background:var(--spri);border-color:#16201C;color:#FFFFFF}
-.sbtn.red{border-color:#C8323C;color:#C8323C}
+.sbtn.red{border-color:var(--dead);color:var(--dead)}
 .sbtn[disabled]{opacity:.55}
 .sfld{display:flex;flex-direction:column;gap:4px}
 .sfld>span{font-size:13px;font-weight:600;color:var(--muted)}
@@ -1156,6 +1156,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .updatebar{border:2px solid var(--out);border-radius:18px;background:var(--pale);color:#16201C}:root[data-theme="dark"] .updatebar{background:var(--chosen);color:var(--ink)}
 .banner{border:2px solid var(--out);border-radius:18px;background:var(--warn-soft)}
 .toast{border-radius:18px}
+/* inside a tool the main buttons sit at the bottom, and so does a sheet: messages come in at the top there */
+html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top,0px))}
 /* tables, scan, colonies */
 .dt{--strk:var(--out)}.dttabs [aria-selected=true],.dtseg [aria-checked=true],.dtchip[aria-pressed=true],.dttypes [aria-checked=true]{background:var(--chosen);color:var(--ink)}.dtseg [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--out)}
 .dtex i{background:var(--pale);color:var(--ink);border:2px solid var(--out);top:-14px}
@@ -1244,6 +1246,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <script src="js/xlsx-read.js"></script>
 <script src="js/colony.js"></script>
 <script src="js/labtools.js"></script>
+<script src="js/files.js"></script>
 <script src="js/drive-host.js"></script>
 <script src="js/skin.js"></script>
 <script src="js/boards-wide.js"></script>
@@ -1254,6 +1257,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <script src="js/assays.js"></script>
 <script src="js/exp.js"></script>
 <script src="js/exp-store.js"></script>
+<script src="js/report.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/art-flask.js"></script>
@@ -1481,6 +1485,7 @@ const LIBS = Object.assign({
   pdfWorker: "vendor/pdf.worker.min.js",
   supabase: "vendor/supabase.js",
   jspdf: "vendor/jspdf.umd.min.js",
+  pdfFont: "vendor/pdf-font.js",
   xlsx: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
 }, window.BENCHSIDE_LIBS || {});
 const libCache = {};
@@ -1650,7 +1655,7 @@ function renderRoute() {
   if (r.startsWith("calc-")) { const t = r.slice(5); if (CALCS.some(c => c[0] === t)) { state.calcTab = t; setPref("calcTab", t); } }
   const tool = toolForRoute(r);
   if (tool) { rememberQuick(tool, r); rememberRecent(tool); }
-  const TAB_OF = { "calc-serial": "tools", sync: "settings", scan: "protocols", bin: "protocols", ask: "tools", search: "home" };
+  const TAB_OF = { "calc-serial": "tools", sync: "settings", account: "settings", scan: "protocols", bin: "protocols", ask: "tools", search: "home" };
   const tab = tool ? (tool.id === pinnedId() ? "quick" : "tools") : r.startsWith("p-") || r.startsWith("run-") || r.startsWith("rec-") ? "protocols" : (r in TAB_OF ? TAB_OF[r] : r);
   paintQuickTab();
   $$("nav.tabs a").forEach((a, i) => { const on = a.dataset.tab === tab; a.setAttribute("aria-current", on ? "page" : "false"); if (on) a.closest("nav").style.setProperty("--tab", i); });
@@ -1686,6 +1691,7 @@ function renderRoute() {
   else if (r === "tools") renderTools();
   else if (r === "settings") { renderSettings(); paintSettingsSyncLink(); }
   else if (r === "sync") renderSyncPage();
+  else if (r === "account") renderAccount();
   else if (r === "bin") renderBin();
   else if (r.startsWith("rec-")) renderRunRecord(r.slice(4));
   else renderHome();
@@ -1800,7 +1806,7 @@ const BOARD_OF = {
   "calc-buffer": { b: "MediumBuffer", tint: "#EFE8F6", persist: SHELL_PERSIST, kind: "recipe" },
   "culture": { b: "CellCulture", tint: "#FCE8E2", persist: SHELL_PERSIST.concat(["ctab"]), kind: "culture" },
   "plates": { b: "PlateMaps", tint: "#E3E8F8", persist: SHELL_PERSIST.concat(["pl"]), kind: "plate" },
-  "protocols": { b: "Protocols", tint: "#FBE9EC", persist: SHELL_PERSIST.concat(["pmode", "runIdx", "runStart", "runEnd", "clocks", "sampTicks", "sampDraft"]), kind: "protocol" },
+  "protocols": { b: "Protocols", tint: "#FBE9EC", persist: SHELL_PERSIST.concat(["pmode", "runIdx", "runStart", "runEnd", "clocks", "sampTicks", "sampDraft", "sampDraftN", "runLog", "runId"]), kind: "protocol" },
   "timer": { b: "Timer", tint: "#DDEFEB", persist: ["tab", "timers", "wStart", "wAcc", "laps", "alarms", "sound"] },
   "counter": { b: "Counter", tint: "#EEF3D3", persist: SHELL_PERSIST, kind: "counter" },
   "eq": { b: "Equation", tint: "#FBE8D6", persist: SHELL_PERSIST, kind: "equation" },
@@ -1902,13 +1908,26 @@ function planFor(b, st) {
     (st.items || []).forEach(c => (c.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "cul-" + t.id, title: (c.name || "Cell line") + ": " + (t.name || "split"), body: "Cell Culture · BenchSide", at: t.endAt }); }));
   } else if (b === "Protocols") {
     const p = (st.items || []).find(i => i.id === st.cur);
-    Object.keys(st.clocks || {}).forEach(k => { const c = st.clocks[k]; if (c && c.run && c.ms > 0 && c.t0) { const at = c.t0 + c.ms - (c.acc || 0); if (at > now) out.push({ key: "pro-" + k, title: "Timer done: " + (c.label || "Step timer"), body: (p && p.name) || "Protocol", at }); } });
+    Object.keys(st.clocks || {}).forEach(k => { const c = st.clocks[k]; if (c && c.run && c.ms > 0 && c.t0) { const at = c.t0 + c.ms - (c.acc || 0); if (at > now) out.push({ key: "pro-" + k, title: "Timer done: " + (c.label || "Step timer"), body: (p && p.name) || "Protocol", at }); }
+      if (c && c.run && c.t0 && c.wait && c.t0 - c.acc > now) out.push({ key: "cue-" + k, title: "Start now: " + (c.who || c.label), body: (p && p.name) || "Protocol", at: c.t0 - c.acc, cue: true }); });
   }
   return out;
 }
 function notifyPlan(b, st) { if (["Timer", "CellCulture", "Protocols"].includes(b)) syncPlan(b, planFor(b, st)); }
 const PLAN_ROUTE = { Timer: "timer", CellCulture: "culture", Protocols: "protocols", Calendar: "calendar" };
+/* While BenchSide is open it rings by itself, on whatever screen you are. The Timer screen rings its own timers, and calendar reminders have their own rule below. */
+const duePlan = {};
+function ringDue(b, n) {
+  if (Date.now() - n.at > 20000 || (b === "Timer" && route() === "timer")) return; // long past: the phone's own notification has told them
+  if (document.hidden && Native.plugin("LocalNotifications")) return; cancelNotif(n.key);
+  if (n.cue) { ensureAudio(); if (alertPrefs().sound !== "off") beep(2); buzz([200, 100, 200]); toast(n.title); } else alarm(n.title);
+}
+function watchDue(b, plan) { const now = Date.now(); (duePlan[b] || []).filter(n => n.at <= now && !plan.some(x => x.key === n.key && x.at === n.at)).forEach(n => ringDue(b, n)); duePlan[b] = plan; }
+setInterval(() => { const now = Date.now(); Object.keys(duePlan).forEach(b => { const due = duePlan[b].filter(n => n.at <= now); if (!due.length) return; duePlan[b] = duePlan[b].filter(n => n.at > now); due.forEach(n => ringDue(b, n)); }); }, 300);
+setTimeout(() => ["Timer", "CellCulture", "Protocols"].forEach(b => { if (duePlan[b]) return; try { const sv = readSaved("benchside.board." + b); if (b === "Protocols" && sv.cur) sv.items = [Store.get(sv.cur)].filter(Boolean); if (b === "CellCulture") sv.items = Store.list("culture"); duePlan[b] = planFor(b, sv); } catch (e) { BSSafe.note("timers", e); } }), 1500);
+document.addEventListener("pointerdown", () => { if (Object.values(duePlan).some(l => l.length)) ensureAudio(); }, { passive: true, capture: true });
 function syncPlan(b, plan) {
+  if (b !== "Calendar") watchDue(b, plan);
   const js = JSON.stringify(plan);
   if (sentPlan[b] === js) return; sentPlan[b] = js;
   const key = "benchside.notif." + b, before = readSaved(key), after = {};
@@ -2033,21 +2052,23 @@ function fromStore(kind, o) {
   }
   return x;
 }
+const expItems = id => (id === "stock" ? Store.list("reagent") : id === "freezer" ? Store.list("freezer") : Store.list("assay").filter(i => i.tool === id)).sort(byRecent);
 Object.assign(window.BSApp, {
   list(kind) { return Store.list(kind).slice().sort(byRecent).map(o => fromStore(kind, o)); },
   /* every tool a protocol step can link, with the saved items of each */
   linkTools(base) {
     const KIND = { curve: "curve", counter: "counter", eq: "equation" }, G = { lab: "Lab", calc: "Calculators", library: "Library", general: "General" }, have = { mix: 1, buffer: 1, dilution: 1, plates: 1, culture: 1, cells: 1, blood: 1, timer: 1, notes: 1, scan: 1, ask: 1, settings: 1 };
     const more = TOOLS.filter(t => !have[t.id] && (!t.hidden || t.id === "data")).map(t => ({ g: G[t.sec] || "General", id: t.href, name: t.hdr || t.title, hue: HUE_HEX[t.hue] || "#5A6862", tint: HUE_TINT[t.hue] || "#ECEFEE", icon: TOOL_PATH[t.id] || TOOL_PATH.data,
-      items: KIND[t.id] ? Store.list(KIND[t.id]).sort(byRecent).map(o => o.name || "Untitled") : t.id === "data" ? Store.list("dataset").sort(byRecent).map(o => o.name || "Untitled table") : [] }));
+      items: KIND[t.id] ? Store.list(KIND[t.id]).sort(byRecent).map(o => o.name || "Untitled") : t.id === "data" ? Store.list("dataset").sort(byRecent).map(o => o.name || "Untitled table") : BSExp.T[t.id] ? expItems(t.id).map(o => o.name || "Untitled") : [] }));
     const calc = { mix: 1, buf: 1, dil: 1 }; return base.map(t => calc[t.id] ? Object.assign({}, t, { g: "Calculators" }) : t).concat(more);
   },
   // links keep the item's id, so renaming it does not break them
-  linkId(tool, name) { const k = LINK_KIND[tool], o = k && Store.list(k).sort(byRecent).find(x => (x.name || x.title) === name); return o ? o.id : null; },
+  linkId(tool, name) { const k = LINK_KIND[tool], o = !k && BSExp.T[tool] ? expItems(tool).find(x => (x.name || "Untitled") === name) : k && Store.list(k).sort(byRecent).find(x => (x.name || x.title) === name); return o ? o.id : null; },
   linkName(id) { const o = id && Store.get(id); return o ? o.name || o.title || "" : ""; },
   linkInfo(id) {
     const o = id && Store.get(id); if (!o) return ""; const n = (a, w) => a + " " + w + (a === 1 ? "" : "s");
     try {
+      if (o.kind === "assay") return BSExp.T[o.tool].sum(o);
       if (o.kind === "mix") return `${o.rx} × ${o.rxVol} ${o.rxVolU} · ${n((o.rows || []).length, "reagent")}`;
       if (o.kind === "recipe") return `${o.vol} ${o.volU} · ${n((o.comps || []).length, "component")}`;
       if (o.kind === "plate") { const p = (o.plates || [])[0]; return p ? `${p.rows * p.cols}-well · ${n(Object.keys(p.wells || {}).length, "well")} labelled` : ""; }
@@ -2079,7 +2100,8 @@ Object.assign(window.BSApp, {
   openTool(tool, item, create, id) {
     // from a protocol: remember where, so the tool can offer the way back to that step
     if (route() === "protocols") { const c = BSBoards.current(), st = c && c.state; if (st && st.cur) { const p = Store.get(st.cur); state.protoFrom = { id: st.cur, name: (p && (p.name || p.title)) || "protocol", step: st.pmode === "run" ? (st.runIdx || 0) + 1 : 0 }; } }
-    if (id && Store.get(id)) { const o = Store.get(id); if (o.kind === "note") { go("note-" + id); return; } if (o.kind === "dataset") { go("ds-" + id); return; } item = id; }
+    if (id && Store.get(id)) { const o = Store.get(id); if (o.kind === "note") { go("note-" + id); return; } if (o.kind === "dataset") { go("ds-" + id); return; } if (o.kind === "assay" || o.kind === "freezer") { go("x-" + id); return; } item = id; }
+    if (BSExp.T[tool] && item) { const o = expItems(tool).find(x => (x.name || "Untitled") === item); if (o && o.kind !== "reagent") { go("x-" + o.id); return; } }
     const R = { mix: "calc-mix", buf: "calc-buffer", dil: "calc-dilution", plate: "plates", cult: "culture", count: "cells", blood: "blood", tim: "timer", note: "notes" }[tool] || tool;
     haptic("tap");
     if (R === "notes" && item) { const n = Store.list("note").find(x => (x.title || x.name) === item); if (n) { go("note-" + n.id); return; } }
@@ -2109,8 +2131,41 @@ Object.assign(window.BSApp, {
     const total = (p.steps || []).length; if (!total) return null;
     return { done: Math.max(0, Math.min(total, Number(sv.runIdx) || 0)), total };
   },
-  exportProtocol(b) { exportProtocolPDF(Object.assign({}, b, protoLegacy(b))); }
+  exportProtocol(b) { exportProtocolPDF(b).catch(e => toast("Couldn't make the PDF: " + (e.message || e))); },
+  /* photos and PDFs on steps (js/files.js) */
+  fileUrl(key, ready) { return BSFiles.url(key, ready); },
+  viewFile(f) { BSFiles.view(f, { pdf: pdfLib, save: async (name, b) => { const ext = b.type === "application/pdf" ? ".pdf" : ".jpg"; saveFile((name || "photo").replace(/\.(pdf|jpe?g|png|webp|heic)$/i, "").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80) + ext, await blobToB64(b), b.type, true); } }); },
+  attach(k, done) {
+    const take = async (accept, cam) => { const f = await BSFiles.pick(accept, cam); if (!f) return; toast(k === "pdf" ? "Adding the PDF…" : "Adding the photo…"); try { const m = await BSFiles.add(f); if ((k === "pdf") !== (m.type === "application/pdf")) { toast(k === "pdf" ? "That is a picture. Use Photo for it." : "That is a PDF. Use PDF for it."); return; } done({ key: m.image.key, name: m.name, w: m.w, h: m.h }); Drive.touch && Drive.connected() && Drive.schedule(4000); } catch (e) { toast((e && e.message) || "That file could not be added."); } };
+    if (k === "pdf") { take("application/pdf,.pdf"); return; }
+    const sh = openSheet(sheetHead("Add a photo") + `<div class="stack" style="gap:10px"><button class="btn primary" data-ph="cam" style="justify-content:center">Take a photo</button><button class="btn" data-ph="lib" style="justify-content:center">Choose a photo</button></div>`, { label: "Add a photo" });
+    sh.onclick = e => { const b = e.target.closest("[data-ph]"); if (!b) return; closeSheet(); take("image/*", b.dataset.ph === "cam"); };
+  },
+  cueReady() { ensureAudio(); },
+  /* finished runs */
+  saveRun(o) { const r = runFromBoard(o); Store.put(r, true); return r.id; },
+  runNotes(id, v) { const r = Store.get(id); if (!r) return ""; if (v !== undefined) { r.notes = String(v).slice(0, 8000); Store.put(r, true); } return r.notes || ""; },
+  runsOf(pid) { return runsFor(pid).map(r => ({ id: r.id, when: fmtWhen(r.startedAt) })); },
+  openRuns(pid) {
+    const l = runsFor(pid); if (l.length === 1) { go("rec-" + l[0].id); return; }
+    const sh = openSheet(sheetHead("Past runs") + `<div class="set2"><div class="sgroup">${l.map(r => { const s = runRecordStats(r); return `<button type="button" class="srow" data-run="${esc(r.id)}"><span class="grow"><span class="srowt">${esc(fmtWhen(r.startedAt))}</span><span class="srows">${esc([r.endedAt ? fmtMins(r.endedAt - r.startedAt) : "Not finished", s.steps + (s.steps === 1 ? " step" : " steps"), (r.summary || {}).samples > 1 ? r.summary.samples + " samples" : "", (r.notes || "").split("\n")[0].slice(0, 60)].filter(Boolean).join(", "))}</span></span></button>`; }).join("")}</div></div>`, { label: "Past runs" });
+    sh.onclick = e => { const b = e.target.closest("[data-run]"); if (b) { closeSheet(); go("rec-" + b.dataset.run); } };
+  },
+  report(protocolId, runId) { BSReport.open({ protocolId, runId }); }
 });
+/** What the Protocols screen knows when a run ends, as one saved record. */
+function runFromBoard({ protocol: p, startedAt, endedAt, events, sampTicks = {}, clocks = {}, names = [], named }) {
+  const gname = {}; (p.nodes || []).forEach(n => { if (n.kind === "group") gname[n.id] = n.name; }); const ev = (events || []).slice().sort((a, b) => a.at - b.at), timers = [], many = names.length > 1;
+  ev.forEach(e => { if (e.type !== "timer") return; if (e.what === "started") timers.push({ label: e.label, startedAt: e.at, endedAt: null, ms: 0 }); else { const t = timers.slice().reverse().find(x => x.label === e.label && !x.endedAt); if (t) { t.endedAt = e.at; t.ms = e.at - t.startedAt; } else timers.push({ label: e.label, startedAt: null, endedAt: e.at, ms: 0 }); } });
+  Object.values(clocks).forEach(c => { if (c.ms) return; const e = (c.acc || 0) + (c.run ? endedAt - c.t0 : 0); if (e <= 0) return; const t = timers.slice().reverse().find(x => x.label === c.label && !x.endedAt); if (t) { t.watch = true; t.ms = e; } else timers.push({ label: c.label, startedAt: null, endedAt: null, ms: e, watch: true }); });
+  const steps = (p.nodes || []).filter(n => n.kind === "step").map((n, i) => {
+    const it = n.items || [], tables = it.filter(x => x.k === "table").map(x => ({ columns: x.cells.slice(0, x.c), rows: Array.from({ length: Math.max(0, x.r - 1) }, (_, k) => x.cells.slice((k + 1) * x.c, (k + 2) * x.c)) }));
+    return { n: i + 1, title: n.name || "Step " + (i + 1), group: gname[n.parent] || "", done: true, todos: [].concat(...it.filter(x => x.k === "todo").map(x => (x.rows || []).map(r => ({ text: r.t || "", done: !!r.done })))), table: tables[0] || null, tables,
+      samples: it.filter(x => x.k === "samples").map(x => ({ rows: names.map((nm, k) => ({ name: nm, done: !!sampTicks[x.id + "#" + k] })) })), planned: it.filter(x => x.k === "timer").map(x => ({ label: x.label || "Timer", seconds: Math.round((x.ms || 0) / 1000) })) };
+  });
+  return { id: newId(), kind: "run", protocolId: p.id, protocolTitle: p.name || "Untitled protocol", startedAt, endedAt, status: "done", events: ev, notes: "", sampleNames: many || named ? names : [], createdAt: endedAt,
+    summary: { samples: names.length || 1, materials: (p.mats || []).map(m => ({ name: m.t || "", amount: "", ready: !!m.done })), steps, timers } };
+}
 async function shareTextOut(title, text) {
   const S = Native.plugin("Share");
   try {
@@ -2270,13 +2325,13 @@ async function exportBackup() {
     try {
       if (withPhotos) { toast("Making the backup…"); Object.assign(d, await BenchProjects.pack()); }
       await saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, withPhotos ? 0 : 2), "application/json");
-    } catch (e) { BSSafe.note("backup", e); toast("The backup could not be made. Try it without gels and photos."); }
+    } catch (e) { BSSafe.note("backup", e); toast("The backup could not be made. Try it without photos and files."); }
   };
   if (!n) return save(false);
-  const mb = Math.max(0.1, bytes * 4 / 3 / 1048576), sh = openSheet(sheetHead("Save a backup", `You have ${n} gel or photo project${n === 1 ? "" : "s"}.`) + `<div class="stack" style="gap:10px">
+  const mb = Math.max(0.1, bytes * 4 / 3 / 1048576), sh = openSheet(sheetHead("Save a backup", `${n} ${n === 1 ? "gel, photo or file comes" : "gels, photos and files come"} with your work.`) + `<div class="stack" style="gap:10px">
     <button class="btn primary" data-bko="all" style="justify-content:center">Everything, about ${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB</button>
-    <button class="btn" data-bko="less" style="justify-content:center">Without gels and photos</button>
-    ${mb > 80 ? `<p class="small muted" style="margin:0">That is a big file and a phone can run out of memory making it. Google Drive sync keeps gels and photos one by one.</p>` : ""}</div>`, { label: "Save a backup" });
+    <button class="btn" data-bko="less" style="justify-content:center">Without photos and files</button>
+    ${mb > 80 ? `<p class="small muted" style="margin:0">That is a big file and a phone can run out of memory making it. Google Drive sync keeps photos and files one by one.</p>` : ""}</div>`, { label: "Save a backup" });
   sh.addEventListener("click", e => { const b = e.target.closest("[data-bko]"); if (!b) return; closeSheet(); save(b.dataset.bko === "all"); });
 }
 async function restoreBackup(file) {
@@ -2299,7 +2354,7 @@ function activeRun(p) { const r = p.activeRun && Store.get(p.activeRun); return 
 function logRunEvent(p, ev) { const r = activeRun(p); if (!r) return; (r.events = r.events || []).push(Object.assign({ at: Date.now() }, ev)); Store.put(r, true); }
 function runsFor(pid) { return Store.list("run").filter(r => r.protocolId === pid).sort((a, b) => b.startedAt - a.startedAt); }
 const fmtWhen = t => new Date(t).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const fmtMins = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+const fmtMins = ms => { const m = Math.round(ms / 60000); return ms < 60000 ? Math.max(0, Math.round(ms / 1000)) + " s" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 function runsCSV(p, runs) {
   const rows = runs.map(r => [r.protocolTitle || p.title, new Date(r.startedAt).toISOString(), r.endedAt ? new Date(r.endedAt).toISOString() : "", r.endedAt ? Math.round((r.endedAt - r.startedAt) / 60000) : "",
     (r.events || []).filter(e => e.type === "step" && e.done).length, (p.steps || []).length, r.notes || "", (r.events || []).map(e => `${new Date(e.at).toLocaleTimeString()} ${e.type === "step" ? `step ${e.step} ${e.done ? "done" : "undone"}` : `timer ${e.label} ${e.what}`}`).join("; ")]);
@@ -2497,7 +2552,7 @@ function renderRunRecord(id) {
       <span class="eyebrow">Run record${r.status === "running" ? " · in progress" : ""}</span>
       <h1 style="overflow-wrap:anywhere">${esc(r.protocolTitle || (p && p.title) || "Protocol")}</h1>
       <div class="small mono muted">${esc(new Date(r.startedAt).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }))}${r.endedAt ? " → " + esc(new Date(r.endedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) + " · " + fmtMins(r.endedAt - r.startedAt) : ""}${sm && sm.samples > 1 ? ` · ${sm.samples} samples` : ""}</div>
-      <div class="row">${p ? `<a class="btn sm" href="#p-${esc(p.id)}">Open protocol</a>` : `<span class="small muted">The protocol has since been deleted.</span>`}<button class="btn sm" data-act="rec-pdf">⎙ Export PDF</button></div>
+      <div class="row">${p ? `<a class="btn sm" href="#p-${esc(p.id)}">Open protocol</a>` : `<span class="small muted">The protocol has since been deleted.</span>`}<button class="btn sm primary" data-act="rec-pdf">Make a report (PDF)</button></div>
     </div>
     ${sm ? `<div class="grid3">
       <div class="card stat"><span class="eyebrow">Steps</span><b class="mono">${st.stepsDone}/${st.steps}</b></div>
@@ -2506,111 +2561,69 @@ function renderRunRecord(id) {
     <section class="card stack"><h2>Deviations and observations</h2>
       <textarea id="recNotes" rows="3" placeholder="e.g. Spun 12 min instead of 10; lysate was viscous">${esc(r.notes || "")}</textarea></section>
     ${st.skipped.length ? `<section class="card stack" style="gap:6px"><h2>Skipped to-dos</h2>${st.skipped.map(d => `<div class="small">Step ${d.step}: ${esc(d.text)}</div>`).join("")}</section>` : ""}
-    ${st.timers.length ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Timers</h2>${st.timers.map(t => `<div class="binrow"><span class="grow">${esc(t.label)}</span><span class="mono small">${t.ms ? fmtDur(t.ms) : "—"}</span></div>`).join("")}<p class="small muted" style="margin:8px 0 0">Time from start to alarm, including any pauses.</p></section>` : ""}
-    ${sm ? sm.steps.filter(s => s.table && s.table.rows && s.table.rows.some(row => row.some(c => String(c).trim()))).map(s => `<section class="card stack"><h2>Step ${s.n}: ${esc(s.title)}</h2>${stepTableHTML(s.table)}</section>`).join("") : ""}
+    ${st.timers.length ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Timers</h2>${st.timers.map(t => `<div class="binrow"><span class="grow">${esc(t.label)}</span><span class="mono small">${t.ms ? fmtDur(t.ms) : "not finished"}</span></div>`).join("")}<p class="small muted" style="margin:8px 0 0">Time from start to alarm, including any pauses.</p></section>` : ""}
+    ${(r.sampleNames || []).length ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Samples</h2>${r.sampleNames.map((n, i) => `<div class="binrow"><span class="mono small muted" style="flex:0 0 28px">${i + 1}</span><span class="grow" style="overflow-wrap:anywhere">${esc(n)}</span></div>`).join("")}</section>` : ""}
+    ${sm ? sm.steps.map(s => [s, (s.tables || [s.table]).filter(t => t && t.rows && t.rows.some(row => row.some(c => String(c).trim()))), s.samples || []]).filter(x => x[1].length || x[2].length).map(([s, ts, sp]) => `<section class="card stack"><h2>Step ${s.n}: ${esc(s.title)}</h2>${ts.map(stepTableHTML).join("")}${sp.map(q => q.rows.map(x => `<div class="binrow"><span class="grow small" style="overflow-wrap:anywhere">${esc(x.name)}</span><span class="small">${x.done ? "done" : "not ticked"}</span></div>`).join("")).join("")}</section>`).join("") : ""}
     ${sm ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Steps</h2>${sm.steps.map(s => `<div class="binrow"><span class="stepnum" style="width:32px;height:32px;font-size:13px;${s.done ? "" : "opacity:.5"}">${s.done ? "✓" : s.n}</span><span class="grow small">${esc(s.title)}</span></div>`).join("")}</section>` : ""}
     ${tl ? `<section class="card stack" style="gap:0"><h2 style="margin-bottom:6px">Timeline</h2>${tl}</section>` : ""}
   </div>`;
   $("#main").oninput = e => { if (e.target.id === "recNotes") { r.notes = e.target.value; Store.put(r, true); } };
-  $("#main").onclick = e => { if (e.target.closest("[data-act=rec-pdf]")) exportRunPDF(r).catch(err => toast("Couldn't make the PDF: " + (err.message || err))); };
+  $("#main").onclick = e => { if (e.target.closest("[data-act=rec-pdf]")) BSReport.open({ protocolId: r.protocolId, runId: r.id }); };
 }
 /* ---------- PDF export (jsPDF, bundled) ---------- */
-// The built-in PDF fonts only cover Latin-1, so swap the few lab symbols that fall outside it.
-function pdfSafe(t) {
-  const map = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "⁰": "^0", "⁴": "^4", "⁵": "^5", "⁶": "^6", "⁷": "^7", "⁸": "^8", "⁹": "^9", "⁻": "-", "⁺": "+",
-    "≥": ">=", "≤": "<=", "≈": "~", "→": "->", "←": "<-", "↔": "<->", "✓": "[x]", "✔": "[x]", "☐": "[ ]", "−": "-", "–": "-", "—": " - ", "‘": "'", "’": "'", "“": '"', "”": '"', "…": "...", "•": "-", "Δ": "delta ", "α": "alpha", "β": "beta", "γ": "gamma", "λ": "lambda", "Ω": "ohm" };
-  return String(t == null ? "" : t).replace(/[^\x00-\xff]/g, ch => (ch in map ? map[ch] : "")).replace(/\s+\n/g, "\n");
-}
+// PDFs carry their own font (vendor/pdf-font.js), so µ, ², Δ and ≥ look the same in every reader. A line with anything
+// that font lacks (other scripts, emoji) is drawn as a sharp picture of the text, so nothing is lost or replaced.
+const pdfSafe = t => String(t == null ? "" : t).normalize("NFC").replace(/[\u2007\u2009\u202f]/g, " ").replace(/[\u200b\ufeff]/g, "").replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/g, " ").replace(/\s+\n/g, "\n");
+const PDF_HAS = /^[\n\x20-\x7e\xa0-\u024f\u0370-\u03ff\u0400-\u045f\u1e00-\u1eff\u2010-\u2015\u2018-\u201e\u2020-\u2022\u2026\u2030\u2032\u2033\u2039\u203a\u2044\u2070-\u209c\u20ac\u20b9\u2113\u2122\u2126\u212b\u2150-\u215e\u2190-\u2195\u2202\u2206\u220f\u2211\u2212\u2215\u2219\u221a\u221e\u222b\u2248\u2260\u2264\u2265\u2713\u2714]*$/;
+const PDF_PLAIN = /^[\n\x20-\x7e\xa0-\xb1\xb7\xb9-\xff]*$/; // if the font could not be loaded
 async function pdfWriter(title) {
   const { jsPDF } = await loadLib("jspdf", "jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48;
-  let y = M;
+  const doc = new jsPDF({ unit: "pt", format: "a4", compress: true }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48;
+  const own = await loadLib("pdfFont", "BENCH_PDF_FONT").catch(() => null), FAM = own ? "Inter" : "helvetica", pdfOdd = t => !(own ? PDF_HAS : PDF_PLAIN).test(t);
+  if (own) [["r", "normal"], ["b", "bold"]].forEach(([k, s]) => { doc.addFileToVFS("Inter-" + k + ".ttf", own[k]); doc.addFont("Inter-" + k + ".ttf", "Inter", s); });
+  let y = M; const cv = document.createElement("canvas"), cx = cv.getContext("2d"), FONT = "Figtree, Inter, Helvetica, Arial, sans-serif";
   const need = h => { if (y + h > H - M) { doc.addPage(); y = M; } };
+  const setF = (size, bold, color = 20) => { doc.setFont(FAM, bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor(color); };
+  const wide = (t, size, bold) => { cx.font = `${bold ? "bold " : ""}${size}px ${FONT}`; return cx.measureText(t).width; };
+  // lines of text that fit in width w; a word longer than the line is cut
+  function split(t, w, size, bold) {
+    t = pdfSafe(t); if (!pdfOdd(t)) { setF(size, bold); return doc.splitTextToSize(t, w); } const out = [];
+    t.split("\n").forEach(par => { let l = ""; par.split(/(\s+)/).forEach(word => { if (wide(l + word, size, bold) <= w) { l += word; return; } if (l.trim()) out.push(l.trimEnd()); l = ""; if (!word.trim()) return; for (const ch of Array.from(word)) { if (l && wide(l + ch, size, bold) > w) { out.push(l); l = ""; } l += ch; } }); out.push(l); }); return out;
+  }
+  function put(l, x, base, size, bold, color = 20) {
+    if (!l) return; if (!pdfOdd(l)) { setF(size, bold, color); doc.text(l, x, base); return; }
+    const k = 4, w = Math.ceil(wide(l, size, bold)) + 2, h = size * 1.45; cv.width = Math.max(1, Math.ceil(w * k)); cv.height = Math.ceil(h * k); cx.setTransform(k, 0, 0, k, 0, 0); cx.font = `${bold ? "bold " : ""}${size}px ${FONT}`; cx.fillStyle = `rgb(${color},${color},${color})`; cx.textBaseline = "alphabetic"; cx.fillText(l, 0, size); doc.addImage(cv.toDataURL("image/png"), "PNG", x, base - size, w, h, undefined, "FAST"); cx.setTransform(1, 0, 0, 1, 0, 0);
+  }
   const w = {
     doc, get y() { return y; },
-    text(t, { size = 10.5, bold = false, color = 20, gap = 4, indent = 0 } = {}) {
-      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor(color);
-      const lines = doc.splitTextToSize(pdfSafe(t), W - 2 * M - indent);
-      lines.forEach(l => { need(size * 1.3); doc.text(l, M + indent, y + size); y += size * 1.3; });
-      y += gap;
-    },
+    // keep: how much room must be left below, so a heading does not end a page alone
+    text(t, { size = 10.5, bold = false, color = 20, gap = 4, indent = 0, keep = 0 } = {}) { if (keep) need(size * 1.3 + keep); split(t, W - 2 * M - indent, size, bold).forEach(l => { need(size * 1.3); put(l, M + indent, y + size, size, bold, color); y += size * 1.3; }); y += gap; },
     h1(t) { this.text(t, { size: 18, bold: true, gap: 6 }); },
-    h2(t) { y += 6; need(40); this.text(t, { size: 13, bold: true, gap: 4 }); doc.setDrawColor(200); doc.line(M, y - 2, W - M, y - 2); y += 4; },
+    h2(t, keep = 70) { y += 6; need(keep); this.text(t, { size: 13, bold: true, gap: 4 }); doc.setDrawColor(200); doc.line(M, y - 2, W - M, y - 2); y += 4; },
     muted(t) { this.text(t, { size: 9, color: 110 }); },
     check(done, t, indent = 0) { this.text(`${done ? "[x]" : "[ ]"}  ${t}`, { indent, gap: 1 }); },
-    table(cols, rows, fr) {
-      const n = cols.length, tw = W - 2 * M, pad = 4, size = 9;
-      const ws = (fr && fr.length === n ? fr : cols.map(() => 1 / n)).map(f => f * tw), xs = ws.map((_, i) => M + ws.slice(0, i).reduce((a, b) => a + b, 0));
-      const rowH = cells => Math.max(...cells.map((c, i) => doc.splitTextToSize(pdfSafe(c), ws[i] - 2 * pad).length)) * size * 1.3 + 2 * pad;
-      const draw = (cells, bold) => {
-        doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor(20); doc.setDrawColor(190);
-        const h = rowH(cells);
-        cells.forEach((c, i) => { doc.rect(xs[i], y, ws[i], h); doc.text(doc.splitTextToSize(pdfSafe(c), ws[i] - 2 * pad), xs[i] + pad, y + pad + size); });
-        y += h;
-      };
-      const body = rows.map(r => cols.map((_, i) => String(r[i] ?? "")));
-      doc.setFontSize(size); need(rowH(cols) + (body[0] ? rowH(body[0]) : 0));
-      draw(cols, true);
-      body.forEach(cells => { doc.setFont("helvetica", "normal"); doc.setFontSize(size); const h = rowH(cells); if (y + h > H - M) { doc.addPage(); y = M; draw(cols, true); } draw(cells, false); });
-      y += 8;
+    /** url: a JPEG or PNG address; w and h: its shape. Drawn as large as the limits allow. */
+    image(url, iw, ih, { maxW = W - 2 * M, maxH = 320, indent = 0 } = {}) { const k = Math.min(maxW / iw, maxH / ih, (W - 2 * M - indent) / iw, (H - 2 * M) / ih), dw = iw * k, dh = ih * k; need(dh + 6); doc.addImage(url, /^data:image\/png/.test(url) ? "PNG" : "JPEG", M + indent, y + 2, dw, dh, undefined, "FAST"); y += dh + 8; },
+    table(cols, rows, fr, { head = true } = {}) {
+      const body = rows.map(r => cols.map((_, i) => String(r[i] ?? ""))), n = cols.length || 1, tw = W - 2 * M, pad = 4, size = n > 8 ? 7 : 9;
+      if (!(fr && fr.length === n)) { const need1 = cols.map((c, i) => Math.min(60, Math.max(5, String(c).length, ...body.slice(0, 80).map(r => r[i].length)))), s = need1.reduce((a, b) => a + b, 0); fr = need1.map(v => 0.35 / n + 0.65 * v / s); }
+      const ws = fr.map(f => f * tw), xs = ws.map((_, i) => M + ws.slice(0, i).reduce((a, b) => a + b, 0)), lay = (cells, bold) => { const ls = cells.map((c, i) => split(c, Math.max(8, ws[i] - 2 * pad), size, bold)); return { ls, bold, h: Math.max(1, ...ls.map(l => l.length)) * size * 1.3 + 2 * pad }; };
+      const draw = o => { let from = 0; const all = Math.max(1, ...o.ls.map(l => l.length)); while (from < all) { const fit = Math.max(1, Math.floor((H - M - y - 2 * pad) / (size * 1.3))), upto = Math.min(all, from + fit), h = (upto - from) * size * 1.3 + 2 * pad; doc.setDrawColor(190); o.ls.forEach((l, i) => { doc.rect(xs[i], y, ws[i], h); l.slice(from, upto).forEach((t, k) => put(t, xs[i] + pad, y + pad + size + k * size * 1.3, size, o.bold)); }); y += h; from = upto; if (from < all) { doc.addPage(); y = M; } } };
+      const H0 = head ? lay(cols, true) : null, first = body[0] ? lay(body[0], false).h : 0; need(Math.min(H - 2 * M, (H0 ? H0.h : 0) + Math.min(first, 120))); if (H0) draw(H0);
+      body.forEach(cells => { const o = lay(cells, false); if (y + o.h > H - M && (o.h < H - 2 * M - (H0 ? H0.h : 0) || y > H - 140)) { doc.addPage(); y = M; if (H0) draw(H0); } draw(o); }); y += 8;
     },
     space(h = 8) { y += h; },
     async save(name) {
       const pages = doc.getNumberOfPages();
-      for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140); doc.text(pdfSafe(`${title} · BenchSide ${window.BENCHSIDE_VERSION || ""} · page ${i} of ${pages}`), M, H - 24); }
-      const b64 = doc.output("datauristring").split(",")[1];
-      return saveFile(name, b64, "application/pdf", true);
+      for (let i = 1; i <= pages; i++) { doc.setPage(i); const t = split(title, 330, 8, false)[0] || ""; put(t, M, H - 24, 8, false, 140); setF(8, false, 140); doc.text(`BenchSide ${window.BENCHSIDE_VERSION || ""}, page ${i} of ${pages}`, W - M, H - 24, { align: "right" }); }
+      return saveFile(name, doc.output("datauristring").split(",")[1], "application/pdf", true);
     }
   };
   return w;
 }
 async function exportProtocolPDF(p) {
-  toast("Making the PDF…");
-  const w = await pdfWriter(p.title || "Protocol"), n = protoSamples(p), st = protoStats(p);
-  w.h1(p.title || "Untitled protocol");
-  w.muted(`${st.total} steps · ${st.timers} timers${st.secs ? " · " + fmtMins(st.secs * 1000) + " of timed waits" : ""}${(p.materials || []).some(m => m.perSample) ? ` · amounts for ${n} sample${n === 1 ? "" : "s"}` : ""} · exported ${fmtStamp(Date.now())}`);
-  if (p.notes) w.text(p.notes);
-  if ((p.materials || []).length) {
-    w.h2("Materials");
-    w.table(["", "Material", "Amount", "Cat. no.", "Location"], p.materials.map(m => ["[ ]", m.name, scaledAmount(m, n).text, m.cat || "", m.loc || ""]), [0.07, 0.37, 0.16, 0.18, 0.22]);
-  }
-  w.h2("Steps");
-  let lastGroup = "";
-  (p.steps || []).forEach((s, i) => {
-    if ((s.group || "") !== lastGroup && s.group) w.text(s.group, { size: 11, bold: true, color: 80, gap: 2 });
-    lastGroup = s.group || "";
-    w.text(`${i + 1}. ${stepName(s, i)}`, { bold: true, gap: 2 });
-    if ((s.title || "").trim() && s.text) w.text(s.text, { indent: 16, gap: 2 });
-    (s.todos || []).forEach(d => w.check(false, d.text, 16));
-    (s.timers || []).forEach(t => w.text(`Timer: ${t.label || "Timer"} - ${durText(t.seconds || 0)}`, { indent: 16, size: 9.5, color: 70, gap: 1 }));
-    if (s.table && s.table.columns) { w.space(2); w.table(s.table.columns, s.table.rows || []); }
-    w.space(4);
-  });
-  await w.save(`${slugify(p.title)}.pdf`);
-}
-async function exportRunPDF(r) {
-  toast("Making the PDF…");
-  const p = Store.get(r.protocolId), st = runRecordStats(r), sm = r.summary;
-  const w = await pdfWriter("Run record");
-  w.h1(`Run record: ${r.protocolTitle || (p && p.title) || "Protocol"}`);
-  w.muted(`Started ${fmtStamp(r.startedAt)}${r.endedAt ? ` · finished ${fmtStamp(r.endedAt)} · ${fmtMins(r.endedAt - r.startedAt)}` : " · not finished"}${sm && sm.samples > 1 ? ` · ${sm.samples} samples` : ""}`);
-  if (sm) w.text(`Steps done: ${st.stepsDone} of ${st.steps}    To-dos done: ${st.todosDone} of ${st.todos}    Timers run: ${st.timers.length}`, { bold: true });
-  w.h2("Deviations and observations");
-  w.text(r.notes || "None recorded.");
-  if (st.skipped.length) { w.h2("Skipped to-dos"); st.skipped.forEach(d => w.text(`Step ${d.step}: ${d.text}`, { gap: 1 })); }
-  if (sm && sm.materials && sm.materials.length) { w.h2("Materials"); w.table(["Ready", "Material", "Amount"], sm.materials.map(m => [m.ready ? "yes" : "no", m.name, m.amount]), [0.12, 0.6, 0.28]); }
-  if (st.timers.length) { w.h2("Timers"); w.table(["Timer", "Started", "Alarm", "Elapsed"], st.timers.map(t => [t.label, t.startedAt ? new Date(t.startedAt).toLocaleTimeString() : "", new Date(t.endedAt).toLocaleTimeString(), t.ms ? fmtDur(t.ms) : ""])); }
-  if (sm) {
-    w.h2("Steps");
-    sm.steps.forEach(s => {
-      w.check(s.done, `${s.n}. ${s.title}`);
-      (s.todos || []).forEach(d => w.check(d.done, d.text, 22));
-      if (s.table && s.table.rows && s.table.rows.some(row => row.some(c => String(c).trim()))) { w.space(2); w.table(s.table.columns, s.table.rows); }
-    });
-  }
-  if ((r.events || []).length) { w.h2("Timeline"); w.table(["Time", "Event"], r.events.map(e => [new Date(e.at).toLocaleTimeString(), e.type === "step" ? `Step ${e.step} ${e.done ? "done" : "un-ticked"}` : `Timer "${e.label}" ${e.what}`]), [0.2, 0.8]); }
-  w.space(10); w.muted("Signed: ____________________________    Date: ______________");
-  await w.save(`${slugify(r.protocolTitle || "run")}-run-${new Date(r.startedAt).toISOString().slice(0, 10)}.pdf`);
+  toast("Making the PDF…"); const b = protoToBoard(p), w = await pdfWriter(b.name || "Protocol"); w.h1(b.name || "Untitled protocol");
+  w.muted(`${b.nodes.filter(n => n.kind === "step").length} steps, exported ${fmtStamp(Date.now())}`); await BSReport.protocol(w, b, { photos: true }); await w.save(`${slugify(b.name)}.pdf`);
 }
 /* ---------- run mode: one big step at a time ---------- */
 function renderRunMode(id) {
@@ -2868,7 +2881,7 @@ function renderScan() {
     <div class="card stack">
       ${!canAI && HOST !== "streamlit" ? `<p class="small muted" style="margin:0">To scan PDFs and photos with AI, add an API key in <a href="#settings">Settings</a>.</p>` : ""}
       <div id="aiBox" class="stack" ${canAI ? "" : "hidden"}>
-        <p class="muted" style="margin:0">Add photos of a printed protocol or a PDF. Claude turns it into steps, materials and timers you can edit before running.</p>
+        <p class="muted" style="margin:0">Add photos of a printed protocol or a PDF. The assistant turns it into steps, materials and timers you can edit before running. The original stays with the protocol.</p>
         <label class="dtpick">${S_ICO(DT_ICO.file, 26)}<span><b id="scanPicked">Add photos or a PDF</b><small>You can pick several</small></span><input type="file" class="sr" id="scanFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
       </div>
       <label class="f">Paste the protocol text<textarea id="scanText" rows="8" placeholder="1. Thaw cells at 37 °C for 2 min.&#10;2. Spin at 300 × g for 5 min.&#10;3. Resuspend in 10 mL medium."></textarea></label>
@@ -2931,7 +2944,7 @@ function renderScan() {
       if (images.length) o.images = images;
       const data = await sampleFn.json(prompt, o);
       if (!data || data.error || !Array.isArray(data.steps) || !data.steps.length) { status(data && data.error ? "Claude couldn't find a protocol: " + data.error : "Claude couldn't find protocol steps in that input."); return; }
-      const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text");
+      const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text"); await keepOriginals(p, files);
       Store.put(p, true); location.hash = "p-" + p.id;
     } catch (e) {
       const msgs = { cancelled: "Stopped.", not_granted: "AI scanning was not allowed for this page.", rate_limited: "Too many requests right now. Try again in a minute.", image_rejected: "One of the images couldn't be read. Try a JPEG or PNG under 20 MB.", invalid_json: "Claude's answer couldn't be read as a protocol. Try again, or paste the text.", refused: "Claude declined this input.", prompt_too_large: "That document is too long. Scan fewer pages at a time." };
@@ -3008,6 +3021,7 @@ function normalizeScan(d, sourceName, source = "scan") {
     }).filter(s => s.text || s.title)
   };
 }
+async function keepOriginals(p, files) { for (const f of files.slice(0, 12)) { try { const m = await BSFiles.add(f); (p.originals = p.originals || []).push({ key: m.image.key, name: m.name }); } catch (e) { BSSafe.note("original", e); toast(`${f.name} was read, but it could not be kept with the protocol.`); } } }
 // Scan with the user's own API key (GitHub Pages, Streamlit, APK).
 async function imageToB64(file, maxEdge = 1568) {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -3045,15 +3059,16 @@ async function scanWithKey(status) {
     const reply = await BenchAI.complete({ cfg, prompt, images, pdfs, signal: scanCtl.signal, onEvent: ev => { if (ev.type === "status") status(ev.text); else if (ev.type === "delta") { const k = (ev.text.match(/"text"\s*:/g) || []).length; status(k ? `Reading with ${aiModelName()}… ${k} ${k === 1 ? "step" : "steps"} so far` : `Reading with ${aiModelName()}…`); } } });
     const data = parseJsonReply(reply);
     if (!data || data.error || !Array.isArray(data.steps) || !data.steps.length) { status(data && data.error ? "No protocol found: " + data.error : "No protocol steps found in that input."); return; }
-    const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text", "scan");
+    const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text", "scan"); await keepOriginals(p, files);
     Store.put(p, true); location.hash = "p-" + p.id;
   } catch (e) {
     status(e && e.name === "AbortError" ? "Stopped." : (e && e.message) || "Something went wrong reading the protocol.");
   } finally { if ($("#scanGo")) { $("#scanGo").disabled = false; $("#scanStop").hidden = true; } scanCtl = null; }
 }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+async function pdfLib() { if (!window.pdfjsLib) { await loadLib("pdf", "pdfjsLib"); pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker; } return window.pdfjsLib; }
 async function readPdf(file, maxPages) {
-  if (!window.pdfjsLib) { await loadLib("pdf", "pdfjsLib"); pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker; }
+  await pdfLib();
   const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   let text = "";
   for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) {
@@ -3553,23 +3568,32 @@ function paintAcctCard() {
   document.getElementById("avFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
 }
 function paintAcctSheetAvatar() { const el = document.getElementById("asAv"); if (el) el.innerHTML = avatarInner(); const r = document.getElementById("asRm"); if (r) r.hidden = !pref("avatar", ""); }
-function openAccountSettings() {
-  const u = Account.user;
-  const sh = openSheet(sheetHead("Account settings", "Display name, photo and sign-in.") + `<div class="set2 stack" style="gap:12px">
-    <div class="sgroup pad">
-      <div class="btnrow" style="gap:12px;flex-wrap:nowrap"><span class="avatarbtn" id="asAv" style="cursor:default" aria-hidden="true">${avatarInner()}</span>
+function openAccountSettings() { if (route() === "account") render(); else go("account"); }
+/* The account page: who you are here, how you are signed in, and how to leave. */
+function renderAccount() {
+  const u = Account.user, how = u && u.app_metadata && u.app_metadata.provider === "google" ? "Google" : "an email code", drive = Drive.connected();
+  $("#main").innerHTML = `<div class="set2 stack acctpage" style="gap:14px">
+    <div class="sgroup pad"><div class="btnrow" style="gap:14px;flex-wrap:nowrap"><span class="avatarbtn" id="asAv" style="cursor:default" aria-hidden="true">${avatarInner()}</span>
         <div class="btnrow"><label class="sbtn" style="cursor:pointer">Change photo<input type="file" id="asFile" accept="image/*" hidden></label><button type="button" class="sbtn red" id="asRm" ${pref("avatar", "") ? "" : "hidden"}>Remove</button></div></div>
-      <label class="sfld"><span>Display name</span><input id="as-name" maxlength="30" autocomplete="given-name" value="${esc(userName())}" placeholder="Your name"></label>
-      <button type="button" class="sbtn pri" id="as-save">Save</button>
-    </div>
-    <div class="sgroup pad">${u ? `<div class="srows" style="margin:0">Signed in as</div><div style="font-weight:700;overflow-wrap:anywhere">${esc(u.email || "your account")}</div><button type="button" class="sbtn red" id="as-out">Sign out</button>`
-      : `<div class="srows" style="margin:0">You are not signed in. Your data stays on this device. An account keeps your preferences in step across devices.</div><button type="button" class="sbtn pri" id="as-in">Sign in or sign up</button>`}</div></div>`, { label: "Account settings" });
-  sh.querySelector("#asFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
-  sh.querySelector("#asRm").onclick = () => { setPref("avatar", ""); paintAcctCard(); paintAcctSheetAvatar(); toast("Photo removed."); };
-  sh.querySelector("#as-save").onclick = () => { setPref("userName", (sh.querySelector("#as-name").value || "").trim().slice(0, 30)); state.greet = null; closeSheet(); paintAcctCard(); toast("Saved."); };
-  sh.querySelector("#as-name").onkeydown = e => { if (e.key === "Enter") sh.querySelector("#as-save").click(); };
-  const out = sh.querySelector("#as-out"); if (out) out.onclick = async () => { await Account.signOut(); closeSheet(); paintAcctCard(); BSWelcome.show("Signed out. Your work is still on this device."); };
-  const inn = sh.querySelector("#as-in"); if (inn) inn.onclick = () => openAccountSheet();
+      <label class="sfld"><span>Your name</span><input id="as-name" maxlength="30" autocomplete="given-name" value="${esc(userName())}" placeholder="Your name"></label><button type="button" class="sbtn pri" id="as-save">Save name</button></div>
+    ${u ? `<div class="sgroup pad"><div><div class="srows" style="margin:0">Signed in with ${how}</div><div style="font-weight:700;font-size:17px;overflow-wrap:anywhere">${esc(u.email || "your account")}</div>${u.created_at ? `<div class="srows">Member since ${esc(new Date(u.created_at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }))}</div>` : ""}</div><button type="button" class="sbtn" id="as-out">Sign out here</button><button type="button" class="sbtn" id="as-all">Sign out on every device</button></div>`
+      : `<div class="sgroup pad"><div class="srows" style="margin:0;font-size:15px">You are not signed in. Your work stays on this device. An account keeps your preferences in step across devices.</div><button type="button" class="sbtn pri" id="as-in">Sign in or sign up</button></div>`}
+    <a class="sgroup pad" href="#sync" style="color:inherit;text-decoration:none"><span><span class="srowt" style="display:block">Google Drive ${drive ? "is connected" : "is not connected"}</span><span class="srows">${drive ? "Your work is kept in the BenchSide folder in your Drive." : "Connect it to keep your work in step across devices."}</span></span></a>
+    ${u ? `<div class="sgroup pad"><div><div class="srowt">Delete account</div><div class="srows">Removes your email, your sign-in and your saved preferences for good. Your protocols, notes and results are not part of the account, so they stay on this device and in your Google Drive.</div></div><button type="button" class="sbtn red" id="as-del">Delete my account</button></div>` : ""}</div>`;
+  const q = s => $("#main").querySelector(s);
+  q("#asFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
+  q("#asRm").onclick = () => { setPref("avatar", ""); paintAcctSheetAvatar(); toast("Photo removed."); };
+  const save = () => { const v = (q("#as-name").value || "").trim().slice(0, 30); setPref("userName", v); state.greet = null; paintAcctSheetAvatar(); toast(v ? "Saved." : "Name cleared."); };
+  q("#as-save").onclick = save; q("#as-name").onkeydown = e => { if (e.key === "Enter") save(); };
+  if (!u) { q("#as-in").onclick = () => openAccountSheet(); return; }
+  q("#as-out").onclick = async () => { await Account.signOut(); go("settings"); BSWelcome.show("Signed out. Your work is still on this device."); };
+  const ask = (title, text, btn, extra, run) => {
+    const sh = openSheet(sheetHead(title) + `<div class="set2 stack" style="gap:12px"><p style="margin:0;font-size:16px;line-height:1.5">${text}</p>${extra}<p class="small" id="acMsg" role="status" style="margin:0;color:var(--dead);font-weight:600"></p><button type="button" class="sbtn red" id="acGo">${btn}</button><button type="button" class="sbtn" data-sheet-close>Keep it as it is</button></div>`, { label: title });
+    const b = sh.querySelector("#acGo"), say = m => { const el = sh.querySelector("#acMsg"); if (el) el.textContent = m; };
+    b.onclick = async () => { const w = sh.querySelector("#acWord"); if (w && w.value.trim().toUpperCase() !== "DELETE") { say("Type DELETE in the box to go on."); w.focus(); return; } b.disabled = true; say(""); try { await run(); } catch (e) { b.disabled = false; if (e && e.form) { sh.querySelector("#acMsg").innerHTML = `${esc(e.message)} <a href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">Open the form</a>`; } else say((e && e.message) || "That did not work. Try again."); } };
+  };
+  q("#as-all").onclick = () => ask("Sign out on every device?", "This signs your account out here and everywhere else. Other devices notice within an hour. Google Drive sync on another device stays on until you turn it off there.", "Sign out everywhere", "", async () => { await Account.signOutAll(); closeSheet(); go("settings"); BSWelcome.show("Signed out on every device. Your work is still on this one."); });
+  q("#as-del").onclick = () => ask("Delete your account?", `The account for <b style="overflow-wrap:anywhere">${esc(u.email || "this email")}</b> goes for good, with its saved preferences. Your work stays on this device and in your Google Drive. Sync turns off here.`, "Delete my account", `<label class="sfld"><span>Type DELETE to confirm</span><input id="acWord" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`, async () => { await Account.remove(); closeSheet(); go("settings"); BSWelcome.show("Your account is deleted. Your work is still on this device."); });
 }
 const SITE_URL = "https://benchsideapp.github.io/", FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc9nhBUwmoAd8ySgxTupsvf3nA3JpivJBSUUfW8vHfqb-0ExQ/viewform";
 /** What helps with a problem report. Nothing about the person or their work. */
@@ -4101,14 +4125,26 @@ function rowStat(row, cols, err) {
 let chartObj = null;
 async function drawChart(ds) {
   const box = $("#chartBox"); if (!box) return;
-  const spec = chartSpec(ds), cols = ds.columns, colors = SERIES();
-  $("#fitText").textContent = ""; $("#chartWhy").textContent = spec.why;
+  const spec = chartSpec(ds); $("#fitText").textContent = ""; $("#chartWhy").textContent = spec.why;
   if (chartObj) { chartObj.destroy(); chartObj = null; }
   if (spec.type === "none" || !spec.series.length || !ds.rows.length) { box.innerHTML = `<div class="empty">Add numeric data to see a chart.</div>`; return; }
   let Chart;
   try { Chart = await loadLib("chart", "Chart"); } catch { box.innerHTML = `<div class="empty">The chart library couldn't load. Check your connection.</div>`; return; }
-  box.innerHTML = `<canvas id="chartCv" role="img" aria-label="Chart of ${esc(ds.name)}"></canvas>`;
-  const muted = cssVar("--muted"), line = cssVar("--line"), ink = cssVar("--ink");
+  if (!box.isConnected) return; box.innerHTML = `<canvas id="chartCv" role="img" aria-label="Chart of ${esc(ds.name)}"></canvas>`;
+  const { config, notes } = chartConfig(ds, spec, Chart);
+  try { chartObj = new Chart($("#chartCv"), config); } catch (e) { box.innerHTML = `<div class="empty">This chart type doesn't fit the selected columns. Try another type.</div>`; return; }
+  $("#fitText").innerHTML = notes.map(esc).join("<br>");
+}
+/** The same chart as a picture on white, for a report: {url, w, h, notes}, or null when there is nothing to draw. */
+async function chartPicture(ds) {
+  const spec = chartSpec(ds); if (spec.type === "none" || !spec.series.length || !ds.rows.length) return null;
+  const Chart = await loadLib("chart", "Chart"), { config, notes } = chartConfig(ds, spec, Chart, { "--muted": "#55625C", "--line": "#DCE1DE", "--ink": "#16201C" }), w = 720, h = 460, c = document.createElement("canvas"); c.width = w; c.height = h;
+  Object.assign(config.options, { responsive: false, devicePixelRatio: 2 }); const ch = new Chart(c, config), out = document.createElement("canvas"); out.width = c.width; out.height = c.height; const g = out.getContext("2d"); g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, out.width, out.height); g.drawImage(c, 0, 0); ch.destroy();
+  return { url: out.toDataURL("image/jpeg", 0.92), w, h, notes };
+}
+function chartConfig(ds, spec, Chart, paper) {
+  const cols = ds.columns, colors = paper ? ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"].map(k => HUE_HEX[k]) : SERIES(), col = k => (paper ? paper[k] : cssVar(k));
+  const muted = col("--muted"), line = col("--line"), ink = col("--ink");
   Chart.defaults.color = muted; Chart.defaults.font.family = cssVar("--f-body") || "system-ui";
   const xName = spec.xLabel || (spec.xi < 0 ? "Row" : cols[spec.xi]);
   const yName = spec.yLabel || (spec.series.length === 1 ? spec.series[0].name : "");
@@ -4156,8 +4192,7 @@ async function drawChart(ds) {
     title: { display: !!spec.title, text: spec.title, color: ink, font: { size: 15, weight: "600" } },
     tooltip: { callbacks: { label: c => { const d = c.dataset, e = d.errs && d.errs[c.dataIndex], n = d.ns && d.ns[c.dataIndex]; const v = c.parsed.y; return `${d.label}: ${fmt(v)}${isFinite(e) ? ` ± ${fmt(e)} ${errLabel}` : ""}${n > 1 ? ` (n = ${n})` : ""}`; } } }
   };
-  try { chartObj = new Chart($("#chartCv"), config); } catch (e) { box.innerHTML = `<div class="empty">This chart type doesn't fit the selected columns. Try another type.</div>`; return; }
-  $("#fitText").innerHTML = notes.map(esc).join("<br>");
+  return { config, notes };
 }
 function statsHTML(ds) {
   const rows = ds.columns.map((c, i) => [c, i]).filter(([, i]) => BenchCore.isNumericColumn(ds, i)).map(([c, i]) => [c, BenchCore.describe(BenchCore.columnValues(ds, i))]);
@@ -4921,8 +4956,9 @@ function paintQuickTab() {
 const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`;
 const ICON_SWITCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg>`;
 const brandMark = () => `<img src="${BSTheme.id() === "amber" ? window.BENCHSIDE_MARK || "icons/mark.png" : BSTheme.mark()}" alt="" width="36" height="36" style="border-radius:10px;display:block">`;
-const PAGE_TITLES = { scan: "Import protocol", search: "Search", sync: "Sync & backup", ask: "Assistant", bin: "Bin" };
-const PAGE_LOOK = { scan: ["g1", ICON_SCAN], search: ["g4", BSIcons.svg("search")], sync: ["g7", BSIcons.svg("sync")], bin: ["g8", BSIcons.svg("bin")] };
+const ICON_PERSON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>`;
+const PAGE_TITLES = { scan: "Import protocol", search: "Search", sync: "Sync & backup", ask: "Assistant", bin: "Bin", account: "Account" };
+const PAGE_LOOK = { account: ["g3", ICON_PERSON], scan: ["g1", ICON_SCAN], search: ["g4", BSIcons.svg("search")], sync: ["g7", BSIcons.svg("sync")], bin: ["g8", BSIcons.svg("bin")] };
 function paintHeader(r, tool) {
   paintHeaderInner(r, tool);
   // 2.8: roll the title when it changes (old slides up and out, new rises in)
@@ -5152,7 +5188,7 @@ document.addEventListener("click", e => {
   else if (a === "p-share") shareProtocolFile(m.p);
   else if (a === "p-dup") { const c = clone(m.p); c.id = newId(); c.title = (m.p.title || "Untitled") + " (copy)"; delete c.binnedAt; (c.steps || []).forEach(s => { s.done = false; (s.timers || []).forEach(t => { t.id = newId(); t.state = "idle"; t.endAt = null; t.remaining = null; }); }); Store.put(c); location.hash = "p-" + c.id; toast("Duplicated."); }
   else if (a === "p-bin") { binWithUndo(m.p); location.hash = "protocols"; }
-  else if (a === "rec-pdf") exportRunPDF(m.rec).catch(err => toast("Couldn't make the PDF: " + (err.message || err)));
+  else if (a === "rec-pdf") BSReport.open({ protocolId: m.rec.protocolId, runId: m.rec.id });
   else if (a === "rec-csv") { const p = Store.get(m.rec.protocolId); saveFile(`${slugify((p && p.title) || "run")}-run.csv`, runsCSV(p || { title: "Run" }, [m.rec]), "text/csv"); }
   else if (a === "rec-bin") { const p = m.rec.protocolId; Store.remove(m.rec.id); location.hash = p && Store.get(p) ? "p-" + p : "protocols"; toast("Run record deleted."); }
 });
@@ -6115,7 +6151,7 @@ const Account = {
       if (was && was !== this.user.id) { this.applying = true; setPref("userName", ""); setPref("avatar", ""); setPref("settingsAt", 0); this.applying = false; } // someone else: their name and photo, not the last person's
       setPref("acctUid", this.user.id); this.settled = this.pullSettings();
     }
-    paintSync(); if (window.BSWelcome) BSWelcome.user();
+    paintSync(); if (window.BSWelcome) BSWelcome.user(); if (route() === "account") render();
   },
   async googleSignIn(opts = {}) {
     const mode = googleMode();
@@ -6153,6 +6189,16 @@ const Account = {
     if (Drive.connected()) await Drive.disconnect().catch(() => {});
     if (this.client) await this.client.auth.signOut({ scope: "local" }).catch(() => {});
     setPref("gProfile", null); this.setUser(null);
+  },
+  // Ends every session of this account. The server has to confirm it, so without a connection nothing is signed out.
+  async signOutAll() {
+    await this.init(); const { error } = await this.client.auth.signOut({ scope: "global" }).catch(e => ({ error: e })); if (error && !/session|jwt/i.test(error.message || "")) throw new Error(cloudError(error)); await this.signOut();
+  },
+  // delete_account() in supabase/schema.sql removes the signed-in person's own row in auth.users, and their preferences with it.
+  async remove() {
+    await this.init(); clearTimeout(this.settingsTimer); const { error } = await this.client.rpc("delete_account").then(r => r, e => ({ error: e }));
+    if (error) { if (error.code === "PGRST202" || error.status === 404 || /could not find the function/i.test(error.message || "")) throw Object.assign(new Error("Accounts cannot be deleted from the app yet. Ask for it with the feedback form and it will be done by hand."), { form: true }); throw new Error(cloudError(error)); }
+    await this.signOut(); ["cloudEmail", "acctUid", "avatar", "userName"].forEach(k => setPref(k, k === "avatar" || k === "userName" ? "" : null)); this.pendingEmail = ""; setPref("settingsAt", 0);
   },
   async pullSettings() {
     try {
@@ -6224,7 +6270,7 @@ const Drive = {
         <button class="btn primary" data-own="clean" style="justify-content:center">Start fresh for ${esc(email.split("@")[0])}</button>
         <button class="btn" data-own="keep" style="justify-content:center">Copy this work into my Drive</button>
         <button class="btn ghost" data-own="stop" style="justify-content:center">Cancel</button>
-        <p class="small muted" style="margin:0">Starting fresh clears protocols, notes, counts, gels and photos from this device. What was synced stays in the other person's Drive.</p></div>`, { label: "Whose work is this?" });
+        <p class="small muted" style="margin:0">Starting fresh clears protocols, notes, counts, gels, photos and files from this device. What was synced stays in the other person's Drive.</p></div>`, { label: "Whose work is this?" });
       sh.parentNode.addEventListener("click", async e => { const b = e.target.closest("[data-own]"); if (!b) { if (!document.getElementById("sheetBg")) done(false); return; }
         if (b.dataset.own === "clean") {
           this.cancel();
@@ -6285,7 +6331,7 @@ const Drive = {
     const sum = { up: 0, down: 0 };
     for (const a of BenchProjects.apps) {
       const r = await BenchDrive.projects({ app: a, folder: BenchProjects.info(a).folder, token: () => this.token(), storage: this.storage() }, BenchProjects.host(a))
-        .sync({ signal, progress: (d, n, of) => { this.progress = `${d === "up" ? "Uploading" : "Downloading"} ${BenchProjects.info(a).title} projects, ${n} of ${of}`; paintSyncStatus(); } });
+        .sync({ signal, progress: (d, n, of) => { this.progress = `${d === "up" ? "Uploading" : "Downloading"} ${BenchProjects.info(a).title} ${a === "step" ? "files" : "projects"}, ${n} of ${of}`; paintSyncStatus(); } });
       sum.up += r.up; sum.down += r.down;
     }
     return sum;
@@ -6338,7 +6384,7 @@ const Drive = {
       const r = await this.engine.sync({ signal: this.ctl.signal, progress: (dir, n, of) => { this.progress = `${dir === "up" ? "Uploading" : "Downloading"} ${n} of ${of}`; paintSyncStatus(); } });
       await this.syncAi(this.ctl.signal).catch(e => { if (e && e.auth) throw e; console.warn("AI settings sync", e); });
       let late = ""; const soft = what => e => { if (e && (e.auth || e.name === "AbortError")) throw e; late = `${what}: ${(e && e.message) || e}`; console.warn(what, e); };
-      const pr = (await this.syncProjects(this.ctl.signal).catch(soft("Gels and photos"))) || { up: 0, down: 0 }; r.pushed += pr.up; r.pulled += pr.down;
+      const pr = (await this.syncProjects(this.ctl.signal).catch(soft("Photos and files"))) || { up: 0, down: 0 }; r.pushed += pr.up; r.pulled += pr.down;
       await this.syncDocs(this.ctl.signal).catch(soft("Google Docs copies"));
       this.state = "ok"; this.error = ""; this.needsReconnect = false;
       setPref(this.key("last"), { at: Date.now(), ok: !late, msg: late ? `Your work is synced, but not everything else. ${late}` : r.pulled || r.pushed ? `Successful synchronization · ${r.pushed} up, ${r.pulled} down` : "Successful synchronization" });
@@ -6438,7 +6484,7 @@ function paintDriveBox() {
     <b>${esc(Drive.email)}</b>
     ${Drive.folderUrl() ? `<a class="btn" href="${esc(Drive.folderUrl())}" target="_blank" rel="noopener" style="justify-content:center">Open the BenchSide folder in Drive</a>` : ""}
     <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Sync by itself</b><div class="small muted">Protocols, runs, tables, plate maps, notes, counters and equations</div></span><input type="checkbox" class="sw2" id="sAuto" ${pref("syncAuto", true) ? "checked" : ""}></label>
-    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Gels and photos too</b><div class="small muted">Gel / Blot and Photo Measure projects with their photos. Uses space in your Drive.</div></span><input type="checkbox" class="sw2" id="sPhotos" ${pref("syncPhotos", true) ? "checked" : ""}></label>
+    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Photos and files too</b><div class="small muted">Gels, measured photos, and the photos and PDFs on protocol steps. Uses space in your Drive.</div></span><input type="checkbox" class="sw2" id="sPhotos" ${pref("syncPhotos", true) ? "checked" : ""}></label>
     <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Copies in Google Docs and Sheets</b><div class="small muted">Protocols and notes as Docs, tables as Sheets, to read, print or share. Change the original in BenchSide: edits to a copy are replaced.</div></span><input type="checkbox" class="sw2" id="sDocs" ${pref("driveDocs", true) ? "checked" : ""}></label>
     <div id="syncStatus"></div>
     ${Drive.needsReconnect && googleMode() === "web" && !(window.google && google.accounts) ? (loadScript("https://accounts.google.com/gsi/client").catch(() => {}), "") : ""}
@@ -6467,7 +6513,7 @@ function paintAcctBox() {
 async function paintBackups(reload) {
   const box = document.getElementById("syncBk"); if (!box) return;
   const head = `<h2>Backups</h2>
-    <p class="small muted" style="margin:0">Backups in Drive hold protocols, runs, tables, plate maps, notes, counters and equations; a backup saved to this device can hold your gels and photos too. ${Drive.connected() ? "They're in Backups, inside your BenchSide folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
+    <p class="small muted" style="margin:0">Backups in Drive hold protocols, runs, tables, plate maps, notes, counters and equations; a backup saved to this device can hold your photos and files too. ${Drive.connected() ? "They're in Backups, inside your BenchSide folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
     ${Drive.connected() ? `<label class="row between" style="flex-wrap:nowrap"><b>Daily backup</b><input type="checkbox" class="sw2" id="sAutoBk" ${pref("autoBackup", true) ? "checked" : ""}></label><p class="small muted" style="margin:-6px 0 0">Once a day after a sync; the last 14 are kept.</p>` : ""}
     <div class="stack" style="gap:0">
       ${Drive.connected() ? `<button class="bkrow" data-sact="bk-create"><span>Create a backup</span>${S_ICO(DT_ICO.plus, 20, 2.2)}</button>` : ""}
@@ -6591,6 +6637,11 @@ window.BSWelcome = BSWelcome;
 /* ---------- boot ---------- */
 navKeep = true; navMark();
 Store.loadLocal();
+BSReport.init({ Store, esc, cv, toast, openSheet, closeSheet, sheetHead, pdfWriter, fmtStamp, fmtWhen, fmtMins, fmtDur, durText, runsFor, statsHTML, chartPicture, slugify, userName: () => userName(), byRecent: (a, b) => byRecent(a, b), runStats: r => runRecordStats(r),
+  protocol: id => { const p = Store.get(id); return p && !p.binnedAt ? protoToBoard(p) : null; }, linkName: id => BSApp.linkName(id), linkInfo: id => BSApp.linkInfo(id),
+  toolName: k => ({ mix: "Master mix", buf: "Medium or buffer", dil: "Dilution", plate: "Plate map", cult: "Cell culture", count: "Cell counter", blood: "Blood counter", tim: "Timer", note: "Note", scan: "Scan", ask: "Assistant" }[k] || (t => (t ? t.hdr || t.title : "Tool"))(TOOLS.find(t => t.href === k || t.id === k))) });
+// files nothing mentions any more: only once sync has caught up (or is off), and never on the first look
+setTimeout(() => { if (Drive.connected() && Drive.state !== "ok") return; const raw = [JSON.stringify(Store.items)]; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^benchside\./.test(k)) raw.push(localStorage.getItem(k) || ""); } } catch (e) { return; } BSFiles.sweep(raw.join("\n")).catch(e => BSSafe.note("files", e)); }, 45000);
 BSExp.init({ Store, esc, cv, fmt, toast, haptic, openSheet, closeSheet, sheetHead, saveFile, copyText, newId, go, byRecent: (a, b) => byRecent(a, b), fmtWhen: t => fmtWhen(t), bin: it => binWithUndo(it), art: (id, w) => BSArt.svg(id, w), icon: (id, w) => BSIcons.svg(id, w),
   openTable(name, cols, rows) { const d = makeDataset(name, cols, rows); Store.put(d, true); state.dataTab = "table"; dtOpen(d.id); } });
 purgeBin(); // deletes in the Bin are kept 30 days, then removed for good (and on every synced device via tombstones)

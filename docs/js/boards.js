@@ -6,7 +6,7 @@
   const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ESC[c]);
-  const EVENTS = { onclick: "click", onchange: "change", oninput: "change" };
+  const EVENTS = { onclick: "click", onchange: "change", oninput: "change", onpaste: "paste" };
 
   class DCLogic {
     constructor(p) { this.props = p || {}; this.state = {}; this.W = 390; }
@@ -168,6 +168,7 @@
       this.box.addEventListener("click", e => fire("click", e));
       this.box.addEventListener("click", e => { const s = e.target.closest ? e.target.closest("[data-swbtn]") : null; if (s && window.BSApp && BSApp.swap) BSApp.swap(s); });
       this.box.addEventListener("input", e => fire("change", e));
+      this.box.addEventListener("paste", e => fire("paste", e));
       /* "Swipe to exit": the knob has to be dragged across. A tap at the far end does nothing, and letting go early springs it back. */
       const exitBar = e => (e.target.localName === "input" && e.target.type === "range" && /^(Swipe|Slide) to exit/.test(e.target.getAttribute("aria-label") || "") ? e.target : null);
       const put = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true, composed: true })); };
@@ -296,7 +297,7 @@
     "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +
     // very narrow phones: the value matters more than its arrows (tap the value to type it)
-    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root:not(.bs-rail) [style*='bottom:84px'],.dc-root:not(.bs-rail) [style*='bottom:100px']{bottom:calc(var(--pool,84px) + 18px)!important}.dc-root:not(.bs-rail) .bs-dock{bottom:calc(var(--pool,84px) - 2px)!important;transition:bottom 360ms cubic-bezier(.3,1.15,.45,1)}.bs-rail .bs-dock{bottom:0!important}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
+    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root>:not(.bs-rail) [style*='bottom:84px'],.dc-root>:not(.bs-rail) [style*='bottom:100px']{bottom:calc(var(--pool,84px) + 18px)!important}.dc-root>:not(.bs-rail) .bs-dock{bottom:calc(var(--pool,84px) - 2px)!important;transition:bottom 360ms cubic-bezier(.3,1.15,.45,1)}.bs-rail .bs-dock{bottom:0!important}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
 
   let current = null;
   new MutationObserver(() => { if (current) { current.theme(); current.render(); } window.dispatchEvent(new Event("bs-theme")); })
@@ -305,6 +306,7 @@
   window.BSBoards = {
     register(name, def) { defs[name] = def; },
     has(name) { return !!defs[name]; },
+    make: name => defs[name].make(DCLogic), // a board's own functions, for the report
     mount(el, name, props) {
       this.unmount();
       el.querySelectorAll(".bs-board").forEach(n => n.remove());

@@ -30,6 +30,22 @@ set search_path = ''
 as $$ select 'ok'::text $$;
 grant execute on function public.ping() to anon, authenticated;
 
+-- "Delete my account" on the Account page. A person can only delete themselves: the function takes no input and uses
+-- the id of the signed-in session. Their row in user_settings goes with it (on delete cascade).
+create or replace function public.delete_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'Not signed in' using errcode = '28000'; end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke all on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;
+
 -- Version 2.5.0 synced research data into a table called public.items. 2.6.0 no longer uses it.
 -- If you ran the 2.5.0 schema and want it gone (each device still has its own copy, and 2.6.0 uploads
 -- that copy to Google Drive on first sign-in), uncomment the next line and run it:

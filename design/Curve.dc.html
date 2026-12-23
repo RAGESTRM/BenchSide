@@ -819,6 +819,14 @@ function cvChart(it, fit, tab, W, H, forExport) {
   reads.forEach(rd => { const px = r1(sx(rd.r.x)), py = r1(sy(rd.r.y)); o.reads.push({ px, py, h: { x1: M.l, y1: py, x2: px, y2: py }, vv: { x1: px, y1: py, x2: px, y2: M.t + ph }, label: rd.sm.name || 'Unknown' }); });
   return o;
 }
+// everything a report needs from one curve
+function cvReport(it) {
+  const fit = cfFit(it), L = [], U = it.samples.map(sm => ({ sm, r: cvSample(it, fit, sm) })).filter(o => o.r.ok);
+  L.push(MODELS.find(m => m[0] === it.model)[1] + (it.model === 'linear' && it.forceOrigin ? ' through zero' : ''));
+  if (fit && fit.ok) { L.push(fit.eq); (fit.paramList || []).forEach(p => L.push(p.name + ' = ' + sg(p.val, it) + (p.se != null ? ' ± ' + sg(p.se, it) + ' (standard error)' : ''))); if (fit.r2 != null) L.push('R² = ' + cfNum(fit.r2, 5) + ' from ' + fit.valid.length + ' points'); } else L.push((fit && fit.err) || 'No fit yet');
+  return { svg: cvSvgString(cvChart(it, fit, 'curve', 360, 260), it.name), lines: L, pts: it.pts.filter(p => isNum(p.x) && isNum(p.y)).map(p => [String(p.x), String(p.y), p.off ? 'left out' : '']),
+    unknowns: U.map(o => [o.sm.name || 'Unknown', String(o.sm.val), o.r.text + (o.r.sub ? ' ' + o.r.sub.replace(' · ', ', ') : ''), o.r.warn || '']) };
+}
 // the same drawing as a stand-alone image, for saving
 function cvSvgString(c, title) {
   const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), L = [];
@@ -1115,6 +1123,7 @@ class Component extends DCLogic {
 
   }
 }
+Component.report = cvReport;
 </script>
 </body>
 </html>

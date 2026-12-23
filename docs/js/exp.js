@@ -88,8 +88,9 @@
 
   /* ---------- charts: one drawing for the screen and for a saved picture ---------- */
   const SER = ["#2F7FB0", "#C1532C", "#3E9B5C", "#8C5BB5", "#B98A12", "#C24A84", "#2A8CA6", "#6B7280", "#7F9A1C", "#A24BB0"];
-  const ser = (i, live) => { const k = SER[i % SER.length]; return live ? `color-mix(in srgb,${k} var(--sm),#fff)` : k; };
-  const paint = live => (live ? { ink: "var(--ink)", mut: "var(--muted)", line: "var(--line)", card: "var(--surface)", amb: "var(--amb)" } : { ink: "#16201C", mut: "#55625C", line: "#DCE1DE", card: "#FFFFFF", amb: window.BSTheme ? BSTheme.now(false).pool : "#F2BE62" });
+  let PRINT = false; // a report draws the same result pane in paper colours
+  const ser = (i, live) => { const k = SER[i % SER.length]; return live && !PRINT ? `color-mix(in srgb,${k} var(--sm),#fff)` : k; };
+  const paint = live => (live && !PRINT ? { ink: "var(--ink)", mut: "var(--muted)", line: "var(--line)", card: "var(--surface)", amb: "var(--amb)" } : { ink: "#16201C", mut: "#55625C", line: "#DCE1DE", card: "#FFFFFF", amb: window.BSTheme ? BSTheme.now(false).pool : "#F2BE62" });
   function ticks(lo, hi, n = 5) { const raw = (hi - lo) / n, e = 10 ** Math.floor(Math.log10(raw)), f = raw / e, s = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * e, out = []; for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + s * 1e-6; v += s) out.push(+v.toPrecision(12)); return out; }
   function logTicks(lo, hi) { const all = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo * 0.999 && v <= hi * 1.001) all.push(v); } return all.length > 7 ? all.filter(v => /^1e|^1(0*)$|^0\.0*1$/.test(String(+v.toPrecision(3)))) : all; }
   function plot({ live, w = 380, h = 280, x, y, body, alt }) {
@@ -105,7 +106,7 @@
   const fileName = s => (String(s || "BenchSide").replace(/[^\p{L}\p{N} ._-]+/gu, "").trim() || "BenchSide").slice(0, 60);
   async function savePng(svg, name) {
     const m = /viewBox="0 [\d.]+ ([\d.]+) ([\d.]+)"/.exec(svg), w = +m[1], h = +m[2], k = 1400 / w;
-    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg width="${w}" height="${h}" `));
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg font-family="Figtree, Arial, Helvetica, sans-serif" width="${w}" height="${h}" `));
     try { await img.decode(); } catch (e) { X.toast("The picture could not be made."); return; }
     const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext("2d"); g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
     if (await X.saveFile(fileName(name) + ".png", c.toDataURL("image/png").split(",")[1], "image/png", true) !== false) X.toast("Picture saved.");
@@ -187,7 +188,7 @@
       if (i === 0) { dataPane(host, it, P, { title: "Wells", label: "qPCR wells", num: [0, 0, 0, 1], ph: ["Control 1", "Control", "GAPDH", "17.9"], note: "One row per well. Give technical repeats the same sample name: they are averaged first. The group is the condition you compare." }); return; }
       if (!it.rows.length) { host.innerHTML = nothing("qpcr", "Add your wells first. The fold changes appear here."); return; }
       const t = uniqCol(it, 2), g = qGroups(it); qAuto(it);
-      const setup = `<section class="dtsec"><h2>Set-up</h2><div class="dtf"><span>Reference genes, one or more</span>${chips("ref", t, v => it.refs.includes(v))}</div><div class="dtf"><span>Compare with this group</span>${chips("ctl", g, v => v === it.control)}</div>
+      const effs = Object.entries(it.eff || {}).filter(x => String(x[1]).trim()), setup = `<section class="dtsec" data-report="${esc(`Reference ${it.refs.length === 1 ? "gene" : "genes"}: ${it.refs.join(", ") || "none"}. Compared with: ${it.control || "none"}. Primer efficiency: ${effs.length ? effs.map(x => `${x[0]} ${x[1]}`).join(", ") + ", others 2" : "2 for every target"}.`)}"><h2>Set-up</h2><div class="dtf"><span>Reference genes, one or more</span>${chips("ref", t, v => it.refs.includes(v))}</div><div class="dtf"><span>Compare with this group</span>${chips("ctl", g, v => v === it.control)}</div>
         <details><summary style="cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center">Primer efficiency${ico(I.chev)}</summary><p class="xpnote" style="margin-bottom:10px">2 means perfect doubling every cycle. Leave it empty for plain ΔΔCt, or type your measured values, such as 1.94.</p><div class="grid2">${t.map(x => inp("eff." + x, (it.eff || {})[x], esc(x), "2")).join("")}</div><button type="button" class="btn" data-x="effm" style="margin-top:12px;width:100%;justify-content:center">Measure it from a dilution series</button></details></section>`;
       let out = ""; try {
         if (!it.refs.length) out = `<section class="dtsec"><p class="xpnote">Choose your reference gene to see the result.</p></section>`;
@@ -383,7 +384,7 @@
         const pw = $(".xpplate", host); if (P.sx) { pw.scrollLeft = P.sx[0]; pw.scrollTop = P.sx[1]; } pw.onscroll = () => { P.sx = [pw.scrollLeft, pw.scrollTop]; }; return;
       }
       if (!R.rows.length) { host.innerHTML = nothing("reader", "Name some wells on the Plate tab. Wells with the same name are averaged here."); return; }
-      host.innerHTML = `<section class="dtsec"><h2>${pl(R.rows.length, "sample")}</h2><p class="xpnote">${R.nb ? `The mean of ${pl(R.nb, "blank")} (${sig(R.b)}) is taken off.` : "No blank is taken off. Mark blank wells on the Plate tab if you have them."}</p><table class="xptab"><thead><tr><th>Name</th><th>Mean</th><th>SD</th><th>CV</th><th>n</th></tr></thead><tbody>${R.rows.map(r => `<tr><td>${esc(r.name)}</td><td><b>${sig(r.m)}</b></td><td>${sig(r.sd, 2)}</td><td>${Number.isFinite(r.cv) ? r.cv.toFixed(0) + "%" : "–"}</td><td>${r.v.length}</td></tr>`).join("")}</tbody></table><div class="xpbar"><button type="button" class="btn" data-x="copy">Copy</button><button type="button" class="btn" data-x="table">Open as a table</button></div><p class="xpnote">Open it as a table to plot it, compare groups or read unknowns off a standard curve.</p></section>`;
+      host.innerHTML = `<section class="dtsec"><h2>${pl(R.rows.length, "sample")}</h2><p class="xpnote">${R.nb ? `The mean of ${pl(R.nb, "blank")} (${sig(R.b)}) is taken off.` : "No blank is taken off. Mark blank wells on the Plate tab if you have them."}</p><table class="xptab"><thead><tr><th>Name</th><th>Mean</th><th>SD</th><th>CV</th><th>n</th></tr></thead><tbody>${R.rows.map(r => `<tr><td>${esc(r.name)}</td><td><b>${sig(r.m)}</b></td><td>${sig(r.sd, 2)}</td><td>${Number.isFinite(r.cv) ? r.cv.toFixed(0) + "%" : "–"}</td><td>${r.v.length}</td></tr>`).join("")}</tbody></table><div class="xpbar"><button type="button" class="btn" data-x="copy">Copy</button><button type="button" class="btn" data-x="table">Open as a table</button></div><p class="xpnote" data-report>Open it as a table to plot it, compare groups or read unknowns off a standard curve.</p></section>`;
     },
     changed(f, it, P) { if (f === "cur") { it.cur = +it.cur || 0; P.save(); P.draw(); } },
     acts: {
@@ -413,6 +414,6 @@
       const it = this.item(r), id = this.toolOf(r); if (!it || !id || it.binnedAt) return false;
       (T[id].page || renderItem)(it); return true;
     },
-    readSeq, qRead
+    readSeq, qRead, printing(on) { PRINT = on; }
   };
 })();

@@ -1,11 +1,12 @@
 /* What BenchSide puts in its Drive folder, and what goes into a backup file: the app's side of js/drive.js.
- * BenchProjects      Gel / Blot and Photo Measure projects, which live in those tools' own storage on the device
+ * BenchProjects      Gel / Blot and Photo Measure projects and the files on protocol steps, which live in those tools' own storage on the device
  * BenchDocs.wanted() readable copies: protocols and notes as Google Docs, tables as Google Sheets */
 (function (root) {
   "use strict";
   const STORES = {
     gel: { k: "gel", folder: "Gels", title: "Gel / Blot", eng: () => root.GelEngine, def: () => root.GelHostDefaults },
-    measure: { k: "measure", folder: "Photo measurements", title: "Photo Measure", eng: () => root.MeasureEngine, def: () => root.MeasureHostDefaults }
+    measure: { k: "measure", folder: "Photo measurements", title: "Photo Measure", eng: () => root.MeasureEngine, def: () => root.MeasureHostDefaults },
+    step: { k: "step", folder: "Protocol files", title: "Protocol", eng: () => root.BSFiles && root.BSFiles.eng, def: () => root.BSFiles && root.BSFiles.def } // js/files.js
   };
   const hash = s => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const sigOf = (p, f) => hash(JSON.stringify(p) + (f ? f.name + f.color : ""));
@@ -16,9 +17,11 @@
     const at = (i, t) => [...t].every((c, k) => b[i + k] === c.charCodeAt(0));
     return b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && at(1, "PNG") ? "image/png" : at(0, "RIFF") && at(8, "WEBP") ? "image/webp" : at(0, "GIF8") ? "image/gif" : at(0, "BM") ? "image/bmp" : at(4, "ftyp") ? "image/heic" : "";
   }
-  async function asPhoto(blob) {
+  const isPdf = b => b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46; // %PDF
+  async function asPhoto(blob, app) { // protocol steps may also hold a PDF
+    const head = new Uint8Array(await blob.slice(0, 16).arrayBuffer()); if (app === "step" && isPdf(head)) return blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" });
     if (/^image\//.test(blob.type)) return blob;
-    const t = imageType(new Uint8Array(await blob.slice(0, 16).arrayBuffer())); return t ? new Blob([blob], { type: t }) : null;
+    const t = imageType(head); return t ? new Blob([blob], { type: t }) : null;
   }
 
   /** One tool's projects, as js/drive.js wants them. */
@@ -43,7 +46,7 @@
         if (p.image && p.image.key !== key) return null;
         let f = d.folder && okId(d.folder.id) ? { id: d.folder.id, name: String(d.folder.name || "Folder").slice(0, 60), color: String(d.folder.color || "").replace(/[^\w#(),.% -]/g, "").slice(0, 40) } : null;
         if (f) { const l = await folders(), was = l.find(x => x.id === f.id); if (!was) l.push(f); else Object.assign(was, { name: f.name, color: f.color }); await db.set(D, l); f = was || f; }
-        if (blob && key) { const b = await asPhoto(blob); if (!b) return null; await db.set(B + key, b); }
+        if (blob && key) { const b = await asPhoto(blob, app); if (!b) return null; await db.set(B + key, b); }
         if (typeof d.thumb === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d.thumb)) await db.set(H + p.id, d.thumb);
         const q = JSON.parse(JSON.stringify(p)); await db.set(P + p.id, q);
         return sigOf(q, p.folder && f && f.id === p.folder ? f : (await folders()).find(x => x.id === p.folder) || null);
@@ -64,7 +67,7 @@
   function fromUrl(u) {
     const m = /^data:([a-z0-9.+/-]+);base64,/i.exec(u || ""); if (!m) return null;
     const s = atob(u.slice(m[0].length)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
-    const t = imageType(a); return t ? new Blob([a], { type: t }) : null;
+    const t = imageType(a) || (isPdf(a) ? "application/pdf" : ""); return t ? new Blob([a], { type: t }) : null;
   }
   const APPS = Object.keys(STORES).filter(a => STORES[a]);
   root.BenchProjects = {

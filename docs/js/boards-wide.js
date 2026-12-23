@@ -19,7 +19,7 @@
     BloodCount: [null, ["a", "a", "a", "a", "a", "b"]],
     MasterMix: [null, ["a", "a", "a", "b", "b", "b", "a", "a"]],
     MediumBuffer: [null, ["a", "a", "a", "a", "b", "b", "b"]],
-    Protocols: [null, ["a", "a", "a", "b", "b", "b", "a"], ["s", "s"], ["f", "f", "a", "a", "a", "a", "b", "b", "b"], ["s", "s", "s", "s"]],
+    Protocols: [null, ["a", "a", "a", "a", "a", "b", "b", "b", "a"], ["s", "s"], ["f", "f", "a", "a", "a", "a", "a", "b", "b", "b"], ["s", "s", "s", "s"]],
     Timer: [["f", ["a", "b", "b"], ["a", "b"], ["a", "b", "b"]]],
     CellCulture: [null, ["f", ["a", "b", "a"], ["a", "b"], "m", ["a", "a", "a", "b"], "f"]],
     PlateMaps: [null, ["f", "a", "b", "b", "a", ["f", "f"]]],
