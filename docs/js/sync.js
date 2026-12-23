@@ -37,8 +37,9 @@
       const before = host.items(), t0 = S.tombs;
       // Backends that fetch item bodies separately (Drive) only download what this device lacks.
       const wants = (id, at) => { const m = before[id], t = t0[id]; return !m && !t ? true : at > Math.max(m ? m.updatedAt || 0 : 0, t ? t.at : 0); };
-      const { rows, cursor } = await backend.pull(S.cursor, wants, o);
+      const { rows, cursor, lost } = await backend.pull(S.cursor, wants, o);
       const local = host.items(), tombs = S.tombs, dirty = S.dirty, changes = [];
+      (lost || []).forEach(id => { if (local[id]) dirty.add(id); }); // its file was removed by hand: put it back
       for (const r of rows) {
         const mine = local[r.id], tomb = tombs[r.id];
         const myTime = Math.max(mine ? mine.updatedAt || 0 : 0, tomb ? tomb.at : 0);

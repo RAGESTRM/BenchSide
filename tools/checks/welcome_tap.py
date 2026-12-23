@@ -10,17 +10,9 @@ STUB=r"""(()=>{ const db=()=>JSON.parse(localStorage.__db||'{"users":{},"setting
   return { auth:{ getSession:async()=>({data:{session:user?{user}:null}}), onAuthStateChange:f=>{cbs.push(f)}, signOut:async()=>set(null), signInWithIdToken:async({token})=>{ if(localStorage.__nosupa) return {error:new Error('Provider not enabled')}; const e=token.slice(3), d=db(); d.users[e]=d.users[e]||{id:'u'+(Object.keys(d.users).length+1),email:e,user_metadata:{full_name:who().displayName},created_at:new Date().toISOString()}; put(d); set(d.users[e]); return {} } },
    from:()=>({ select:()=>({maybeSingle:async()=>({data:user&&db().settings[user.id]||null})}), upsert:async r=>{const d=db(); d.settings[r.user_id]={settings:r.settings,updated_at:r.updated_at}; put(d); return {}} }) } } };
 })();"""
-drive={}  # token -> {id: file}
-def api(route):
-    r=route.request; tok=r.headers.get('authorization','')[7:]; D=drive.setdefault(tok,{}); u=r.url
-    J=lambda o: route.fulfill(status=200,content_type='application/json',body=json.dumps(o),headers={'access-control-allow-origin':'*'})
-    if r.method=='OPTIONS': return route.fulfill(status=204,headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'})
-    if '/upload/' in u:
-        parts=r.post_data.split('\r\n\r\n'); meta=json.loads(parts[1].split('\r\n--')[0]); body=parts[2].split('\r\n--')[0]; fid=u.split('/files/')[1].split('?')[0] if '/files/' in u else 'f%d'%(len(D)+1)
-        f=D.setdefault(fid,{'id':fid}); f.update(name=meta.get('name',f.get('name')),appProperties=meta.get('appProperties',{}),body=body,modifiedTime='2026-12-22T15:%02d:%02d.000Z'%(len(D)//60,len(D)%60)); return J({k:v for k,v in f.items() if k!='body'})
-    if 'alt=media' in u: return route.fulfill(status=200,body=D[u.split('/files/')[1].split('?')[0]]['body'],headers={'access-control-allow-origin':'*'})
-    from urllib.parse import unquote; q=unquote(u); fs=[f for f in D.values() if ("name = '" not in q or f['name'] in q) and ("value='item'" not in q or f['appProperties'].get('bs')=='item') and ("value='backup'" not in q or f['appProperties'].get('bs')=='backup')]
-    J({'files':[{k:v for k,v in f.items() if k!='body'} for f in fs]})
+sys.path.insert(0,'/home/claude/benchside/tools/checks')
+from fake_drive import FakeDrive
+fd=FakeDrive(); drive=fd.d; api=fd.route
 h=H('/tmp/x'); pg=h.pg; pg.set_default_timeout(5000); h.ctx.route('**://www.googleapis.com/**',api); h.ctx.add_init_script(STUB)
 def fresh(clear=True):
     if clear: pg.evaluate("async()=>{localStorage.clear(); await new Promise(r=>{const q=indexedDB.deleteDatabase('benchside-vault'); q.onsuccess=q.onerror=q.onblocked=r})}")
@@ -34,7 +26,7 @@ pg.evaluate("localStorage.__cancel='1'"); pg.click('text=Continue with Google');
 pg.click('text=Continue with Google'); pg.wait_for_selector('#w-name'); pg.wait_for_timeout(500); ck('name comes from the account',pg.input_value('#w-name')=='Asha',pg.input_value('#w-name')); ck('sync is on','sync is on' in T(),T()); pg.screenshot(path=S+'2.png')
 pg.click('text=Start'); pg.wait_for_timeout(700); ck('welcome leaves',pg.locator('#welcome').count()==0 and not pg.evaluate("document.querySelector('#main').inert")); ck('greeting uses the name','Asha' in pg.evaluate("greetCtx&&userName()"))
 ck('one account in Supabase',pg.evaluate("Object.keys(JSON.parse(localStorage.__db).users).length")==1)
-pg.evaluate("Store.put({id:'n1',kind:'note',title:'Asha note',name:'Asha note',body:'x',createdAt:1},true)"); pg.wait_for_timeout(3800); ck('work reaches her Drive',any('Asha note' in f['body'] for f in drive.get('tok:asha.rao@gmail.com',{}).values()),list(drive))
+pg.evaluate("Store.put({id:'n1',kind:'note',title:'Asha note',name:'Asha note',body:'x',createdAt:1},true)"); pg.wait_for_timeout(3800); ck('work reaches her Drive',any(b'Asha note' in f['body'] for f in drive.get('tok:asha.rao@gmail.com',{}).values()),list(drive))
 fresh(False); ck('no welcome next time',pg.locator('#welcome').count()==0); ck('still signed in',pg.evaluate("!!Account.user"))
 pg.evaluate("go('settings')"); pg.wait_for_timeout(500); ck('settings card shows her','Asha' in pg.inner_text('#acctCard') and 'asha.rao@gmail.com' in pg.inner_text('#acctCard'),pg.inner_text('#acctCard'))
 pg.evaluate("openAccountSettings()"); pg.wait_for_timeout(200); ck('name box holds her name',pg.input_value('#as-name')=='Asha'); ck('no maker name',pg.get_attribute('#as-name','placeholder')=='Your name'); pg.screenshot(path=S+'3.png')
@@ -45,7 +37,7 @@ pg.click('text=Continue with Google'); pg.wait_for_selector('[data-own]'); ck('a
 ck('question is on top',pg.evaluate("(()=>{const b=document.querySelector('[data-own=clean]').getBoundingClientRect();return !!document.elementFromPoint(b.left+30,b.top+20).closest('[data-own=clean]')})()"))
 pg.click('[data-own=stop]'); pg.wait_for_timeout(300); ck('cancel changes nothing',pg.evaluate("!!Store.get('n1')&&!Drive.connected()") and 'Nothing was changed' in T(),T())
 pg.click('text=Continue with Google'); pg.click('[data-own=clean]'); pg.wait_for_selector('#w-name'); pg.wait_for_timeout(600); ck('second person gets own name',pg.input_value('#w-name')=='Dev',pg.input_value('#w-name')); pg.click('text=Start'); pg.wait_for_timeout(3600)
-ck('first person work is gone from the device',not pg.evaluate("!!Store.get('n1')")); ck('and never reached the second Drive',not any('Asha' in f['body'] for f in drive.get('tok:dev.menon@gmail.com',{}).values()),drive.get('tok:dev.menon@gmail.com'))
+ck('first person work is gone from the device',not pg.evaluate("!!Store.get('n1')")); ck('and never reached the second Drive',not any(b'Asha' in f['body'] for f in drive.get('tok:dev.menon@gmail.com',{}).values()),drive.get('tok:dev.menon@gmail.com'))
 fresh(False); ck('second copy does not bring it back',not pg.evaluate("!!Store.get('n1')")); ck('two accounts counted',pg.evaluate("Object.keys(JSON.parse(localStorage.__db).users).length")==2)
 # first person returns
 pg.evaluate("async()=>{await Account.signOut(); delete localStorage.__who; BSWelcome.show()}"); pg.wait_for_timeout(300); pg.click('text=Continue with Google'); pg.wait_for_timeout(500)

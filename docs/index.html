@@ -816,7 +816,7 @@ header.top.mid .hdrleft{flex:1}
 .askcopy{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:14px}
 .askdid{align-self:flex-start;max-width:92%;display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,var(--surface));color:var(--ink);font-size:14.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.askdid svg{flex:0 0 auto;color:var(--c)}.askdid a{flex:0 0 auto;min-height:40px;display:flex;align-items:center;padding:0 4px 0 8px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .askdid.err{background:color-mix(in srgb,var(--dead) 10%,var(--surface));color:var(--dead)}.askdid.err svg{color:inherit}
-.askpage .askthink{display:flex;gap:7px;padding:17px 18px}.askthink i{width:9px;height:9px;border-radius:50%;background:var(--c);animation:askDot 1.1s ease-in-out infinite}.askthink i:nth-child(2){animation-delay:.15s}.askthink i:nth-child(3){animation-delay:.3s}@keyframes askDot{0%,70%,100%{transform:none;opacity:.45}35%{transform:translateY(-6px);opacity:1}}
+.askpage .askthink{display:flex;align-items:center;gap:7px;padding:17px 18px}.askthink span{font-size:15px;color:var(--muted);margin-left:6px}.askthink i{width:9px;height:9px;border-radius:50%;background:var(--c);animation:askDot 1.1s ease-in-out infinite}.askthink i:nth-child(2){animation-delay:.15s}.askthink i:nth-child(3){animation-delay:.3s}@keyframes askDot{0%,70%,100%{transform:none;opacity:.45}35%{transform:translateY(-6px);opacity:1}}
 .asksug{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
 .asksug button{min-height:68px;display:flex;align-items:center;gap:13px;padding:9px 14px 9px 10px;border:2px solid var(--ink);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;line-height:1.35;text-align:left;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}.asksug button:active,.askgo:active,.asksend:active{transform:scale(.96)}
 .asksug .ai{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 78%,var(--ink))}
@@ -1046,6 +1046,7 @@ input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sfld input,.sfld select{height:46px;border-radius:13px;border:2px solid var(--sbd);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0 12px;width:100%;outline:none}
 .sfld input:focus,.sfld select:focus{border-color:var(--ink)}
 .sdiv{border-top:1.5px solid var(--sdiv);padding-top:2px}
+.betapill{display:inline-block;margin-left:4px;padding:0 9px;border-radius:99px;border:2px solid #16201C;background:#F8D9A2;color:#16201C;font-size:12px;font-weight:700;line-height:18px;vertical-align:1px}
 </style>
 <!--BENCHSIDE:BOOT-->
 <script>window.BENCHSIDE_VERSION = "2.11.0";
@@ -1083,6 +1084,7 @@ input.sw2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <script src="js/xlsx-read.js"></script>
 <script src="js/colony.js"></script>
 <script src="js/labtools.js"></script>
+<script src="js/drive-host.js"></script>
 <script src="js/boards-wide.js"></script>
 <script src="js/boards.js"></script>
 <script src="js/boards-gen.js"></script>
@@ -1393,7 +1395,7 @@ const Updates = {
     if (!force && last && last.latest && Date.now() - last.at < 6 * 3600e3) { this.latest = last.latest; return this.status(); }
     const r = await fetch(`https://api.github.com/repos/${me.repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
     if (r.status === 404) throw new Error("No releases have been published yet.");
-    if (!r.ok) throw new Error(`GitHub answered ${r.status}. Try again later.`);
+    if (!r.ok) throw new Error(`The update server answered ${r.status}. Try again later.`);
     const rel = await r.json();
     const m = /build-?(\d+)/i.exec(rel.tag_name || "") || /build (\d+)/i.exec(rel.name || "");
     const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name) && !/debug/i.test(a.name));
@@ -1647,7 +1649,7 @@ function writeSaved(key, v) { try { localStorage.setItem(key, JSON.stringify(v))
 const LAB_ROUTES = { gel: ["gel", "g6"], "photo-measure": ["measure", "g14"] };
 function showLabTool(r) {
   const d = LAB_ROUTES[r], nav = $("nav.tabs"), scr = $("#bsScreen");
-  if (!d) { if (BenchLab.current()) { BenchLab.unmount(); document.body.classList.remove("labedit"); } return false; }
+  if (!d) { if (BenchLab.current()) { BenchLab.unmount(); document.body.classList.remove("labedit"); if (Drive.engine && pref("syncAuto", true)) Drive.schedule(1500); } return false; }
   if (boardRoute) { BSBoards.unmount(); boardRoute = null; } scr.querySelectorAll(".bs-board").forEach(n => n.remove());
   document.body.classList.add("board"); document.documentElement.style.setProperty("--navTint", BSBoards.color(HUE_TINT[d[1]]));
   if (nav.parentNode !== scr) scr.appendChild(nav);
@@ -2082,9 +2084,21 @@ function newProtocolAndEdit() {
   };
   $("#np-title").onkeydown = e => { if (e.key === "Enter") $("#np-go").click(); };
 }
-function exportBackup() {
-  const data = JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: Object.values(Store.items) }, null, 2);
-  saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, data, "application/json");
+async function exportBackup() {
+  const { n, bytes } = await BenchProjects.size().catch(() => ({ n: 0, bytes: 0 }));
+  const save = async withPhotos => {
+    const d = { app: "benchside", version: 3, exportedAt: new Date().toISOString(), items: Object.values(Store.items) };
+    try {
+      if (withPhotos) { toast("Making the backup…"); Object.assign(d, await BenchProjects.pack()); }
+      await saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, withPhotos ? 0 : 2), "application/json");
+    } catch (e) { BSSafe.note("backup", e); toast("The backup could not be made. Try it without gels and photos."); }
+  };
+  if (!n) return save(false);
+  const mb = Math.max(0.1, bytes * 4 / 3 / 1048576), sh = openSheet(sheetHead("Save a backup", `You have ${n} gel or photo project${n === 1 ? "" : "s"}.`) + `<div class="stack" style="gap:10px">
+    <button class="btn primary" data-bko="all" style="justify-content:center">Everything, about ${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB</button>
+    <button class="btn" data-bko="less" style="justify-content:center">Without gels and photos</button>
+    ${mb > 80 ? `<p class="small muted" style="margin:0">That is a big file and a phone can run out of memory making it. Google Drive sync keeps gels and photos one by one.</p>` : ""}</div>`, { label: "Save a backup" });
+  sh.addEventListener("click", e => { const b = e.target.closest("[data-bko]"); if (!b) return; closeSheet(); save(b.dataset.bko === "all"); });
 }
 async function restoreBackup(file) {
   try {
@@ -2097,6 +2111,7 @@ async function restoreBackup(file) {
       if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) { Store.items[it.id] = BSSafe.fix(it); Store.queue(it.id); Drive.touch(it.id); n++; }
     });
     Store.saveLocal(); Store.emit();
+    if (Array.isArray(d.projects) && d.projects.length) { const m = await BenchProjects.unpack(d); n += m; if (m && Drive.engine) Drive.schedule(800); }
     toast(n ? `Restored ${n} item${n === 1 ? "" : "s"}.` : "Nothing new in that backup.");
   } catch { toast("That file isn't a BenchSide backup."); }
 }
@@ -2844,9 +2859,11 @@ async function scanWithKey(status) {
       } else if (f.type.startsWith("image/")) images.push(await imageToB64(f));
     }
     if (images.length && noPhotos) throw new Error(`${BenchAI.PROVIDERS[cfg.provider].short} reads text only. For a photo or a scanned PDF, choose Google Gemini or Claude in Settings, or paste the text.`);
-    status(`Reading with ${aiModelName()}… this can take up to a minute.`);
+    const room = BenchAI.PROVIDERS[cfg.provider].maxInput;
+    if (room && text.length > room) throw new Error(`This protocol is too long for ${BenchAI.PROVIDERS[cfg.provider].short}'s free plan (${Math.round(text.length / 1000)}k characters; about ${Math.round(room / 1000)}k fit). Paste one part at a time, or choose Google Gemini in Settings.`);
+    status(`Reading with ${aiModelName()}…`);
     const prompt = SCAN_PROMPT + (text.trim() ? "\n\nPROTOCOL TEXT:\n" + text.slice(0, 60000) : "") + (images.length || pdfs.length ? "\n\nThe protocol is in the attached document(s) and image(s), in page order." : "");
-    const reply = await BenchAI.complete({ cfg, prompt, images, pdfs, signal: scanCtl.signal });
+    const reply = await BenchAI.complete({ cfg, prompt, images, pdfs, signal: scanCtl.signal, onEvent: ev => { if (ev.type === "status") status(ev.text); else if (ev.type === "delta") { const k = (ev.text.match(/"text"\s*:/g) || []).length; status(k ? `Reading with ${aiModelName()}… ${k} ${k === 1 ? "step" : "steps"} so far` : `Reading with ${aiModelName()}…`); } } });
     const data = parseJsonReply(reply);
     if (!data || data.error || !Array.isArray(data.steps) || !data.steps.length) { status(data && data.error ? "No protocol found: " + data.error : "No protocol steps found in that input."); return; }
     const p = normalizeScan(data, files.map(f => f.name).join(", ") || "pasted text", "scan");
@@ -3316,7 +3333,7 @@ const ICON_HALF = `<svg viewBox="0 0 24 24" width="18" height="18" style="vertic
 function aiSyncOn() { return HOST !== "streamlit" && pref("aiSync", true) && Drive.connected(); }
 function aiNoteText() {
   return aiSyncOn()
-    ? "Your key is kept on this device and in your own Google Drive's hidden BenchSide folder, which only BenchSide signed in as you can open. It is sent only to the provider you pick. Use a key with a monthly spending limit."
+    ? "Your key is kept on this device and in a hidden part of your own Google Drive, which only BenchSide signed in as you can open. It is never in the BenchSide folder, so sharing that folder can't give it away. It is sent only to the provider you pick. Use a key with a monthly spending limit."
     : "Your key is stored only on this device, in this app's storage, and is sent only to the provider you pick. Anyone who can unlock this phone could find it, so use a key with a monthly spending limit.";
 }
 const S_ICO = (d, w = 21, sw = 2) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -3375,8 +3392,14 @@ function openAccountSettings() {
   const out = sh.querySelector("#as-out"); if (out) out.onclick = async () => { await Account.signOut(); closeSheet(); paintAcctCard(); BSWelcome.show("Signed out. Your work is still on this device."); };
   const inn = sh.querySelector("#as-in"); if (inn) inn.onclick = () => openAccountSheet();
 }
+const SITE_URL = "https://benchsideapp.github.io/", FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc9nhBUwmoAd8ySgxTupsvf3nA3JpivJBSUUfW8vHfqb-0ExQ/viewform";
+/** What helps with a problem report. Nothing about the person or their work. */
+function appDetails() {
+  const l = BSSafe.log().slice(0, 4).map(x => "- " + new Date(x.t).toISOString().slice(0, 16) + " " + x.where.split("?")[0].slice(0, 24) + ": " + x.msg.slice(0, 120) + (x.at ? " [" + x.at.slice(0, 90) + "]" : ""));
+  return `BenchSide ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})` + (l.length ? "\nProblems the app noticed:\n" + l.join("\n") : "");
+}
 function openPrivacySheet() {
-  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in your own Google Drive. The optional account keeps your email, your name and photo from Google if you sign in that way, and your app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div></div>`, { label: "Privacy" });
+  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in a BenchSide folder in your own Google Drive, where the app can see only the files it made. The optional account keeps your email, your name and photo from Google if you sign in that way, and your app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div></div>`, { label: "Privacy" });
 }
 function openAccountSheet() {
   const g = googleMode();
@@ -3438,7 +3461,7 @@ function renderSettings() {
       <label class="sfld" id="ai-base-wrap"><span>API base URL</span><input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
       <div class="btnrow"><button type="button" class="sbtn pri" data-act="save">Save</button><button type="button" class="sbtn" data-act="test">Test connection</button><button type="button" class="sbtn red" data-act="forget" id="aiForget" ${s.apiKey ? "" : "hidden"}>Remove key</button></div>
       <div id="aiStatus" class="srows" style="margin:0" aria-live="polite"></div>
-      ${HOST === "streamlit" ? "" : `<div class="sdiv">${sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to the hidden BenchSide folder in your Google Drive (${esc(Drive.email)}), so you type them once.` : `Stored only in your own Google Drive app folder. Needs Google Drive sync. <a href="#sync">Connect it</a>`)}</div>`}
+      ${HOST === "streamlit" ? "" : `<div class="sdiv">${sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to a hidden part of your Google Drive (${esc(Drive.email)}), not the BenchSide folder, so you type them once.` : `Stored only in a hidden part of your own Google Drive. Needs Google Drive sync. <a href="#sync">Connect it</a>`)}</div>`}
       <div class="srows" id="aiNote" style="margin:0">${aiNoteText()}</div>
     </div>
 
@@ -3463,14 +3486,16 @@ function renderSettings() {
 
     <div class="sgrplbl">Help &amp; feedback</div>
     <div class="sgroup">
-      <a class="srow" href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener"><span class="sic">${S_ICO('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', 19)}</span><span class="grow"><span class="srowt">Request a feature</span></span>${S_CHV}</a>
-      <a class="srow" href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=bug&title=Bug%3A%20&body=${encodeURIComponent(`BenchSide ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})\n\nWhat happened:\n\n\n${BSSafe.log().length ? "Problems the app noticed (you can delete this part):\n" + BSSafe.log().slice(0, 4).map(x => "- " + new Date(x.t).toISOString().slice(0, 16) + " " + x.where.split("?")[0].slice(0, 24) + ": " + x.msg.slice(0, 120) + (x.at ? " [" + x.at.slice(0, 90) + "]" : "")).join("\n") : ""}`)}" target="_blank" rel="noopener"><span class="sic">${S_ICO('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 19)}</span><span class="grow"><span class="srowt">Report a problem</span></span>${S_CHV}</a>
+      <a class="srow" href="${FEEDBACK_URL}" target="_blank" rel="noopener"><span class="sic">${S_ICO('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', 19)}</span><span class="grow"><span class="srowt">Suggest a tool or a change</span><span class="srows">A short form, no account needed</span></span>${S_CHV}</a>
+      <a class="srow" href="${FEEDBACK_URL}" target="_blank" rel="noopener" id="fbBug"><span class="sic">${S_ICO('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 19)}</span><span class="grow"><span class="srowt">Report a problem</span><span class="srows">Copies your app version, ready to paste into the form</span></span>${S_CHV}</a>
+      <a class="srow" href="${SITE_URL}" target="_blank" rel="noopener"><span class="sic">${S_ICO('<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18z"/>', 20)}</span><span class="grow"><span class="srowt">BenchSide website</span><span class="srows">Setup guide, questions and the newest version</span></span>${S_CHV}</a>
     </div>
 
     <div class="sgrplbl">About</div>
-    <div class="sgroup pad"><div class="srows" style="margin:0">BenchSide ${esc(window.BENCHSIDE_VERSION || "")} · running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</div></div>
+    <div class="sgroup pad"><div class="srows" style="margin:0"><b>BenchSide ${esc(window.BENCHSIDE_VERSION || "")}</b> <span class="betapill">Beta</span><br>Running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</div></div>
   </div>`;
   paintAcctCard();
+  { const f = $("#fbBug"); if (f) f.onclick = () => { try { navigator.clipboard.writeText(appDetails()).then(() => toast("App version copied. Paste it into the form."), () => {}); } catch { /* the form still opens */ } }; }
   const syncHints = () => {
     const p = BenchAI.PROVIDERS[$("#ai-prov").value];
     $("#aiModelLbl").textContent = p.model ? "Model (leave empty for the usual one)" : "Model";
@@ -3515,15 +3540,16 @@ function renderSettings() {
     else if (a === "upd-check") {
       b.disabled = true; $("#updStatus").textContent = "Checking…";
       try { const st = await Updates.check(true); paintUpdates(st); showUpdateBar(st); }
-      catch (err) { const us = $("#updStatus"); if (us) us.textContent = err.message || "Couldn't reach GitHub. Check your connection."; }
+      catch (err) { const us = $("#updStatus"); if (us) us.textContent = err.message || "Couldn't check for updates. Check your connection."; }
       finally { b.disabled = false; }
     }
     else if (a === "test") {
       const before = JSON.stringify(pref("ai", null)); setPref("ai", read()); if (JSON.stringify(pref("ai", null)) !== before) Drive.aiChanged();
-      status("Testing…"); b.disabled = true;
+      status("Testing…"); b.disabled = true; const t0 = performance.now();
       try {
-        const out = await BenchAI.runAgent({ cfg: aiSettings(), system: "Reply with exactly: OK", history: [{ role: "user", content: "Connection test. Reply OK." }] });
-        status(`Connected. ${aiModelName()} replied: “${out.text.slice(0, 60)}”`);
+        const out = await BenchAI.runAgent({ cfg: aiSettings(), system: "Reply with exactly: OK", history: [{ role: "user", content: "Connection test. Reply OK." }], onEvent: ev => { if (ev.type === "status") status(ev.text); } });
+        const sec = (performance.now() - t0) / 1000, spare = out.model && out.model !== aiModelName();
+        status(`Connected in ${sec.toFixed(1)} s. ${out.model || aiModelName()} replied: “${out.text.slice(0, 60)}”${spare ? ` The main model, ${aiModelName()}, is busy, so BenchSide is using this one for now.` : ""}`);
       } catch (err) { status(err.message || String(err)); }
       finally { b.disabled = false; }
     }
@@ -3531,11 +3557,11 @@ function renderSettings() {
   const paintUpdates = st => {
     if (!document.getElementById("updInfo")) return; // the user already left Settings
     const me = Updates.info;
-    if (!Updates.enabled()) { $("#updInfo").textContent = "The web versions (GitHub Pages and Streamlit) update themselves whenever the repo changes. Update checks are for the Android app."; return; }
+    if (!Updates.enabled()) { $("#updInfo").textContent = "The browser version updates itself. Update checks are for the Android app."; return; }
     if (!me) { $("#updInfo").textContent = "This copy has no build number (a local build), so it can't check for updates."; return; }
     $("#updInfo").textContent = `Version ${me.version}, build ${me.build}${me.commit ? " (" + me.commit + ")" : ""}. Checks for new builds automatically every few hours.`;
     $("#updActions").hidden = false;
-    $("#updLink").innerHTML = `<a class="sbtn" href="https://github.com/${esc(me.repo)}/releases" target="_blank" rel="noopener">All releases</a>`;
+    $("#updLink").innerHTML = `<a class="sbtn" href="${SITE_URL}#get" target="_blank" rel="noopener">Download page</a>`;
     if (st) $("#updStatus").innerHTML = st.available
       ? `<b>Build ${st.build} is available.</b> <a class="sbtn pri" href="${esc(st.url)}">Download</a><br><span class="muted">After it downloads, tap the file and choose Update. Your data is kept.</span>`
       : `<span class="muted">You have the latest build.</span>`;
@@ -3550,9 +3576,11 @@ function protocolSummary(p) {
 }
 function findDataset(id) { return (id && Store.get(id) && Store.get(id).kind === "dataset") ? Store.get(id) : Store.get(state.dataId) || Store.list("dataset")[0] || null; }
 const ASSISTANT_TOOLS = [
-  { name: "calculate", description: "Evaluate a math expression exactly. Supports + - * / ^, parentheses, %, !, sqrt, cbrt, ln, log (base 10), log2, exp, sin/cos/tan (radians unless degrees=true), asin/acos/atan, abs, round, min, max, and constants pi, e, NA (Avogadro), R, F, kB, h, c. Use it for every arithmetic step.",
-    parameters: { type: "object", properties: { expression: { type: "string" }, degrees: { type: "boolean", description: "Trig in degrees" } }, required: ["expression"] },
-    run: ({ expression, degrees }) => ({ expression, result: BenchCore.evaluate(String(expression), { degrees: !!degrees }) }) },
+  { name: "calculate", description: "Evaluate a math expression exactly. Supports + - * / ^, parentheses, %, !, sqrt, cbrt, ln, log (base 10), log2, exp, sin/cos/tan (radians unless degrees=true), asin/acos/atan, abs, round, min, max, and constants pi, e, NA (Avogadro), R, F, kB, h, c. Use it for every arithmetic step; give several expressions at once when you can.",
+    parameters: { type: "object", properties: { expression: { type: "string" }, expressions: { type: "array", items: { type: "string" } }, degrees: { type: "boolean", description: "Trig in degrees" } } },
+    run: ({ expression, expressions, degrees }) => { const one = x => BenchCore.evaluate(String(x), { degrees: !!degrees });
+      if (Array.isArray(expressions) && expressions.length) return { results: expressions.slice(0, 20).map(x => { try { return { expression: x, result: one(x) }; } catch (e) { return { expression: x, error: e.message }; } }) };
+      if (expression === undefined) throw new Error("Give an expression"); return { expression, result: one(expression) }; } },
   { name: "dilution", description: "Solve C1·V1 = C2·V2. Give exactly three of c1, c2, v1, v2 (c1 and c2 in the same unit; v1 and v2 in the same unit). Returns all four plus diluent volume (v2 − v1).",
     parameters: { type: "object", properties: { c1: { type: "number" }, c2: { type: "number" }, v1: { type: "number" }, v2: { type: "number" } } },
     run: a => BenchCore.solveDilution(a) },
@@ -3620,6 +3648,40 @@ const ASSISTANT_TOOLS = [
       d.curve = cv; Store.put(d, true); state.dataId = d.id;
       const r = curveCalc(d, cv); return { model: r.model, fit: r.fit, standards_signal_range: [r.range.yMin, r.range.yMax], results: r.results, link: "#ds-" + d.id }; } }
 ];
+// Sending every tool with every question is slow and uses up a free plan's minute. Send the ones the
+// question is about; the assistant can ask for the rest with more_tools.
+const TOOL_WHEN = {
+  dilution: /dilut|stock|c1|v1|\bmM\b|µM|\buM\b|working (solution|conc)|\d\s*[x×]\b|ethanol|%/i,
+  molarity: /molar|weigh|mass|gram|\bmg\b|\bg\b|\bmM\b|\bM\b|buffer|solution|mol\b/i,
+  formula_mass: /molar|formula|molecular weight|\bmw\b|weigh|[A-Z][a-z]?\d|buffer|\bmM\b|\bM\b/,
+  sequence_stats: /primer|sequence|\btm\b|\bgc\b|dna|rna|protein|peptide|\bpi\b|extinction|oligo|complement|translat|[ACGTU]{10,}/i,
+  list_protocols: /protocol|step|method|procedure|\bmy\b|run\b/i, get_protocol: /protocol|step|method|procedure|\bmy\b|run\b/i,
+  create_protocol: /protocol|procedure|steps?\b|write|make|create|plan/i,
+  list_tables: /table|data|column|plot|graph|chart|fit|curve|\bmy\b|result|average|mean|statist|test/i, get_table: /table|data|column|plot|graph|chart|fit|curve|\bmy\b|result|average|mean|statist|test/i,
+  create_table: /table|sheet|plate|list|layout|curve|make|create/i,
+  set_chart: /plot|graph|chart|fit|line|r²|r2|bar|scatter|draw/i,
+  run_test: /t-?test|anova|signific|p.?value|statist|compare|differ/i,
+  standard_curve: /curve|standard|unknown|bradford|bca|elisa|absorb|\bod\b/i
+};
+function pickTools(text) {
+  const now = ASSISTANT_TOOLS.filter(t => t.name === "calculate" || (TOOL_WHEN[t.name] || /./).test(text)), rest = ASSISTANT_TOOLS.filter(t => !now.includes(t));
+  if (rest.length) now.push({ name: "more_tools", quiet: true, description: "Get tools you need but do not have yet: " + rest.map(t => t.name).join(", ") + ".",
+    parameters: { type: "object", properties: { names: { type: "array", items: { type: "string", enum: rest.map(t => t.name) } } }, required: ["names"] },
+    run: ({ names }) => { const add = rest.filter(t => (names || []).includes(t.name) && !now.includes(t)); now.push(...add); return add.length ? "Ready to use: " + add.map(t => t.name).join(", ") : "Nothing new to add."; } });
+  return now;
+}
+/** The recent part of the chat, short enough to stay quick. */
+function askHistory(log, limit = 7000) {
+  const out = []; let left = limit;
+  for (const m of log.filter(m => m.t !== "tool" && m.text).slice(-16).reverse()) {
+    const last = !out.length, text = last ? m.text : m.text.length > 1500 ? m.text.slice(0, 1500) + " […]" : m.text;
+    if (!last && text.length > left) break;
+    left -= text.length; const role = m.t === "user" ? "user" : "assistant";
+    if (out.length && out[0].role === role) out[0].content = text + "\n\n" + out[0].content; else out.unshift({ role, content: text });
+  }
+  while (out.length && out[0].role !== "user") out.shift();
+  return out;
+}
 let nlCtl = null;
 async function describeAndPlot(ds) {
   const text = ($("#nlText") || {}).value || "";
@@ -3643,7 +3705,7 @@ Work only through the tools. Steps:
   nlCtl = new AbortController(); let last = "";
   try {
     const out = await BenchAI.runAgent({ cfg: aiSettings(), system: sys, history: [{ role: "user", content: user }], tools, signal: nlCtl.signal,
-      onEvent: ev => { if (ev.type === "tool") status(ev.error ? `${esc(ev.name)} failed: ${esc(ev.error)}` : `Ran ${esc(ev.name.replace(/_/g, " "))}…`); } });
+      onEvent: ev => { if (ev.type === "status") status(esc(ev.text)); if (ev.type === "tool") status(ev.error ? `${esc(ev.name)} failed: ${esc(ev.error)}` : `Ran ${esc(ev.name.replace(/_/g, " "))}…`); } });
     last = out.text;
   } catch (e) { last = e && e.name === "AbortError" ? "Stopped." : (e && e.message) || "Something went wrong."; }
   finally {
@@ -3675,7 +3737,8 @@ How to work:
 - For protocols written from general knowledge, say the values are typical starting points to check against a kit manual or validated source, and flag hazards (e.g. acrylamide, phenol, ethidium bromide) briefly.
 - If unsure, say so. Never invent citations, catalog numbers or kit-specific values.
 - Be brief: the user reads on a phone. Prefer short lists to long paragraphs. Plain Markdown only (bold, lists, inline code).
-Useful formulas: RCF (× g) = 1.118e-5 × rotor radius (cm) × rpm². dsDNA ng/µL = A260 × 50 × dilution (RNA 40, ssDNA 33). Hemocytometer cells/mL = mean count per large square × dilution × 1e4. CFU/mL = colonies × dilution factor ÷ volume plated (mL).${pinnedContext()}`;
+- Do several calculations in one go: give calculate a list of expressions. If a tool you need is missing, call more_tools first.
+Useful formulas: RCF (× g) = 1.118e-5 × rotor radius (cm) × rpm². dsDNA ng/µL = A260 × 50 × dilution (RNA 40, ssDNA 33). Hemocytometer cells/mL = mean count per large square × dilution × 1e4. CFU/mL = colonies × dilution factor ÷ volume plated (mL).${pinnedContext((BenchAI.PROVIDERS[aiSettings().provider] || {}).maxInput ? 5000 : 12000)}`;
 }
 
 /* ---------- Ask (chat) ---------- */
@@ -3737,18 +3800,17 @@ function renderAsk() {
     text = text.trim(); if (!text || askCtl) return;
     log.push({ t: "user", text }); box.value = ""; box.oninput(); draw(); scrollEnd();
     const thinking = document.createElement("div"); thinking.className = "msg bot askthink"; thinking.setAttribute("role", "status"); thinking.setAttribute("aria-label", "Thinking"); thinking.innerHTML = "<i></i><i></i><i></i>"; chat.appendChild(thinking); scrollEnd();
-    const history = [];
-    log.filter(m => m.t !== "tool").slice(-24).forEach(m => {
-      const role = m.t === "user" ? "user" : "assistant";
-      if (history.length && history[history.length - 1].role === role) history[history.length - 1].content += "\n\n" + m.text;
-      else history.push({ role, content: m.text });
-    });
-    while (history.length && history[0].role !== "user") history.shift();
+    const history = askHistory(log), tools = pickTools(log.filter(m => m.t === "user").slice(-3).map(m => m.text).join("\n"));
+    let live = null, liveText = "", liveTick = 0; // the answer while it is being written
+    const say = t => { thinking.innerHTML = `<i></i><i></i><i></i>${t ? `<span>${esc(t)}</span>` : ""}`; if (t) thinking.setAttribute("aria-label", t); };
+    const patience = setTimeout(() => { if (!live && !thinking.querySelector("span")) say("Still working on it"); }, 9000);
+    const paintLive = () => { liveTick = 0; if (!live || !live.isConnected) return; const near = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 160; live.innerHTML = mdLite(liveText); if (near) scrollEnd(); };
+    const dropLive = () => { if (live) live.remove(); live = null; liveText = ""; };
     const gen = state.askGen = (state.askGen || 0) + 1; askCtl = new AbortController(); $("#send").hidden = true; $("#stop").hidden = false;
     const describeTool = ev => {
       const r = ev.result || {};
       if (ev.error) return `${ev.name} failed: ${ev.error}`;
-      if (ev.name === "calculate") return `calculate ${ev.input.expression} = ${fmtCalc(r.result)}`;
+      if (ev.name === "calculate") return r.results ? `calculate ${r.results.map(x => `${x.expression} = ${x.error || fmtCalc(x.result)}`).join("; ")}` : `calculate ${ev.input.expression} = ${fmtCalc(r.result)}`;
       if (ev.name === "create_protocol") return `created protocol “${r.title}” (${r.steps} steps)`;
       if (ev.name === "create_table") return `created table “${r.name}” (${r.rows} rows)`;
       if (ev.name === "set_chart") return `updated chart: ${r.type} of ${(r.y || []).join(", ")} vs ${r.x}`;
@@ -3756,9 +3818,18 @@ function renderAsk() {
     };
     try {
       await BenchAI.runAgent({
-        cfg: aiSettings(), system: assistantSystemPrompt(), history, tools: ASSISTANT_TOOLS, signal: askCtl.signal,
+        cfg: aiSettings(), system: assistantSystemPrompt(), history, tools, signal: askCtl.signal,
         onEvent: ev => {
           if (gen !== state.askGen) return; // the chat was cleared meanwhile
+          if (ev.type === "status") { say(ev.text); return; }
+          if (ev.type === "reset") { dropLive(); if (chat.isConnected) chat.appendChild(thinking); return; }
+          if (ev.type === "delta") {
+            liveText = ev.text; if (!chat.isConnected) return;
+            if (!live) { live = document.createElement("div"); live.className = "msg bot"; thinking.remove(); chat.appendChild(live); }
+            if (!liveTick) liveTick = requestAnimationFrame(paintLive); return;
+          }
+          dropLive(); say("");
+          if (ev.type === "tool" && ev.name === "more_tools") { if (chat.isConnected) chat.appendChild(thinking); return; }
           if (ev.type === "text") log.push({ t: "bot", text: ev.text });
           else log.push({ t: "tool", text: describeTool(ev), err: !!ev.error, link: ev.result && ev.result.link });
           setPref("chat", log.slice(-60)); if (!chat.isConnected) return; draw(); chat.appendChild(thinking); scrollEnd();
@@ -3768,7 +3839,7 @@ function renderAsk() {
       if (!(e && e.name === "AbortError")) log.push({ t: "tool", text: e.message || String(e), err: true });
       else log.push({ t: "tool", text: "Stopped." });
     } finally {
-      askCtl = null; if (gen === state.askGen) { setPref("chat", log.slice(-60));
+      clearTimeout(patience); askCtl = null; if (gen === state.askGen) { setPref("chat", log.slice(-60));
         if (route() === "ask") { if (chat.isConnected) { draw(); scrollEnd(); $("#send").hidden = false; $("#stop").hidden = true; } else renderAsk(); } }
     }
   };
@@ -4248,7 +4319,7 @@ function renderTools() {
     <input type="search" id="toolQ" placeholder="Search tools" autocomplete="off" value="${esc(state.toolQ || "")}">
     <div class="seg" role="tablist" id="toolTabs" ${state.toolQ ? "hidden" : ""}>${TOOL_TABS.map(([k, l]) => `<button role="tab" data-ttab="${k}" aria-pressed="${k === tab}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
     <div id="toolBody" class="stack" style="gap:16px">${body(state.toolQ || "")}</div>
-    <a class="tip" href="https://github.com/RAGESTRM/BenchSide/issues/new?labels=feature&title=Feature%20request%3A%20" target="_blank" rel="noopener" style="--c:var(--g8)"><span class="ticon">＋</span><div class="grow"><b>Missing a tool?</b><div class="small muted">Request a feature on GitHub.</div></div><span aria-hidden="true">›</span></a>
+    <a class="tip" href="${FEEDBACK_URL}" target="_blank" rel="noopener" style="--c:var(--g8)"><span class="ticon">＋</span><div class="grow"><b>Missing a tool?</b><div class="small muted">Tell us with a short form.</div></div><span aria-hidden="true">›</span></a>
   </div>`;
   $("#toolQ").oninput = e => { state.toolQ = e.target.value; $("#toolBody").innerHTML = body(state.toolQ); $("#toolTabs").hidden = !!state.toolQ.trim(); };
   $("#main").onclick = e => { const t = e.target.closest("[data-ttab]"); if (t) { setPref("toolsTab", t.dataset.ttab); renderTools(); } };
@@ -5786,11 +5857,12 @@ function applyHostImports() {
 
 /* ---------- account (Supabase) + research-data sync (Google Drive) ---------- */
 // Supabase holds only the account and harmless preferences. Research data lives in each user's own
-// Google Drive (hidden app folder, scope drive.appdata). The publishable key and the web client ID are
+// Google Drive (a visible BenchSide folder, scope drive.file; the AI settings in the hidden app folder, scope drive.appdata). The publishable key and the web client ID are
 // public identifiers; row-level security and Google's consent screen protect the data.
 const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
 const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://ragestrm.github.io/BenchSide/" }, window.BENCHSIDE_GOOGLE || {});
-const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+// Two permissions, both the narrow kind: the files BenchSide itself makes, and its hidden settings (the AI key).
+const DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/drive.appdata"], DRIVE_SCOPE = DRIVE_SCOPES.join(" ");
 const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "haptics", "userName"];
 // Where Google sign-in can work: the Android app, the website over https, or a test stub.
 function googleMode() {
@@ -5845,7 +5917,7 @@ const Account = {
       await this.init();
       if (!this.user && r.idToken) { const { error } = await this.client.auth.signInWithIdToken({ provider: "google", token: r.idToken }); if (error) throw error; }
     } catch (e) { if (!r.accessToken) throw e; toast("Sync is on, but the account sign-in failed: " + ((e && e.message) || e)); }
-    if (!r.accessToken && !opts.accountIsEnough) throw new Error("Google didn't give permission to use its hidden BenchSide folder, so sync is off. Tap again and allow it.");
+    if (!r.accessToken && !opts.accountIsEnough) throw new Error("Google didn't give permission for the BenchSide folder, so sync is off. Tap again and allow both.");
   },
   async sendCode(email) {
     await this.init();
@@ -5891,9 +5963,9 @@ window.__benchsideSettingHook = k => { if (SETTINGS_KEYS.includes(k) && !Account
 const GoogleNative = {
   ready: null,
   plugin() { const P = Native.plugin("GoogleSignIn"); if (!P) throw new Error("Google sign-in isn't available in this build of the app. Update the app."); return P; },
-  init() { if (!this.ready) this.ready = this.plugin().initialize({ clientId: GOOGLE.webClientId, scopes: [DRIVE_SCOPE] }); return this.ready; },
+  init() { if (!this.ready) this.ready = this.plugin().initialize({ clientId: GOOGLE.webClientId, scopes: DRIVE_SCOPES }); return this.ready; },
   async signIn() { await this.init(); return this.plugin().signIn(); },
-  async token() { await this.init(); const r = await this.plugin().authorize({ scopes: [DRIVE_SCOPE] }); return r.accessToken; },
+  async token() { await this.init(); const r = await this.plugin().authorize({ scopes: DRIVE_SCOPES }); return r.accessToken; },
   async signOut() { try { await this.init(); await this.plugin().signOut(); } catch {} }
 };
 // Website: a fresh Drive token after the first hour comes from Google Identity Services (needs a tap).
@@ -5912,52 +5984,103 @@ const GoogleWeb = {
 const Drive = {
   engine: null, email: (pref("drive", null) || {}).email || null, state: "off", error: "", timer: null, ctl: null, progress: "", needsReconnect: false,
   connected() { return !!this.email; },
-  setToken(t, secs) { setPref("driveTok", { t, exp: Date.now() + secs * 1000 }); this.needsReconnect = false; },
+  setToken(t, secs) { setPref("driveTok", { t, v: 2, exp: Date.now() + secs * 1000 }); this.needsReconnect = false; },
+  /* Signed in before 2.12, when everything was in the hidden folder: Google has to ask once about the visible one. */
+  mustAllow() { return !!this.email && !pref(this.key("home"), null) && !((pref("driveTok", null) || {}).v === 2); },
   connect(email) {
-    setPref("drive", { email, at: Date.now() }); setPref("lastDrive", email); this.email = email; this.engine = null; this.makeEngine();
+    setPref("drive", { email, at: Date.now() }); setPref("driveAsk", false); setPref("lastDrive", email); this.email = email; this.engine = null; this.makeEngine();
     this.schedule(50); paintSync();
   },
   /* A shared tablet: when a different Google account signs in, one person's work must not slip into the next person's Drive.
      Resolves true to go on, false to stop. */
-  takeOver(email) {
+  async takeOver(email) {
     const last = pref("lastDrive", "") || this.email || "", mine = Object.values(Store.items).filter(i => i && BenchSync.SYNCED_KINDS.includes(i.kind));
-    if (!last || last === email || !mine.length) return Promise.resolve(true);
-    const waiting = (pref(`drive.${last}.syncDirty`, null) || []).length;
+    if (!last || last === email) return true;
+    const pics = await BenchProjects.count().catch(() => 0); if (!mine.length && !pics) return true;
+    let late = 0; for (const a of BenchProjects.apps) { const f = (pref(`drive.${last}.2.proj.${a}`, null) || {}).files || {}; (await BenchProjects.host(a).list().catch(() => [])).forEach(x => { if (!f[x.id] || f[x.id].sig !== x.sig) late++; }); }
+    const waiting = (pref(`drive.${last}.2.syncDirty`, null) || pref(`drive.${last}.syncDirty`, null) || []).length + late, total = mine.length + pics;
     return new Promise(done => {
-      const end = v => { closeSheet(); done(v); }, sh = openSheet(sheetHead("Whose work is this?", `This device has ${mine.length} item${mine.length === 1 ? "" : "s"} from ${esc(last)}.`) + `<div class="stack" style="gap:10px">
+      const end = v => { closeSheet(); done(v); }, sh = openSheet(sheetHead("Whose work is this?", `This device has ${total} item${total === 1 ? "" : "s"} from ${esc(last)}.`) + `<div class="stack" style="gap:10px">
         <p style="margin:0">You are signing in as <b style="overflow-wrap:anywhere">${esc(email)}</b>.</p>
         ${waiting ? `<div class="banner small">${waiting} change${waiting === 1 ? " has" : "s have"} not reached ${esc(last)}'s Drive yet. Starting fresh would lose ${waiting === 1 ? "it" : "them"}.</div>` : ""}
         <button class="btn primary" data-own="clean" style="justify-content:center">Start fresh for ${esc(email.split("@")[0])}</button>
         <button class="btn" data-own="keep" style="justify-content:center">Copy this work into my Drive</button>
         <button class="btn ghost" data-own="stop" style="justify-content:center">Cancel</button>
-        <p class="small muted" style="margin:0">Starting fresh clears protocols, notes and counts from this device. They stay in the other person's Drive. Gel / Blot and Photo Measure projects stay on this device.</p></div>`, { label: "Whose work is this?" });
-      sh.parentNode.addEventListener("click", e => { const b = e.target.closest("[data-own]"); if (!b) { if (!document.getElementById("sheetBg")) done(false); return; }
+        <p class="small muted" style="margin:0">Starting fresh clears protocols, notes, counts, gels and photos from this device. What was synced stays in the other person's Drive.</p></div>`, { label: "Whose work is this?" });
+      sh.parentNode.addEventListener("click", async e => { const b = e.target.closest("[data-own]"); if (!b) { if (!document.getElementById("sheetBg")) done(false); return; }
         if (b.dataset.own === "clean") {
           this.cancel();
           Object.keys(localStorage).filter(k => k.startsWith(`benchside.drive.${last}.`)).forEach(k => localStorage.removeItem(k)); // so that person gets everything back when they return
           mine.forEach(i => { if (i.kind === "protocol") (i.steps || []).forEach(x => (x.timers || []).forEach(cancelTimerNotif)); delete Store.items[i.id]; }); this.engine = null; this.email = null; setPref("drive", null); Store.saveLocal(); Store.emit();
+          await BenchProjects.clear().catch(() => {});
         }
         end(b.dataset.own !== "stop"); });
     });
   },
   key(k) { return `drive.${this.email}.${k}`; },
-  storage() { return { get: k => pref(this.key(k), null), set: (k, v) => setPref(this.key(k), v) }; },
+  storage() { return { get: k => pref(this.key("2." + k), null), set: (k, v) => setPref(this.key("2." + k), v) }; },
+  oldStorage() { return { get: k => pref(this.key(k), null), set: (k, v) => setPref(this.key(k), v) }; },
   makeEngine() {
     if (this.engine || !this.email) return this.engine;
-    const backend = BenchDrive.driveBackend({ token: () => this.token(), storage: this.storage() });
+    const backend = BenchDrive.driveBackend({ home: "mine", token: () => this.token(), storage: this.storage() });
     this.engine = BenchSync.createEngine({ items: () => Store.items, apply: ch => this.apply(ch), storage: this.storage() }, backend);
-    if (!pref(this.key("merged"), false)) { this.engine.markAllDirty(); setPref(this.key("merged"), true); }
+    if (!pref(this.key("2.merged"), false)) { this.engine.markAllDirty(); setPref(this.key("2.merged"), true); }
     return this.engine;
   },
   async token(interactive = false) {
     const k = pref("driveTok", null);
-    if (k && k.t && k.exp > Date.now() + 60000) return k.t;
+    if (k && k.t && k.v === 2 && k.exp > Date.now() + 60000) return k.t;
+    if (this.mustAllow() && !interactive) { this.needsReconnect = true; throw Object.assign(new BenchDrive.DriveError("Allow the BenchSide folder in your Google Drive to keep syncing.", 401)); }
     const mode = googleMode();
     if (mode === "native") { const t = await GoogleNative.token(); this.setToken(t, 3300); return t; }
     if (mode === "test") { const t = await window.BENCHSIDE_TEST_GOOGLE.authorize(); this.setToken(t, 3300); return t; }
     if (mode === "web" && interactive) { const r = await GoogleWeb.token(this.email); this.setToken(r.access_token, Math.max(300, (Number(r.expires_in) || 3600) - 120)); return r.access_token; }
     this.needsReconnect = true;
     throw new BenchDrive.DriveError("Reconnect Google Drive to keep syncing.", 401);
+  },
+  /* The first sync with the visible folder. Before 2.12 the work was in the hidden one: read that a last time, so nothing another
+     device saved there is missed, then send everything to the new folder. The hidden copy is left where it is. */
+  async moveIn(signal) {
+    const was = pref(this.key("home"), null), { id, isNew } = await BenchDrive.home({ token: () => this.token() }, signal);
+    if (isNew) setPref(this.key("fromOld"), true); // kept until the move is finished, in case the connection drops half-way
+    if (!pref(this.key("moved"), false)) {
+      // A device that never synced before has nothing to fetch from the hidden folder once another one has moved.
+      if (pref(this.key("fromOld"), false) || pref(this.key("syncCursor"), null)) {
+        const old = BenchDrive.driveBackend({ token: () => this.token(), storage: this.oldStorage() });
+        const eng = BenchSync.createEngine({ items: () => Store.items, apply: ch => this.apply(ch), storage: this.oldStorage() }, old);
+        this.progress = "Moving your work to the BenchSide folder"; paintSyncStatus();
+        await eng.sync({ signal }); this.engine.markAllDirty();
+      }
+      ["syncDirty", "syncTombs", "syncCursor", "driveFileIds", "merged", "fromOld"].forEach(k => localStorage.removeItem("benchside." + this.key(k)));
+      setPref(this.key("moved"), true);
+    }
+    if (was && was !== id) { // the folder was deleted in Drive: start it again from this device
+      ["syncCursor", "driveFileIds", "proj.gel", "proj.measure"].forEach(k => localStorage.removeItem("benchside." + this.key("2." + k))); setPref(this.key("docsAt"), null);
+      this.engine = null; this.makeEngine(); this.engine.markAllDirty();
+    }
+    if (was !== id) setPref(this.key("home"), id);
+  },
+  folderUrl() { const id = pref(this.key("home"), null); return id ? "https://drive.google.com/drive/folders/" + encodeURIComponent(id) : ""; },
+  /* Gels and photo measurements. Not while one of those tools is open: it saves its own copy as you work. */
+  async syncProjects(signal) {
+    if (!pref("syncPhotos", true) || BenchLab.current() || !BenchProjects.ready()) return { up: 0, down: 0 };
+    const sum = { up: 0, down: 0 };
+    for (const a of BenchProjects.apps) {
+      const r = await BenchDrive.projects({ app: a, folder: BenchProjects.info(a).folder, token: () => this.token(), storage: this.storage() }, BenchProjects.host(a))
+        .sync({ signal, progress: (d, n, of) => { this.progress = `${d === "up" ? "Uploading" : "Downloading"} ${BenchProjects.info(a).title} projects, ${n} of ${of}`; paintSyncStatus(); } });
+      sum.up += r.up; sum.down += r.down;
+    }
+    return sum;
+  },
+  /* Google Docs and Sheets to read, print and share. Only when something changed since the last time. */
+  async syncDocs(signal) {
+    if (!pref("driveDocs", true)) return;
+    const want = BenchDocs.wanted(Object.values(Store.items), { samples: protoSamples, amount: (m, n) => scaledAmount(m, n).text, stepName, durText, csv: BenchCore.toDelimited });
+    const mark = want.length + ":" + want.map(w => w.id + w.at).sort().join().split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    if (pref(this.key("docsAt"), null) === mark) return;
+    const c = BenchDrive.copies({ token: () => this.token() }); let n = 40;
+    while (n === 40 && !(signal && signal.aborted)) n = await c.sync(want, { signal, progress: (i, of) => { this.progress = `Updating Google Docs and Sheets, ${i} of ${of}`; paintSyncStatus(); } });
+    setPref(this.key("docsAt"), mark);
   },
   async reconnect() { setPref("driveTok", null); await this.token(true); this.needsReconnect = false; await this.run(true); },
   apply(changes) {
@@ -5969,7 +6092,7 @@ const Drive = {
     Store.saveLocal();
     if (isTyping()) this.needsRender = true; else Store.emit();
   },
-  /* AI provider, key, model and base URL travel in one settings.json in the same hidden folder, so they only
+  /* AI provider, key, model and base URL travel in one settings.json in the hidden app folder (a normal folder can be shared, a key must not be), so they only
      need typing once. Newest edit wins; "Sync AI settings" off keeps them on this device only. */
   async syncAi(signal) {
     if (!pref("aiSync", true)) return;
@@ -5993,16 +6116,20 @@ const Drive = {
     this.ctl = new AbortController(); this.state = "syncing"; this.progress = "Connecting to the cloud"; this.label(); paintSync();
     try {
       if (manual) await this.token(true);
+      await this.moveIn(this.ctl.signal);
       const r = await this.engine.sync({ signal: this.ctl.signal, progress: (dir, n, of) => { this.progress = `${dir === "up" ? "Uploading" : "Downloading"} ${n} of ${of}`; paintSyncStatus(); } });
       await this.syncAi(this.ctl.signal).catch(e => { if (e && e.auth) throw e; console.warn("AI settings sync", e); });
+      let late = ""; const soft = what => e => { if (e && (e.auth || e.name === "AbortError")) throw e; late = `${what}: ${(e && e.message) || e}`; console.warn(what, e); };
+      const pr = (await this.syncProjects(this.ctl.signal).catch(soft("Gels and photos"))) || { up: 0, down: 0 }; r.pushed += pr.up; r.pulled += pr.down;
+      await this.syncDocs(this.ctl.signal).catch(soft("Google Docs copies"));
       this.state = "ok"; this.error = ""; this.needsReconnect = false;
-      setPref(this.key("last"), { at: Date.now(), ok: true, msg: r.pulled || r.pushed ? `Successful synchronization · ${r.pushed} up, ${r.pulled} down` : "Successful synchronization" });
+      setPref(this.key("last"), { at: Date.now(), ok: !late, msg: late ? `Your work is synced, but not everything else. ${late}` : r.pulled || r.pushed ? `Successful synchronization · ${r.pushed} up, ${r.pulled} down` : "Successful synchronization" });
       if (this.needsRender && !isTyping()) { this.needsRender = false; Store.emit(); }
       this.autoBackup().catch(() => {});
     } catch (e) {
       const aborted = this.ctl && this.ctl.signal.aborted;
-      this.state = aborted ? "ok" : e && e.auth && googleMode() === "web" ? "reconnect" : "error";
-      if (e && e.auth) { setPref("driveTok", null); if (googleMode() === "web") this.needsReconnect = true; }
+      this.state = aborted ? "ok" : e && e.auth && (googleMode() === "web" || e.scope || this.mustAllow()) ? "reconnect" : "error";
+      if (e && e.auth) { setPref("driveTok", null); if (googleMode() === "web" || e.scope || this.mustAllow()) this.needsReconnect = true; }
       this.error = aborted ? "" : (e && e.message) || "Sync failed";
       setPref(this.key("last"), { at: Date.now(), ok: false, msg: aborted ? "Synchronization cancelled" : this.error });
       if (!aborted && !this.needsReconnect) this.schedule(60000);
@@ -6013,7 +6140,7 @@ const Drive = {
     const n = this.engine ? this.engine.pending() : 0;
     setSync(this.state === "syncing" ? "syncing…" : this.needsReconnect ? "reconnect Drive" : this.state === "offline" ? `offline${n ? " · " + n + " waiting" : ""}` : this.state === "error" ? "sync problem" : n ? `${n} to sync` : "synced");
   },
-  backups() { return BenchDrive.backups({ token: () => this.token(), storage: this.storage() }); },
+  backups() { return BenchDrive.backups({ home: "mine", token: () => this.token(), storage: this.storage() }); },
   payload() { return { app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: Object.values(Store.items).filter(i => i && BenchSync.SYNCED_KINDS.includes(i.kind)) }; },
   async autoBackup() {
     if (!pref("autoBackup", true) || Date.now() - pref(this.key("lastAuto"), 0) < 20 * 3600000) return;
@@ -6082,7 +6209,7 @@ function paintDriveBox() {
   }
   if (!Drive.connected()) {
     box.innerHTML = `<h2>Google Drive</h2>
-      <p class="small muted" style="margin:0">Keeps protocols, runs, tables, plate maps, notes, counters and equations the same on your phone and the website. They're stored in a hidden BenchSide folder in <b>your own</b> Google Drive: nobody else, including the app's developer, can read them. Your AI provider, key and model come along too unless you turn that off in Settings; assistant chats stay on each device.</p>
+      <p class="small muted" style="margin:0">Keeps your work the same on your phone, tablet and the website, in a folder called <b>BenchSide</b> in <b>your own</b> Google Drive. You can open it, print from it and share it. BenchSide sees only the files it made there, and nobody else can see any of it unless you share it. Your AI key is kept apart, in a hidden place that can't be shared.</p>
       <button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Sign in with Google</button>
       ${(() => { const e = pref("lastSignInError", null); return e && Date.now() - e.at < 86400000 ? `<div class="banner small">Last attempt (${esc(fmtStamp(e.at))}) failed: ${esc(e.msg)}</div>` : ""; })()}
       <div id="sMsg" class="small" aria-live="polite"></div>`;
@@ -6091,11 +6218,16 @@ function paintDriveBox() {
   const n = Drive.engine ? Drive.engine.pending() : 0;
   box.innerHTML = `<h2>Google Drive</h2>
     <b>${esc(Drive.email)}</b>
-    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Sync by itself</b><div class="small muted">Automatically sync protocols, runs, tables, plate maps, notes, counters and equations with Google Drive</div></span><input type="checkbox" class="sw2" id="sAuto" ${pref("syncAuto", true) ? "checked" : ""}></label>
+    ${Drive.folderUrl() ? `<a class="btn" href="${esc(Drive.folderUrl())}" target="_blank" rel="noopener" style="justify-content:center">Open the BenchSide folder in Drive</a>` : ""}
+    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Sync by itself</b><div class="small muted">Protocols, runs, tables, plate maps, notes, counters and equations</div></span><input type="checkbox" class="sw2" id="sAuto" ${pref("syncAuto", true) ? "checked" : ""}></label>
+    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Gels and photos too</b><div class="small muted">Gel / Blot and Photo Measure projects with their photos. Uses space in your Drive.</div></span><input type="checkbox" class="sw2" id="sPhotos" ${pref("syncPhotos", true) ? "checked" : ""}></label>
+    <label class="row between" style="gap:12px;flex-wrap:nowrap"><span><b>Copies in Google Docs and Sheets</b><div class="small muted">Protocols and notes as Docs, tables as Sheets, to read, print or share. Change the original in BenchSide: edits to a copy are replaced.</div></span><input type="checkbox" class="sw2" id="sDocs" ${pref("driveDocs", true) ? "checked" : ""}></label>
     <div id="syncStatus"></div>
     ${Drive.needsReconnect && googleMode() === "web" && !(window.google && google.accounts) ? (loadScript("https://accounts.google.com/gsi/client").catch(() => {}), "") : ""}
-    ${Drive.needsReconnect ? `<button class="btn primary" data-sact="reconnect" style="justify-content:center">${GOOGLE_G} Reconnect Google Drive</button><p class="small muted" style="margin:0">On the website Google's permission lasts about an hour; one tap renews it.</p>` : `<button class="btn" data-sact="sync" style="justify-content:center">Sync now${n ? ` · ${n} waiting` : ""}</button>`}
+    ${Drive.mustAllow() ? `<div class="banner small">Your work now goes in a normal BenchSide folder that you can open in Google Drive. Google asks you to allow it once. Until then nothing is synced; your work is safe on this device.</div><button class="btn primary" data-sact="reconnect" style="justify-content:center">${GOOGLE_G} Allow the BenchSide folder</button>`
+      : Drive.needsReconnect ? `<button class="btn primary" data-sact="reconnect" style="justify-content:center">${GOOGLE_G} Reconnect Google Drive</button><p class="small muted" style="margin:0">On the website Google's permission lasts about an hour; one tap renews it.</p>` : `<button class="btn" data-sact="sync" style="justify-content:center">Sync now${n ? ` · ${n} waiting` : ""}</button>`}
     <div id="sMsg" class="small" aria-live="polite"></div>
+    <p class="small muted" style="margin:0">Delete things in BenchSide, not in Drive: a file you remove from the folder is put back from this device.</p>
     <button class="btn sm ghost" data-sact="disconnect" style="align-self:flex-start">Disconnect Google Drive</button>`;
   paintSyncStatus();
 }
@@ -6117,7 +6249,7 @@ function paintAcctBox() {
 async function paintBackups(reload) {
   const box = document.getElementById("syncBk"); if (!box) return;
   const head = `<h2>Backups</h2>
-    <p class="small muted" style="margin:0">Backups hold protocols, runs, tables, plate maps, notes, counters and equations. ${Drive.connected() ? "They're kept in your Google Drive's hidden BenchSide folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
+    <p class="small muted" style="margin:0">Backups in Drive hold protocols, runs, tables, plate maps, notes, counters and equations; a backup saved to this device can hold your gels and photos too. ${Drive.connected() ? "They're in Backups, inside your BenchSide folder." : "Connect Google Drive to keep automatic backups there; until then, save backups to this device."}</p>
     ${Drive.connected() ? `<label class="row between" style="flex-wrap:nowrap"><b>Daily backup</b><input type="checkbox" class="sw2" id="sAutoBk" ${pref("autoBackup", true) ? "checked" : ""}></label><p class="small muted" style="margin:-6px 0 0">Once a day after a sync; the last 14 are kept.</p>` : ""}
     <div class="stack" style="gap:0">
       ${Drive.connected() ? `<button class="bkrow" data-sact="bk-create"><span>Create a backup</span>${S_ICO(DT_ICO.plus, 20, 2.2)}</button>` : ""}
@@ -6127,7 +6259,7 @@ async function paintBackups(reload) {
   if (!Drive.connected()) { box.innerHTML = head; return; }
   if (reload || !Drive._bk) {
     box.innerHTML = head + `<p class="small muted" id="bkList">Loading backups…</p>`;
-    try { Drive._bk = await Drive.backups().list(); } catch (e) { Drive._bk = null; const l = $("#bkList"); if (l) l.textContent = e.auth ? "Reconnect Google Drive to see backups." : "Couldn't load backups: " + e.message; return; }
+    try { Drive._bk = await Drive.backups().list(); const old = await BenchDrive.backups({ token: () => Drive.token(), storage: Drive.storage() }).list().catch(() => []); Drive._bk = Drive._bk.concat(old).sort((a, b) => b.createdAt - a.createdAt); } catch (e) { Drive._bk = null; const l = $("#bkList"); if (l) l.textContent = e.auth ? "Reconnect Google Drive to see backups." : "Couldn't load backups: " + e.message; return; }
   }
   const list = Drive._bk || [], open = state.bkOpen;
   box.innerHTML = head + (list.length ? `<div class="stack" style="gap:0" id="bkList">${list.map(b => { const d = new Date(b.createdAt); return `
@@ -6173,6 +6305,8 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => {
   if (e.target.id === "sAuto") { setPref("syncAuto", e.target.checked); if (e.target.checked) Drive.schedule(200); }
+  else if (e.target.id === "sPhotos") { setPref("syncPhotos", e.target.checked); if (e.target.checked) Drive.schedule(200); }
+  else if (e.target.id === "sDocs") { setPref("driveDocs", e.target.checked); if (e.target.checked) { setPref(Drive.key("docsAt"), null); Drive.schedule(200); } }
   else if (e.target.id === "sAutoBk") setPref("autoBackup", e.target.checked);
   else if (e.target.id === "bkImport" && e.target.files[0]) { restoreBackup(e.target.files[0]); e.target.value = ""; }
 });
@@ -6195,7 +6329,7 @@ const BSWelcome = (() => {
     draw("BenchSide", "Your lab bench, in your pocket", `
       ${note ? `<p class="wnote" role="status">${esc(note)}</p>` : ""}
       <ul class="wpoints">${point('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 5v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 19v-4h4"/>', "In step everywhere", "Your protocols, notes and counts on phone and tablet.")}
-        ${point('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', "Your data stays yours", "It syncs to a hidden folder in your own Google Drive.")}
+        ${point('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', "Your data stays yours", "It syncs to a BenchSide folder in your own Google Drive.")}
         ${point('<path d="M5 13l4.500 4.500L19 7"/>', "Free", "No ads and no locked tools.")}</ul>
       <div class="wact">${mode ? `<button type="button" class="wgo" data-w="google">${GOOGLE_G}<span>Continue with Google</span></button>` : `<p class="wnote">Sign-in works in the Android app.</p>`}
         <p class="wmsg small" aria-live="polite"></p>
@@ -6259,6 +6393,15 @@ if (googleMode() && Drive.connected()) { Drive.makeEngine(); Drive.label(); if (
   setTimeout(() => toast("Google sign-in failed: " + err + "." + hint), 400);
   if (route() !== "sync") location.hash = "sync";
 })();
+// Already syncing from before 2.12: say once why Google will ask, instead of a bare Google window.
+if (googleMode() && Drive.mustAllow()) { Drive.needsReconnect = true; Drive.label(); if (!pref("driveAsk", false)) setTimeout(() => {
+  if (document.getElementById("sheetBg") || BSWelcome.open || !Drive.mustAllow()) return; setPref("driveAsk", true);
+  const sh = openSheet(sheetHead("Your work, in a folder you can open", "New in this version") + `<div class="stack" style="gap:12px"><p style="margin:0">Until now BenchSide synced to a hidden part of your Google Drive. It now uses a normal folder called <b>BenchSide</b>, with your protocols and notes as Google Docs, your tables as Sheets, and your gels and photos.</p>
+    <p style="margin:0">Google asks you to allow this once. BenchSide sees only the files it makes.</p>
+    <button class="btn primary" data-da="yes" style="justify-content:center">${GOOGLE_G} Allow the folder</button><button class="btn ghost" data-da="no" style="justify-content:center">Later</button>
+    <p class="small muted" style="margin:0">Sync waits until you do. It is also in Settings, under Sync, backup &amp; restore.</p></div>`, { label: "Allow the BenchSide folder" });
+  sh.addEventListener("click", e => { const b = e.target.closest("[data-da]"); if (!b) return; closeSheet(); if (b.dataset.da === "yes") Drive.reconnect().catch(err => toast((err && err.message) || "Google didn't answer. Try again in Settings.")); });
+}, 1500); }
 BSWelcome.boot(pref("pendingGoogle", false) && !pref("welcomed", false) && /[?&]code=/.test(location.search));
 if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); planCalendar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
