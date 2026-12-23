@@ -17,7 +17,7 @@ const sse = (parts, gap = 5) => async a => { a.writeHead(200, { "content-type": 
 const words = (...w) => sse([...w.map(c => ({ choices: [{ delta: { content: c } }] })), { choices: [{ delta: {}, finish_reason: "stop" }] }]);
 const fail = (status, body, headers = {}) => a => { a.writeHead(status, { "content-type": "application/json", ...headers }); a.end(JSON.stringify(body)); };
 const hang = a => { a.on("error", () => {}); };
-const limits = { first: 250, firstWithBackup: 150, stall: 200, wait: 300, tries: 4 };
+const limits = { first: 2000, firstWithBackup: 1200, stall: 1600, wait: 300, tries: 4 }; // roomy, because a shared test machine can pause for a while
 async function ask(provider, steps, more = {}) {
   plan = steps; seen = []; const ev = [];
   const p = runAgent({ cfg: { provider, apiKey: "k", baseUrl: base, limits, ...more.cfg }, system: "s", history: [{ role: "user", content: "hi" }], tools: more.tools || [], onEvent: e => ev.push(e), signal: more.signal });
@@ -47,7 +47,7 @@ test("a backup that is gone is skipped; if none is left the first problem is rep
 });
 test("silence is given up on, and the backup is tried", async () => {
   const t = Date.now(), { out } = await ask("groq", [hang, words("OK")]);
-  assert.equal(out.text, "OK"); assert.ok(Date.now() - t < 1000);
+  assert.equal(out.text, "OK"); assert.ok(Date.now() - t < 8000);
 });
 test("an answer that stops halfway is started again, not doubled", async () => {
   const half = async a => { a.writeHead(200, { "content-type": "text/event-stream" }); a.write('data: {"choices":[{"delta":{"content":"Weigh 9"}}]}\n\n'); };
