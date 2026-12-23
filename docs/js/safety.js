@@ -74,21 +74,24 @@
   const TIMER = { label: "" }, TODO = { text: "" };
   const STEP = { group: "", title: "", text: "", timers: [TIMER], todos: [TODO], links: [{}] };
   const SHAPE = {
-    protocol: { desc: "", source: "", mats: [{ t: "" }], nodes: [{ name: "", desc: "", items: [{}] }], materials: [{ name: "", amount: "", loc: "" }], steps: [STEP], runs: [{}] },
-    run: { protocolTitle: "", events: [{}] }, cellcount: { chosen: "[]", live: {}, dead: {} }, bloodcount: { counters: [{ name: "" }] },
+    protocol: { desc: "", source: "", mats: [{ t: "" }], originals: [{ key: "", name: "" }], sampleNames: "[]", nodes: [{ name: "", desc: "", items: [{ label: "", rows: [{ t: "" }] }] }], materials: [{ name: "", amount: "", loc: "" }], steps: [STEP], runs: [{}] },
+    run: { protocolTitle: "", events: [{}], sampleNames: "[]", summary: { materials: [{}], timers: [{ label: "" }], steps: [{ title: "", todos: [{ text: "" }], samples: [{ rows: [{ name: "" }] }], tables: [{ columns: "[]", rows: "[[]]" }] }] } }, cellcount: { chosen: "[]", live: {}, dead: {} }, bloodcount: { counters: [{ name: "" }] },
     mix: { desc: "", rows: [{ name: "", note: "" }], done: {} }, recipe: { desc: "", comps: [{ name: "", note: "" }], done: {}, disp: {} },
     culture: { desc: "", seed: { vessels: [{}], ticks: {} }, timers: [{}], passages: [{}] },
     plate: { plates: [{ name: "", wells: {} }], groups: [{ name: "" }], wells: {} }, counter: { hist: "[]", counters: [{ label: "" }] },
     equation: { expr: "", values: {}, units: {}, locks: {}, rnd: {} }, curve: { pts: [{}], samples: [{}], customParams: {} },
     note: { blocks: [{ text: "" }], body: "" }, dataset: { columns: "[]", rows: "[[]]", chart: {} }, daylist: { date: "", tasks: [{ t: "" }] },
-    ladder: { bands: [{}], maker: "" }, timer: { label: "" }, boardmeta: { folders: [{ name: "" }] }
+    ladder: { bands: [{}], maker: "" }, timer: { label: "" },
+    assay: { tool: "", rows: "[[]]", heads: "[]", refs: "[]", control: "", eff: {}, seq: "", picks: "[]", plates: [{ values: "[]?" }], blanks: "[]", labels: {}, warn: "[]" },
+    reagent: { amount: "", unit: "", low: "", place: "", supplier: "", cat: "", lot: "", expiry: "", opened: "" }, freezer: { place: "", cells: {} }, boardmeta: { folders: [{ name: "" }] }
   };
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
   function mend(o, shape) {
     for (const k in shape) {
       if (!(k in o)) continue;
       const t = shape[k], v = o[k];
-      if (t === "") { if (typeof v === "number") o[k] = String(v); else if (v != null && typeof v !== "string") o[k] = ""; }
+      if (t === "[]?") { if (!Array.isArray(v)) o[k] = []; } // a list where an empty place means something
+      else if (t === "") { if (typeof v === "number") o[k] = String(v); else if (v != null && typeof v !== "string") o[k] = ""; }
       else if (t === "[]") { if (!Array.isArray(v)) { if (v != null) delete o[k]; } else if (v.some(x => x == null)) o[k] = v.filter(x => x != null); }
       else if (t === "[[]]") { if (!Array.isArray(v)) delete o[k]; else if (!v.every(Array.isArray)) o[k] = v.filter(Array.isArray); }
       else if (Array.isArray(t)) { if (!Array.isArray(v)) { if (v != null) delete o[k]; } else { if (!v.every(isObj)) o[k] = v.filter(isObj); o[k].forEach(x => mend(x, t[0])); } }
@@ -104,6 +107,10 @@
       if (i.kind === "cellcount" && i.type !== "small") i.type = "large";
       if (i.kind === "culture" && i.seed) { i.seed.vessels = i.seed.vessels || []; i.seed.ticks = i.seed.ticks || {}; }
       if (i.kind === "protocol" && Array.isArray(i.nodes)) { i.mats = i.mats || []; if (i.name == null) i.name = i.title || "Untitled protocol"; if (i.desc == null) i.desc = ""; i.nodes.forEach(n => { if (!Array.isArray(n.items)) n.items = []; if (n.name == null) n.name = "Step"; if (n.kind !== "group") n.kind = "step"; }); }
+      if (i.kind === "protocol") { if ("gap" in i && !(i.gap >= 0 && i.gap <= 3600)) delete i.gap; (i.nodes || []).forEach(n => { n.items = n.items.filter(x => ((x.k !== "img" && x.k !== "pdf") || (typeof x.key === "string" && x.key)) && (x.k !== "table" || (x.r > 0 && x.c > 0 && Array.isArray(x.cells)))); n.items.forEach(x => { if (x.k === "todo" && !x.rows) x.rows = []; if (x.k === "timer") x.ms = Math.max(0, Number(x.ms) || 0); }); }); if (i.originals) i.originals = i.originals.filter(o => o.key); }
+      if (i.kind === "run") { const t = Number(i.startedAt); i.startedAt = t > 0 ? t : i.createdAt || i.updatedAt || Date.now(); if (i.summary) { if (!isObj(i.summary)) delete i.summary; else ["steps", "timers", "materials"].forEach(k => { if (!i.summary[k]) i.summary[k] = []; }); } }
+      if (i.kind === "assay") { const n = ASSAY[i.tool]; if (n) for (const k in n) if (i[k] == null) i[k] = JSON.parse(JSON.stringify(n[k])); if (i.plates) i.plates = i.plates.filter(p => p.rows > 0 && p.cols > 0 && p.rows <= 32 && p.cols <= 48); if (i.rows) i.rows.forEach(r => { for (let c = 0; c < r.length; c++) if (r[c] != null && typeof r[c] === "object") r[c] = ""; }); if (i.tool === "growth" || i.tool === "kinetics") { i.heads = i.heads.map(String); if (i.heads.length < 2) i.heads = ASSAY[i.tool].heads.slice(); } }
+      if (i.kind === "freezer") { for (const k of ["rows", "cols"]) { const v = Math.round(Number(i[k])); i[k] = v >= 1 && v <= 16 ? v : 9; } i.cells = i.cells || {}; for (const k in i.cells) if (!isObj(i.cells[k])) delete i.cells[k]; }
       if (i.kind === "daylist" && !Array.isArray(i.tasks)) i.tasks = [];
       if (i.kind === "calevent") { const day = /^\d{4}-\d\d-\d\d$/, d = new Date(i.createdAt || i.created || Date.now()), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), hm = /^\d\d:\d\d$/;
         if (!day.test(i.startDate)) i.startDate = t; if (!day.test(i.endDate) || i.endDate < i.startDate) i.endDate = i.startDate; if (i.timed && !(hm.test(i.startTime) && hm.test(i.endTime))) i.timed = false; if (i.title == null) i.title = "Event"; if (i.type == null) i.type = "event"; }
@@ -111,6 +118,10 @@
     } catch (e) { note("item", e); }
     return i;
   }
+  const ASSAY = {
+    qpcr: { rows: [], refs: [], control: "", eff: {} }, growth: { heads: ["Time", "Culture 1"], rows: [], unit: "h", win: "5" }, kinetics: { heads: ["Substrate", "Rate 1"], rows: [], sUnit: "µM", vUnit: "µM", tUnit: "min", enz: "", enzUnit: "nM" },
+    digest: { seq: "", circular: true, picks: [], show: "once", lad: "0" }, reader: { plates: [], cur: 0, blanks: [], labels: {}, mode: "look", warn: [] }
+  };
   // fields a tool cannot open an item without (kinds that never had another format)
   const NEED = {
     cellcount: { name: "Cell count", type: "large", chosen: [0, 2, 6, 8], live: {}, dead: {}, dil: "1", dilMode: "n", area: "1", depth: "0.1", vol: "1", unit: "mL", dec: 2 },
@@ -119,7 +130,7 @@
     recipe: { name: "Recipe", preset: "custom", desc: "", vol: 100, volU: "mL", solvent: "Deionised water", comps: [], done: {}, disp: {}, dec: 2 },
     culture: { name: "Cell line", line: "custom", type: "adherent", td: 24, dens: 1e5, maxP: 20, startP: 1, seedPct: 20, desc: "", seed: { conc: null, vol: null, vessels: [], ticks: {} }, tStart: 30, tTarget: 90, timers: [], passages: [] },
     curve: { name: "Curve", model: "linear", sig: 4, xLabel: "", yLabel: "", customExpr: "", customParams: {}, notes: "", pts: [], samples: [] },
-    dataset: { name: "Untitled table", columns: ["A"], rows: [] }
+    dataset: { name: "Untitled table", columns: ["A"], rows: [] }, reagent: { name: "Reagent" }, freezer: { name: "Box" }
   };
   window.BSSafe = { fix, note, log: read, card, vault };
 })();

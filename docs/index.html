@@ -1155,8 +1155,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .swpop,.pm{border:2px solid var(--out);box-shadow:0 14px 34px rgba(22,32,28,.22)}.swrow[aria-current="true"]{background:var(--chosen);color:var(--ink)}.swpin{color:inherit}
 .updatebar{border:2px solid var(--out);border-radius:18px;background:var(--pale);color:#16201C}:root[data-theme="dark"] .updatebar{background:var(--chosen);color:var(--ink)}
 .banner{border:2px solid var(--out);border-radius:18px;background:var(--warn-soft)}
-.toast{border-radius:18px}.askhero :is(h2,p){overflow-wrap:anywhere}
+.toast{border-radius:18px}.askhero :is(h2,p),body[data-r=search] #main a{overflow-wrap:anywhere}
 /* inside a tool the main buttons sit at the bottom, and so does a sheet: messages come in at the top there */
+.toast{pointer-events:none}.toast button{pointer-events:auto}
 html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top,0px))}
 /* tables, scan, colonies */
 .dt{--strk:var(--out)}.dttabs [aria-selected=true],.dtseg [aria-checked=true],.dtchip[aria-pressed=true],.dttypes [aria-checked=true]{background:var(--chosen);color:var(--ink)}.dtseg [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--out)}
@@ -2623,7 +2624,7 @@ async function pdfWriter(title) {
 }
 async function exportProtocolPDF(p) {
   toast("Making the PDF…"); const b = protoToBoard(p), w = await pdfWriter(b.name || "Protocol"); w.h1(b.name || "Untitled protocol");
-  w.muted(`${b.nodes.filter(n => n.kind === "step").length} steps, exported ${fmtStamp(Date.now())}`); await BSReport.protocol(w, b, { photos: true }); await w.save(`${slugify(b.name)}.pdf`);
+  const k = b.nodes.filter(n => n.kind === "step").length; w.muted(`${k} step${k === 1 ? "" : "s"}, exported ${fmtStamp(Date.now())}`); await BSReport.protocol(w, b, { photos: true }); await w.save(`${slugify(b.name)}.pdf`);
 }
 /* ---------- run mode: one big step at a time ---------- */
 function renderRunMode(id) {
@@ -5194,10 +5195,10 @@ document.addEventListener("click", e => {
   else if (a === "rec-bin") { const p = m.rec.protocolId; Store.remove(m.rec.id); location.hash = p && Store.get(p) ? "p-" + p : "protocols"; toast("Run record deleted."); }
 });
 const slugify = s => String(s || "untitled").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "untitled";
-function shareProtocolFile(p) {
-  const c = clone(p); delete c.binnedAt;
-  saveFile(`${slugify(p.title)}.benchside.json`, JSON.stringify({ app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: [c] }, null, 2), "application/json")
-    .then(ok => { if (ok && !Native.cap()) toast("Saved. Open it in BenchSide with Settings > Restore backup to import."); });
+async function shareProtocolFile(p) {
+  const c = clone(p); delete c.binnedAt; const d = { app: "benchside", version: 2, exportedAt: new Date().toISOString(), items: [c] }, text = JSON.stringify(c);
+  try { const extra = await BenchProjects.pack((app, x) => app === "step" && x.key && text.includes(x.key)); if (extra.projects.length) Object.assign(d, { version: 3 }, extra); } catch (e) { BSSafe.note("share", e); toast("Shared without its photos and PDFs."); }
+  const ok = await saveFile(`${slugify(p.title)}.benchside.json`, JSON.stringify(d, null, d.projects ? 0 : 2), "application/json"); if (ok && !Native.cap()) toast("Saved. Open it in BenchSide with Settings > Restore backup to import.");
 }
 
 /* ---------- Bin: deletes are reversible for 30 days ---------- */

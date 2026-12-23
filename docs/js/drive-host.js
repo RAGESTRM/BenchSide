@@ -78,11 +78,11 @@
     async clear() { for (const a of APPS) await host(a).clear(); },
     /** {n, bytes} for the backup question. */
     async size() { let n = 0, bytes = 0; const seen = new Set(); for (const a of APPS) for (const p of await host(a).list()) { n++; const b = p.key && !seen.has(a + p.key) && (await host(a).photo(p.key)); if (b) { seen.add(a + p.key); bytes += b.size; } } return { n, bytes }; },
-    /** For a backup file: projects, and each photo once. */
-    async pack() {
+    /** For a backup file: projects, and each photo once. only(app, project) picks some of them. */
+    async pack(only) {
       const projects = [], photos = {};
       for (const a of APPS) for (const p of await host(a).list()) {
-        projects.push({ app: a, key: p.key, project: p.project, folder: p.folder, thumb: p.thumb || null });
+        if (only && !only(a, p)) continue; projects.push({ app: a, key: p.key, project: p.project, folder: p.folder, thumb: p.thumb || null });
         if (p.key && !photos[a + "/" + p.key]) { const b = await host(a).photo(p.key); if (b) photos[a + "/" + p.key] = await toUrl(b); }
       }
       return { projects, photos };

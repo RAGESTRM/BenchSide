@@ -1378,9 +1378,10 @@ class Component extends DCLogic {
         const nm = linkNm(x), inf = linkIn(x); return { label: nm || L.name, sub: nm ? L.name + (inf ? ' · ' + inf : '') : 'Open the tool', tint: L.tint, hue: L.hue, icon: L.icon, aria: 'Open ' + (nm || L.name), open: () => openLink(L, x.item, x.itemId) }; });
       v.hasRunLinks = v.runLinks.length > 0;
       v.prevOp = i ? 1 : .35;
-      v.prevStep = e => { if (!i) { hap(20); this.say('This is the first step'); return; } hap(8); this.toTop(e); this.setState({ runIdx: i - 1, runDir: -1, runGen: s.runGen + 1 }); };
+      v.prevStep = e => { if (quick()) return; if (!i) { hap(20); this.say('This is the first step'); return; } hap(8); this.toTop(e); this.setState({ runIdx: i - 1, runDir: -1, runGen: s.runGen + 1 }); };
       v.nextLabel = last ? 'Finish' : 'Next step'; v.nextIcon = last ? 'M5 12.5l4.5 4.5L19 7' : 'M9 6l6 6-6 6'; v.nextBg = last ? '#2F7A4A' : '#C2415A';
-      v.nextStep = e => { hap(14); this.toTop(e);
+      const quick = () => { const t = Date.now(), y = t - (this.stepAt || 0) < 450; if (!y) this.stepAt = t; return y; }; // gloves bounce: a second tap right away must not skip a step
+      v.nextStep = e => { if (quick()) return; hap(14); this.toTop(e);
         const log = s.runLog.concat([{ type: 'step', step: i + 1, done: true, at: Date.now() }]);
         if (last) { const end = Date.now(), rid = APP() && APP().saveRun ? APP().saveRun({ protocol: p, startedAt: s.runStart, endedAt: end, events: log, sampTicks: s.sampTicks, clocks: s.clocks, names: Array.from({ length: ns }, (_, k) => sName(p, k)), named: (p.sampleNames || []).some(Boolean) }) : null;
           this.setState({ pmode: 'done', runEnd: end, clocks: {}, runLog: log, runId: rid, gen: s.gen + 1, dir: 1 }); return; }
