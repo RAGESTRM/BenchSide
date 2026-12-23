@@ -1234,6 +1234,9 @@ input.sw2,input[type=checkbox].sw2{flex-basis:56px;width:56px;min-width:56px;hei
 <script src="js/boards-gen.js"></script>
 </head>
 <body>
+<script src="js/assays.js"></script>
+<script src="js/exp.js"></script>
+<script src="js/exp-store.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/art-flask.js"></script>
@@ -1629,6 +1632,7 @@ function renderRoute() {
   const main = $("#main"); main.classList.remove("calcbleed");
   main.onclick = main.oninput = main.onchange = main.onsubmit = main.ontouchstart = main.ontouchend = null;
   if (showBoard(r)) { paintHeader(r, tool); return; }
+  if (BSExp.has(r)) { if (!BSExp.render(r)) { swapTo(BSExp.toolOf(r) || "tools"); return; } /* gone, or in the Bin */ paintHeader(r, tool); renderRunbar(); return; }
   if (r.startsWith("p-")) renderProtocol(r.slice(2));
   else if (r.startsWith("run-")) renderRunMode(r.slice(4));
   else if (r === "scan") renderScan();
@@ -1667,7 +1671,7 @@ function renderRoute() {
 const TAB_ROUTES = new Set(["home", "protocols", "tools", "settings"]);
 function routeDepth(r) {
   if (TAB_ROUTES.has(r)) return 0;
-  if (r.startsWith("run-") || r.startsWith("rec-") || r.startsWith("note-") || r.startsWith("ds-")) return 2;
+  if (r.startsWith("run-") || r.startsWith("rec-") || r.startsWith("note-") || r.startsWith("ds-") || r.startsWith("x-")) return 2;
   return 1;
 }
 let prevRoute = route();
@@ -1695,7 +1699,7 @@ const HUE_HEX = { g1: "#2F7FB0", g2: "#C1532C", g3: "#3E9B5C", g4: "#8C5BB5", g5
 const HUE_TINT = { g1: "#E2EEF6", g2: "#F6E5DE", g3: "#E5F1E9", g4: "#EFE8F6", g5: "#F6EED8", g6: "#F6E3EC", g7: "#E0F1F0", g8: "#ECEDEF", g9: "#EFEAE2", g10: "#EEF3D3", g11: "#FBE8D6", g12: "#E7EBF1", g13: "#F3E4F4", g14: "#DDF1F6", g15: "#E1E8F5" };
 const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5: "#6E520C", g6: "#8A2F5B", g7: "#236E6C", g8: "#4B5160", g9: "#54442C", g10: "#4D5F0B", g11: "#8A4E0E", g12: "#34445F", g13: "#6B2A76", g14: "#14566A", g15: "#1D3B7A" };
 const TOOL_PATH = Object.fromEntries(BSIcons.ids.map(id => [id, "@" + id])); // js/icons.js; js/boards.js draws them
-const SEC_NAME = { lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
+const SEC_NAME = { exp: "Experimental", lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
 window.BSApp = {
   toast,
   back() { haptic("tap"); if (navDepth() > 0) history.back(); else swapTo(TAB_ROUTES.has(route()) ? "home" : "tools"); },
@@ -4449,13 +4453,20 @@ const TOOLS = [
   { id: "calendar", href: "calendar", sec: "general", hue: "g7", icon: ICON_CAL, title: "Calendar", text: "Plan experiments, bookings and the day's to-dos.", kw: "calendar schedule plan experiment booking event agenda week day planner incubation to-do" },
   { id: "sci", href: "calc-sci", sec: "general", hue: "g1", icon: ICON_CALC, title: "Calculator", text: "Scientific, with lab constants.", kw: "calculator math scientific" },
   { id: "data", href: "data", sec: "general", hue: "g15", hidden: true, icon: ICON_DATA, title: "Tables, stats & graphs", text: "Tables, stats, charts, standard curves.", kw: "plot chart graph csv excel t-test anova standard curve statistics bradford" },
+  { id: "qpcr", href: "qpcr", sec: "exp", hue: "g4", icon: BSIcons.svg("qpcr"), title: "qPCR", text: "Fold change by ΔΔCt from your Ct values.", kw: "qpcr rt-pcr delta delta ct ddct cq fold change relative expression housekeeping reference gene pfaffl efficiency livak" },
+  { id: "growth", href: "growth", sec: "exp", hue: "g3", icon: BSIcons.svg("growth"), title: "Growth curves", text: "Growth rate, lag and doubling time from OD.", kw: "growth curve doubling time generation time od600 bacteria yeast lag log phase mu specific growth rate" },
+  { id: "kinetics", href: "kinetics", sec: "exp", hue: "g2", icon: BSIcons.svg("kinetics"), title: "Enzyme kinetics", text: "Km, Vmax and kcat from rates.", kw: "enzyme kinetics michaelis menten km vmax kcat turnover substrate rate lineweaver burk" },
+  { id: "digest", href: "digest", sec: "exp", hue: "g15", icon: BSIcons.svg("digest"), title: "Restriction sites", text: "Where 96 enzymes cut, fragments and a gel.", kw: "restriction enzyme digest digestion cut site plasmid map ecori bamhi hindiii cloning fragment gel sticky blunt end" },
+  { id: "reader", href: "reader", sec: "exp", hue: "g7", icon: BSIcons.svg("reader"), title: "Plate reader", text: "Open a reading, take off the blank, average repeats.", kw: "plate reader absorbance fluorescence elisa mtt biotek tecan clariostar spectramax import csv heat map blank" },
+  { id: "stock", href: "stock", sec: "exp", hue: "g5", icon: BSIcons.svg("stock"), title: "Reagent stock", text: "What you have, where, and when it expires.", kw: "reagent stock inventory expiry expired order chemicals antibody lot catalogue shelf" },
+  { id: "freezer", href: "freezer", sec: "exp", hue: "g1", icon: BSIcons.svg("freezer"), title: "Freezer map", text: "Find any tube in any box.", kw: "freezer box map cryo vial cryobox tube location -80 minus 80 liquid nitrogen storage glycerol stock" },
   { id: "scan", href: "scan", sec: "general", hue: "g2", icon: ICON_SCAN, title: "Import protocol", text: "From a PDF, photo or pasted text.", kw: "scan import pdf photo ai ocr" },
   { id: "ask", href: "ask", sec: "general", hue: "g6", icon: ICON_SPARK, title: "Assistant", text: "Ask questions, plot, make protocols.", kw: "ai chat llm question gemini claude" },
   { id: "settings", href: "settings", sec: "general", hue: "g8", icon: ICON_GEAR, title: "Settings", text: "AI key, updates, backup.", kw: "api key backup restore update" }
 ];
-const TOOL_SECTIONS = [["lab", "Lab"], ["calc", "Calculators"], ["library", "Library"], ["general", "General"]];
+const TOOL_SECTIONS = [["lab", "Lab"], ["calc", "Calculators"], ["library", "Library"], ["general", "General"], ["exp", "Experimental"]];
 const tileHTML = t => `<a class="tile" href="#${t.href}" style="${cv(t.hue)}">${t.icon}<b>${esc(t.title)}</b>${t.text ? `<span class="small">${esc(t.text)}</span>` : ""}</a>`;
-const TOOL_TABS = [["lab", "Lab", ["lab", "calc"]], ["general", "General", ["general"]], ["library", "Library", ["library"]]];
+const TOOL_TABS = [["lab", "Lab", ["lab", "calc"]], ["general", "General", ["general"]], ["library", "Library", ["library"]], ["exp", "Experimental", ["exp"]]];
 function renderTools() {
   const tab = pref("toolsTab", "lab"), ready = aiReady();
   const secName = { lab: "At the bench", calc: "Calculators", general: "Everyday", library: "Reference" };
@@ -4817,12 +4828,13 @@ function homeProtoCard(p) {
 }
 
 /* ---------- 2.7 chrome: quick tab, header, sheets, tool switcher, ⋮ menus, tool guides ---------- */
-const QUICK_SHORT = { curve: "Curve", colonies: "Colonies", cells: "Cells", blood: "Blood", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Medium", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
+const QUICK_SHORT = { growth: "Growth", kinetics: "Kinetics", digest: "Digest", reader: "Reader", stock: "Stock", freezer: "Freezer", curve: "Curve", colonies: "Colonies", cells: "Cells", blood: "Blood", culture: "Culture", plates: "Plates", mix: "Master mix", buffer: "Medium", dilution: "Dilution", serial: "Serial", molarity: "Molarity", convert: "Units", aa: "Amino", codon: "Codons", ladder: "Ladders", ptable: "Elements", seqt: "Sequence", timer: "Timer", counter: "Counters", eq: "Equations", notes: "Notes", sci: "Calculator", data: "Data" };
 const NOT_QUICK = new Set(["ask", "settings", "scan"]);
 // The Tools-page tool a route belongs to (null for Home, Protocols, Settings, Ask…).
 function toolForRoute(r) {
   if (r === "data" || r.startsWith("ds-")) r = "curve";
   if (r.startsWith("note-")) r = "notes";
+  if (r.startsWith("x-")) r = BSExp.toolOf(r) || r;
   if (r === "calc") r = "calc-" + state.calcTab;
   const t = TOOLS.find(x => x.href === r);
   return t && !NOT_QUICK.has(t.id) ? t : null;
@@ -4899,6 +4911,10 @@ function paintHeaderInner(r, tool) {
   const mid = (hue, icon, title) => { top.classList.add("tinted", "sub", "mid"); top.setAttribute("style", cv(hue));
     left.innerHTML = `<button type="button" class="iconbtn" data-hdr="back" aria-label="Back" title="Back">${ICON_BACK}</button><span class="hdrtitle hdrcenter"><span class="hic">${icon}</span><span>${esc(title)}</span></span>`; };
   if (r === "data" || r.startsWith("ds-")) { mid("g15", ICON_DATA, "Tables & graphs"); if (r !== "data") { menu.hidden = false; state.menuFor = { kind: "table" }; } return; }
+  if (tool && BSExp.has(r)) { // Back on the left; the swap button takes the assistant's place
+    mid(tool.hue, tool.icon, tool.title); left.insertAdjacentHTML("beforeend", `<button type="button" class="iconbtn" data-hdr="switch" aria-label="Swap the pinned tool" title="Swap the pinned tool">${ICON_SWITCH}</button>`);
+    $("#hdrAsk").hidden = true; menu.hidden = false; state.menuFor = { kind: "tool", tool }; return;
+  }
   if (tool) {
     top.classList.add("tinted", "sub", "mid"); top.setAttribute("style", cv(tool.hue));
     if (r.startsWith("note-")) {
@@ -4954,7 +4970,7 @@ function closeSwitcher() { const b = document.getElementById("swBg"); if (b) b.r
 function openSwitcher(anchor) {
   closeSwitcher();
   const cur = toolForRoute(route()), pin = pinnedId();
-  const groups = [["lab", "Lab"], ["calc", "Calculators"], ["general", "General"], ["library", "Library"]];
+  const groups = [["lab", "Lab"], ["calc", "Calculators"], ["general", "General"], ["library", "Library"], ["exp", "Experimental tools"]];
   const ok = x => x && !x.hidden && !NOT_QUICK.has(x.id);
   const recent = pref("recentTools", []).map(id => TOOLS.find(t => t.id === id)).filter(ok);
   const seen = new Set(), row = x => seen.has(x.id) ? "" : (seen.add(x.id), `<button type="button" role="menuitem" class="swrow" data-pin="${esc(x.id)}" style="${cv(x.hue)}" ${pin === x.id ? 'aria-current="true"' : ""} aria-label="${esc(x.title)}${pin === x.id ? ", in the bottom bar now" : ""}"><span class="swic">${x.icon}</span><span class="swt">${esc(x.title)}</span>${pin === x.id ? '<span class="swpin">In bar</span>' : ""}</button>`);
@@ -4983,6 +4999,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSwitche
 
 /* tool guides (⋮ > Tool guide) */
 const TOOL_GUIDES = {
+  qpcr: [["What goes in?", "One row per well: sample, group, target, Ct. Paste them, or open the result file from the machine. Wells with the same sample and target are averaged first."], ["How is the fold change worked out?", "ΔCt is the target minus the reference genes, per sample. ΔΔCt is the group’s mean ΔCt minus the control’s. Fold = 2 to the power of minus ΔΔCt. With measured primer efficiencies it becomes the Pfaffl ratio."], ["Several reference genes?", "Pick as many as you ran. Their Ct values are averaged, which is the geometric mean of their amounts."], ["What are the range and p value?", "A 95% range and Welch’s t-test on ΔCt, with samples as n. Technical repeats never count as n. The p values are not corrected for many comparisons."]],
+  growth: [["What goes in?", "Time in the first column and one culture in each of the others. A column called Blank is taken off row by row, or type one blank OD in Settings."], ["How is the rate found?", "It looks for the steepest straight stretch of ln(OD), five readings long unless you change it. Doubling time = ln 2 ÷ µ."], ["Why does it warn about high OD?", "Most readers stop being linear somewhere between OD 0.4 and 0.8. Dilute dense samples, or set a highest OD so they stay out of the fit."]],
+  kinetics: [["What goes in?", "Starting rates, one row per substrate concentration, with repeats side by side."], ["How is it fitted?", "Least squares on v = Vmax·S ÷ (Km + S) with every reading, not on a straight-line plot. SE and the 95% range come from the fit."], ["How do I get kcat?", "Give the rate as a concentration per time and type the enzyme concentration. kcat = Vmax ÷ enzyme."], ["What makes a good fit?", "Concentrations from well below Km to about five times above it."]],
+  digest: [["Which enzymes?", "96 common ones, with cut positions from REBASE. Tap one or more to digest with them together."], ["What do the positions mean?", "The number is the base just before the cut on the top strand, counted from 1."], ["What does it not know?", "It checks dam methylation, not dcm or CpG. It does not know buffers, star activity, or how close to the end of a PCR product an enzyme still cuts."]],
+  reader: [["Which files work?", "Anything that shows the plate as rows A, B, C under column numbers, or a list with a well column. CSV, text and Excel."], ["Blank and names", "Choose Blank and tap the blank wells. Choose Name, type a name and tap its wells. A row letter or column number does the whole line."], ["Then what?", "Result averages wells with the same name. Open it as a table to plot it or read unknowns off a standard curve."]],
+  stock: [["What does it watch?", "Anything past its expiry date, or due within 30 days, and anything at or under the amount you set, goes to the top."], ["Can I bring my own list?", "Yes. Add from a sheet reads a CSV or Excel file whose first row has column names such as Name, Amount, Unit, Expiry and Place."]],
+  freezer: [["How do I fill a box?", "Tap an empty place, type what is in the tube and how many. More than one fills the next free places and numbers them."], ["How do I find a tube?", "Search at the top of the list looks in every box. The app’s own search finds tubes too."]],
   colonies: [["How do I count?", "Take or pick a photo of the plate, then tap each colony. Tap a mark again to remove it. Pinch the photo to zoom in on crowded plates."], ["How is CFU/mL worked out?", "CFU/mL = colonies ÷ (volume plated in mL × dilution). A 10⁻⁵ dilution with 100 µL plated and 123 colonies gives 123 ÷ (0.1 × 10⁻⁵) = 1.23 × 10⁸ CFU/mL."], ["Which plates should I count?", "Plates with roughly 30–300 colonies. Below 30 the count is noisy; above 300 colonies merge and are undercounted."]],
   cells: [["How do I use it?", "Count each large square of the haemocytometer, enter the counts (or tap to tally), and set the dilution, including trypan blue."], ["What's the maths?", "Cells/mL = mean count per large square × dilution factor × 10⁴, because one large square of a Neubauer chamber holds 0.1 µL."], ["Viability?", "Count live (clear) and dead (blue) cells separately. Viability = live ÷ (live + dead) × 100%."]],
   culture: [["What does it estimate?", "How confluent your flask is now and when it will reach your split point, assuming exponential growth with a constant doubling time."], ["The maths", "Time to split = doubling time × log₂(split confluence ÷ current confluence). From 40% to 78% with a 28 h doubling time: 28 × log₂(1.95) ≈ 27 h."], ["Caveats", "Growth slows near confluence and after a split (lag phase). Use your own line's doubling time and treat the result as a reminder, not a rule."]],
@@ -5036,7 +5059,7 @@ function currentProject() {
   if (r === "plates" && state.plateId && Store.get(state.plateId)) return Store.get(state.plateId);
   if (r.startsWith("ds-") && Store.get(r.slice(3))) return Store.get(r.slice(3));
   if (r.startsWith("note-") && Store.get(r.slice(5))) return Store.get(r.slice(5));
-  return null;
+  return BSExp.item(r);
 }
 function openMenu() {
   const m = state.menuFor; if (!m) return;
@@ -5116,7 +5139,7 @@ function shareProtocolFile(p) {
 /* ---------- Bin: deletes are reversible for 30 days ---------- */
 const BIN_DAYS = 30;
 function binLabel(it) { return it.title || it.name || it.label || (it.kind === "note" ? (String(it.body || "").split("\n")[0].slice(0, 60) || "Note") : "Untitled"); }
-const KIND_NAME = { protocol: "Protocol", plate: "Plate map", dataset: "Table", note: "Note", counter: "Counter", equation: "Equation" };
+const KIND_NAME = { protocol: "Protocol", plate: "Plate map", dataset: "Table", note: "Note", counter: "Counter", equation: "Equation", assay: "Analysis", reagent: "Reagent", freezer: "Freezer box" };
 function binWithUndo(it) {
   if (!it) return;
   if (it.kind === "protocol") (it.steps || []).forEach(s => (s.timers || []).forEach(t => { cancelTimerNotif(t); if (t.state === "running") { t.remaining = Math.max(0, t.endAt - Date.now()); t.state = "paused"; t.endAt = null; } }));
@@ -5206,7 +5229,7 @@ document.addEventListener("input", e => { if (e.target.closest && e.target.close
 window.addEventListener("resize", queueFit);
 
 /* ---------- search everything ---------- */
-const SEARCH_EXTRA = []; // other modules push (terms, has) => [{ title, href, hue, icon, sub }]
+const SEARCH_EXTRA = [(terms, has) => BSExp.search(has).map(([n, rows]) => [n, rows.map(x => Object.assign(x, { icon: BSIcons.svg(x.tool, 24) }))])]; // other modules push (terms, has) => [{ title, href, hue, icon, sub }]
 function snippet(text, terms) {
   const s = String(text || "").replace(/\s+/g, " "), k = Math.max(0, s.toLowerCase().indexOf(terms[0]));
   const a = Math.max(0, k - 40), piece = (a ? "…" : "") + s.slice(a, a + 120) + (s.length > a + 120 ? "…" : "");
@@ -6541,6 +6564,8 @@ window.BSWelcome = BSWelcome;
 /* ---------- boot ---------- */
 navKeep = true; navMark();
 Store.loadLocal();
+BSExp.init({ Store, esc, cv, fmt, toast, haptic, openSheet, closeSheet, sheetHead, saveFile, copyText, newId, go, byRecent: (a, b) => byRecent(a, b), fmtWhen: t => fmtWhen(t), bin: it => binWithUndo(it), art: (id, w) => BSArt.svg(id, w), icon: (id, w) => BSIcons.svg(id, w),
+  openTable(name, cols, rows) { const d = makeDataset(name, cols, rows); Store.put(d, true); state.dataTab = "table"; dtOpen(d.id); } });
 purgeBin(); // deletes in the Bin are kept 30 days, then removed for good (and on every synced device via tombstones)
 if (pref("ai", null) && !pref("aiAt", 0)) { try { localStorage.setItem("benchside.aiAt", "1"); } catch {} }
 applyHostImports();

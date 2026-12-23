@@ -3,7 +3,7 @@ import sys, json, collections; sys.path.insert(0,'/home/claude/tap')
 from harness import H
 SZ=[tuple(map(int,x.split('x'))) for x in sys.argv[1].split(',')]; dark='dark' in sys.argv
 LISTS=['protocols','cells','blood','calc-mix','calc-buffer','culture','plates','counter','eq','curve','notes','gel','photo-measure']
-OTHER=['home','tools','settings','calc-molarity','calc-dilution','calc-serial','timer','calc-convert','lib-aa','lib-codon','lib-ladder','lib-ptable','colonies','seq','data','scan','ask','sync','search','calendar','calc-sci','bin']
+OTHER=['home','tools','settings','calc-molarity','calc-dilution','calc-serial','timer','calc-convert','lib-aa','lib-codon','lib-ladder','lib-ptable','colonies','seq','data','scan','ask','sync','search','calendar','calc-sci','bin','qpcr','growth','kinetics','digest','reader','stock','freezer']
 EX=r"""()=>{ const all=(R,o)=>{R.querySelectorAll('*').forEach(e=>{o.push(e); if(e.shadowRoot) all(e.shadowRoot,o)}); return o}; const b=all(document,[]).find(e=>e.tagName==='BUTTON'&&/^\+?\s*(Example |Load example)/.test((e.innerText||e.textContent||'').trim())); if(b){ b.click(); return true} return false }"""
 JS=r"""()=>{ const W=innerWidth,H=innerHeight,out=[]; const all=(R,o)=>{R.querySelectorAll('*').forEach(e=>{o.push(e); if(e.shadowRoot) all(e.shadowRoot,o)}); return o}; const E=all(document.body,[]);
  const up=e=>e.parentElement||(e.getRootNode().host||null); const nm=e=>(e.tagName+' '+(e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim()).slice(0,44);
