@@ -6,27 +6,33 @@ Writes screenshots/*.png and *.jpg. Run by hand, not in CI. Needs Pillow.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parents[1] / "screenshots"
-INK, PAPER = (22, 32, 28), (246, 238, 222)
+INK, PAPER, AMBER, PALE = (22, 32, 28), (242, 242, 240), (242, 190, 98), (248, 217, 162)
 SINGLES = {
     "protocol-run": "run",
     "plate-map": "plate",
     "gel": "gel",
-    "calibration-curve": "curve",
     "statistics": "stats",
-    "cell-culture": "culture",
+    "qpcr": "qpcr",
+    "growth-curve": "growth",
+    "enzyme-kinetics": "kinetics",
+    "restriction-sites": "digest",
+    "plate-reader": "reader",
+    "reagent-stock": "stock",
+    "freezer-map": "freezer",
+    "report": "report",
     "cell-counter": "cells",
     "master-mix": "mix",
-    "medium": "buffer",
-    "rpm-rcf": "rcf",
     "sequence": "seq",
     "dark": "dark_tools",
 }
+COLOURS = ["amber", "phenol", "ponceau", "violet", "coomassie", "copper", "gfp", "graphite"]
 
 
 def rounded(size: tuple[int, int], r: int) -> Image.Image:
@@ -52,14 +58,18 @@ def drop(page: Image.Image, im: Image.Image, x: int, y: int, blur: int = 26, k: 
     page.paste(im, (x, y), im)
 
 
-def backdrop(w: int, h: int) -> Image.Image:
-    page = Image.new("RGB", (w, h), PAPER)
-    glow = Image.new("L", (w // 8, h // 8))
-    d = ImageDraw.Draw(glow)
-    d.ellipse((-w // 40, -h // 20, w // 20, h // 9), fill=150)
-    d.ellipse((w // 11, h // 22, w // 6, h // 6), fill=120)
-    page.paste((236, 188, 120), (0, 0), glow.filter(ImageFilter.GaussianBlur(w // 70)).resize((w, h), Image.BICUBIC))
-    return page
+def backdrop(w: int, h: int, pool: float = 0.3) -> Image.Image:
+    """The app's own page: flat, with liquid along the bottom."""
+    k = 2
+    page = Image.new("RGB", (w * k, h * k), PAPER)
+    d = ImageDraw.Draw(page)
+    for colour, up, amp, turns, shift in ((PALE, 26, 20, 1.6, 0.6), (AMBER, 0, 16, 1.3, 2.4)):
+        top = [
+            (x * k, (h * (1 - pool) - up + amp * math.sin(x / w * turns * 2 * math.pi + shift)) * k)
+            for x in range(0, w + 9, 8)
+        ]
+        d.polygon([*top, (w * k, h * k), (0, h * k)], fill=colour)
+    return page.resize((w, h), Image.LANCZOS)
 
 
 def save(im: Image.Image, name: str) -> None:
@@ -86,6 +96,11 @@ def main(src: Path) -> None:
     for name, shot in SINGLES.items():
         ph = framed(Image.open(src / f"{shot}.png"), 420, 36, 6)
         save(ph, name)
+    page = backdrop(2000, 560, 0.42)
+    for i, name in enumerate(COLOURS):
+        ph = framed(Image.open(src / f"c_{name}.png"), 206, 20, 5)
+        drop(page, ph, 40 + i * 242, 50 + (i % 2) * 20, 14, 0.2)
+    save(page, "colours")
     tab = framed(Image.open(src / "tablet.png"), 1580, 26, 12)
     page = backdrop(1800, tab.height + 150)
     drop(page, tab, (page.width - tab.width) // 2, 66, 34)
