@@ -1177,13 +1177,30 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .pillsel{height:48px;border:2px solid var(--out);border-radius:15px;font-size:15px;background-color:var(--surface)}.miniplay{flex-basis:48px;width:48px;height:48px;border-radius:15px;background:var(--surface)}
 input.sw2,input[type=checkbox].sw2{flex-basis:56px;width:56px;min-width:56px;height:34px;border-radius:17px;background:var(--line)}input.sw2::after{width:26px;height:26px}input.sw2:checked{background:var(--amb)}input.sw2:checked::after{left:24px}
 @media (min-width:900px),(min-width:640px) and (max-height:520px){
-  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:auto;top:0;bottom:0;width:var(--rail);padding:calc(12px + env(safe-area-inset-top,0px)) 6px calc(12px + env(safe-area-inset-bottom,0px));border-right:2px solid #16201C}
-  nav.tabs .wave{display:none}nav.tabs .in{height:100%;padding:0;align-items:stretch}nav.tabs a{height:74px;justify-content:center}
+  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:auto;top:0;bottom:0;width:var(--rail);padding:calc(12px + env(safe-area-inset-top,0px)) 6px calc(12px + env(safe-area-inset-bottom,0px))}
+  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{width:calc(var(--rail) - 12px);border-right:0}
+  nav.tabs .wave{display:none}nav.tabs .wave.side{display:block;left:calc(100% - 1px);right:auto;top:0;bottom:0;width:15px;height:100%}body.poured.board nav.tabs .wave.side{display:block}
+  nav.tabs .wave.side svg{left:0;top:0;bottom:auto;width:15px;height:300%;transform:translateY(calc(var(--tab,0) * -9%))}nav.tabs .wave.side svg:first-child{transform:translateY(calc(var(--tab,0) * -13% - 4%))}
+  nav.tabs .in{height:100%;padding:0;align-items:stretch}nav.tabs a{height:74px;justify-content:center}
   .wrap#main{padding-bottom:40px}.toast{bottom:28px}.askbar{bottom:20px}#runBanner{bottom:16px}#protoBack{bottom:22px}
 }
 @media (min-width:640px) and (max-height:520px){nav.tabs a{height:min(58px,calc((100vh - 48px) / 5))}nav.tabs a[aria-current="page"] svg{padding:7px;margin:0}.hdrtitle.big{font-size:32px}}
 @media (min-width:700px){.home .recent a{flex:0 0 150px}.towel{transform:rotate(-.5deg)}.rings{max-width:460px}}
 @media (max-width:359px){header.top .hdrcenter .hic{display:none!important}header.top.mid .hdrcenter{font-size:18px}.hdrtitle.big{font-size:36px}nav.tabs a span.lbl{font-size:11.5px}}
+nav.tabs .wave.side{display:none}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){nav.tabs .wave.side{display:block}:root,:root.tide{--nav-h:12px}}
+/* Low tide: inside a tool the pool drains to a slim strip with the same five icons, so the tool gets the room. On the four main
+   pages it drains while you scroll down and comes back when you scroll up. (js: Tide) */
+@media (max-width:899px) and (min-height:521px),(max-width:639px){
+  :root.tide{--pool:50px;--nav-h:64px}:root.low nav.tabs{--pool:50px}
+  nav.tabs .in,nav.tabs a{transition:height 360ms cubic-bezier(.3,1.15,.45,1),padding 360ms}nav.tabs .wave,nav.tabs .wave svg{transition:height 360ms,transform 900ms cubic-bezier(.3,1.2,.4,1)}
+  nav.tabs a svg{transition:padding 300ms,margin 300ms,width 300ms,height 300ms}nav.tabs a span.lbl{transition:opacity 180ms,max-height 300ms;max-height:18px}
+  :is(:root.tide,:root.low) nav.tabs .in{padding-bottom:0;align-items:center}:is(:root.tide,:root.low) nav.tabs a{height:50px;gap:0;justify-content:center}
+  :is(:root.tide,:root.low) nav.tabs a span.lbl{opacity:0;max-height:0}
+  :is(:root.tide,:root.low) nav.tabs a svg{width:25px;height:25px}:is(:root.tide,:root.low) nav.tabs a[aria-current="page"] svg{padding:7px;margin-top:-8px;border-radius:13px}
+  :is(:root.tide,:root.low) nav.tabs .wave,:is(:root.tide,:root.low) nav.tabs .wave svg{height:14px}:is(:root.tide,:root.low) nav.tabs a .qdot{top:8px}
+}
+body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
 /* the colour choice in Settings */
 .tints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
 .tints button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;border:0;border-radius:18px;background:transparent;font:inherit;font-size:13px;font-weight:600;line-height:1.15;color:var(--ink);cursor:pointer}
@@ -1255,7 +1272,7 @@ input.sw2,input[type=checkbox].sw2{flex-basis:56px;width:56px;min-width:56px;hei
 <main class="wrap" id="main"></main>
 <div id="bsScreen"></div>
 
-<nav class="tabs" aria-label="Sections"><div class="wave" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path class="b" d="M0 12C60 -3 130 -3 200 11S330 25 400 12 530 -3 600 11 730 25 800 12 930 -3 1000 11 1130 25 1200 12V24H0Z"/></svg><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path class="f" d="M0 19C60 26 130 25 200 17S330 9 400 19 530 25 600 17 730 9 800 19 930 25 1000 17 1130 9 1200 19V24H0Z"/></svg></div><div class="in">
+<nav class="tabs" aria-label="Sections"><div class="wave" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path class="b" d="M0 12C60 -3 130 -3 200 11S330 25 400 12 530 -3 600 11 730 25 800 12 930 -3 1000 11 1130 25 1200 12V24H0Z"/></svg><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path class="f" d="M0 19C60 26 130 25 200 17S330 9 400 19 530 25 600 17 730 9 800 19 930 25 1000 17 1130 9 1200 19V24H0Z"/></svg></div><div class="wave side" aria-hidden="true"><svg viewBox="0 0 24 1200" preserveAspectRatio="none"><path class="b" d="M12 0C27 60 27 130 13 200S-1 330 12 400 27 530 13 600 -1 730 12 800 27 930 13 1000 -1 1130 12 1200H0V0Z"/></svg><svg viewBox="0 0 24 1200" preserveAspectRatio="none"><path class="f" d="M5 0C-2 60 -1 130 7 200S15 330 5 400 -1 530 7 600 15 730 5 800 -1 930 7 1000 15 1130 5 1200H0V0Z"/></svg></div><div class="in">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span class="lbl">Home</span></a>
   <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="lbl">Protocols</span></a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span class="lbl">Tools</span></a>
@@ -1604,6 +1621,16 @@ function paintProtoBack() {
   b.querySelector("span").textContent = (f.step ? "Step " + f.step + " · " : "") + f.name;
 }
 function swapTo(h) { navKeep = true; location.replace("#" + h); } // take the place of this screen instead of going one deeper
+// How high the liquid in the bottom bar stands. deep: a tool is open. On the main pages it follows the scrolling.
+const Tide = {
+  y: 0, from: 0, deep: false,
+  set(deep) { this.deep = deep; this.y = this.from = 0; const c = document.documentElement.classList; c.toggle("tide", deep); c.remove("low"); },
+  scroll(y) {
+    if (this.deep) return; const c = document.documentElement.classList, down = y > this.y;
+    if (down !== this.down) { this.down = down; this.from = this.y; } this.y = y;
+    if (y < 24) c.remove("low"); else if (Math.abs(y - this.from) > 28) c.toggle("low", down);
+  }
+};
 // A screen that fails to draw shows a card with a way out, never an empty page.
 function render() {
   const old = $("#oops"); if (old) old.remove();
@@ -1627,7 +1654,7 @@ function renderRoute() {
   const tab = tool ? (tool.id === pinnedId() ? "quick" : "tools") : r.startsWith("p-") || r.startsWith("run-") || r.startsWith("rec-") ? "protocols" : (r in TAB_OF ? TAB_OF[r] : r);
   paintQuickTab();
   $$("nav.tabs a").forEach((a, i) => { const on = a.dataset.tab === tab; a.setAttribute("aria-current", on ? "page" : "false"); if (on) a.closest("nav").style.setProperty("--tab", i); });
-  closeSheet();
+  closeSheet(); Tide.set(!TAB_ROUTES.has(r));
   document.body.dataset.r = r.split("-")[0];
   const main = $("#main"); main.classList.remove("calcbleed");
   main.onclick = main.oninput = main.onchange = main.onsubmit = main.ontouchstart = main.ontouchend = null;
@@ -1701,7 +1728,7 @@ const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5
 const TOOL_PATH = Object.fromEntries(BSIcons.ids.map(id => [id, "@" + id])); // js/icons.js; js/boards.js draws them
 const SEC_NAME = { exp: "Experimental", lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
 window.BSApp = {
-  toast,
+  toast, tide: deep => { if (Tide.deep !== deep) Tide.set(deep); }, scrolled: y => Tide.scroll(y),
   back() { haptic("tap"); if (navDepth() > 0) history.back(); else swapTo(TAB_ROUTES.has(route()) ? "home" : "tools"); },
   menu() { haptic("tap"); openMenu(); },
   swap(el) { haptic("tap"); openSwitcher(el); },
@@ -4817,7 +4844,7 @@ setInterval(() => {
   if (document.hidden || route() !== "home") return; const now = Date.now(), L = 2 * Math.PI * 40;
   $$("#main [data-ring]").forEach(a => { const end = +a.dataset.end; if (!end) return; const left = Math.max(0, end - now), t = a.querySelector(".rt"), arc = a.querySelector(".arc"), txt = ringTime(left); if (t.textContent !== txt) t.textContent = txt; arc.setAttribute("stroke-dashoffset", (L * (1 - (+a.dataset.total ? Math.min(1, left / a.dataset.total) : 0))).toFixed(1)); if (!left && !a.dataset.rang) { a.dataset.rang = 1; a.querySelector("circle").setAttribute("fill", "color-mix(in srgb,var(--c) 34%,var(--surface))"); } });
 }, 500);
-window.addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 6), { passive: true });
+window.addEventListener("scroll", () => { document.body.classList.toggle("scrolled", scrollY > 6); Tide.scroll(scrollY); }, { passive: true });
 let homeOpened = false;
 function noteOpenOnce() { if (homeOpened) return; homeOpened = true; const c = greetCtx(); state.greetGap = c.gap; noteOpen(); }
 // Protocol card in the folder-tab style used on the Protocols page.

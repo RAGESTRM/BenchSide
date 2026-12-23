@@ -225,6 +225,10 @@
       if (wide) this.widen(page, paint, W);
       this.handlers = ctx.handlers;
       morph(this.box, page);
+      if (window.BSApp && BSApp.tide && (this.name === "Protocols" || this.name === "Nav")) { // main pages: full bar on the list, low once a protocol is open
+        BSApp.tide(this.name === "Protocols" && !!this.box.querySelector("[aria-label^='Back']"));
+        if (!this.tideOn) { this.tideOn = true; this.box.addEventListener("scroll", e => { const m = e.target; if (m.scrollHeight > m.clientHeight + 40 && m.clientHeight > innerHeight * 0.4) BSApp.scrolled(m.scrollTop); }, { capture: true, passive: true }); }
+      }
       document.body.classList.toggle("poured", !!this.box.querySelector(".bs-dock")); // the page brings its own liquid: the bar's wave would cut through it
       if (window.BSArt) BSArt.fill(this.box);
       if (wide) this.settle();
@@ -292,7 +296,7 @@
     "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +
     // very narrow phones: the value matters more than its arrows (tap the value to type it)
-    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root:not(.bs-rail) [style*='bottom:84px']{bottom:102px!important}.dc-root:not(.bs-rail) .bs-dock{bottom:82px!important}.bs-rail .bs-dock{bottom:0!important}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
+    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root:not(.bs-rail) [style*='bottom:84px'],.dc-root:not(.bs-rail) [style*='bottom:100px']{bottom:calc(var(--pool,84px) + 18px)!important}.dc-root:not(.bs-rail) .bs-dock{bottom:calc(var(--pool,84px) - 2px)!important;transition:bottom 360ms cubic-bezier(.3,1.15,.45,1)}.bs-rail .bs-dock{bottom:0!important}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
 
   let current = null;
   new MutationObserver(() => { if (current) { current.theme(); current.render(); } window.dispatchEvent(new Event("bs-theme")); })

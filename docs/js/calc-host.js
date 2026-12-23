@@ -55,17 +55,20 @@
     if (!root.BenchCalcUI) { slot.innerHTML = '<div class="card">The calculator could not load. Reload the app and try again.</div>'; return null; }
     slot.innerHTML = ""; const host = document.createElement("div"); host.id = "calcShell"; host.className = "calcshell"; slot.appendChild(host);
     const sr = host.attachShadow({ mode: "open" });
-    sr.innerHTML = `<style>${root.BENCH_CALC_CSS || ""}</style><style>.dock{display:none}@media (min-width:760px){.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;padding:0 16px}.dock{display:block;position:relative;min-width:0;overflow:auto;max-height:calc(100vh - 110px);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:12px;box-sizing:border-box}}</style><div class="row"><div class="bcw"><div id="calcHost"></div></div><aside class="dock" id="dock" aria-label="History"></aside></div>`;
+    sr.innerHTML = `<style>${root.BENCH_CALC_CSS || ""}</style><style>.sci .keys{--rh:var(--fit-rh)!important}.sci:not(.m-base) .screen{flex:1 1 var(--fit-scr);min-height:var(--fit-scr)}.dock{display:none}@media (min-width:760px){.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;padding:0 16px}.dock{display:block;position:relative;min-width:0;overflow:auto;max-height:calc(100vh - 110px);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:12px;box-sizing:border-box}}</style><div class="row"><div class="bcw"><div id="calcHost"></div></div><aside class="dock" id="dock" aria-label="History"></aside></div>`;
     hosts.add(host); syncTheme(); ensureLayer();
     const fit = () => { // fill the space between the app's header and bottom bar, as the v2 page does
-      if (!host.isConnected) return; const r = host.getBoundingClientRect(), bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 76;
-      host.style.minHeight = Math.max(420, Math.round(innerHeight - r.top - bar - 24)) + "px";
+      if (!host.isConnected) return; const top = host.getBoundingClientRect().top + scrollY, bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 64;
+      const room = Math.round(innerHeight - top - bar - 2); host.style.minHeight = Math.max(420, room) + "px";
+      // the scientific keypad: nine rows and the screen share what is left, so the last row is never under the bottom bar
+      const b = sr.querySelector(".bc.sci .bar"), left = room - (b ? b.offsetHeight : 42) - 50, scr = Math.max(100, Math.min(132, left - 9 * 45)), rh = Math.max(38, Math.min(66, (left - scr) / 9));
+      host.style.setProperty("--fit-scr", Math.floor(scr) + "px"); host.style.setProperty("--fit-rh", rh.toFixed(1) + "px");
     };
     const api = root.BenchCalcUI.mount(sr.getElementById("calcHost"), {
       $: (s, r = document) => r.querySelector(s), esc: H.esc, pref: H.pref, setPref: H.setPref, haptic: H.haptic,
       openSheet, closeSheet, sheetHead, toast, layer: () => ensureLayer(), guide: H.guide
     });
-    fit(); requestAnimationFrame(fit); addEventListener("resize", fit);
+    fit(); requestAnimationFrame(fit); addEventListener("resize", fit); sr.addEventListener("click", () => requestAnimationFrame(fit));
     const dock = sr.getElementById("dock"), show = () => { if (host.isConnected) api.dock(dock); }; requestAnimationFrame(show); addEventListener("resize", show);
     return api;
   }
