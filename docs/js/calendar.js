@@ -1063,6 +1063,6 @@ function reminders(days = 30, max = 60) {
 }
 /* a protocol sends itself here: open the planner with it linked and its phases filled in */
 function plan(id) { const p = (H.protocols() || []).find(x => x.id === id); if (!p) return; openEditor(null, { type:'experiment', color:TYPE_COLOR.experiment, title:p.title || 'Untitled', protocol:p.title || 'Untitled', protocolId:p.id, phases:phasesFromProtocol(p) }); }
-window.BenchCal = { mount, eventsOn, summary, addQuick, reminders, plan, version:2 };
+window.BenchCal = { init(helpers) { H = helpers; }, mount, eventsOn, summary, addQuick, reminders, plan, version:2 };
 
 })();

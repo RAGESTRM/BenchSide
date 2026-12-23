@@ -78,3 +78,13 @@ test("bench solvers", () => {
   close(C.solveMolarity({ mw: 58.44, concentration_M: 0.15, volume_L: 0.5 }).mass_g, 4.383);
   close(C.solveMolarity({ mw: 58.44, mass_g: 5.844, volume_L: 1 }).concentration_M, 0.1);
 });
+
+test("numbers the way people type them", () => {
+  const cases = { "0,045": 0.045, "1,5": 1.5, "-3,25": -3.25, ",5": 0.5, "0.045": 0.045, "1,234.5": 1234.5, "1.234,5": 1234.5, "1,234,567": 1234567, "12,34,567": 1234567, "1 000": 1000, "12 500,5": 12500.5, "1\u202f000": 1000, "100,000": 100000, "12,3456": 12.3456, "1,2e-3": 0.0012, "−2,5": -2.5, "1e5": 1e5 };
+  for (const [s, v] of Object.entries(cases)) assert.equal(C.toNumber(s), v, s);
+  for (const s of ["1,2,3", "12 mg", "1.2.3", "", "1,23.4", "a,5"]) assert.ok(Number.isNaN(C.toNumber(s)), s);
+  assert.equal(C.plainNumber("1,948", true), "1.948"); assert.equal(C.plainNumber("1,948", false), "1948");
+  // a table settles it: 0,532 beside 1,948 means decimals; with a point anywhere, or nothing to go by, it is left alone
+  assert.deepEqual(C.settleCommas([["a", "0,532"], ["b", "1,948"]]), [["a", "0.532"], ["b", "1.948"]]);
+  assert.deepEqual(C.settleCommas([["1,948"], ["0.5"]]), [["1,948"], ["0.5"]]); assert.deepEqual(C.settleCommas([["1,948"], ["2,100"]]), [["1,948"], ["2,100"]]);
+});

@@ -223,7 +223,7 @@ const UNITS = ['mM', 'g/L', '% v/v'];
 const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const fmtMass = g => g >= 1 ? g.toFixed(g >= 100 ? 1 : g >= 10 ? 2 : 3) + ' g' : (g * 1000).toFixed(g * 1000 >= 100 ? 1 : 2) + ' mg';
 const fmtVol = mL => mL >= 1000 ? +(mL / 1000).toFixed(3) + ' L' : +mL.toFixed(1) + ' mL';
-const numv = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const numv = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 let uid = 0;
 const fromPreset = name => { const d = PRESET[name] || PRESET['Custom (blank)']; return { id: 'r' + Date.now().toString(36) + (uid++), kind: 'recipe', name: name === 'Custom (blank)' ? 'New recipe' : name, cap: d.cap, fill: d.fill, vol: d.vol, solvent: d.solvent, comps: d.comps.map(c => ({ name: c[0], target: c[1], unit: c[2], mw: c[3] })), ticks: {}, createdAt: Date.now() }; };
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;

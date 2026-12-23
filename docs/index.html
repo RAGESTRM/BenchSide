@@ -1155,7 +1155,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .swpop,.pm{border:2px solid var(--out);box-shadow:0 14px 34px rgba(22,32,28,.22)}.swrow[aria-current="true"]{background:var(--chosen);color:var(--ink)}.swpin{color:inherit}
 .updatebar{border:2px solid var(--out);border-radius:18px;background:var(--pale);color:#16201C}:root[data-theme="dark"] .updatebar{background:var(--chosen);color:var(--ink)}
 .banner{border:2px solid var(--out);border-radius:18px;background:var(--warn-soft)}
-.toast{border-radius:18px}
+.toast{border-radius:18px}.askhero :is(h2,p){overflow-wrap:anywhere}
 /* inside a tool the main buttons sit at the bottom, and so does a sheet: messages come in at the top there */
 html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top,0px))}
 /* tables, scan, colonies */
@@ -1294,7 +1294,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const newId = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
-const num = v => { if (v === null || v === undefined) return NaN; const s = String(v).trim().replace(/,/g, ""); if (!s) return NaN; const n = Number(s); return isFinite(n) ? n : NaN; };
+const num = v => (v === null || v === undefined || v === "" ? NaN : BenchCore.toNumber(v));
 const clone = o => JSON.parse(JSON.stringify(o));
 function fmt(n, sig = 4) {
   if (!isFinite(n)) return "—";
@@ -4074,7 +4074,7 @@ function makeDataset(name, columns, rows) {
   return {
     id: newId(), kind: "dataset", name: String(name || "Untitled table").slice(0, 80), createdAt: Date.now(),
     columns: BenchCore.dedupeNames(columns.slice(0, w).map(String)),
-    rows: rows.slice(0, MAX_ROWS).map(r => Array.from({ length: w }, (_, i) => r[i] === undefined || r[i] === null ? "" : String(r[i]))),
+    rows: BenchCore.settleCommas(rows.slice(0, MAX_ROWS)).map(r => Array.from({ length: w }, (_, i) => r[i] === undefined || r[i] === null ? "" : String(r[i]))),
     chart: { type: "auto" }, clipped
   };
 }
@@ -4436,6 +4436,7 @@ function renderData() {
   };
   main.onchange = e => {
     const el = e.target;
+    if (el.dataset.r !== undefined && /,/.test(el.value)) { const t = BenchCore.settleCommas(ds.rows); if (t !== ds.rows) { put({ rows: t }); refresh(true); } return; }
     if (el.id === "ch-x") { const xi = +el.value; setChart({ xi, yis: sp.yis.filter(i => i !== xi) }); again(); }
     else if (el.id === "ch-log") { setChart({ logY: el.checked }); refresh(); }
     else if (el.id === "ch-fit") { setChart({ fit: el.checked }); refresh(); }
@@ -5728,11 +5729,15 @@ function renderEquations() {
 function renderCalendar() {
   const main = $("#main"); main.innerHTML = '<div id="calHost"></div>';
   if (!window.BenchCal) { main.innerHTML = '<div class="card">The calendar could not load. Reload the app and try again.</div>'; return; }
-  const sv = (title, ds, ts, mins, notes) => saveFile(`${slugify(title)}.ics`, taskIcs(title, ds, ts, mins), "text/calendar").then(ok => { if (ok !== false) toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); });
-  BenchCal.mount($("#calHost"), { Store, dayList, saveDayList, toast, haptic, stepName, protocols: () => Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent), saveIcs: sv,
-    hasProtocol: id => !!Store.get(id), openProtocol: id => { state.protoFrom = null; location.hash = "p-" + id; } }, { today: state.calFresh !== false });
+  BenchCal.mount($("#calHost"), calHelpers(), { today: state.calFresh !== false });
   if (state.calPlan) { const id = state.calPlan; state.calPlan = null; setTimeout(() => BenchCal.plan(id), 360); }
   state.calFresh = false;
+}
+// Home, reminders and "add to calendar" use the calendar before its page has ever been opened, so it gets these at start.
+function calHelpers() {
+  const sv = (title, ds, ts, mins, notes) => saveFile(`${slugify(title)}.ics`, taskIcs(title, ds, ts, mins), "text/calendar").then(ok => { if (ok !== false) toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); });
+  return { Store, dayList, saveDayList, toast, haptic, stepName, protocols: () => Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent), saveIcs: sv,
+    hasProtocol: id => !!Store.get(id), openProtocol: id => { state.protoFrom = null; location.hash = "p-" + id; } };
 }
 function renderNotes() {
   const list = Store.list("note").sort(byRecent);
@@ -6637,6 +6642,7 @@ window.BSWelcome = BSWelcome;
 /* ---------- boot ---------- */
 navKeep = true; navMark();
 Store.loadLocal();
+if (window.BenchCal) BenchCal.init(calHelpers());
 BSReport.init({ Store, esc, cv, toast, openSheet, closeSheet, sheetHead, pdfWriter, fmtStamp, fmtWhen, fmtMins, fmtDur, durText, runsFor, statsHTML, chartPicture, slugify, userName: () => userName(), byRecent: (a, b) => byRecent(a, b), runStats: r => runRecordStats(r),
   protocol: id => { const p = Store.get(id); return p && !p.binnedAt ? protoToBoard(p) : null; }, linkName: id => BSApp.linkName(id), linkInfo: id => BSApp.linkInfo(id),
   toolName: k => ({ mix: "Master mix", buf: "Medium or buffer", dil: "Dilution", plate: "Plate map", cult: "Cell culture", count: "Cell counter", blood: "Blood counter", tim: "Timer", note: "Note", scan: "Scan", ask: "Assistant" }[k] || (t => (t ? t.hdr || t.title : "Tool"))(TOOLS.find(t => t.href === k || t.id === k))) });

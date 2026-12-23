@@ -10,6 +10,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => X.esc(s), num = v => (v === "" || v === null || v === undefined ? NaN : C.toNumber(v));
   const pl = (n, w) => n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s");
+  const small = v => (v === "" || v === null || v === undefined ? NaN : C.toNumber(C.plainNumber(v, true))); // an OD or an efficiency is never in the thousands: 1,948 is 1.948
   const sig = (v, n = 3) => (Number.isFinite(v) ? X.fmt(v, n) : "–");
   const pText = p => (!Number.isFinite(p) ? "–" : p < 0.001 ? "<0.001" : p.toFixed(3));
   const ico = (d, w = 20, s = 2.2) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -68,8 +69,10 @@
     t.addEventListener("paste", e => {
       const el = e.target, s = (e.clipboardData || {}).getData && e.clipboardData.getData("text"); if (!s || !/[\t\n]/.test(s.trim()) || el.dataset.r === undefined) return;
       e.preventDefault(); s.replace(/\r/g, "").replace(/\n+$/, "").split("\n").forEach((l, i) => l.split("\t").forEach((v, j) => { const c = +el.dataset.c + j; if (c < g.heads.length) put(+el.dataset.r + i, c, v.trim()); }));
-      tidyRows(g.rows); changed(); redraw(); X.toast("Pasted.");
+      settle(); tidyRows(g.rows); changed(); redraw(); X.toast("Pasted.");
     });
+    const settle = () => { const t2 = C.settleCommas(g.rows.map(r => r || [])); if (t2.some((r, i) => r.some((v, c) => v !== (g.rows[i] || [])[c]))) { t2.forEach((r, i) => { g.rows[i] = r; }); return true; } return false; };
+    t.addEventListener("change", e => { if (e.target.dataset.r !== undefined && /,/.test(e.target.value) && settle()) { $$("input[data-r]", t).forEach(i => { const v = (g.rows[+i.dataset.r] || [])[+i.dataset.c]; if (v !== undefined && i.value !== v) i.value = v; }); changed(); } });
     t.addEventListener("keydown", e => { if (e.key !== "Enter" || e.target.dataset.r === undefined) return; e.preventDefault(); const n = $(`[data-r="${+e.target.dataset.r + 1}"][data-c="${e.target.dataset.c}"]`, t); if (n) n.focus(); });
   }
   // one sheet for every "paste or open a file"; done(rows, name, text) may throw, and the message is shown
@@ -77,7 +80,7 @@
     const sh = X.openSheet(X.sheetHead(title, hint) + `<div class="xps stack" style="gap:14px"><label class="dtpick">${ico(I.file, 26, 2)}<span><b>Open a file</b><small>CSV, TSV, text or Excel</small></span><input type="file" class="sr" accept=".csv,.tsv,.txt,.asc,.xlsx,.fa,.fasta,.gb,.gbk,.seq,text/*"></label>
       <label class="f">Or paste it here<textarea rows="6" placeholder="${esc(ph || "")}" spellcheck="false" autocapitalize="off"></textarea></label><p class="small" role="status" style="margin:0;color:var(--dead);font-weight:600"></p><button type="button" class="btn primary" data-go>Use this</button></div>`, { label: title });
     const say = m => { $("[role=status]", sh).textContent = m; };
-    const run = (text, name, rows) => { if (!text.trim()) { say("Paste something or open a file first."); return; } try { done(rows || C.parseDelimited(text), name, text); X.closeSheet(); } catch (e) { say(e.message || "That could not be read."); } };
+    const run = (text, name, rows) => { if (!text.trim()) { say("Paste something or open a file first."); return; } try { done(C.settleCommas(rows || C.parseDelimited(text)), name, text); X.closeSheet(); } catch (e) { say(e.message || "That could not be read."); } };
     $("[data-go]", sh).onclick = () => run($("textarea", sh).value, "");
     $("input[type=file]", sh).onchange = async e => {
       const f = e.target.files && e.target.files[0]; if (!f) return; const base = f.name.replace(/\.[^.]+$/, "");
@@ -167,7 +170,7 @@
     return { rows: out, guessed };
   }
   const qAuto = it => { const t = uniqCol(it, 2), g = qGroups(it); it.refs = (it.refs || []).filter(r => t.includes(r)); if (!it.refs.length) { const h = t.filter(x => HOUSE.test(x)); if (h.length) it.refs = h; } if (!g.includes(it.control)) it.control = g.find(x => CTRL.test(x)) || g[0] || ""; };
-  const qRun = it => A.qpcr({ rows: qRows(it), refs: it.refs, control: it.control, eff: it.eff || {} });
+  const qRun = it => A.qpcr({ rows: qRows(it), refs: it.refs, control: it.control, eff: Object.fromEntries(Object.entries(it.eff || {}).filter(x => String(x[1] ?? "").trim()).map(([k, v]) => [k, small(v)])) });
   const foldText = f => (f >= 100 ? f.toFixed(0) : f >= 10 ? f.toFixed(1) : f >= 0.1 ? f.toFixed(2) : sig(f, 2));
   function foldChart(res, target, live) {
     const r = res.results.filter(x => x.target === target), vals = r.flatMap(x => [x.fold, ...(x.ci95 || []), ...x.samples.map(s => s.fold)]).filter(v => v > 0 && Number.isFinite(v)).map(Math.log2);
@@ -208,7 +211,7 @@
       effm(it, v, P) {
         const sh = X.openSheet(X.sheetHead("Primer efficiency", "From a dilution series of one sample") + `<div class="xps stack" style="gap:14px"><label class="f">Target<select>${uniqCol(it, 2).map(t => `<option>${esc(t)}</option>`).join("")}</select></label><label class="f">One per line: amount, Ct<textarea rows="6" inputmode="text" placeholder="1000, 17.2&#10;100, 20.6&#10;10, 23.9&#10;1, 27.3"></textarea></label><div data-o class="xpnote"></div><button type="button" class="btn primary" disabled>Use it</button></div>`, { label: "Primer efficiency" });
         let e = null; const b = $(".btn", sh); $("textarea", sh).oninput = ev => { const p = ev.target.value.split("\n").map(l => l.trim().split(/[,;\t ]+/)).filter(x => x.length > 1); try { const r = A.qpcrEfficiency(p.map(x => x[0]), p.map(x => x[1])); e = r.eff; $("[data-o]", sh).innerHTML = `<b style="font-size:20px;color:var(--ink)">${r.eff.toFixed(2)}</b> per cycle (${r.percent.toFixed(0)}%), slope ${r.slope.toFixed(2)}, R² ${r.r2.toFixed(3)}. ${r.ok ? "Good." : "Outside the usual 90 to 110%, or the line is not straight."}`; } catch (er) { e = null; $("[data-o]", sh).textContent = p.length ? er.message : ""; } b.disabled = !(e > 1 && e <= 2.2); };
-        b.onclick = () => { (it.eff = it.eff || {})[$("select", sh).value] = e.toFixed(2); P.effOpen = true; P.save(); X.closeSheet(); P.draw(1); };
+        b.onclick = () => { (it.eff = it.eff || {})[$("select", sh).value] = String(+e.toFixed(3)); P.effOpen = true; P.save(); X.closeSheet(); P.draw(1); };
       }
     }
   };
@@ -217,11 +220,11 @@
   /* ========== growth curves ========== */
   const hText = h => (!Number.isFinite(h) ? "–" : h < 2 ? `${sig(h * 60, 3)} min` : `${sig(h, 3)} h`);
   function gRun(it) {
-    const k = it.unit === "min" ? 1 / 60 : 1, t = it.rows.map(r => num(r[0]) * k), bc = it.heads.findIndex((h, i) => i && /^(blank|media|medium)$/i.test(String(h).trim())), b0 = num(it.blank) || 0, out = [];
+    const k = it.unit === "min" ? 1 / 60 : 1, t = it.rows.map(r => num(r[0]) * k), bc = it.heads.findIndex((h, i) => i && /^(blank|media|medium)$/i.test(String(h).trim())), b0 = small(it.blank) || 0, out = [];
     for (let c = 1; c < it.heads.length; c++) {
       if (c === bc) continue; const od = it.rows.map(r => { const v = num(r[c]), b = bc > 0 ? num(r[bc]) : b0; return v - (Number.isFinite(b) ? b : NaN); }); if (!od.some(Number.isFinite)) continue;
       const s = { name: String(it.heads[c] || "Culture " + c), i: out.length, pts: t.map((x, i) => [x, od[i]]).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])) };
-      try { const lo = num(it.lo), hi = num(it.hi); s.fit = A.growth(t, od, { win: Math.round(num(it.win)) || 5, min: lo > 0 ? lo : 0.01, max: hi > 0 ? hi : Infinity }); } catch (e) { s.err = e.message; } out.push(s);
+      try { const lo = small(it.lo), hi = small(it.hi); s.fit = A.growth(t, od, { win: Math.round(num(it.win)) || 5, min: lo > 0 ? lo : 0.01, max: hi > 0 ? hi : Infinity }); } catch (e) { s.err = e.message; } out.push(s);
     }
     return out;
   }

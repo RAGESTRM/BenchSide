@@ -3,7 +3,7 @@ import sys, json, random, time; sys.path.insert(0,'/home/claude/tap')
 import harness
 from harness import H
 seed=int(sys.argv[1]); steps=int(sys.argv[2]); only=sys.argv[3:]
-R=['tools','calc-molarity','calc-dilution','calc-serial','cells','blood','calc-mix','calc-buffer','culture','plates','protocols','timer','counter','eq','curve','notes','calc-convert','lib-aa','lib-codon','lib-ladder','lib-ptable','colonies','seq','data','scan','ask','sync','settings','search','calendar','calc-sci','home','gel','photo-measure','calc-curve']
+R=['tools','calc-molarity','calc-dilution','calc-serial','cells','blood','calc-mix','calc-buffer','culture','plates','protocols','timer','counter','eq','curve','notes','calc-convert','lib-aa','lib-codon','lib-ladder','lib-ptable','colonies','seq','data','scan','ask','sync','settings','search','calendar','calc-sci','home','gel','photo-measure','calc-curve','qpcr','growth','kinetics','digest','reader','stock','freezer','account']
 SIZES=[(390,844),(320,640),(844,390),(820,1180),(1180,820),(600,960)]
 MONKEY=r"""
 (() => { if (window.__mk) return; window.open=()=>null; window.alert=()=>{}; window.confirm=()=>window.__rnd()<.5; window.prompt=()=>window.__rnd()<.5?null:'zz <b>"\'&';

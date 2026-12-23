@@ -456,7 +456,7 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sci = (x, d) => { if (!(x > 0)) return '0'; const e = Math.floor(Math.log10(x)); if (e >= -2 && e < 4) return (+x.toFixed(d)).toString(); const m = x / Math.pow(10, e); return (+m.toFixed(d)) + '×10' + String(e).split('').map(c => SUP[c] || c).join(''); };
 const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Mint','#BFE3CB'],['Sky','#BFDCF0'],['Lilac','#DCCDF0'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -708,7 +708,7 @@ BSBoards.register("BloodCount", { css: "\n\n\n.press{transition:transform 220ms 
 
 const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z', tune: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6' };
 const FCOL = [['Rose','#F2C7D8'],['Sky','#BFDCF0'],['Lilac','#DCCDF0'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Mint','#BFE3CB']];
@@ -942,7 +942,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -1233,7 +1233,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -1723,7 +1723,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -2575,7 +2575,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -3048,7 +3048,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -3443,7 +3443,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -3688,7 +3688,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -3835,7 +3835,7 @@ const UNIT_CHIPS = ['', 'µL', 'mL', 'L', 'ng', 'µg', 'mg', 'g', 'µM', 'mM', '
 const blank = (name, tpl) => { const t = tpl || TEMPLATES[TEMPLATES.length - 1]; const vals = {}; Object.keys(t.vals).forEach(k => { vals[k] = String(t.vals[k]); });
   return { id: nid('eq'), kind: 'equation', name, folder: null, expr: t.expr, unit: (t.units && t.units.result) || '', values: vals, units: Object.assign({}, t.units || {}), locks: {}, solve: null, target: '', rnd: { mode: 'auto', n: 3 }, notes: t.notes || '', edited: Date.now() }; };
 const example = () => blank('Insert mass for ligation', TEMPLATES[1]);
-const numOf = x => { if (x === '' || x == null) return null; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+const numOf = x => { if (x === '' || x == null) return null; const n = parseFloat(BenchCore.plainNumber(x)); return isFinite(n) ? n : null; };
 const decOf = x => { const m = /\.(\d+)/.exec(String(x)); return m ? m[1].length : 0; };
 const NUMV = (A, it) => { const o = {}; (A.vars || []).forEach(k => { o[k] = numOf((it.values || {})[k]); }); return o; };
 // the working, with the typed values put in: 100 × 3 = 300
@@ -4126,7 +4126,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -4364,7 +4364,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -4516,7 +4516,7 @@ const GUIDE = [
   ['What about rounding?', 'Auto shows up to 10 significant digits. Open Rounding to fix the decimal places or the significant figures instead.']
 ];
 const UP = { vol: 'volume', mass: 'mass', conc: 'concentration', molar: 'concentration', pct: 'concentration', temp: 'temperature' };
-const numS = x => { if (x === '' || x == null) return null; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+const numS = x => { if (x === '' || x == null) return null; const n = parseFloat(BenchCore.plainNumber(x)); return isFinite(n) ? n : null; };
 const tempConv = (val, from, to) => { if (from === to) return val; const c = from === 'C' ? val : from === 'F' ? (val - 32) * 5 / 9 : val - 273.15; return to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15; };
 const tempFormula = (a, b) => a === b ? '' : ({ CF: '°F = °C × 9/5 + 32', FC: '°C = (°F − 32) × 5/9', CK: 'K = °C + 273.15', KC: '°C = K − 273.15', FK: 'K = (°F − 32) × 5/9 + 273.15', KF: '°F = (K − 273.15) × 9/5 + 32' })[a + b];
 // Maximum radius in cm. Each one agrees with the maker's published top speed and top force for that rotor (tests/js/science.test.mjs checks them).
@@ -4674,7 +4674,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -4911,7 +4911,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -5075,7 +5075,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -5277,7 +5277,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -5356,7 +5356,7 @@ const lrange = l => { const s = l.bands.map(b => b[0]); return fN(Math.min.apply
 function ladderHit(l, q) {
   q = (q || '').trim().toLowerCase(); if (!q) return true;
   const m = /^(\d+(?:[.,]\d+)?)\s*(kb|k|bp|nt|kda|da)?$/.exec(q);
-  if (m) { let n = parseFloat(m[1].replace(',', '.')); if (m[2] === 'kb' || m[2] === 'k') n *= 1000; if (m[2] === 'da') n /= 1000; if (l.bands.some(b => Math.abs(b[0] - n) < 1e-9)) return true; }
+  if (m) { let n = parseFloat(BenchCore.plainNumber(m[1])); if (m[2] === 'kb' || m[2] === 'k') n *= 1000; if (m[2] === 'da') n /= 1000; if (l.bands.some(b => Math.abs(b[0] - n) < 1e-9)) return true; }
   const hay = (l.name + ' ' + l.maker + ' ' + (l.no || '')).toLowerCase();
   return q.split(/\s+/).every(w => hay.includes(w));
 }
@@ -5516,7 +5516,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -5714,7 +5714,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -6022,7 +6022,7 @@ const GUIDE = [
 ];
 const FUNC_CHIPS = ['x', 'a', 'b', '+', '−', '×', '÷', '^', '(', ')', 'ln(', 'exp(', 'log(', 'sqrt(', 'sin(', 'cos(', 'π'];
 const isNum = v => v != null && v !== '' && isFinite(v);
-const numOrNull = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const numOrNull = v => { if (v == null || v === '') return null; const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : null; };
 const sg = (v, it) => cfNum(v, (it && it.sig) || 4);
 
 // one unknown read off the curve (or a signal predicted from an amount)

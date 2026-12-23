@@ -151,9 +151,25 @@
     const width = Math.max(0, ...clean.map(r => r.length));
     return clean.map(r => r.concat(Array(width - r.length).fill("")));
   }
+  /* Numbers as people type them: 0.045 and 0,045, 1,234.5 and 1.234,5, 1 000. Only "1,234" can mean two things: then the
+   * device's own language decides, unless the table around it settles it (settleCommas). */
+  const COMMA = (() => { try { return new Intl.NumberFormat().formatToParts(1.5).some(p => p.type === "decimal" && p.value === ","); } catch (e) { return false; } })();
+  function plainNumber(v, comma = COMMA) {
+    let s = String(v ?? "").trim().replace(/\u2212/g, "-"); if (/^[-+]?\d{1,3}([ \u00a0\u2009\u202f]\d{3})+([.,]\d*)?$/.test(s)) s = s.replace(/[ \u00a0\u2009\u202f]/g, "");
+    if (!s.includes(",")) return s;
+    if (s.includes(".")) return s.lastIndexOf(".") > s.lastIndexOf(",") ? (/^[-+]?\d{1,3}(,\d{3})+\./.test(s) ? s.replace(/,/g, "") : s) : /^[-+]?\d{1,3}(\.\d{3})+,\d*([eE][-+]?\d+)?$/.test(s) ? s.replace(/\./g, "").replace(",", ".") : s;
+    if (s.indexOf(",") !== s.lastIndexOf(",")) return /^[-+]?\d{1,3}(,\d{2,3})*,\d{3}$/.test(s) ? s.replace(/,/g, "") : s; // 1,234,567 and 12,34,567
+    return !comma && /^[-+]?[1-9]\d{0,2},\d{3}(\D|$)/.test(s) ? s.replace(",", "") : s.replace(",", ".");
+  }
+  /** Rows where some number can only be a decimal comma (0,12 or 3,5) and none has a decimal point: every comma in them is a decimal one. */
+  function settleCommas(rows) {
+    let yes = false; const one = /^[-+\u2212]?\d*,\d+([eE][-+]?\d+)?$/;
+    for (const r of rows) for (const v of r) { const s = String(v ?? "").trim(); if (/^[-+\u2212]?\d*\.\d+([eE][-+]?\d+)?$/.test(s)) return rows; if (one.test(s) && !/^[-+\u2212]?[1-9]\d{0,2},\d{3}$/.test(s)) yes = true; }
+    return yes ? rows.map(r => r.map(v => (one.test(String(v ?? "").trim()) ? String(v).trim().replace(",", ".") : v))) : rows;
+  }
   function toNumber(v) {
     if (typeof v === "number") return isFinite(v) ? v : NaN;
-    const s = String(v ?? "").trim().replace(/\u2212/g, "-").replace(/,(?=\d{3}(\D|$))/g, "");
+    const s = plainNumber(v);
     if (!s || !/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s)) return NaN;
     return Number(s);
   }
@@ -585,7 +601,7 @@
 
   root.BenchCore = {
     evaluate, CONSTANTS, tokenize,
-    detectDelimiter, parseDelimited, toNumber, looksLikeHeader, toDataset, toDelimited, dedupeNames,
+    detectDelimiter, parseDelimited, plainNumber, settleCommas, toNumber, looksLikeHeader, toDataset, toDelimited, dedupeNames,
     columnValues, isNumericColumn, describe, linearFit, groupMeans, autoChart,
     solveDilution, solveMolarity,
     betaInc, tTwoSidedP, fUpperP, tCritical, welchT, pairedT, anova1, pairwiseWelchHolm, quadFit, standardCurve,

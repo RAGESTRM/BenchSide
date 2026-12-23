@@ -211,7 +211,7 @@ const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
-const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
   if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
   const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
@@ -363,7 +363,7 @@ const GUIDE = [
   ['What about rounding?', 'Auto shows up to 10 significant digits. Open Rounding to fix the decimal places or the significant figures instead.']
 ];
 const UP = { vol: 'volume', mass: 'mass', conc: 'concentration', molar: 'concentration', pct: 'concentration', temp: 'temperature' };
-const numS = x => { if (x === '' || x == null) return null; const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+const numS = x => { if (x === '' || x == null) return null; const n = parseFloat(BenchCore.plainNumber(x)); return isFinite(n) ? n : null; };
 const tempConv = (val, from, to) => { if (from === to) return val; const c = from === 'C' ? val : from === 'F' ? (val - 32) * 5 / 9 : val - 273.15; return to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15; };
 const tempFormula = (a, b) => a === b ? '' : ({ CF: '°F = °C × 9/5 + 32', FC: '°C = (°F − 32) × 5/9', CK: 'K = °C + 273.15', KC: '°C = K − 273.15', FK: 'K = (°F − 32) × 5/9 + 273.15', KF: '°F = (K − 273.15) × 9/5 + 32' })[a + b];
 // Maximum radius in cm. Each one agrees with the maker's published top speed and top force for that rotor (tests/js/science.test.mjs checks them).
