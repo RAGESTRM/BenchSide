@@ -7,7 +7,7 @@
   "use strict";
   const DESIGN = 390, PHONE = 480, html = document.documentElement, meta = document.querySelector('meta[name="viewport"]');
   const SIZES = [["small", "Small", 0.92], ["normal", "Normal", 1], ["large", "Large", 1.12], ["xl", "Extra large", 1.25]];
-  const FONTS = [["figtree", "Figtree", "The one BenchSide was drawn with"], ["atkinson-hyperlegible-next", "Atkinson", "Made for easy reading"], ["nunito", "Nunito", "Round and soft"], ["ibm-plex-sans", "Plex", "Plain and technical"]];
+  const FONTS = [["figtree", "Figtree", "The one BenchSide was drawn with"], ["atkinson-hyperlegible-next", "Atkinson", "Made for easy reading"], ["nunito", "Nunito", "Round and soft"], ["ibm-plex-sans", "Plex", "Plain and technical"], ["newsreader", "Newsreader", "Book headings, everything else in Figtree"]];
   const pref = (k, d) => { try { const v = JSON.parse(localStorage.getItem("benchside." + k)); return v == null ? d : v; } catch (e) { return d; } };
   const size = () => SIZES.find(s => s[0] === pref("textSize", "normal")) || SIZES[1], font = () => FONTS.find(f => f[0] === pref("font", "figtree")) || FONTS[0];
   let TAG = window.top === window && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) && !!meta;
@@ -28,10 +28,11 @@
     html.style.setProperty("--vs", k.toFixed(4));
   }
   function face() {
-    const id = font()[0]; let st = document.getElementById("bsFont"); if (id === "figtree") { if (st) st.remove(); return; }
+    const id = font()[0]; let st = document.getElementById("bsFont"); html.style[id === "newsreader" ? "setProperty" : "removeProperty"]("--f-head", '"Newsreader",Georgia,serif');
+    if (id === "figtree") { if (st) st.remove(); return; }
     if (!st) { st = document.createElement("style"); st.id = "bsFont"; document.head.appendChild(st); }
     const at = window.BENCHSIDE_FONTS ? w => window.BENCHSIDE_FONTS(id, w) : w => `fonts/${id}-latin-${w}-normal.woff2`; // every screen asks for "Figtree"; this answers with the font you picked
-    st.textContent = [400, 500, 600, 700].map(w => `@font-face{font-family:"Figtree";font-style:normal;font-weight:${w};font-display:swap;src:url("${at(w)}") format("woff2")}`).join("");
+    st.textContent = [400, 500, 600, 700].map(w => `@font-face{font-family:"${id === "newsreader" ? "Newsreader" : "Figtree"}";font-style:normal;font-weight:${w};font-display:swap;src:url("${at(w)}") format("woff2")}`).join("");
   }
   const put = (key, v) => { try { localStorage.setItem("benchside." + key, JSON.stringify(v)); } catch (e) { /* storage is off */ } };
   window.BSFit = { SIZES, FONTS, size: () => size()[0], font: () => font()[0], scale: () => k, zoom: () => (TAG ? 1 : k),

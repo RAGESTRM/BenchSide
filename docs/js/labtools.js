@@ -13,7 +13,7 @@
   const LOOK = (id, p) => `
 #${id}{--line:#CFD6D2;--edge2:var(--t-out)!important;--edge:var(--t-out)!important;--accent:var(--t-acc)!important;--accent-ink:var(--t-acci)!important;--accent-soft:var(--t-soft)!important}
 :root[data-theme="dark"] #${id},#${id}[data-theme="dark"],#${id}.${p}-dark{--bg:var(--t-bg);--surface:var(--t-sf);--surface-2:var(--t-sf2);--ink:var(--t-ink);--muted:var(--t-mut);--line:var(--t-line);--live:var(--t-live);--dead:var(--t-dead);--grid:var(--t-line)}
-#${id} .${p}-head{background:var(--bg);border-bottom-color:transparent;border-radius:0}
+#${id}{--bg:var(--t-bg);background:var(--paper) var(--bg)}#${id} .${p}-head{background:var(--paper) var(--bg);border-bottom-color:transparent;border-radius:0}#${id} .${p}-head h1{font-family:var(--f-head,inherit)}
 #${id} .${p}-head h1{font-size:20.5px;letter-spacing:-.04em}#${id} .${p}-head h1.item{font-size:18.5px;letter-spacing:-.02em}
 #${id} .${p}-eg{border-color:var(--edge)}#${id} .${p}-eg i{background:var(--pale);color:var(--ink);border-color:var(--edge)}
 #${id} .${p}-head h1 svg{box-sizing:content-box;padding:3px;border:2px solid var(--edge);border-radius:10px;background:color-mix(in srgb,var(--hue) 20%,var(--surface));transform:rotate(-4deg)}

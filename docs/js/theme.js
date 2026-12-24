@@ -53,7 +53,7 @@
     html.setAttribute("data-tint", t.id);
     const i = document.querySelector('link[rel="icon"]'); if (i && t.id !== "amber") { i.type = "image/svg+xml"; i.href = mark(t.id); } else if (i) { i.type = "image/png"; i.href = "icons/mark.png"; }
     bars();
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark() ? "#2A2C2E" : "#F2F2F0");
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark() ? "#2A2C2E" : "#F8F8F5");
   }
   function set(id) { try { localStorage.setItem("benchside.tint", JSON.stringify(get(id).id)); } catch (e) { /* storage is off */ } apply(); }
   window.BSTheme = { bars, THEMES, get, set, apply, mark, mix, id: () => get(saved()).id, now: isDark => colours(get(saved()), isDark === undefined ? dark() : isDark) };

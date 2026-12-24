@@ -8,7 +8,9 @@ Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.git
 - **More sounds:** four new ones made for BenchSide, any alarm tone already on your phone, and alarms can have a different sound from timers.
 - **Type the time:** tap the wheel and type it, in timers, alarms, protocols and the calendar. An alarm shows how long until it rings, and picks the AM or PM that comes next.
 - **One layout on every phone:** the same lines and spacing whatever the screen's size or shape.
-- **Text size and font:** four sizes and four fonts, in Settings under Appearance.
+- **Notebook paper and Tubi:** every page is squared paper with a red margin. Tubi, a tube with a face, keeps you company on Home and in the tools. How full he is shows your to-dos done or how far a protocol has got. You can switch him off in Settings.
+- **The opening** runs down and becomes the bar at the bottom, which now keeps moving.
+- **Text size and font:** four sizes and five fonts, in Settings under Appearance.
 - **Tighter spacing on phones,** so more fits on a screen.
 - **Paste a photo:** paste from the clipboard wherever a photo can be added. If you have just copied an image, BenchSide asks if you want to use it.
 - **Home:** pause, resume, add a minute to or remove a running timer without opening it.

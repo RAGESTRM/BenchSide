@@ -17,7 +17,7 @@
   function header(tag) {
     return tag.replace(/^<header[^>]*>/, h => h.replace(new RegExp(`background:${HEX}`), "background:" + BG).replace(new RegExp(`border-bottom:2px solid ${HEX}`), "border-bottom:2px solid " + BG).replace("border-radius:0 0 24px 24px", "border-radius:0"))
       .replace(TITLE_ICON, (_, a, hue, b) => `<svg width="28" height="28"${a}stroke="${mix(hue, INK, 0.82)}"${b}style="flex:0 0 auto;box-sizing:content-box;padding:3px;margin-left:-4px;border:2px solid ${INK};border-radius:10px;background:${mix(hue, "#FFFFFF", 0.2)};transform:rotate(-4deg)${small() ? ";display:none" : ""}"`) // with the text set large, the name needs the room
-      .replace(/font-weight:700;font-size:(19|20)px/g, "font-weight:700;letter-spacing:-.04em;font-size:20.5px").replace(/font-weight:700;font-size:18px/g, "font-weight:700;letter-spacing:-.02em;font-size:18.5px");
+      .replace(/font-weight:700;font-size:(19|20)px/g, "font-weight:700;font-family:var(--f-head,inherit);letter-spacing:-.04em;font-size:20.5px").replace(/font-weight:700;font-size:18px/g, "font-weight:700;font-family:var(--f-head,inherit);letter-spacing:-.02em;font-size:18.5px");
   }
   /* Something you can choose, when it is chosen: amber, whatever colour the tool used. A swatch, a well or a base keeps its own. */
   const solid = h => "rgb(" + rgb(h).join(",") + ")"; // written as rgb() so the dark mapping leaves it alone
@@ -89,7 +89,7 @@
   const lines = s => s.replace(RX.line, (m, w, kind, h) => { const u = h.toUpperCase(); return u === "#FFFFFF" || red(u) ? m : `border:2px ${kind} ${INK}`; });
   const knob = (dark, a, h, b, m) => (/border-radius:50%|width:(?:1\d|2\d)px/.test(a + b) ? m : a + "background:" + chosen(dark) + b);
   function html(s, name, dark) {
-    s = s.replace(RX.head, header);
+    s = s.replace(RX.head, header).replace(/linear-gradient\(to top,#F2F2F0 62%,rgba\(242,242,240,0\)\)/g, "linear-gradient(to top,var(--bg) 62%,transparent)");
     if (dark) s = s.replace(/<div[^>]*class="bs-(level|dock)"[\s\S]*?<\/svg>/g, (m, k) => (k === "level" ? m.split(AMB).join(chosen(true)).split(PALE).join(solid(mix(now(true).chosen, "#2A2C2E", 0.55))) : m.split(AMB).join(solid(now(true).pool)).split(PALE).join(solid(now(true).pale))));
     for (const [a, b] of MAP[name] || []) s = s.split(a).join(b);
     s = s.replace(RX.pick, t => pick(t, dark)).replace(RX.pill, (m, a, h, b) => knob(dark, a, h, b, m)).replace(RX.pill2, (m, a, h, b) => knob(dark, a, h, b, m));

@@ -32,7 +32,7 @@ img{max-width:100%}
   --bg:#F2F2F0; --surface:#FFFFFF; --surface-2:#E7EBE9; --ink:#16201C; --muted:#5A6862; --line:#D2D9D6;
   --accent:#965A0B; --accent-ink:#FFFFFF; --accent-soft:#F5E6CC; --live:#25764A; --dead:#AE3434; --info:#2B5F8C; --warn-soft:#FBEFD9;
   --g1:#2F7FB0; --g2:#C1532C; --g3:#3E9B5C; --g4:#8C5BB5; --g5:#C99A1E; --g6:#C24A84; --g7:#3A9C9A; --g8:#6B7280; --g9:#8A7352; --g10:#7F9A1C; --g11:#D07A22; --g12:#5B6F8F; --g13:#A24BB0; --g14:#2A8CA6;--g15:#2F55A4;
-  --f-display:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display:var(--f-head,"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif);
   --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:16px; --nav-h:76px; --tap:56px;
@@ -1039,10 +1039,14 @@ header.top.plain #sync,header.top.plain #hdrAsk{display:none}
 :root{--t-bg:var(--bg);--t-sf:var(--surface);--t-sf2:var(--surface-2);--t-ink:var(--ink);--t-mut:var(--muted);--t-line:var(--line);--t-out:var(--out);--t-acc:var(--accent);--t-acci:var(--accent-ink);--t-soft:var(--accent-soft);--t-live:var(--live);--t-dead:var(--dead)}
 /* the bar at the bottom is the pool; the tab you are on floats in it */
 nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:0;bottom:0;width:auto;transform:none;padding:0 max(6px,var(--sa-r,0px)) var(--sa-b,0px) max(6px,var(--sa-l,0px));background:var(--amb)!important;border-radius:0;box-shadow:none!important;color:#16201C}
-nav.tabs .wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:24px;overflow:hidden;pointer-events:none}
-nav.tabs .wave svg{position:absolute;left:0;bottom:0;width:300%;height:24px;transition:transform 900ms cubic-bezier(.3,1.2,.4,1);transform:translateX(calc(var(--tab,0) * -9%))}
-nav.tabs .wave .b{fill:var(--pale);transition-duration:1200ms}nav.tabs .wave .f{fill:var(--amb)}
-nav.tabs .wave svg:first-child{transform:translateX(calc(var(--tab,0) * -13% - 4%));transition-duration:1300ms}
+.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:24px;overflow:hidden;pointer-events:none;transform-origin:50% 100%}
+/* the same wave six times over: it drifts by one of them and starts again, so it never ends (js/splash.js pours the opening into it) */
+.wave svg{position:absolute;left:0;bottom:0;width:600%;height:24px;transition:transform 900ms cubic-bezier(.3,1.2,.4,1);transform:translateX(calc(var(--tab,0) * -4.5%));animation:flow 13s linear infinite}
+.wave .b{fill:var(--pale)}.wave .f{fill:var(--amb)}
+.wave svg:first-child{transform:translateX(calc(var(--tab,0) * -6.5% - 2%));transition-duration:1300ms;animation-duration:21s;animation-direction:reverse}
+@keyframes flow{to{translate:-16.66667% 0}}@keyframes flowY{to{translate:0 -16.66667%}}
+:root.still .wave svg{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.wave svg{animation:none!important}}
+nav.tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;background:inherit}
 body.poured.board nav.tabs .wave{display:none}
 nav.tabs .in{height:var(--pool);max-width:660px;margin:0 auto;align-items:end;padding-bottom:9px;box-sizing:border-box}
 nav.tabs a,:root[data-theme="dark"] nav.tabs a{height:66px;justify-content:flex-end;gap:4px;color:#16201C!important;border:0;background:none!important;font-size:12.5px;font-weight:600}
@@ -1170,8 +1174,8 @@ html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + var(--sa-
 @media (min-width:900px),(min-width:640px) and (max-height:520px){
   body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:auto;top:0;bottom:0;width:var(--rail);padding:calc(12px + var(--sa-t,0px)) 6px calc(12px + var(--sa-b,0px))}
   body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{width:calc(var(--rail) - 12px);border-right:0}
-  nav.tabs .wave{display:none}nav.tabs .wave.side{display:block;left:calc(100% - 1px);right:auto;top:0;bottom:0;width:15px;height:100%}body.poured.board nav.tabs .wave.side{display:block}
-  nav.tabs .wave.side svg{left:0;top:0;bottom:auto;width:15px;height:300%;transform:translateY(calc(var(--tab,0) * -9%))}nav.tabs .wave.side svg:first-child{transform:translateY(calc(var(--tab,0) * -13% - 4%))}
+  .wave{display:none}.wave.side{display:block;left:calc(100% - 1px);right:auto;top:0;bottom:0;width:15px;height:100%;transform-origin:0 50%}body.poured.board nav.tabs .wave.side{display:block}
+  .wave.side svg{left:0;top:0;bottom:auto;width:15px;height:600%;transform:translateY(calc(var(--tab,0) * -4.5%));animation-name:flowY}.wave.side svg:first-child{transform:translateY(calc(var(--tab,0) * -6.5% - 2%))}
   nav.tabs .in{height:100%;padding:0;align-items:stretch}nav.tabs a{height:74px;justify-content:center}
   .wrap#main{padding-bottom:40px}.toast{bottom:28px}.askbar{bottom:20px}#runBanner{bottom:16px}#protoBack{bottom:22px}
 }
@@ -1180,8 +1184,8 @@ html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + var(--sa-
 @media (min-width:700px){.home .recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:14px}.home .recent a{padding:12px}.home .recent .thumb{height:clamp(76px,calc(var(--vw,1vw)*9),116px)}.home .recent .thumb svg{width:50px;height:50px}.home .recent b{font-size:16px}.home .recent .small{font-size:14px}.towel{transform:rotate(-.5deg)}.home .ring{max-width:170px;width:100%;justify-self:center}
   .home .pcardn .tic{width:62px;height:62px}.home .pcardn b{font-size:18px}.home .pcardn small{font-size:15px}.home .hi h1{font-size:clamp(34px,calc(var(--vw,1vw)*3.6),50px)}}
 @media (max-width:359px){header.top .hdrcenter .hic{display:none!important}header.top.mid .hdrcenter{font-size:18px}.hdrtitle.big{font-size:36px}nav.tabs a span.lbl{font-size:11.5px}}
-nav.tabs .wave.side{display:none}
-@media (min-width:900px),(min-width:640px) and (max-height:520px){nav.tabs .wave.side{display:block}:root,:root.tide{--nav-h:12px}}
+.wave.side{display:none}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){.wave.side{display:block}:root,:root.tide{--nav-h:12px}nav.tabs::after{display:none}}
 /* Low tide: inside a tool the pool drains to a slim strip with the same five icons, so the tool gets the room. On the four main
    pages it drains while you scroll down and comes back when you scroll up. (js: Tide) */
 @media (max-width:899px) and (min-height:521px),(max-width:639px){
@@ -1199,10 +1203,27 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + var(
 .tints button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;border:0;border-radius:18px;background:transparent;font:inherit;font-size:13px;font-weight:600;line-height:1.15;color:var(--ink);cursor:pointer}
 .tints img{width:56px;height:56px;display:block;border-radius:15px;outline:2px solid transparent;outline-offset:3px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .tints [aria-checked="true"]{font-weight:700}.tints [aria-checked="true"] img{outline:3px solid var(--ink);transform:rotate(-4deg)}
+/* ===== 2.13 look: notebook paper and Tubi ===== */
+:root{--bg:#F8F8F5;--pgrid:#E2E8E7;--pmargin:#DE938C;--limb:#16201C;
+  --paper:linear-gradient(90deg,transparent 9px,var(--pmargin) 9px 10.5px,transparent 10.5px),linear-gradient(var(--pgrid) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--pgrid) 1px,transparent 1px) 0 0/20px 20px}
+:root[data-theme="dark"]{--pgrid:#323638;--pmargin:#8F5F5B;--limb:#D5DCD7}
+body{background:var(--paper) var(--bg);background-position:var(--rail,0px) var(--sa-t,0px)}
+header.top,header.top.tinted,header.top.mid,:root[data-theme="dark"] header.top{background:var(--paper) var(--bg)}
+.towel .paper .mid{background-image:none}
+.tubi{pointer-events:none}.no-tubi .tubi{display:none!important}
+.tbhome{position:absolute;right:-2px;top:-77px;width:112px;height:80px;overflow:hidden;z-index:0;transform:rotate(.9deg)}.tbhome>div{padding:4px 2px 0;transform-origin:50% 100%}
+/* only the last lines of the greeting make room for him: a float as tall as the text (BSTubi.room), whose shape is just its foot */
+.hi{display:flex}.hib{flex:1;min-width:0}.hole{display:none}
+:root:not(.no-tubi) .hi{min-height:118px;box-sizing:border-box}:root:not(.no-tubi) .hi h1{text-wrap:wrap}
+:root:not(.no-tubi) .hole{display:block;float:right;width:44px;height:var(--h,0px);shape-outside:inset(calc(100% - 68px) 0 0)}
+.tbhome .eyes{transform-box:fill-box;transform-origin:50% 50%}.tbhome .eyes.shut{transform:scaleY(.12)}
+.tb-wait .tbhome>div{transform:translateY(90px)}.tb-pop .tbhome>div{animation:tbPop .62s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes tbPop{from{transform:translateY(90px)}}
+.set2 .profcard .tubi{flex:none;margin:-4px 0}
 /* ---- 2.13: Text size and Font in Settings, a step tighter on phones, the clipboard question ---- */
 .set2 .sgroup:empty{display:none}
 .seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg4 .segbtn{flex-direction:column;gap:3px;font-size:13px;min-height:58px;padding:6px 2px}
-.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fonts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:62px;padding:9px 12px;border:2px solid var(--out);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.fonts b{font-size:18px;line-height:1.2}.fonts span{font-size:13px;color:var(--muted);line-height:1.25}.fonts [aria-checked=true]{background:var(--chosen)}.fonts [aria-checked=true] span{color:var(--ink)}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fonts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:62px;padding:9px 12px;border:2px solid var(--out);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.fonts b{font-size:18px;line-height:1.2}.fonts span{font-size:13px;color:var(--muted);line-height:1.25}.fonts>:last-child:nth-child(odd){grid-column:1/-1}.fonts [aria-checked=true]{background:var(--chosen)}.fonts [aria-checked=true] span{color:var(--ink)}
 @media (max-width:599px){.stack{gap:12px}.set2 .srow{min-height:58px;padding-block:9px}.dtcard,.dtlink{min-height:72px;padding:10px 12px}.dtsec{padding:13px 12px;gap:12px}.hi h1{font-size:36px}.home .searchbar{min-height:50px}.sechead{margin-top:2px}.set2 .profcard{padding:12px 14px}.set2 .avatarbtn{flex-basis:50px;width:50px;height:50px}.sgrplbl{margin-top:6px}.pcardn{padding:10px 12px}}
 .clipask{position:fixed;z-index:93;left:50%;transform:translateX(-50%);bottom:calc(var(--pool,84px) + 22px + var(--sa-b,0px));width:min(420px,calc(100% - 28px));box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;padding:14px;border:2px solid var(--out);border-radius:22px;background:var(--surface);color:var(--ink);animation:wIn .24s cubic-bezier(.2,.9,.3,1) backwards}.clipask b{font-size:16.5px}.clipask div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.clipask .btn{justify-content:center}
 </style>
@@ -1215,12 +1236,13 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + var(
     var t = "light"; try { t = JSON.parse(localStorage.getItem("benchside.theme")) || "light"; } catch (e) {}
     var dark = t === "dark" || (t === "auto" && mq && mq.matches);
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#2A2C2E" : "#F2F2F0");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#2A2C2E" : "#F8F8F5");
   }
   window.applyTheme = apply; apply();
   if (mq && mq.addEventListener) mq.addEventListener("change", apply);
 })();</script>
 <script src="js/theme.js"></script>
+<script src="js/tubi.js"></script>
 <script src="js/safety.js"></script>
 <script src="js/quips.js"></script>
 <script src="js/clip.js"></script>
@@ -1279,7 +1301,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + var(
 <main class="wrap" id="main"></main>
 <div id="bsScreen"></div>
 
-<nav class="tabs" aria-label="Sections"><div class="wave" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path class="b" d="M0 12C60 -3 130 -3 200 11S330 25 400 12 530 -3 600 11 730 25 800 12 930 -3 1000 11 1130 25 1200 12V24H0Z"/></svg><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path class="f" d="M0 19C60 26 130 25 200 17S330 9 400 19 530 25 600 17 730 9 800 19 930 25 1000 17 1130 9 1200 19V24H0Z"/></svg></div><div class="wave side" aria-hidden="true"><svg viewBox="0 0 24 1200" preserveAspectRatio="none"><path class="b" d="M12 0C27 60 27 130 13 200S-1 330 12 400 27 530 13 600 -1 730 12 800 27 930 13 1000 -1 1130 12 1200H0V0Z"/></svg><svg viewBox="0 0 24 1200" preserveAspectRatio="none"><path class="f" d="M5 0C-2 60 -1 130 7 200S15 330 5 400 -1 530 7 600 15 730 5 800 -1 930 7 1000 15 1130 5 1200H0V0Z"/></svg></div><div class="in">
+<nav class="tabs" aria-label="Sections"><div class="wave" aria-hidden="true"><svg viewBox="0 0 2400 24" preserveAspectRatio="none"><path class="b" d="M0 10.56C60 -1.14 130 -1.14 200 9.78S330 20.7 400 10.56C460 -1.14 530 -1.14 600 9.78S730 20.7 800 10.56C860 -1.14 930 -1.14 1000 9.78S1130 20.7 1200 10.56C1260 -1.14 1330 -1.14 1400 9.78S1530 20.7 1600 10.56C1660 -1.14 1730 -1.14 1800 9.78S1930 20.7 2000 10.56C2060 -1.14 2130 -1.14 2200 9.78S2330 20.7 2400 10.56V22.6H0Z"/></svg><svg viewBox="0 0 2400 24" preserveAspectRatio="none"><path class="f" d="M0 16.02C60 21.48 130 20.7 200 14.46S330 8.22 400 16.02C460 21.48 530 20.7 600 14.46S730 8.22 800 16.02C860 21.48 930 20.7 1000 14.46S1130 8.22 1200 16.02C1260 21.48 1330 20.7 1400 14.46S1530 8.22 1600 16.02C1660 21.48 1730 20.7 1800 14.46S1930 8.22 2000 16.02C2060 21.48 2130 20.7 2200 14.46S2330 8.22 2400 16.02V24H0Z"/></svg></div><div class="wave side" aria-hidden="true"><svg viewBox="0 0 24 2400" preserveAspectRatio="none"><path class="b" d="M13.44 0C25.14 60 25.14 130 14.22 200S3.3 330 13.44 400C25.14 460 25.14 530 14.22 600S3.3 730 13.44 800C25.14 860 25.14 930 14.22 1000S3.3 1130 13.44 1200C25.14 1260 25.14 1330 14.22 1400S3.3 1530 13.44 1600C25.14 1660 25.14 1730 14.22 1800S3.3 1930 13.44 2000C25.14 2060 25.14 2130 14.22 2200S3.3 2330 13.44 2400H1.4V0Z"/></svg><svg viewBox="0 0 24 2400" preserveAspectRatio="none"><path class="f" d="M7.98 0C2.52 60 3.3 130 9.54 200S15.78 330 7.98 400C2.52 460 3.3 530 9.54 600S15.78 730 7.98 800C2.52 860 3.3 930 9.54 1000S15.78 1130 7.98 1200C2.52 1260 3.3 1330 9.54 1400S15.78 1530 7.98 1600C2.52 1660 3.3 1730 9.54 1800S15.78 1930 7.98 2000C2.52 2060 3.3 2130 9.54 2200S15.78 2330 7.98 2400H0V0Z"/></svg></div><div class="in">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span class="lbl">Home</span></a>
   <a href="#protocols" data-tab="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="lbl">Protocols</span></a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span class="lbl">Tools</span></a>
@@ -3654,7 +3676,7 @@ function paintAcctCard() {
   el.innerHTML = `<button type="button" class="avatarbtn" id="avBtn" aria-label="Change profile photo">${avatarInner()}<span class="avcam">${S_CAM}</span></button>
     <div style="flex:1;min-width:0"><div class="nm">${esc(name || "BenchSide Account")}</div>
     <div class="em">${u ? esc(u.email || "Signed in") : Drive.connected() ? "Connected with Google Drive" : "On this device only"}</div></div>
-    <input type="file" id="avFile" accept="image/*" hidden>`;
+    ${BSTubi.on() ? `<div class="tubi" aria-hidden="true">${BSTubi.svg({ w: 34, fill: 0.55 })}</div>` : ""}<input type="file" id="avFile" accept="image/*" hidden>`;
   /* the profile photo: tap it, or paste one in the name sheet */
   document.getElementById("avBtn").onclick = () => document.getElementById("avFile").click();
   document.getElementById("avFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
@@ -3744,6 +3766,7 @@ function renderSettings() {
     <div class="sgrplbl">App preferences</div>
     <div class="sgroup">
       <button type="button" class="srow" data-act="pin-sheet" id="pinRow"><span class="sic" style="--sc:var(--g5)">${S_ICO('<path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v6"/>')}</span><span class="grow"><span class="srowt">Bottom-bar tool</span><span class="srows" id="pinRowSub">${esc((quickTool() || {}).title || "Calculator")}</span></span>${S_CHV}</button>
+      ${sw("st-tubi", BSTubi.on(), "Tubi", "The tube with a face. Off hides him on every page.")}
       ${sw("st-haptics", pref("haptics", true), "Haptic feedback", "A gentle click on taps, sharper on long-press.")}
     </div>
 
@@ -3857,6 +3880,7 @@ function renderSettings() {
   $$("[data-fn]").forEach(b => (b.onclick = () => { BSFit.setFont(b.dataset.fn); haptic("tap"); $$("[data-fn]").forEach(x => x.setAttribute("aria-checked", String(x === b))); }));
   $$("[data-tf]").forEach(b => (b.onclick = () => { setPref("timeFmt", b.dataset.tf); haptic("tap"); $$("[data-tf]").forEach(x => x.setAttribute("aria-checked", String(x === b))); $("#tfSub").textContent = timeSample(); replanAll(); }));
   paintPhoneWarn(); Phone.look();
+  $("#st-tubi").onchange = e => { BSTubi.set(e.target.checked); paintAcctCard(); haptic("tap"); };
   $("#st-haptics").onchange = e => { setPref("haptics", e.target.checked); if (e.target.checked) setTimeout(() => haptic("long"), 60); };
   if ($("#ai-sync")) $("#ai-sync").onchange = e => { setPref("aiSync", e.target.checked); $("#aiNote").textContent = aiNoteText(); if (e.target.checked && Drive.engine) Drive.schedule(300); };
   $$("[data-tint-pick]").forEach(b => (b.onclick = () => { setPref("tint", b.dataset.tintPick); haptic("tap"); $$("[data-tint-pick]").forEach(x => x.setAttribute("aria-checked", String(x === b))); }));
@@ -4909,7 +4933,7 @@ function stickyHTML() {
   const l = dayList(), tasks = l.tasks || [], carry = !tasks.length ? prevOpenTasks() : [];
   const dt = new Date().toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
   const evs = calSummary().events || [], hm = d => BSTime.clock(d);
-  return `<section class="towel" aria-label="Today's note"><div class="paper" aria-hidden="true"><div class="mid"></div><svg class="tear" viewBox="0 0 358 17" preserveAspectRatio="none"><path d="M1 0V9L20 15 40 6 60 14 80 6 100 15 120 6 139 14 159 6 179 15 199 6 219 14 239 6 259 15 279 6 299 14 319 6 338 15 357 7V0"/></svg></div><div class="body"><a class="sthead" href="#calendar" aria-label="Today, ${esc(dt)}. Open the calendar."><b>Today</b><span class="small">${esc(dt)}${tasks.length ? ` · ${tasks.filter(x => x.done).length}/${tasks.length} done` : ""}</span><span class="stgo" aria-hidden="true">Calendar</span></a>
+  return `<section class="towel" aria-label="Today's note">${BSTubi.home(tasks.filter(x => x.done).length, tasks.length)}<div class="paper" aria-hidden="true"><div class="mid"></div><svg class="tear" viewBox="0 0 358 17" preserveAspectRatio="none"><path d="M1 0V9L20 15 40 6 60 14 80 6 100 15 120 6 139 14 159 6 179 15 199 6 219 14 239 6 259 15 279 6 299 14 319 6 338 15 357 7V0"/></svg></div><div class="body"><a class="sthead" href="#calendar" aria-label="Today, ${esc(dt)}. Open the calendar."><b>Today</b><span class="small">${esc(dt)}${tasks.length ? ` · ${tasks.filter(x => x.done).length}/${tasks.length} done` : ""}</span><span class="stgo" aria-hidden="true">Calendar</span></a>
     ${evs.length ? `<a class="stevs" href="#calendar" aria-label="Today's calendar events, open the calendar">${evs.slice(0, 3).map(x => `<span class="stev"><i style="background:${cssVarHue(x.color)}" aria-hidden="true"></i><span class="stevt">${x.allDay ? "All day" : hm(x.s)}</span><span class="stevn">${esc(x.title)}</span></span>`).join("")}${evs.length > 3 ? `<span class="stev more">+${evs.length - 3} more</span>` : ""}</a>` : ""}
     ${tasks.map(x => `<div class="strow${x.done ? " done" : ""}${state.justTick === x.id ? " just" : ""}${state.justNew === x.id ? " new" : ""}"><button class="stchk" data-act="st-tick" data-id="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.t)}"><i aria-hidden="true"></i></button><span class="sttext"><span>${esc(x.t)}</span></span>
       <button class="stbtn" data-act="st-cal" data-id="${esc(x.id)}" aria-label="Add “${esc(x.t)}” to your calendar" title="Add to calendar">${ICON_CAL}</button><button class="stbtn" data-act="st-del" data-id="${esc(x.id)}" aria-label="Remove “${esc(x.t)}”" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}
@@ -4961,7 +4985,7 @@ function renderHome() {
   const chev = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>`;
   /* The same blocks in one, two or three columns, in reading order for each. A phone, a pop-up window or half a split screen gets one. */
   const B = {
-    top: `    <div class="hi"><a href="#calendar" aria-label="${esc(greet)}. Open the calendar."><h1${state.greetSaid === greet ? "" : ' class="say"'}>${greet.split(" ").map((w, i, a) => `<span class="gw" style="--i:${i}">${esc(w)}${i < a.length - 1 ? " " : ""}</span>`).join("")}</h1></a><p class="sub">${heroSub}</p><button class="heroshuf" data-act="shuffle" aria-label="Another greeting" title="Another greeting">${ICON_SHUF}</button></div>
+    top: `    <div class="hi"><div class="hib"><i class="hole" aria-hidden="true"></i><a href="#calendar" aria-label="${esc(greet)}. Open the calendar."><h1${state.greetSaid === greet ? "" : ' class="say"'}>${greet.split(" ").map((w, i, a) => `<span class="gw" style="--i:${i}">${esc(w)}${i < a.length - 1 ? " " : ""}</span>`).join("")}</h1></a><p class="sub">${heroSub}</p></div><button class="heroshuf" data-act="shuffle" aria-label="Another greeting" title="Another greeting">${ICON_SHUF}</button></div>
     ${stickyHTML()}
     <div id="ringsBox">${ringsHTML()}</div>
     ${open.map(({ p, pr, old }) => { const step = (p.steps || [])[Math.min(pr.done, pr.total - 1)]; return `<a class="goon" href="${old ? "#run-" + esc(p.id) : "#protocols"}"><span class="t"><span><b>${esc(p.title || p.name || "Untitled")}</b><small>${pr.done >= pr.total ? "All steps done, finish the run" : `Step ${pr.done + 1} of ${pr.total}${step ? ", " + esc(String(stepName(step, pr.done)).toLowerCase()) : ""}`}</small></span>${chev}</span>
@@ -4978,7 +5002,7 @@ function renderHome() {
   };
   const cols = HOME_COLS();
   $("#main").innerHTML = `<div class="stack home cols${cols}">${{ 1: [["top", "find", "tools", "recent", "protocols", "tip"]], 2: [["top", "find", "recent"], ["tools", "protocols", "tip"]], 3: [["top", "find"], ["tools", "tip"], ["recent", "protocols"]] }[cols].map(c => `<div class="hcol">${c.map(k => B[k]).join("")}</div>`).join("")}</div>`;
-  state.greetSaid = greet; state.justTick = state.justNew = null;
+  BSTubi.room(); state.greetSaid = greet; state.justTick = state.justNew = null;
   const main = $("#main");
   const addTask = () => { const i = $("#stNew"), v = i ? i.value.trim() : ""; if (!v) return; const l = dayList(); if ((l.tasks || []).length >= 14) { toast("That's a full note. Tick something off first."); return; } state.justNew = newId(); l.tasks = (l.tasks || []).concat([{ id: state.justNew, t: v, done: false }]); saveDayList(l); haptic("tap"); renderHome(); const n = $("#stNew"); if (n) n.focus(); };
   main.onsubmit = e => { e.preventDefault(); if (e.target.closest("[data-act=st-add]")) addTask(); };
