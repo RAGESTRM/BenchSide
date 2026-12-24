@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="BenchSide">
 <style>
 /* base reset (standalone) */
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--sa-t:calc(env(safe-area-inset-top,0px)/var(--vs,1));--sa-b:calc(env(safe-area-inset-bottom,0px)/var(--vs,1));--sa-l:calc(env(safe-area-inset-left,0px)/var(--vs,1));--sa-r:calc(env(safe-area-inset-right,0px)/var(--vs,1))}
+:root{box-sizing:border-box;padding-top:var(--sa-t,0px);padding-bottom:var(--sa-b,0px)}
 body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
@@ -23,6 +24,7 @@ img{max-width:100%}
 :root[data-theme="dark"] header.top{background:var(--hdrTintD,#1A1A1A);border-bottom-color:#3A3A3A}
 :root[data-theme="dark"] .iconbtn{background:#1A1A1A;border-color:#444444;color:#EDEDED}
 </style>
+<script src="js/fit.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: one-column phone app — sticky header + running-timer strip, scrolling view, fixed bottom tab bar. Agar amber accent on cool bench-grey. */
@@ -44,12 +46,12 @@ img{max-width:100%}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sa-t,0px);z-index:30;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,var(--sa-l,0px));padding-right:max(16px,var(--sa-r,0px))}
+header.top{position:sticky;top:var(--sa-t,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
 header.top .wrap+.wrap{display:block;padding-block:0}
 .brand{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;min-height:48px}
@@ -60,7 +62,7 @@ header.top .wrap+.wrap{display:block;padding-block:0}
 .runchip{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 12px;font-size:13px}
 .runchip b{font-family:var(--f-mono);font-weight:500}
 .runchip.paused{border-style:dashed}
-main{padding-block:16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px)}
+main{padding-block:16px calc(var(--nav-h) + var(--sa-b,0px) + 28px)}
 h1{font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-family:var(--f-display);font-weight:600;font-size:18px;margin:0;text-wrap:balance}
 .eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -139,7 +141,7 @@ input.bad{border-color:var(--dead)}
 .comp .res{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .comp .res b{font-family:var(--f-mono);font-weight:500;color:var(--accent)}
 /* colonies */
-.canvaswrap{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:#000;max-height:70vh;touch-action:pan-x pan-y}
+.canvaswrap{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:#000;max-height:calc(var(--vh,1vh)*70);touch-action:pan-x pan-y}
 .canvaswrap canvas{display:block;width:100%;height:auto}
 .canvaswrap canvas{width:calc(var(--z,1)*100%)}
 .count{font-family:var(--f-display);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.03em}
@@ -162,12 +164,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
 .grp input{border:0;padding:4px;background:transparent}
 /* nav */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--sa-b,0px);padding-left:var(--sa-l,0px);padding-right:var(--sa-r,0px)}
 nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:500}
 nav.tabs a svg{width:22px;height:22px}
 nav.tabs a[aria-current="page"]{color:var(--accent)}
-.toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 12px);z-index:40;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast{position:fixed;left:max(16px,var(--sa-l,0px));right:max(16px,var(--sa-r,0px));bottom:calc(var(--nav-h) + var(--sa-b,0px) + 12px);z-index:40;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast .grow{font-size:14px}
 .toast button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:7px 12px;font-weight:600}
 /* calculator */
@@ -218,7 +220,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .calcsub .basetbl{font-size:13px;margin-top:4px}
 .card.flat{background:var(--surface-2);border-color:transparent}
 .tblwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-width:100%}
-.tblwrap.tall{max-height:46vh}
+.tblwrap.tall{max-height:calc(var(--vh,1vh)*46)}
 .stattbl{border-collapse:collapse;width:100%}
 .stattbl th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--muted);padding:6px 8px;text-align:left}
 .stattbl td,.stattbl tbody th{padding:2px 4px;border-top:1px solid var(--line)}
@@ -233,7 +235,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-bottom:1px dashed var(--line)}
 .hrow button{border:0;background:transparent;min-height:46px;font-family:var(--f-mono);font-size:14px;text-align:left;padding:4px 2px;min-width:0}
 .hrow .hexpr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
-.hrow .hres{font-weight:700;text-align:right;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .hres{font-weight:700;text-align:right;max-width:calc(var(--vw,1vw)*46);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guide h3{font-size:15px;margin:14px 0 4px}
 .guide p{margin:0 0 6px;font-size:14px;line-height:1.5}
 .f.row2{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:10px}
@@ -242,7 +244,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 .calcbar .chip.ic{min-width:44px;padding:0;justify-content:center;font-size:18px}
 
 /* data */
-.grid-wrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.grid-wrap{overflow:auto;max-height:calc(var(--vh,1vh)*60);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.grid{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
 table.grid th,table.grid td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;font-family:var(--f-body);text-transform:none;letter-spacing:0}
 table.grid thead th{position:sticky;top:0;background:var(--surface-2);z-index:1}
@@ -359,7 +361,7 @@ details.more[open]>summary::before{content:"－ "}
 .bigstep .scard{padding:18px}
 .bigstep .shead b{font-size:21px}
 .bigstep .stext{font-size:17px}
-.runnav{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 8px);display:grid;grid-template-columns:1fr 2fr;gap:10px;z-index:4}
+.runnav{position:sticky;bottom:calc(var(--nav-h) + var(--sa-b,0px) + 8px);display:grid;grid-template-columns:1fr 2fr;gap:10px;z-index:4}
 .runnav .btn{min-height:54px;justify-content:center;font-size:16px}
 /* timer tab */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2)}
@@ -450,7 +452,7 @@ nav.tabs a .qdot{position:absolute;top:8px;right:calc(50% - 22px);width:9px;heig
 nav.tabs a[data-tab="quick"] svg{color:var(--c,currentColor)}
 /* bottom sheets: tool switcher, ⋮ menus, guides, create forms */
 .sheetbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadein .15s}
-.sheet{width:100%;max-width:720px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:slideup .18s ease-out}
+.sheet{width:100%;max-width:720px;max-height:calc(var(--vh,1vh)*88);overflow:auto;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px calc(18px + var(--sa-b,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:slideup .18s ease-out}
 .sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 12px}
 .sheet h2{font-size:21px}
 @keyframes slideup{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
@@ -465,7 +467,7 @@ nav.tabs a[data-tab="quick"] svg{color:var(--c,currentColor)}
 .swbg{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.28)}
 .swpop{position:fixed;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-radius:22px;padding:6px 6px 10px;box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 1px var(--line)}
 .swhint{font-size:12.5px;color:var(--muted);padding:10px 12px 6px}
-.swlab{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
+.swlab{font-size:14px;font-weight:700;color:var(--muted);padding:12px 12px 4px}
 .swrow{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 12px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:17px;font-weight:600;text-align:left;cursor:pointer}
 .swrow:active,.swrow:hover{background:var(--surface-2)}
 .swrow[aria-current="true"]{background:var(--accent-soft)}
@@ -536,7 +538,7 @@ header.top .sync[data-state="busy"] .sic{animation:pulse 1.2s ease-in-out infini
 header.top .sync .stext{display:none}
 @media (max-width:599px){ header.top.sub .sync{display:none} }
 @media (min-width:640px){ header.top:not(.sub) .sync .stext{display:inline} }
-#runBanner{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 8px);z-index:24;pointer-events:none}
+#runBanner{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--sa-b,0px) + 8px);z-index:24;pointer-events:none}
 #runBanner a{pointer-events:auto;max-width:696px;margin:0 auto;width:calc(100% - 24px);display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px 8px 16px;border-radius:16px;text-decoration:none;color:var(--ink);
   background:color-mix(in srgb,var(--c,var(--accent)) 22%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,var(--accent)) 55%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 #runBanner b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -600,7 +602,7 @@ nav.tabs .in[data-seg] a[aria-current="page"] svg{background:transparent}
 nav.tabs a{z-index:1}
 /* popover menus (BSMotion.popMenu) */
 .pm-scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.16);animation:fadein .16s}
-.pm{position:fixed;z-index:71;min-width:200px;max-width:min(92vw,360px);background:var(--surface);color:var(--ink);border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.28);padding:6px;animation:pmIn 170ms cubic-bezier(.2,1.25,.4,1)}
+.pm{position:fixed;z-index:71;min-width:200px;max-width:min(calc(var(--vw,1vw)*92),360px);background:var(--surface);color:var(--ink);border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.28);padding:6px;animation:pmIn 170ms cubic-bezier(.2,1.25,.4,1)}
 @keyframes pmIn{from{opacity:0;transform:scale(.86)}}
 .pm > button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:transparent;text-align:left;font-size:15px;font-weight:500}
 .pm > button:hover,.pm > button:focus-visible{background:var(--surface-2)}
@@ -610,7 +612,7 @@ nav.tabs a{z-index:1}
 .pm .pm-ic svg{width:20px;height:20px}
 .pm .pm-tick{color:var(--live);font-weight:700}
 .pm .pm-title{font-size:13px;font-weight:600;color:var(--muted);padding:6px 8px 8px}
-.pm.pm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;width:min(92vw,380px)}
+.pm.pm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px;width:min(calc(var(--vw,1vw)*92),380px)}
 .pm.pm-grid .pm-title{grid-column:1 / -1}
 .pm.pm-grid > button{flex-direction:column;justify-content:center;gap:6px;min-height:74px;padding:4px;border:1.5px solid var(--line);font-size:12px;font-weight:600;text-align:center;animation:pmTile 260ms cubic-bezier(.2,1.3,.4,1) var(--d,0ms) backwards}
 @keyframes pmTile{from{opacity:0;transform:scale(.7)}}
@@ -755,14 +757,14 @@ nav.tabs a{z-index:1}
 .pm.pm-grid.pm-g3{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 /* 2.8.1: the approved boards run as screens (js/boards.js) inside #bsScreen; one shared bottom bar in the boards' style. */
-#bsScreen{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:0;z-index:22;display:none;background:var(--bg);max-width:520px;margin:0 auto;box-shadow:none}
+#bsScreen{position:fixed;left:0;right:0;top:var(--sa-t,0px);bottom:0;z-index:22;display:none;background:var(--bg);max-width:520px;margin:0 auto;box-shadow:none}
 body.board #bsScreen{display:block}
 #bsScreen nav.tabs{position:absolute}
 [hidden]{display:none!important}
 body.board header.top,body.board #main,body.board #runBanner{display:none}
 .eyebrow,.sync,.tag{letter-spacing:0;text-transform:none}
 .mono,.big,td.n,th.n,input[type=number]{font-variant-numeric:tabular-nums}
-nav.tabs{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:0 6px;background:#FFFFFF;border:0;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);z-index:30}
+nav.tabs{left:12px;right:12px;bottom:calc(12px + var(--sa-b,0px));padding:0 6px;background:#FFFFFF;border:0;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);z-index:30}
 nav.tabs .in{height:72px;align-items:center}
 nav.tabs a{height:58px;margin:0 2px;border-radius:16px;border:2px solid transparent;font-size:12.5px;font-weight:600;color:#5A6862;gap:3px;transition:background-color 220ms,border-color 220ms}
 nav.tabs a svg{width:24px;height:24px;padding:0;background:none!important}
@@ -779,16 +781,16 @@ header.top #hdr{min-height:76px;align-items:center}
 .btn.sm{min-height:48px}
 label.f input,label.f select,label.f textarea{min-height:52px;font-size:17px}
 body{font-size:16px}
-.wrap#main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.wrap#main{padding-bottom:calc(110px + var(--sa-b,0px))}
 .wrap#main.calcbleed{max-width:430px;padding-inline:0;padding-top:0}
 .calcshell{display:block}
-.toast{bottom:calc(100px + env(safe-area-inset-bottom,0px));border-radius:14px;font-size:15px;z-index:60}
+.toast{bottom:calc(100px + var(--sa-b,0px));border-radius:14px;font-size:15px;z-index:60}
 .scrim,.sheetwrap{z-index:50}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 /* assistant */
 header.top.mid .hdrcenter{flex:1;justify-content:center;font-size:20px}header.top.mid .hdrcenter .hic{display:grid}header.top .hdrcenter .hic svg{width:28px;height:28px}
 header.top.mid .hdrleft{flex:1}
-.askpage{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 212px);min-height:calc(100dvh - 212px)}
+.askpage{display:flex;flex-direction:column;gap:14px;min-height:calc(calc(var(--vh,1vh)*100) - 212px);min-height:calc(calc(var(--vh,1dvh)*100) - 212px)}
 .askpage.off{min-height:0;gap:18px}header.top.mid{background:color-mix(in srgb,var(--c) 18%,var(--bg))}
 .askpage .chat{flex:1;gap:12px}
 .askhero{text-align:center;padding:22px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink)}.askhero h2{margin:4px 0 0;font-size:21px;font-weight:700}.askhero p{margin:0;max-width:27em;font-size:16px;line-height:1.45;color:var(--muted)}
@@ -803,13 +805,13 @@ header.top.mid .hdrleft{flex:1}
 .asksug{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
 .asksug button{min-height:68px;display:flex;align-items:center;gap:13px;padding:9px 14px 9px 10px;border:2px solid var(--out);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;font-weight:600;line-height:1.35;text-align:left;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}.asksug button:active,.askgo:active,.asksend:active{transform:scale(.96)}
 .asksug .ai{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 78%,var(--ink))}
-.askbar{position:sticky;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:flex-end;gap:6px;padding:5px;border:2px solid var(--out);border-radius:26px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.askbar{position:sticky;bottom:calc(98px + var(--sa-b,0px));z-index:5;display:flex;align-items:flex-end;gap:6px;padding:5px;border:2px solid var(--out);border-radius:26px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.1)}
 .askbar textarea{flex:1;min-width:0;min-height:48px;max-height:140px;resize:none;border:0;background:transparent;font:inherit;font-size:17px;line-height:1.4;color:var(--ink);padding:12px 6px 12px 14px;outline:0;box-shadow:none}.askbar:focus-within{outline:3px solid color-mix(in srgb,var(--c) 45%,transparent);outline-offset:1px}
 .asksend{flex:0 0 48px;height:48px;border-radius:50%;border:2px solid var(--out);background:var(--surface-2);color:var(--ink);display:grid;place-items:center;padding:0;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .16s ease}.asksend[hidden]{display:none}.asksend.on,.asksend.stop{background:var(--accent);color:var(--accent-ink)}
 .askgo{width:100%;max-width:420px;align-self:center;min-height:58px;border-radius:18px;border:2px solid var(--out);background:var(--accent);color:var(--accent-ink);font:inherit;font-size:17px;font-weight:700}
 .askfine{margin:0;text-align:center;font-size:13.5px;line-height:1.4;color:var(--muted)}
 .askpins{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}.askpins div{display:flex;gap:8px;flex-wrap:wrap}.askpin{display:inline-flex;align-items:center;min-height:44px;padding-left:14px;border:2px solid var(--out);border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px}.askpin button{width:44px;height:44px;border:0;background:transparent;color:inherit;display:grid;place-items:center}
-@media (min-width:900px),(min-width:640px) and (max-height:520px){.askbar{bottom:20px}.askpage{max-width:860px;margin-inline:auto;width:100%;min-height:calc(100dvh - 150px)}.askpage .msg{max-width:76%}}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){.askbar{bottom:20px}.askpage{max-width:860px;margin-inline:auto;width:100%;min-height:calc(calc(var(--vh,1dvh)*100) - 150px)}.askpage .msg{max-width:76%}}
 /* it is an app, not a web page: two fingers never zoom the screen itself. Photos and gels have a pinch of their own. */
 html{touch-action:pan-x pan-y}
 /* tables & graphs, and the other light pages */
@@ -837,7 +839,7 @@ html{touch-action:pan-x pan-y}
 .dttypes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dttypes button{min-height:70px;border:2px solid var(--strk);border-radius:16px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:700;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 1px}.dttypes [aria-checked=true]{border-color:var(--out);color:var(--ink);background:color-mix(in srgb,var(--c) 18%,var(--surface))}
 .dtsw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.dtsw>span{flex:1;min-width:0}.dtsw b,.dtsw small{display:block}.dtsw b{font-size:16px}.dtsw small{font-size:14px;color:var(--muted)}
 .dtres{border-radius:16px;padding:12px 14px;border:2px solid var(--out);display:flex;flex-direction:column;gap:2px;background:var(--surface-2)}.dtres.yes{background:color-mix(in srgb,var(--live) 16%,var(--surface))}.dtres b{font-size:18px}.dtres span{font-size:15px}
-.dt .grid-wrap{border:2px solid var(--out);border-radius:16px;max-height:54vh;overscroll-behavior:contain}.dt table.grid{font-size:15px}.dt table.grid input{min-height:46px;width:100%;min-width:96px;field-sizing:content;max-width:240px;font-family:inherit;font-size:16px;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:0}.dt table.grid thead input{min-width:76px;font-weight:700}.dt table.grid td:focus-within,.dt table.grid th:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+.dt .grid-wrap{border:2px solid var(--out);border-radius:16px;max-height:calc(var(--vh,1vh)*54);overscroll-behavior:contain}.dt table.grid{font-size:15px}.dt table.grid input{min-height:46px;width:100%;min-width:96px;field-sizing:content;max-width:240px;font-family:inherit;font-size:16px;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:0}.dt table.grid thead input{min-width:76px;font-weight:700}.dt table.grid td:focus-within,.dt table.grid th:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .dt table.grid thead .rn{left:0;z-index:2;vertical-align:middle}.dt .tablewrap td small{display:block;font-weight:600;font-size:13.5px;color:var(--dead)}.dt table.grid .rn{position:sticky;left:0;font-family:inherit;font-size:13.5px;min-width:46px;padding:0}.dt table.grid .rn button{width:46px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;padding:0}.dt table.grid .rn svg{opacity:.55}.dt table.grid th .colx{width:44px;min-height:46px;display:grid;place-items:center;flex:0 0 44px}
 .dt .tablewrap{border:2px solid var(--strk);border-radius:14px}.dt .tablewrap table{width:100%;border-collapse:collapse;font-size:15px}.dt .tablewrap th{font-family:inherit;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;color:var(--muted);background:var(--surface-2)}.dt .tablewrap th,.dt .tablewrap td{padding:10px 12px;border-bottom:1.5px solid var(--strk);white-space:nowrap}.dt .tablewrap tr:last-child td{border-bottom:0}.dt .tablewrap .n{font-family:inherit;font-variant-numeric:tabular-nums;text-align:right}.dt .tablewrap td:first-child{font-weight:600;white-space:normal;min-width:92px}
 .dtacts{display:grid;gap:10px}.dtacts.three{grid-template-columns:2fr 1fr 1fr}.colcount{display:flex;align-items:baseline;gap:10px}.colcount b{font-size:52px;line-height:1;font-variant-numeric:tabular-nums}.colcount span{font-size:17px;font-weight:600;color:var(--muted)}
@@ -851,11 +853,11 @@ html{touch-action:pan-x pan-y}
 /* the login page */
 #welcome{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;transition:opacity .24s ease,transform .24s ease}
 #welcome.out{opacity:0;transform:scale(1.02);pointer-events:none}
-#welcome .whero{position:relative;flex:1 0 auto;min-height:258px;background:var(--glow);color:#FFFDF9;display:grid;place-items:center;padding:calc(26px + env(safe-area-inset-top,0px)) 24px 14px;text-align:center;box-sizing:border-box}
+#welcome .whero{position:relative;flex:1 0 auto;min-height:258px;background:var(--glow);color:#FFFDF9;display:grid;place-items:center;padding:calc(26px + var(--sa-t,0px)) 24px 14px;text-align:center;box-sizing:border-box}
 #welcome .wedge{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:34px;fill:var(--glow)}
-#welcome .wh{display:flex;flex-direction:column;align-items:center;gap:8px}#welcome .wfl{width:clamp(104px,17vh,168px);height:auto}
+#welcome .wh{display:flex;flex-direction:column;align-items:center;gap:8px}#welcome .wfl{width:clamp(104px,calc(var(--vh,1vh)*17),168px);height:auto}
 #welcome h1{margin:0;font-size:36px;line-height:1.1;font-weight:700;color:inherit;overflow-wrap:anywhere}#welcome p{margin:0}#welcome .wh p{font-size:18px;line-height:1.35;opacity:.92}
-#welcome .wbody{flex:0 0 auto;display:grid;place-items:center;padding:52px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+#welcome .wbody{flex:0 0 auto;display:grid;place-items:center;padding:52px 20px calc(18px + var(--sa-b,0px))}
 #welcome .wbox{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 #welcome.go .wbox>*{animation:wIn .46s .08s cubic-bezier(.2,.9,.3,1) backwards}#welcome.go .wbox>:nth-child(2){animation-delay:.16s}#welcome.go .wbox>:nth-child(n+3){animation-delay:.24s}#welcome.go .wh{animation:wIn .4s cubic-bezier(.2,.9,.3,1) backwards}
 @keyframes wIn{from{opacity:0;transform:translateY(14px)}}
@@ -872,51 +874,51 @@ html{touch-action:pan-x pan-y}
 #welcome .wname{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:16px;font-weight:700}#welcome .wname input{min-height:60px;border:2px solid var(--out);border-radius:18px;font-size:19px;font-weight:600;padding:0 16px;background:var(--surface);color:var(--ink);box-sizing:border-box;width:100%}
 #welcome .wav{position:relative;width:104px;height:104px;border-radius:50%;border:3px solid #FFFDF9;background:#FBF1E2;color:#6E4208;display:grid;place-items:center;font-size:42px;font-weight:700;overflow:hidden}#welcome .wav img{width:100%;height:100%;object-fit:cover}
 #welcome .wspin{width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--accent);animation:wSpin .8s linear infinite}@keyframes wSpin{to{transform:rotate(360deg)}}
-@media (max-height:700px){#welcome .whero{min-height:200px;padding-top:calc(16px + env(safe-area-inset-top,0px))}#welcome .wfl{width:88px}#welcome h1{font-size:30px}#welcome .wh p{font-size:16px}#welcome .wbody{padding-top:44px}#welcome .wbox{gap:12px}}
-@media (min-width:640px) and (orientation:landscape),(min-width:1000px){#welcome{flex-direction:row}#welcome .whero{flex:1 1 46%;min-height:100%;padding:24px 40px}#welcome .wbody{flex:1 1 54%;overflow:auto;padding:24px 40px 24px 72px}#welcome .wfl{width:min(24vw,38vh,260px)}#welcome h1{font-size:clamp(30px,4.4vw,54px)}#welcome .wh p{font-size:clamp(16px,1.8vw,22px)}
+@media (max-height:700px){#welcome .whero{min-height:200px;padding-top:calc(16px + var(--sa-t,0px))}#welcome .wfl{width:88px}#welcome h1{font-size:30px}#welcome .wh p{font-size:16px}#welcome .wbody{padding-top:44px}#welcome .wbox{gap:12px}}
+@media (min-width:640px) and (orientation:landscape),(min-width:1000px){#welcome{flex-direction:row}#welcome .whero{flex:1 1 46%;min-height:100%;padding:24px 40px}#welcome .wbody{flex:1 1 54%;overflow:auto;padding:24px 40px 24px 72px}#welcome .wfl{width:min(calc(var(--vw,1vw)*24),calc(var(--vh,1vh)*38),260px)}#welcome h1{font-size:clamp(30px,calc(var(--vw,1vw)*4.4),54px)}#welcome .wh p{font-size:clamp(16px,calc(var(--vw,1vw)*1.8),22px)}
   #welcome .wedge{left:calc(100% - 1px);top:0;width:44px;height:100%}#welcome .wedge path{d:path("M0 0H140C400 6 400 10 220 16S-60 24 180 30 340 38 220 40H0Z")}#welcome .wbox{max-width:480px;margin:auto}}
 /* Tablets and wide windows. --rail is the room the side menu takes; everything else sits to the right of it and fills the rest.
    Portrait tablets keep the bottom bar. A phone on its side gets the slim side menu too, because height is what it lacks.
    The same two rules are in js/boards-wide.js (rail, short). */
-:root{--col:100vw;--rail:0px}
-@media (min-width:600px){:root{--col:calc(100vw - var(--rail))}}
+:root{--col:calc(var(--vw,1vw)*100);--rail:0px}
+@media (min-width:600px){:root{--col:calc(calc(var(--vw,1vw)*100) - var(--rail))}}
 @media (min-width:900px){:root{--rail:92px}}
 @media (min-width:640px) and (max-height:520px){:root{--rail:72px}}
 .wrap{max-width:min(var(--col),1180px)}body[data-r=home] .wrap{max-width:min(var(--col),1680px)}
 #bsScreen{left:var(--rail);max-width:none;margin:0;box-shadow:none}
-body:not(.board) nav.tabs{left:50%;right:auto;width:min(calc(100vw - 24px),660px);transform:translateX(-50%)}
+body:not(.board) nav.tabs{left:50%;right:auto;width:min(calc(calc(var(--vw,1vw)*100) - 24px),660px);transform:translateX(-50%)}
 @media (min-width:600px){#bsScreen nav.tabs{left:50%;right:auto;width:min(calc(100% - 24px),660px);transform:translateX(-50%)}}
-#runBanner a{max-width:min(calc(100vw - var(--rail) - 24px),660px)}
-.toast{max-width:min(560px,calc(100vw - 32px));left:calc(50% + var(--rail) / 2);right:auto;transform:translateX(-50%);width:max-content;min-width:min(280px,calc(100vw - 32px))}
+#runBanner a{max-width:min(calc(calc(var(--vw,1vw)*100) - var(--rail) - 24px),660px)}
+.toast{max-width:min(560px,calc(calc(var(--vw,1vw)*100) - 32px));left:calc(50% + var(--rail) / 2);right:auto;transform:translateX(-50%);width:max-content;min-width:min(280px,calc(calc(var(--vw,1vw)*100) - 32px))}
 @media (max-width:400px){nav.tabs a span.lbl{font-size:11px}nav.tabs a{margin:0 1px}}
 @media (min-width:900px),(min-width:640px) and (max-height:520px){
   body{padding-left:var(--rail)}
-  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{position:fixed;left:0;right:auto;top:0;bottom:0;width:var(--rail);transform:none;border-radius:0;padding:calc(12px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:none;border-right:2px solid color-mix(in srgb,var(--line) 80%,transparent);z-index:24}
+  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{position:fixed;left:0;right:auto;top:0;bottom:0;width:var(--rail);transform:none;border-radius:0;padding:calc(12px + var(--sa-t,0px)) 8px calc(12px + var(--sa-b,0px));box-shadow:none;border-right:2px solid color-mix(in srgb,var(--line) 80%,transparent);z-index:24}
   nav.tabs .in{display:flex;flex-direction:column;height:100%;justify-content:center;gap:10px}
   nav.tabs a{flex:0 0 auto;width:100%;height:66px;margin:0}
   .wrap#main{padding-bottom:40px}
-  .toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(28px + var(--sa-b,0px))}
   #runBanner{left:var(--rail)}
 }
 .hcol{display:contents}
 @media (min-width:700px){
-  .home{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(20px,2.4vw,36px)!important;align-items:start}.home.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.95fr)}.home.cols3 .tgrid .tic{max-width:160px}
+  .home{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(20px,calc(var(--vw,1vw)*2.4),36px)!important;align-items:start}.home.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.95fr)}.home.cols3 .tgrid .tic{max-width:160px}
   .hcol{display:flex;flex-direction:column;gap:16px;min-width:0}
   .home .toolrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow:visible}.home .toolrow .tile{width:auto;min-width:0}
   .home .recent{flex-wrap:wrap;overflow:visible}
   .hprot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px!important}.hprot>*{min-width:0}
   /* bigger where there is room: every tile fills its share of the row, so no column of the screen is left empty */
-  .home .tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px clamp(10px,1.3vw,20px)}
-  .home .tgrid a{font-size:clamp(13.5px,1.2vw,16px);gap:9px}.home .tgrid span:last-child{max-width:100%}
-  .home .tgrid .tic{width:100%;max-width:136px;height:auto;aspect-ratio:1;border-radius:clamp(19px,2vw,28px)}.home .tgrid .tic svg{width:58%;height:58%}
+  .home .tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px clamp(10px,calc(var(--vw,1vw)*1.3),20px)}
+  .home .tgrid a{font-size:clamp(13.5px,calc(var(--vw,1vw)*1.2),16px);gap:9px}.home .tgrid span:last-child{max-width:100%}
+  .home .tgrid .tic{width:100%;max-width:136px;height:auto;aspect-ratio:1;border-radius:clamp(19px,calc(var(--vw,1vw)*2),28px)}.home .tgrid .tic svg{width:58%;height:58%}
   #main>.set2.stack{display:block;columns:2;column-gap:20px}
   #main>.set2.stack>*{margin:0 0 14px;break-inside:avoid}#main>.set2.stack>.sgrplbl{margin:6px 4px 8px;break-after:avoid}
   body[data-r=sync] #main>.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}body[data-r=sync] #main>.stack>h1{grid-column:1/-1}
   body[data-r=ask] #main>*,body[data-r=scan] #main>*,body[data-r=search] #main>*,body[data-r=seq] #main>*,body[data-r=colonies] #main>*,body[data-r=bin] #main>*{max-width:860px;margin-left:auto;margin-right:auto}
   .wrap#main.calcbleed{max-width:880px}
 }
-@media (min-width:640px) and (max-height:520px){nav.tabs .in{gap:4px}nav.tabs a{height:min(58px,calc((100vh - 48px) / 5))}nav.tabs a span.lbl{display:none}header.top #hdr{min-height:56px}}
-#protoBack{position:fixed;z-index:40;left:calc(50% + var(--rail) / 2);bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;max-width:calc(100vw - var(--rail) - 40px);background:var(--ink);color:var(--bg);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:protoIn 380ms cubic-bezier(.2,1.3,.4,1)}
+@media (min-width:640px) and (max-height:520px){nav.tabs .in{gap:4px}nav.tabs a{height:min(58px,calc((calc(var(--vh,1vh)*100) - 48px) / 5))}nav.tabs a span.lbl{display:none}header.top #hdr{min-height:56px}}
+#protoBack{position:fixed;z-index:40;left:calc(50% + var(--rail) / 2);bottom:calc(96px + var(--sa-b,0px));transform:translateX(-50%);display:flex;align-items:center;max-width:calc(calc(var(--vw,1vw)*100) - var(--rail) - 40px);background:var(--ink);color:var(--bg);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:protoIn 380ms cubic-bezier(.2,1.3,.4,1)}
 @keyframes protoIn{from{opacity:0;transform:translate(-50%,24px) scale(.94)}}
 #protoBack button{border:0;background:none;color:inherit;font:inherit;font-weight:600;font-size:15px;min-height:46px;display:flex;align-items:center;gap:6px;padding:0 4px 0 12px;min-width:0}
 #protoBack .pbgo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#protoBack .pbx{padding:0 14px;opacity:.75;flex:none}
@@ -1036,7 +1038,7 @@ header.top.plain #sync,header.top.plain #hdrAsk{display:none}
 :root[data-theme="dark"]{--bg:#2A2C2E;--surface:#383B3D;--surface-2:#46494C;--ink:#F1F2EF;--muted:#BCC1BE;--line:#54585B;--out:#959C99;--live:#74CF9B;--dead:#FF9C96;--info:#9CC7EC;--pen:#BBD0FB;--dots:#5A5E61;--strike:#FF9C80;--strk:var(--out)}
 :root{--t-bg:var(--bg);--t-sf:var(--surface);--t-sf2:var(--surface-2);--t-ink:var(--ink);--t-mut:var(--muted);--t-line:var(--line);--t-out:var(--out);--t-acc:var(--accent);--t-acci:var(--accent-ink);--t-soft:var(--accent-soft);--t-live:var(--live);--t-dead:var(--dead)}
 /* the bar at the bottom is the pool; the tab you are on floats in it */
-nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:0;bottom:0;width:auto;transform:none;padding:0 max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px));background:var(--amb)!important;border-radius:0;box-shadow:none!important;color:#16201C}
+nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:0;bottom:0;width:auto;transform:none;padding:0 max(6px,var(--sa-r,0px)) var(--sa-b,0px) max(6px,var(--sa-l,0px));background:var(--amb)!important;border-radius:0;box-shadow:none!important;color:#16201C}
 nav.tabs .wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:24px;overflow:hidden;pointer-events:none}
 nav.tabs .wave svg{position:absolute;left:0;bottom:0;width:300%;height:24px;transition:transform 900ms cubic-bezier(.3,1.2,.4,1);transform:translateX(calc(var(--tab,0) * -9%))}
 nav.tabs .wave .b{fill:var(--pale);transition-duration:1200ms}nav.tabs .wave .f{fill:var(--amb)}
@@ -1051,16 +1053,16 @@ nav.tabs a[aria-current="page"] svg{padding:10px;border:2px solid #16201C;border
 nav.tabs .in>.seg-pill{display:none!important}
 nav.tabs a .qdot{top:16px;right:calc(50% - 21px);background:#C1532C;box-shadow:0 0 0 2px var(--amb)}
 nav.tabs a:active svg{transform:scale(.92)}
-.wrap#main{padding-bottom:calc(var(--pool) + 46px + env(safe-area-inset-bottom,0px))}
-.toast{bottom:calc(var(--pool) + 26px + env(safe-area-inset-bottom,0px))}
-#runBanner{bottom:calc(var(--pool) + 22px + env(safe-area-inset-bottom,0px))}#runBanner a{background:var(--surface);border:2px solid var(--out);border-radius:20px;box-shadow:none}
-#protoBack{bottom:calc(var(--pool) + 24px + env(safe-area-inset-bottom,0px))}
-.askbar{bottom:calc(var(--pool) + 24px + env(safe-area-inset-bottom,0px))}
-html,body{height:auto}body{min-height:100vh;min-height:100dvh} /* a fixed height let the top bar scroll away on long pages */
+.wrap#main{padding-bottom:calc(var(--pool) + 46px + var(--sa-b,0px))}
+.toast{bottom:calc(var(--pool) + 26px + var(--sa-b,0px))}
+#runBanner{bottom:calc(var(--pool) + 22px + var(--sa-b,0px))}#runBanner a{background:var(--surface);border:2px solid var(--out);border-radius:20px;box-shadow:none}
+#protoBack{bottom:calc(var(--pool) + 24px + var(--sa-b,0px))}
+.askbar{bottom:calc(var(--pool) + 24px + var(--sa-b,0px))}
+html,body{height:auto}body{min-height:calc(var(--vh,1vh)*100);min-height:calc(var(--vh,1dvh)*100)} /* a fixed height let the top bar scroll away on long pages */
 #main :is(p,.small,.srows,.note,.askfine) a:not(.btn,.sbtn){color:var(--accent);font-weight:600}
 /* top of a page */
 header.top,header.top.tinted,header.top.mid,:root[data-theme="dark"] header.top{background:var(--bg);border-bottom:2px solid transparent;border-radius:0;transition:border-color .2s}
-body.scrolled header.top{border-bottom-color:var(--out)}
+body.scrolled header.top{border-bottom-color:var(--hair)}
 .iconbtn,:root[data-theme="dark"] .iconbtn{border:2px solid var(--out);background:var(--surface);color:var(--ink);border-radius:15px}
 .askbtn{color:var(--ink)}
 header.top #hdrAsk svg{width:25px;height:25px}
@@ -1076,7 +1078,7 @@ header.top #hdrLeft .hdrcenter .hic svg{width:27px;height:27px;display:block}
 .home{gap:18px!important}
 .hi{position:relative;padding:2px 54px 0 0}
 .hi a{color:inherit;text-decoration:none;display:block}
-.hi h1{font-size:clamp(33px,9.8vw,42px);line-height:1;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.hi h1{font-size:clamp(33px,calc(var(--vw,1vw)*9.8),42px);line-height:1;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
 .hi .sub{margin:9px 0 0;font-size:15px;color:var(--muted)}.hi .sub a{display:inline-flex;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .hi .heroshuf{right:0;top:0;width:48px;height:48px;border:2px solid var(--out);border-radius:15px;color:var(--ink)}
 .towel{position:relative;margin:2px 0 4px;transform:rotate(-.9deg);color:var(--ink)}
@@ -1101,11 +1103,11 @@ header.top #hdrLeft .hdrcenter .hic svg{width:27px;height:27px;display:block}
 .sechead a{font-size:15px;font-weight:600;color:var(--ink)}
 .home .sechead{margin-bottom:-8px}
 .rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}#ringsBox:empty{display:none}#ringsBox>.sechead{margin-bottom:10px}.ring{min-width:0;display:flex;flex-direction:column;gap:8px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ring.pause a svg{opacity:.6}.rings .rw{font-size:12px;font-weight:700;color:var(--muted)}.rbt{display:flex;justify-content:center;gap:8px}.rbt button{flex:1 1 48px;max-width:56px;min-width:44px;height:48px;border-radius:14px;border:2px solid var(--out);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}.rbt svg{width:20px;height:20px}@media (max-width:379px){.rings{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#ringHost:empty{display:none}.ringcard{position:fixed;z-index:95;top:calc(env(safe-area-inset-top,0px) + 12px);left:calc(50% + var(--rail,0px) / 2);transform:translateX(-50%);width:min(440px,calc(100vw - 24px - var(--rail,0px)));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface);color:var(--ink);border:2px solid var(--out);border-radius:20px;animation:rcIn .28s cubic-bezier(.2,1.2,.4,1)}.rcic{flex:0 0 46px;height:46px;border-radius:50%;background:var(--amb);color:#16201C;border:2px solid var(--out);display:grid;place-items:center}.rct{flex:1;min-width:0}.rct b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.rct small{display:block;font-size:14px;color:var(--muted);line-height:1.3}.ringcard button{flex:0 0 auto;min-width:72px;height:52px;border-radius:15px;border:2px solid var(--out);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:16px}@keyframes rcIn{from{opacity:0;transform:translate(-50%,-16px)}}@media (prefers-reduced-motion:reduce){.ringcard{animation:none}}
+#ringHost:empty{display:none}.ringcard{position:fixed;z-index:95;top:calc(var(--sa-t,0px) + 12px);left:calc(50% + var(--rail,0px) / 2);transform:translateX(-50%);width:min(440px,calc(calc(var(--vw,1vw)*100) - 24px - var(--rail,0px)));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface);color:var(--ink);border:2px solid var(--out);border-radius:20px;animation:rcIn .28s cubic-bezier(.2,1.2,.4,1)}.rcic{flex:0 0 46px;height:46px;border-radius:50%;background:var(--amb);color:#16201C;border:2px solid var(--out);display:grid;place-items:center}.rct{flex:1;min-width:0}.rct b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.rct small{display:block;font-size:14px;color:var(--muted);line-height:1.3}.ringcard button{flex:0 0 auto;min-width:72px;height:52px;border-radius:15px;border:2px solid var(--out);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:16px}@keyframes rcIn{from{opacity:0;transform:translate(-50%,-16px)}}@media (prefers-reduced-motion:reduce){.ringcard{animation:none}}
 .rings a{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);text-decoration:none;min-width:0}
 .rings a svg{position:absolute;inset:0;width:100%;height:100%}.rings a>*:not(svg){position:relative}
 .rings .rn{font-size:13px;font-weight:600;line-height:1.15;max-width:64%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.rings .rt{font-size:clamp(20px,6.4vw,26px);font-weight:700;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.rings .rt{font-size:clamp(20px,calc(var(--vw,1vw)*6.4),26px);font-weight:700;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
 .rings .arc{transition:stroke-dashoffset 1s linear}
 .goon{display:block;border:2px solid var(--out);border-radius:24px;background:var(--surface);color:var(--ink);text-decoration:none;padding:14px 16px 16px}
 .goon .t{display:flex;align-items:center;gap:10px}.goon .t>span{flex:1;min-width:0}.goon b{display:block;font-size:18.5px;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}.goon small{display:block;font-size:14.5px;color:var(--muted);margin-top:1px}.goon svg{width:24px;height:24px;flex:none}
@@ -1143,7 +1145,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .toast{border-radius:18px}.askhero :is(h2,p),body[data-r=search] #main a{overflow-wrap:anywhere}
 /* inside a tool the main buttons sit at the bottom, and so does a sheet: messages come in at the top there */
 .toast{pointer-events:none}.toast button{pointer-events:auto}
-html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top,0px))}
+html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + var(--sa-t,0px))}
 /* tables, scan, colonies */
 .dt{--strk:var(--out)}.dttabs [aria-selected=true],.dtseg [aria-checked=true],.dtchip[aria-pressed=true],.dttypes [aria-checked=true]{background:var(--chosen);color:var(--ink)}.dtseg [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--out)}
 .dtex i{background:var(--pale);color:var(--ink);border:2px solid var(--out);top:-14px}
@@ -1166,17 +1168,17 @@ html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-
 
 
 @media (min-width:900px),(min-width:640px) and (max-height:520px){
-  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:auto;top:0;bottom:0;width:var(--rail);padding:calc(12px + env(safe-area-inset-top,0px)) 6px calc(12px + env(safe-area-inset-bottom,0px))}
+  body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:auto;top:0;bottom:0;width:var(--rail);padding:calc(12px + var(--sa-t,0px)) 6px calc(12px + var(--sa-b,0px))}
   body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{width:calc(var(--rail) - 12px);border-right:0}
   nav.tabs .wave{display:none}nav.tabs .wave.side{display:block;left:calc(100% - 1px);right:auto;top:0;bottom:0;width:15px;height:100%}body.poured.board nav.tabs .wave.side{display:block}
   nav.tabs .wave.side svg{left:0;top:0;bottom:auto;width:15px;height:300%;transform:translateY(calc(var(--tab,0) * -9%))}nav.tabs .wave.side svg:first-child{transform:translateY(calc(var(--tab,0) * -13% - 4%))}
   nav.tabs .in{height:100%;padding:0;align-items:stretch}nav.tabs a{height:74px;justify-content:center}
   .wrap#main{padding-bottom:40px}.toast{bottom:28px}.askbar{bottom:20px}#runBanner{bottom:16px}#protoBack{bottom:22px}
 }
-@media (min-width:640px) and (max-height:520px){nav.tabs a{height:min(58px,calc((100vh - 48px) / 5))}nav.tabs a[aria-current="page"] svg{padding:7px;margin:0}.hdrtitle.big{font-size:32px}}
+@media (min-width:640px) and (max-height:520px){nav.tabs a{height:min(58px,calc((calc(var(--vh,1vh)*100) - 48px) / 5))}nav.tabs a[aria-current="page"] svg{padding:7px;margin:0}.hdrtitle.big{font-size:32px}}
 @media (min-width:460px) and (max-width:699px){.home .tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.home .tgrid .tic{width:92px;height:92px;border-radius:24px}.home .tgrid .tic svg{width:54px;height:54px}.home .tgrid a{font-size:15px}}
-@media (min-width:700px){.home .recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:14px}.home .recent a{padding:12px}.home .recent .thumb{height:clamp(76px,9vw,116px)}.home .recent .thumb svg{width:50px;height:50px}.home .recent b{font-size:16px}.home .recent .small{font-size:14px}.towel{transform:rotate(-.5deg)}.home .ring{max-width:170px;width:100%;justify-self:center}
-  .home .pcardn .tic{width:62px;height:62px}.home .pcardn b{font-size:18px}.home .pcardn small{font-size:15px}.home .hi h1{font-size:clamp(34px,3.6vw,50px)}}
+@media (min-width:700px){.home .recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:14px}.home .recent a{padding:12px}.home .recent .thumb{height:clamp(76px,calc(var(--vw,1vw)*9),116px)}.home .recent .thumb svg{width:50px;height:50px}.home .recent b{font-size:16px}.home .recent .small{font-size:14px}.towel{transform:rotate(-.5deg)}.home .ring{max-width:170px;width:100%;justify-self:center}
+  .home .pcardn .tic{width:62px;height:62px}.home .pcardn b{font-size:18px}.home .pcardn small{font-size:15px}.home .hi h1{font-size:clamp(34px,calc(var(--vw,1vw)*3.6),50px)}}
 @media (max-width:359px){header.top .hdrcenter .hic{display:none!important}header.top.mid .hdrcenter{font-size:18px}.hdrtitle.big{font-size:36px}nav.tabs a span.lbl{font-size:11.5px}}
 nav.tabs .wave.side{display:none}
 @media (min-width:900px),(min-width:640px) and (max-height:520px){nav.tabs .wave.side{display:block}:root,:root.tide{--nav-h:12px}}
@@ -1191,12 +1193,47 @@ nav.tabs .wave.side{display:none}
   :is(:root.tide,:root.low) nav.tabs a svg{width:25px;height:25px}:is(:root.tide,:root.low) nav.tabs a[aria-current="page"] svg{padding:7px;margin-top:-8px;border-radius:13px}
   :is(:root.tide,:root.low) nav.tabs .wave,:is(:root.tide,:root.low) nav.tabs .wave svg{height:14px}:is(:root.tide,:root.low) nav.tabs a .qdot{top:8px}
 }
-body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
+body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + var(--sa-b,0px))}
 /* the colour choice in Settings */
 .tints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
 .tints button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;border:0;border-radius:18px;background:transparent;font:inherit;font-size:13px;font-weight:600;line-height:1.15;color:var(--ink);cursor:pointer}
 .tints img{width:56px;height:56px;display:block;border-radius:15px;outline:2px solid transparent;outline-offset:3px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .tints [aria-checked="true"]{font-weight:700}.tints [aria-checked="true"] img{outline:3px solid var(--ink);transform:rotate(-4deg)}
+/* ---- 2.13: the calm look, for the app's own pages (tool screens get the same rules from calm() in js/skin.js). Only the outer card is
+   outlined; what sits in it has a soft fill. Fields you type in keep a thin grey line. One main button, in the liquid's colour. ---- */
+:root{--cta:var(--amb);--cta-ink:#16201C;--field:#8A948F;--hair:#C6CDC9;--well:#F0F2EF;--track:#E4E8E4;--card:#FFFFFF}
+:root[data-theme="dark"]{--field:#8B9490;--hair:#5A6063;--well:#2F3235;--track:#232527;--card:#383B3D}
+.bs-sw,input[type=checkbox].sw2{--out:var(--field)!important;--surface:var(--card)!important}[aria-checked=true]>.bs-sw,input[type=checkbox].sw2:checked{--out:var(--ink)!important}
+/* the main button */
+.btn.primary,a.btn.primary,.dtnew,.askgo,#welcome .wgo.ink,.sbtn.pri,.xp .btn.primary,.xps .btn.primary{background:var(--cta)!important;color:var(--cta-ink)!important;border-color:transparent!important;border-radius:16px}
+.btn.primary svg,.dtnew svg{color:var(--cta-ink)}.dtnew,.askgo{min-height:52px}
+/* bar at the top */
+header.top .iconbtn,:root[data-theme="dark"] header.top .iconbtn,header.top .sync,.hi .heroshuf{border-color:transparent;background:transparent}header.top .hdrcenter .hic{border-color:transparent}
+/* what is inside a card */
+:is(.set2 .sgroup,.card,.dtsec,.viz,.mcard,.sheet,.pcard,.xpcard,.dtcard,.askpage .msg,.canvascard)>*{--out:transparent;--strk:transparent;--surface:var(--well)}
+.set2 .sgroup:empty{display:none}
+.set2 .sgroup :is(.sbtn:not(.pri),.miniplay,.pillsel),:is(.card,.dtsec,.sheet) :is(.btn:not(.primary),.sbtn:not(.pri),.dtchip,.miniplay,.iconbtn){background-color:var(--well);border-color:transparent}
+:is(.card,.dtsec,.sheet,.sgroup) :is(.btn,.sbtn).danger,.sbtn.red{background:transparent;border-color:transparent}
+.sheet .iconbtn[data-sheet-close]{background:transparent}
+.set2 .srow .sic{border-color:transparent}.set2 .avatarbtn,.set2 .avcam{border-color:transparent!important}.set2 .profcard{border-color:transparent}
+/* fields */
+:is(#main,.sheet,#welcome) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],.sr,#stNew),textarea):not(table.grid *,.searchbar *,.askbar *,.dttop *){border:1.5px solid var(--field)!important;background:var(--card);border-radius:14px}
+:is(#main,.sheet) select:not(.pillsel,.dttop *){border:1.5px solid var(--field)!important;background-color:var(--card);border-radius:14px}
+.searchbar,.xpsearch input,.askbar{border:1.5px solid var(--field)!important}
+/* one of a few */
+.seg3,.dtseg,.dttabs,.xpseg{border-color:transparent!important;background:var(--track)!important}.dtseg [aria-checked=true],.segbtn[aria-checked="true"]{box-shadow:none!important;border-color:transparent!important}.segbtn{background:transparent}
+.dtchip{border-color:var(--hair)!important}.dtchip[aria-pressed=true]{border-color:transparent!important}
+/* tinted tiles and labels: the colour is enough */
+.tgrid .tic,.pcardn .tic,.xptag,.dtex i,.recent .thumb,.dtcard .th,.dtlink .th{border-color:transparent!important}.tgrid .tic{background:color-mix(in srgb,var(--c) 17%,var(--card))}
+.dtex,.dtpick{border:1.5px dashed var(--field)!important}
+/* experimental tools */
+.xp .dtsec .btn:not(.primary),.xpstep button,.xpamt,.xpenz button:not([aria-pressed=true]),.xprow .iconbtn{border-color:transparent!important;background-color:var(--well)!important}.xp .dttabs [aria-selected=true]{box-shadow:none!important}.xpt-w,.xpplate{border:1.5px solid var(--hair)!important}.xpans,.xpwarn{border-color:transparent}.xpkv div{border-color:transparent;background:var(--well)}.xptab th{border-bottom:1.5px solid var(--hair)}.xpwell,.xpplate [class*=xpw]{border-color:var(--hair)}.xprow{border-radius:18px}.xpw{border:1.5px solid var(--hair)}
+.xp .dtchip[aria-pressed=true],.xpenz button[aria-pressed=true]{background-color:var(--chosen)}.xpbar .btn:not(.primary){border:1.5px solid var(--hair);background:var(--card)}
+/* a step tighter on phones, so more fits */
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg4 .segbtn{flex-direction:column;gap:3px;font-size:13px;min-height:58px;padding:6px 2px}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fonts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:62px;padding:9px 12px;border:2px solid transparent;border-radius:14px;background:var(--well);color:var(--ink);font:inherit;cursor:pointer}.fonts b{font-size:18px;line-height:1.2}.fonts span{font-size:13px;color:var(--muted);line-height:1.25}.fonts [aria-checked=true]{background:var(--chosen)}.fonts [aria-checked=true] span{color:var(--ink)}
+@media (max-width:599px){.stack{gap:12px}.set2 .srow{min-height:58px;padding-block:9px}.dtcard,.dtlink{min-height:72px;padding:10px 12px}.dtsec{padding:13px 12px;gap:12px}.hi h1{font-size:36px}.home .searchbar{min-height:50px}.sechead{margin-top:2px}.set2 .profcard{padding:12px 14px}.set2 .avatarbtn{flex-basis:50px;width:50px;height:50px}.sgrplbl{margin-top:6px}.pcardn{padding:10px 12px}}
+.clipask{position:fixed;z-index:93;left:50%;transform:translateX(-50%);bottom:calc(var(--pool,84px) + 22px + var(--sa-b,0px));width:min(420px,calc(100% - 28px));box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;padding:14px;border:2px solid var(--out);border-radius:22px;background:var(--card);color:var(--ink);animation:wIn .24s cubic-bezier(.2,.9,.3,1) backwards}.clipask b{font-size:16.5px}.clipask div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.clipask .btn{justify-content:center}.clipask .btn:not(.primary){background:var(--well);border-color:transparent}
 </style>
 <!--BENCHSIDE:BOOT-->
 <script>window.BENCHSIDE_VERSION = "2.13.0";
@@ -1215,6 +1252,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <script src="js/theme.js"></script>
 <script src="js/safety.js"></script>
 <script src="js/quips.js"></script>
+<script src="js/clip.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/core.js"></script>
@@ -1448,7 +1486,7 @@ function toast(msg, action, fn) {
    the ringing (Phone.rings()), so there is one ring however many places know about it. */
 function alarm(n) {
   const x = typeof n === "string" ? { title: n, text: "" } : n;
-  if (!Phone.rings()) BSAlert.ring();
+  if (!Phone.rings()) BSAlert.ring(x.kind);
   state.rang = (state.rang || []).concat([x]).slice(-4); paintRing();
 }
 function paintRing() {
@@ -1566,7 +1604,7 @@ const Phone = {
   plugin() { return Native.plugin("BenchAlarm"); },
   rings() { return !!this.plugin(); },
   stop() { const A = this.plugin(); if (A) A.stop({}).catch(() => {}); },
-  sendPrefs() { const A = this.plugin(); if (A) { const p = BSAlert.prefs(); A.prefs({ sound: p.sound, vibrate: p.vibrate !== false, seconds: +p.seconds, onSilent: p.onSilent !== false, clock: BSTime.mode() }).catch(() => {}); } },
+  sendPrefs() { const A = this.plugin(); if (A) { const p = BSAlert.prefs(); A.prefs({ sound: p.sound, tone: (p.tone || {}).uri || "", alarmSound: p.alarmSound || "", alarmTone: (p.alarmTone || {}).uri || "", vibrate: p.vibrate !== false, seconds: +p.seconds, onSilent: p.onSilent !== false, clock: BSTime.mode() }).catch(() => {}); } },
   // what the phone allows, and its 24-hour switch
   async look() {
     const A = this.plugin(); if (!A) return null;
@@ -1983,7 +2021,7 @@ function ringDue(b, n) {
   if (Date.now() - n.at > 20000 || (b === "Timer" && route() === "timer")) return; // long past: the phone's own notification has told them
   if (Phone.rings() && document.hidden) return;
   const w = BSNotice.words(n);
-  if (n.cue) { if (!Phone.rings()) { BSAlert.play(BSAlert.prefs().sound); buzz([200, 100, 200]); } toast(w.title); } else alarm(w);
+  if (n.cue) { if (!Phone.rings()) { BSAlert.play(BSAlert.soundFor()); buzz([200, 100, 200]); } toast(w.title); } else alarm(w);
 }
 function watchDue(b, plan) { const now = Date.now(); (duePlan[b] || []).filter(n => n.at <= now && !plan.some(x => x.key === n.key && x.at === n.at)).forEach(n => ringDue(b, n)); duePlan[b] = plan; }
 setInterval(() => { const now = Date.now(); Object.keys(duePlan).forEach(b => { const due = duePlan[b].filter(n => n.at <= now); if (!due.length) return; duePlan[b] = duePlan[b].filter(n => n.at > now); due.forEach(n => ringDue(b, n)); }); }, 300);
@@ -2014,7 +2052,7 @@ async function scheduleNotif(n) {
     const w = n.title ? { title: n.title, text: n.body, big: n.body } : BSNotice.words(n);
     if (A && n.kind !== "event" && n.kind !== "booking") {
       const z = SNOOZE[n.kind] || [0, ""];
-      await A.schedule({ key: n.key, title: w.title, text: w.text, big: w.big, at: n.at, cue: !!n.cue, snoozeMs: z[0], snoozeLabel: z[1], route: n.route || "home" });
+      await A.schedule({ key: n.key, title: w.title, text: w.text, big: w.big, at: n.at, cue: !!n.cue, alarm: n.kind === "alarm", snoozeMs: z[0], snoozeLabel: z[1], route: n.route || "home" });
     } else if (ok) {
       await notifChannel(LN);
       await LN.schedule({ notifications: [{ id: notifId(n.key), title: w.title, body: w.text, largeBody: w.big, channelId: CHANNEL, extra: { route: n.route || "home" }, schedule: { at: new Date(n.at), allowWhileIdle: true } }] });
@@ -2226,10 +2264,12 @@ Object.assign(window.BSApp, {
   fileUrl(key, ready) { return BSFiles.url(key, ready); },
   viewFile(f) { BSFiles.view(f, { pdf: pdfLib, save: async (name, b) => { const ext = b.type === "application/pdf" ? ".pdf" : ".jpg"; saveFile((name || "photo").replace(/\.(pdf|jpe?g|png|webp|heic)$/i, "").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80) + ext, await blobToB64(b), b.type, true); } }); },
   attach(k, done) {
-    const take = async (accept, cam) => { const f = await BSFiles.pick(accept, cam); if (!f) return; toast(k === "pdf" ? "Adding the PDF…" : "Adding the photo…"); try { const m = await BSFiles.add(f); if ((k === "pdf") !== (m.type === "application/pdf")) { toast(k === "pdf" ? "That is a picture. Use Photo for it." : "That is a PDF. Use PDF for it."); return; } done({ key: m.image.key, name: m.name, w: m.w, h: m.h }); Drive.touch && Drive.connected() && Drive.schedule(4000); } catch (e) { toast((e && e.message) || "That file could not be added."); } };
+    const take = async (accept, cam) => { const f = await BSFiles.pick(accept, cam); if (f) use(f); };
+    const use = async f => { toast(k === "pdf" ? "Adding the PDF…" : "Adding the photo…"); try { const m = await BSFiles.add(f); if ((k === "pdf") !== (m.type === "application/pdf")) { toast(k === "pdf" ? "That is a picture. Use Photo for it." : "That is a PDF. Use PDF for it."); return; } done({ key: m.image.key, name: m.name, w: m.w, h: m.h }); Drive.touch && Drive.connected() && Drive.schedule(4000); } catch (e) { toast((e && e.message) || "That file could not be added."); } };
     if (k === "pdf") { take("application/pdf,.pdf"); return; }
-    const sh = openSheet(sheetHead("Add a photo") + `<div class="stack" style="gap:10px"><button class="btn primary" data-ph="cam" style="justify-content:center">Take a photo</button><button class="btn" data-ph="lib" style="justify-content:center">Choose a photo</button></div>`, { label: "Add a photo" });
-    sh.onclick = e => { const b = e.target.closest("[data-ph]"); if (!b) return; closeSheet(); take("image/*", b.dataset.ph === "cam"); };
+    const sh = openSheet(sheetHead("Add a photo") + `<div class="stack" style="gap:10px"><button class="btn primary" data-ph="cam" style="justify-content:center">Take a photo</button><button class="btn" data-ph="lib" style="justify-content:center">Choose from library</button><button class="btn" data-ph="clip" style="justify-content:center">Paste from clipboard</button></div>`, { label: "Add a photo" });
+    const got = f => { closeSheet(); use(f); }; BSClip.on(got, toast);
+    sh.onclick = e => { const b = e.target.closest("[data-ph]"); if (!b) return; if (b.dataset.ph === "clip") { BSClip.paste(); return; } BSClip.off(); closeSheet(); take("image/*", b.dataset.ph === "cam"); };
   },
   cueReady() { ensureAudio(); },
   /* finished runs */
@@ -2962,6 +3002,7 @@ setInterval(() => {
 
 /* ---------- AI protocol scanner ---------- */
 let sampleFn = null, scanCtl = null;
+const scanFiles = () => Array.from(($("#scanFile") || {}).files || []).concat(state.scanPasted || []);
 function renderScan() {
   const keyAI = HOST !== "claude" && aiReady();
   const canAI = HOST === "claude" || keyAI;
@@ -2972,6 +3013,7 @@ function renderScan() {
       <div id="aiBox" class="stack" ${canAI ? "" : "hidden"}>
         <p class="muted" style="margin:0">Add photos of a printed protocol or a PDF. The assistant turns it into steps, materials and timers you can edit before running. The original stays with the protocol.</p>
         <label class="dtpick">${S_ICO(DT_ICO.file, 26)}<span><b id="scanPicked">Add photos or a PDF</b><small>You can pick several</small></span><input type="file" class="sr" id="scanFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
+        <button type="button" class="btn" id="scanPaste" style="justify-content:center">Paste a photo from the clipboard</button>
       </div>
       <label class="f">Paste the protocol text<textarea id="scanText" rows="8" placeholder="1. Thaw cells at 37 °C for 2 min.&#10;2. Spin at 300 × g for 5 min.&#10;3. Resuspend in 10 mL medium."></textarea></label>
       <div class="dtacts"><button class="btn primary" id="scanGo" ${canAI ? "" : "hidden"}>Read with AI</button><button class="btn ${canAI ? "" : "primary"}" id="splitGo">Split into steps</button><button class="btn" id="scanStop" hidden>Stop</button></div>
@@ -2980,7 +3022,9 @@ function renderScan() {
     <p class="note">“Split into steps” needs no AI and works offline: each numbered line becomes a step, and durations like “5 min” become timers. AI extraction can misread numbers, especially from blurry photos. Imported protocols are flagged until you check them.</p>
   </div>`;
   const status = m => ($("#scanStatus").textContent = m);
-  $("#scanFile").onchange = e => { const f = Array.from(e.target.files || []); $("#scanPicked").textContent = !f.length ? "Add photos or a PDF" : f.length === 1 ? f[0].name : f.length + " files added"; };
+  state.scanPasted = []; const scanSay = () => { const f = scanFiles(); $("#scanPicked").textContent = !f.length ? "Add photos or a PDF" : f.length === 1 ? f[0].name : f.length + " files added"; };
+  $("#scanFile").onchange = scanSay;
+  $("#scanPaste").onclick = () => BSClip.paste(); if (canAI) BSClip.on(f => { state.scanPasted.push(f); scanSay(); toast("Image added."); }, toast);
   $("#splitGo").onclick = () => {
     const d = splitProtocol($("#scanText").value);
     if (!d.steps.length) { status("Paste some protocol text first."); return; }
@@ -2995,7 +3039,7 @@ function renderScan() {
   $("#scanGo").onclick = async () => {
     if (keyAI) return scanWithKey(status);
     if (!sampleFn) return;
-    const files = Array.from($("#scanFile").files || []), pasted = $("#scanText").value.trim();
+    const files = scanFiles(), pasted = $("#scanText").value.trim();
     if (!files.length && !pasted) { status("Add a photo, a PDF, or paste some text first."); return; }
     $("#scanGo").disabled = true; $("#scanStop").hidden = false;
     try {
@@ -3115,7 +3159,7 @@ function parseJsonReply(text) {
   throw new Error("The AI's answer couldn't be read as a protocol. Try again, or paste the text.");
 }
 async function scanWithKey(status) {
-  const files = Array.from($("#scanFile").files || []), pasted = $("#scanText").value.trim();
+  const files = scanFiles(), pasted = $("#scanText").value.trim();
   if (!files.length && !pasted) { status("Add a photo, a PDF, or paste some text first."); return; }
   const cfg = aiSettings(), anthropic = BenchAI.PROVIDERS[cfg.provider].kind === "anthropic", noPhotos = BenchAI.PROVIDERS[cfg.provider].textOnly && !cfg.model;
   $("#scanGo").disabled = true; $("#scanStop").hidden = false; scanCtl = new AbortController();
@@ -3640,6 +3684,7 @@ function paintAcctCard() {
     <div style="flex:1;min-width:0"><div class="nm">${esc(name || "BenchSide Account")}</div>
     <div class="em">${u ? esc(u.email || "Signed in") : Drive.connected() ? "Connected with Google Drive" : "On this device only"}</div></div>
     <input type="file" id="avFile" accept="image/*" hidden>`;
+  /* the profile photo: tap it, or paste one in the name sheet */
   document.getElementById("avBtn").onclick = () => document.getElementById("avFile").click();
   document.getElementById("avFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
 }
@@ -3650,13 +3695,14 @@ function renderAccount() {
   const u = Account.user, how = u && u.app_metadata && u.app_metadata.provider === "google" ? "Google" : "an email code", drive = Drive.connected();
   $("#main").innerHTML = `<div class="set2 stack acctpage" style="gap:14px">
     <div class="sgroup pad"><div class="btnrow" style="gap:14px;flex-wrap:nowrap"><span class="avatarbtn" id="asAv" style="cursor:default" aria-hidden="true">${avatarInner()}</span>
-        <div class="btnrow"><label class="sbtn" style="cursor:pointer">Change photo<input type="file" id="asFile" accept="image/*" hidden></label><button type="button" class="sbtn red" id="asRm" ${pref("avatar", "") ? "" : "hidden"}>Remove</button></div></div>
+        <div class="btnrow"><label class="sbtn" style="cursor:pointer">Change photo<input type="file" id="asFile" accept="image/*" hidden></label><button type="button" class="sbtn" id="asPaste">Paste photo</button><button type="button" class="sbtn red" id="asRm" ${pref("avatar", "") ? "" : "hidden"}>Remove</button></div></div>
       <label class="sfld"><span>Your name</span><input id="as-name" maxlength="30" autocomplete="given-name" value="${esc(userName())}" placeholder="Your name"></label><button type="button" class="sbtn pri" id="as-save">Save name</button></div>
     ${u ? `<div class="sgroup pad"><div><div class="srows" style="margin:0">Signed in with ${how}</div><div style="font-weight:700;font-size:17px;overflow-wrap:anywhere">${esc(u.email || "your account")}</div>${u.created_at ? `<div class="srows">Member since ${esc(new Date(u.created_at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }))}</div>` : ""}</div><button type="button" class="sbtn" id="as-out">Sign out here</button><button type="button" class="sbtn" id="as-all">Sign out on every device</button></div>`
       : `<div class="sgroup pad"><div class="srows" style="margin:0;font-size:15px">You are not signed in. Your work stays on this device. An account keeps your preferences in step across devices.</div><button type="button" class="sbtn pri" id="as-in">Sign in or sign up</button></div>`}
     <a class="sgroup pad" href="#sync" style="color:inherit;text-decoration:none"><span><span class="srowt" style="display:block">Google Drive ${drive ? "is connected" : "is not connected"}</span><span class="srows">${drive ? "Your work is kept in the BenchSide folder in your Drive." : "Connect it to keep your work in step across devices."}</span></span></a>
     ${u ? `<div class="sgroup pad"><div><div class="srowt">Delete account</div><div class="srows">Removes your email, your sign-in and your saved preferences for good. Your protocols, notes and results are not part of the account, so they stay on this device and in your Google Drive.</div></div><button type="button" class="sbtn red" id="as-del">Delete my account</button></div>` : ""}</div>`;
   const q = s => $("#main").querySelector(s);
+  q("#asPaste").onclick = () => BSClip.paste(); BSClip.on(f => setAvatarFromFile(f), toast);
   q("#asFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) setAvatarFromFile(f); };
   q("#asRm").onclick = () => { setPref("avatar", ""); paintAcctSheetAvatar(); toast("Photo removed."); };
   const save = () => { const v = (q("#as-name").value || "").trim().slice(0, 30); setPref("userName", v); state.greet = null; paintAcctSheetAvatar(); toast(v ? "Saved." : "Name cleared."); };
@@ -3697,6 +3743,8 @@ function openNameSheet() {
 }
 const timeSample = () => `Times look like this: ${BSTime.hm(19, 1)}`;
 const bdaySub = () => (BSQuips.birthday() ? "You’ll get a wish on the day. Stays on this device." : "For a wish on the day. No year needed, and it stays on this device.");
+const soundList = () => BSAlert.list().map(x => [x.id, x.name]).concat(Native.plugin("BenchTone") ? [["tone", "From phone…"]] : []);
+const toneSub = (t, id) => (id === "tone" ? esc((BSAlert.prefs()[t] || {}).name || "Phone tone") : id === "" ? "Rings like your timers." : esc((BSAlert.list().find(x => x.id === id) || {}).sub || ""));
 const noticeSample = () => (BSNotice.fun() ? "What finished, then a joke that fits the day." : "Only the facts.");
 function renderSettings() {
   const s = aiSettings(), al = alertPrefs(), theme = pref("theme", "light");
@@ -3716,6 +3764,10 @@ function renderSettings() {
       <div class="srows" style="margin:0">Auto follows your phone’s light or dark setting.</div>
       <div class="sdiv" style="padding-top:12px"><span class="srowt" id="tintLbl">Colour</span><span class="srows">${Native.cap() ? "The app icon changes too, when you leave the app." : "Changes the liquid, the buttons and the app icon."}</span></div>
       <div class="tints" role="radiogroup" aria-labelledby="tintLbl">${BSTheme.THEMES.map(t => `<button type="button" role="radio" aria-checked="${t.id === BSTheme.id()}" data-tint-pick="${t.id}"><img src="${BSTheme.mark(t.id)}" alt="" width="56" height="56"><span>${esc(t.name)}</span></button>`).join("")}</div>
+      <div class="sdiv" style="padding-top:12px"><span class="srowt" id="tsLbl">Text size</span><span class="srows">Text, buttons and spacing grow together. BenchSide doesn’t follow your phone’s own text size.</span></div>
+      <div class="seg3 seg4" role="radiogroup" aria-labelledby="tsLbl">${BSFit.SIZES.map(([k, l], i) => `<button type="button" class="segbtn" role="radio" aria-label="${l}" aria-checked="${BSFit.size() === k}" data-ts="${k}"><span style="font-size:${[14, 17, 20, 24][i]}px;line-height:1">A</span><span>${["Small", "Normal", "Large", "Largest"][i]}</span></button>`).join("")}</div>
+      <div class="sdiv" style="padding-top:12px"><span class="srowt" id="fnLbl">Font</span></div>
+      <div class="fonts" role="radiogroup" aria-labelledby="fnLbl">${BSFit.FONTS.map(([k, l, d]) => `<button type="button" role="radio" aria-checked="${BSFit.font() === k}" data-fn="${k}"><b style="font-family:'pick-${k}',Figtree,sans-serif">${l}</b><span>${d}</span></button>`).join("")}</div>
     </div>
 
     <div class="sgrplbl">App preferences</div>
@@ -3727,9 +3779,12 @@ function renderSettings() {
     <div class="sgrplbl">Alarms &amp; notifications</div>
     <div class="sgroup" id="phoneWarn"></div>
     <div class="sgroup">
-      <div class="srow"><span class="grow"><span class="srowt">Sound</span><span class="srows">For every timer and alarm in the app.</span></span>
-        <div class="sctrl"><select id="al-sound" class="pillsel" aria-label="Alarm sound">${opts(BSAlert.list().map(x => [x.id, x.name]), al.sound)}</select>
-        <button type="button" class="miniplay" data-act="al-play" aria-label="Play the alarm sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>
+      <div class="srow"><span class="grow"><span class="srowt">Timer sound</span><span class="srows" id="alSub">${toneSub("tone", al.sound)}</span></span>
+        <div class="sctrl"><select id="al-sound" class="pillsel" aria-label="Timer sound">${opts(soundList(), al.sound)}</select>
+        <button type="button" class="miniplay" data-act="al-play" aria-label="Play the timer sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>
+      <div class="srow"><span class="grow"><span class="srowt">Alarm sound</span><span class="srows" id="al2Sub">${toneSub("alarmTone", al.alarmSound || "")}</span></span>
+        <div class="sctrl"><select id="al-sound2" class="pillsel" aria-label="Alarm sound">${opts([["", "Same"]].concat(soundList()), al.alarmSound || "")}</select>
+        <button type="button" class="miniplay" data-act="al-play2" aria-label="Play the alarm sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>
       <div class="srow"><span class="grow"><span class="srowt">Rings for</span><span class="srows">Or until you stop it.</span></span>
         <div class="sctrl"><select id="al-len" class="pillsel" aria-label="How long it rings">${opts(BSAlert.LENGTHS, al.seconds)}</select></div></div>
       ${sw("al-vib", al.vibrate, "Vibration", "Buzz while it rings (phones that support it).")}
@@ -3812,8 +3867,14 @@ function renderSettings() {
   const status = m => { const s = $("#aiStatus"); if (s) s.textContent = m; }; // the answer can arrive after you have left Settings
   // a key or a model name belongs to one provider: never carry it over to another
   $("#ai-prov").onchange = e => { const c = aiSettings(), back = e.target.value === c.provider; $("#ai-key").value = back ? c.apiKey : ""; $("#ai-model").value = back ? c.model : ""; $("#ai-base").value = back ? c.baseUrl : ""; status(""); syncHints(); };
-  const saveAlert = () => { setPref("alert", { sound: $("#al-sound").value, seconds: +$("#al-len").value, vibrate: $("#al-vib").checked, onSilent: $("#al-sil") ? $("#al-sil").checked : al.onSilent }); Phone.sendPrefs(); };
-  ["#al-sound", "#al-len", "#al-vib", "#al-sil"].forEach(sel => { if ($(sel)) $(sel).onchange = saveAlert; });
+  const saveAlert = () => { setPref("alert", { sound: $("#al-sound").value, alarmSound: $("#al-sound2").value, tone: BSAlert.prefs().tone, alarmTone: BSAlert.prefs().alarmTone, seconds: +$("#al-len").value, vibrate: $("#al-vib").checked, onSilent: $("#al-sil") ? $("#al-sil").checked : al.onSilent }); Phone.sendPrefs(); };
+  ["#al-len", "#al-vib", "#al-sil"].forEach(sel => { if ($(sel)) $(sel).onchange = saveAlert; });
+  [["#al-sound", "sound", "tone", "#alSub"], ["#al-sound2", "alarmSound", "alarmTone", "#al2Sub"]].forEach(([sel, k, t, sub]) => { $(sel).onchange = async e => {
+    const say = () => { $(sub).textContent = toneSub(t, $(sel).value); };
+    if (e.target.value !== "tone") { saveAlert(); say(); return; }
+    let r = null; try { r = await Native.plugin("BenchTone").pick({ uri: (BSAlert.prefs()[t] || {}).uri || "" }); } catch (x) { toast("Your phone didn’t open its list of tones."); }
+    if (r && r.uri) { setPref("alert", Object.assign(BSAlert.prefs(), { [k]: "tone", [t]: { uri: r.uri, name: r.name || "Phone tone" } })); Phone.sendPrefs(); } else e.target.value = BSAlert.prefs()[k] || "";
+    say(); }; });
   $("#nt-style").onchange = e => { setPref("noticeStyle", e.target.value); $("#ntSub").textContent = noticeSample(); replanAll(); };
   const saveBday = () => { const d = +$("#bd-d").value, m = +$("#bd-m").value, most = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
     if (d && m && d > most) { $("#bd-d").value = String(most); return saveBday(); }
@@ -3821,6 +3882,8 @@ function renderSettings() {
   $("#bd-d").onchange = saveBday; $("#bd-m").onchange = saveBday;
   $("#bd-feast").onchange = e => { setPref("feasts", e.target.checked); setPref("greetDay", ""); state.greet = null; replanAll(); };
   $("#nt-hide").onchange = e => { setPref("noticeHide", e.target.checked); replanAll(); };
+  $$("[data-ts]").forEach(b => (b.onclick = () => { const at = b.getBoundingClientRect().top; BSFit.setSize(b.dataset.ts); haptic("tap"); $$("[data-ts]").forEach(x => x.setAttribute("aria-checked", String(x === b))); requestAnimationFrame(() => requestAnimationFrame(() => scrollBy(0, b.getBoundingClientRect().top - at))); }));
+  $$("[data-fn]").forEach(b => (b.onclick = () => { BSFit.setFont(b.dataset.fn); haptic("tap"); $$("[data-fn]").forEach(x => x.setAttribute("aria-checked", String(x === b))); }));
   $$("[data-tf]").forEach(b => (b.onclick = () => { setPref("timeFmt", b.dataset.tf); haptic("tap"); $$("[data-tf]").forEach(x => x.setAttribute("aria-checked", String(x === b))); $("#tfSub").textContent = timeSample(); replanAll(); }));
   paintPhoneWarn(); Phone.look();
   $("#st-haptics").onchange = e => { setPref("haptics", e.target.checked); if (e.target.checked) setTimeout(() => haptic("long"), 60); };
@@ -3850,7 +3913,11 @@ function renderSettings() {
     else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); Drive.aiChanged(); $("#ai-key").value = ""; $("#aiForget").hidden = true; status(aiSyncOn() ? "Key removed here and, at the next sync, from your other devices." : "Key removed from this device."); }
     else if (a === "export") exportBackup();
     else if (a === "al-test") { ensureAudio(); if (Phone.rings()) { scheduleNotif({ key: "test-alert", kind: "alarm", name: "BenchSide test", at: Date.now() + 6000, route: "settings" }); toast("It rings in 6 seconds. Lock the phone or leave the app to hear it there.", "OK"); } else setTimeout(() => alarm(BSNotice.words({ key: "test" + Date.now(), kind: "alarm", name: "BenchSide test", at: Date.now() })), 50); }
-    else if (a === "al-play") { const k = $("#al-sound").value; ensureAudio(); setTimeout(() => BSAlert.play(k === "off" ? "beeps" : k), 30); }
+    else if (a === "al-play" || a === "al-play2") {
+      const two = a === "al-play2" && $("#al-sound2").value, k = two || $("#al-sound").value, tone = BSAlert.prefs()[two ? "alarmTone" : "tone"], T = Native.plugin("BenchTone");
+      if (k === "tone" && T && tone) T.play({ uri: tone.uri }).catch(() => toast("That tone is no longer on your phone. The beeps will ring instead."));
+      else { ensureAudio(); setTimeout(() => BSAlert.play(k === "off" || k === "tone" ? "beeps" : k), 30); }
+    }
     else if (a === "phone-set") { const A = Phone.plugin(); if (A) A.openSettings({ what: b.dataset.what }).catch(() => {}); }
     else if (a === "upd-check") {
       b.disabled = true; $("#updStatus").textContent = "Checking…";
@@ -5164,12 +5231,12 @@ function openSwitcher(anchor) {
   const bg = document.createElement("div"); bg.id = "swBg"; bg.className = "swbg";
   bg.innerHTML = `<div class="swpop" role="menu" aria-label="Switch tool"><div class="swhint">Pick a tool. It takes the fourth spot in the bottom bar.</div>${body}</div>`;
   document.body.appendChild(bg); swBack = BSBack.open(() => { swBack = null; closeSwitcher(); });
-  const pop = bg.firstElementChild, r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
-  const w = Math.min(320, innerWidth - 16);
+  const pop = bg.firstElementChild, r = anchor && anchor.getBoundingClientRect ? BSFit.rect(anchor) : null, W = BSFit.w();
+  const w = Math.min(320, W - 16);
   pop.style.width = w + "px";
-  pop.style.left = Math.max(8, Math.min((r ? r.left : (innerWidth - w) / 2), innerWidth - w - 8)) + "px";
+  pop.style.left = Math.max(8, Math.min((r ? r.left : (W - w) / 2), W - w - 8)) + "px";
   pop.style.top = (r ? r.bottom + 8 : 72) + "px";
-  pop.style.maxHeight = Math.max(240, innerHeight - (r ? r.bottom + 8 : 72) - 96) + "px";
+  pop.style.maxHeight = Math.max(240, BSFit.h() - (r ? r.bottom + 8 : 72) - 96) + "px";
   bg.addEventListener("click", e => {
     const b = e.target.closest("[data-pin]");
     if (!b) { if (e.target === bg) closeSwitcher(); return; }
@@ -5886,7 +5953,7 @@ const Col = { base: null, dish: null, w: 0, h: 0, marks: [], roi: 46, pol: "auto
 function renderColonies() {
   $("#main").innerHTML = `<div class="stack">
     <div class="card stack">
-      <div class="grid2"><label class="dtpick tall">${S_ICO('<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', 30)}<b>Take a photo</b><input type="file" class="sr" data-colfile accept="image/*" capture="environment"></label><label class="dtpick tall">${S_ICO('<rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4 16l4.500-4.500 4 4 3-3L20 16"/><circle cx="15" cy="9.500" r="1.200"/>', 30)}<b>Choose a photo</b><input type="file" class="sr" data-colfile accept="image/*"></label></div>
+      <div class="grid2"><label class="dtpick tall">${S_ICO('<path d="M4 8h4l1.500-2.500h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>', 30)}<b>Take a photo</b><input type="file" class="sr" data-colfile accept="image/*" capture="environment"></label><label class="dtpick tall">${S_ICO('<rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4 16l4.500-4.500 4 4 3-3L20 16"/><circle cx="15" cy="9.500" r="1.200"/>', 30)}<b>Choose a photo</b><input type="file" class="sr" data-colfile accept="image/*"></label></div><button type="button" class="btn" id="colPaste" style="justify-content:center">Paste from clipboard</button>
       ${Col.base ? "" : `<div style="text-align:center">${BSArt.svg("colonies", 180)}</div>`}<p class="small muted" style="margin:0">Shoot straight down on a dark, even background, with the lid off, no glare and the whole plate in view.</p>
     </div>
     <div id="col-work" ${Col.base ? "" : "hidden"} class="stack">
@@ -5908,6 +5975,7 @@ function renderColonies() {
         <div><button class="btn sm" id="col-copy">Copy result</button></div></div>
     </div></div>`;
   $("#col-pol").value = Col.pol;
+  $("#colPaste").onclick = () => BSClip.paste(); BSClip.on(f => loadPlate(f), toast);
   $$("[data-colfile]").forEach(el => { el.onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadPlate(f); e.target.value = ""; }; });
   if (Col.base) colWire();
 }

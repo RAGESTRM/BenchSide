@@ -290,7 +290,7 @@
       o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-x]")) close(); }); o.close = close; if (window.BSBack) back = BSBack.open(close); return o;
     }
     function decimals() {
-      const g = q(".tog").getBoundingClientRect(), o = overlay(`<div class="pop dec" role="dialog" aria-label="Decimal places" style="top:${g.bottom + 8}px;right:${Math.max(8, innerWidth - g.right - 8)}px"><b>Decimal places</b><div><button type="button" data-d="-1" aria-label="Fewer">−</button><strong></strong><button type="button" data-d="1" aria-label="More">+</button></div></div>`);
+      const g = window.BSFit ? BSFit.rect(q(".tog")) : q(".tog").getBoundingClientRect(), o = overlay(`<div class="pop dec" role="dialog" aria-label="Decimal places" style="top:${g.bottom + 8}px;right:${Math.max(8, (window.BSFit ? BSFit.w() : innerWidth) - g.right - 8)}px"><b>Decimal places</b><div><button type="button" data-d="-1" aria-label="Fewer">−</button><strong></strong><button type="button" data-d="1" aria-label="More">+</button></div></div>`);
       const p = () => { o.querySelector("strong").textContent = S.dp === null ? "Auto" : S.dp; }; p();
       o.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; const n = (S.dp === null ? -1 : S.dp) + Number(b.dataset.d); S.dp = n < 0 ? null : Math.min(10, n); p(); if (last && last.ok) result(last, !fresh); save(); haptic("tick"); });
     }

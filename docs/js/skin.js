@@ -1,5 +1,5 @@
-/* BenchSide look, shared with the website and the posters: white cards, one 2px ink outline, amber for whatever is
- * chosen, no tinted bars. Tool screens (js/boards.js) pass their finished markup through here before it is shown, so
+/* BenchSide look, shared with the website and the posters: white cards with one 2px ink outline, amber for whatever is
+ * chosen and for the one main button. What is inside a card has a soft fill and no outline (calm(), below). Tool screens (js/boards.js) pass their finished markup through here before it is shown, so
  * colours, outlines and sizes change and nothing about how a tool works does. Exposes window.BSSkin. */
 (function () {
   "use strict";
@@ -49,7 +49,7 @@
    * square or a card keep their size, because the square itself is pressed too. */
   const size = v => (v >= 36 && v < 48 ? 48 : v >= 26 && v < 36 ? 42 : v);
   function grow(tag) {
-    if (/position:absolute/.test(tag)) return tag;
+    if (/position:absolute|class="wopt"/.test(tag)) return tag; // the rows of a time wheel have a height of their own
     const tick = /aria-(?:pressed|checked)=/.test(tag), bare = /border:0/.test(tag); // a tick box keeps its size; an arrow inside a field only gets taller
     return tag.replace(/(["; ])((?:min-)?height:|(?:min-)?width:|flex:0 0 )(\d+)px/g, (m, a, k, v) => ((/width|flex/.test(k) && (+v > 47 || bare)) || (tick && +v < 32) ? m : a + k + size(+v) + "px"));
   }
@@ -61,6 +61,56 @@
     if (name === "Unit" && u === PALE) return tag.replace("background:" + h, "background:#FFFFFF");
     return tag;
   }
+  /* The calm pass. One walk over the finished markup, knowing what sits inside what:
+     - only the outer white cards keep the ink outline; anything boxed inside a card gets a soft fill instead
+     - tinted cards need no outline, the colour is enough; fields you type in keep a thin grey line
+     - buttons in the bar at the top are bare; the main button is the liquid's colour with dark text
+     - three corner sizes: cards as drawn, buttons and fields 14, labels 10
+     - on phones, tall things and wide gaps come down a step */
+  const FIELD = "#8A948F", HAIR = "#C6CDC9", WELL = "#F0F2EF", TRACK = "#E4E8E4", ON = "rgb(22,32,28)";
+  const TAG = /<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|[^">])*)>/g, VOID = /^(?:input|img|br|hr|path|line|circle|rect|ellipse|polyline|polygon|use|stop)$/;
+  const EDGE = new RegExp(`border:(1\\.5|2|2\\.5|3)px (solid|dashed) (${HEX})`), CHOSEN = /aria-(?:pressed|selected|checked)="true"/;
+  const LOW = { 52: 48, 54: 48, 56: 50, 58: 50, 60: 52, 62: 52, 64: 56 };
+  const tight = st => st.replace(/(^|;)((?:min-)?height:)(\d+)px/g, (m, a, k, v) => (LOW[v] ? a + k + LOW[v] + "px" : m)).replace(/(^|;)padding:(\d+)px(?=[; ]|$)/g, (m, a, v) => (+v > 10 && +v < 22 ? a + "padding:" + (+v - 3) + "px" + (/^padding:\d+px(;|$)/.test(m.slice(a.length) + ";") ? "" : "") : m))
+    .replace(/flex-direction:column([^"]*?);gap:(\d+)px/g, (m, a, v) => (+v > 9 ? `flex-direction:column${a};gap:${+v - (+v > 13 ? 3 : 2)}px` : m));
+  function calm(s, name, phone) {
+    const open = []; let svg = 0, inHead = 0, cta = 0;
+    return s.replace(TAG, (m, end, tag, attrs) => {
+      const self = VOID.test(tag) || /\/$/.test(attrs);
+      if (end) { for (let i = open.length - 1; i >= 0; i--) if (open[i].tag === tag) { while (open.length > i) { const x = open.pop(); if (x.svg) svg--; if (x.head) inHead--; if (x.cta) cta--; } break; } return m; }
+      const me = { tag, svg: tag === "svg", head: tag === "header" }; let out = m;
+      if (cta) out = out.replace(/#FFFFFF/g, ON);
+      const sm = !svg && / style="([^"]*)"/.exec(out);
+      if (sm && !/data-art|class="bs-(?:level|dock|sw)/.test(attrs)) {
+        let st = sm[1]; const e = EDGE.exec(st), bg = (/(?:^|;)background:(#[0-9A-Fa-f]{6})/.exec(st) || [])[1], host = open.slice().reverse().find(x => x.box), on = CHOSEN.test(attrs), btn = tag === "button" || /role="(?:button|tab|radio)"/.test(attrs);
+        const ink = e && e[3].toUpperCase() === INK, danger = e && red(e[3]), field = /^(?:input|textarea|select)$/.test(tag), round = /border-radius:(?:50%|999px)/.test(st), h = +((/(?:^|;)(?:min-)?height:(\d+)px/.exec(st) || [])[1] || 0);
+        const c = bg && rgb(bg), tinted = bg && Math.max(...c) - Math.min(...c) > 7 && lum(bg) < 0.97, group = /role="(?:tablist|radiogroup)"/.test(attrs), swatch = btn && /aria-(?:pressed|checked|selected)=/.test(attrs) && +(/border:([\d.]+)px/.exec(st) || [])[1] >= 2.5;
+        const edge = v => { st = st.replace(EDGE, v); }, fill = v => { st = bg ? st.replace(/(^|;)background:#[0-9A-Fa-f]{6}/, "$1background:" + v) : st; }, corner = r => { if (!round) st = st.replace(/border-radius:(\d+)px(?=;|$)/, (x, v) => "border-radius:" + Math.min(+v, r) + "px"); };
+        if (group && (ink || st.includes("box-shadow:0 0 0 2px " + INK))) { edge("border:2px solid transparent"); st = st.replace(`box-shadow:0 0 0 2px ${INK};`, ""); fill(TRACK); me.box = "group"; }
+        else if (btn && bg && bg.toUpperCase() === ACC) { fill(AMB); st = st.replace(/(^|;)color:#FFFFFF/, "$1color:" + ON); if (!/(^|;)color:/.test(st)) st += ";color:" + ON; if (ink) edge("border:2px solid transparent"); me.cta = true; corner(16); }
+        else if (e && !swatch) {
+          if (tag === "svg") edge("border:2px solid transparent");
+          else if (e[2] === "dashed") edge(`border:1.5px dashed ${FIELD}`);
+          else if (inHead && btn && !on) { edge("border:2px solid transparent"); if (bg && lum(bg) > 0.8) fill("transparent"); }
+          else if (field) { edge(`border:1.5px solid ${danger ? e[3] : FIELD}`); corner(14); }
+          else if (danger) { if (btn) { edge("border:2px solid transparent"); fill("transparent"); } corner(14); }
+          else if (ink && round && h < 48) edge(`border:1.5px solid ${FIELD}`);
+          else if (ink && host && /position:absolute/.test(st) && bg && bg.toUpperCase() === "#FFFFFF") { edge(`border:1.5px solid ${HAIR}`); corner(10); me.box = "card"; } // a number lying on a picture
+          else if (ink && host) {
+            edge("border:2px solid transparent"); corner(h && h < 34 ? 10 : 14);
+            if (bg && bg.toUpperCase() === "#FFFFFF") fill(host.box === "tint" ? "rgba(255,255,255,.74)" : host.box === "well" ? "#FFFFFF" : WELL); me.box = tinted ? "tint" : "well";
+          } else if (ink && (tinted || on)) { edge("border:2px solid transparent"); me.box = "tint"; }
+          else if (ink && btn && h && h <= 50 && !/width:100%/.test(st)) { edge(`border:1.5px solid ${HAIR}`); corner(14); me.box = "card"; }
+          else if (ink) me.box = "card";
+        } else if (tinted && !btn && !me.box && /border-radius:(?:1[4-9]|2\d)px/.test(st) && /padding/.test(st)) me.box = "tint";
+        if (/role="dialog"/.test(attrs)) me.box = "card";
+        if (phone && !inHead && !/position:(?:absolute|fixed)/.test(st) && tag !== "main") st = tight(st);
+        if (st !== sm[1]) out = out.replace(sm[0], ` style="${st}"`);
+      }
+      if (!self) { open.push(me); if (me.svg) svg++; if (me.head) inHead++; if (me.cta) cta++; }
+      return out;
+    });
+  }
   const lines = s => s.replace(RX.line, (m, w, kind, h) => { const u = h.toUpperCase(); return u === "#FFFFFF" || red(u) ? m : `border:2px ${kind} ${INK}`; });
   const knob = (dark, a, h, b, m) => (/border-radius:50%|width:(?:1\d|2\d)px/.test(a + b) ? m : a + "background:" + chosen(dark) + b);
   function html(s, name, dark) {
@@ -70,7 +120,7 @@
     s = s.replace(RX.pick, t => pick(t, dark)).replace(RX.pill, (m, a, h, b) => knob(dark, a, h, b, m)).replace(RX.pill2, (m, a, h, b) => knob(dark, a, h, b, m));
     if (name === "Ptable") s = s.replace(/border:2px solid #16201C;background:#E4E6E5/g, "border:2px solid #16201C;background:" + chosen(dark));
     s = s.replace(RX.track, `$1box-shadow:0 0 0 2px ${INK};background:#FFFFFF`).replace(RX.rec, `$1background:${PALE}$2color:${INK}$3`);
-    s = lines(s).replace(RX.button, t => press(t, name));
+    s = calm(lines(s).replace(RX.button, t => press(t, name)), name, (window.BSFit ? BSFit.w() : innerWidth) < 600);
     const c = now(dark);
     if (dark) { // quieter outlines, and buttons in the liquid's own colour with dark text
       s = s.replace(/background:#C8323C([^"]*?)color:#FFFFFF/g, "background:rgb(150,54,58)$1color:rgb(255,255,255)"); // reset and delete stay red, not pink
@@ -80,6 +130,6 @@
   }
   /* The ambers a screen was drawn with, in the colour picked in Settings. */
   const tint = (s, c) => (window.BSTheme && BSTheme.id() !== "amber" ? s.replace(RX.amber, h => c.map[h.toUpperCase()] || h) : s);
-  const css = (s, dark) => { s = lines(s); return tint(dark ? s.replace(RX.edge, "$1rgb(149,156,153)") : s, now(false)); };
+  const css = (s, dark) => { s = lines(s).replace(/(\.fld\{[^}]*?)border:2px solid #16201C/g, "$1border:1.5px solid " + FIELD); return tint(dark ? s.replace(RX.edge, "$1rgb(149,156,153)") : s, now(false)); };
   window.BSSkin = { html, css, mix, INK, ACC, AMB, PALE, BG };
 })();

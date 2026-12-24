@@ -85,9 +85,9 @@
 .bs-mason{columns:3 320px;column-gap:14px;flex:0 0 auto}.bs-mason>*{break-inside:avoid;margin-bottom:14px}
 .bs-wide main [data-w=c]{columns:3 300px;column-gap:0}.bs-wide main [data-w=c]>*{break-inside:avoid}
 .bs-wide main [data-w=s]{width:100%;max-width:820px;margin-left:auto;margin-right:auto;box-sizing:border-box}
-.bs-wide.bs-b-Nav .toolgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:26px clamp(10px,1.2vw,22px)!important}
+.bs-wide.bs-b-Nav .toolgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:26px clamp(10px,calc(var(--vw,1vw)*1.2),22px)!important}
 .bs-wide.bs-b-Nav .toolgrid button>svg{box-sizing:border-box!important;width:100%!important;max-width:132px;height:auto!important;aspect-ratio:1;padding:20%!important;border-radius:26px!important}
-.bs-wide.bs-b-Nav .toolgrid button>span:first-of-type{font-size:clamp(15px,1.15vw,18px)!important;max-width:100%!important}
+.bs-wide.bs-b-Nav .toolgrid button>span:first-of-type{font-size:clamp(15px,calc(var(--vw,1vw)*1.15),18px)!important;max-width:100%!important}
 .bs-wide.bs-b-Nav .toolgrid button>span:nth-of-type(2){font-size:14px!important;line-height:22px!important;margin-left:18px!important}
 .bs-wide.bs-b-Nav h2{font-size:25px!important}
 @media (min-width:1000px){.bs-wide.bs-b-Nav .toolgrid{grid-template-columns:repeat(8,minmax(0,1fr))!important}.bs-wide.bs-b-Nav .toolgrid button>svg{max-width:156px}}

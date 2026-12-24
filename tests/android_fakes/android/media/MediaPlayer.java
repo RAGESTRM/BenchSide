@@ -1,0 +1,3 @@
+package android.media;
+
+public class MediaPlayer { public static boolean broken; public static String playing; public interface OnErrorListener { boolean onError(MediaPlayer m, int a, int b); } private String src; public void setAudioAttributes(AudioAttributes a) {} public void setDataSource(android.content.Context c, android.net.Uri u) throws java.io.IOException { if (broken) throw new java.io.IOException("gone"); src = String.valueOf(u); } public void setLooping(boolean b) {} public void setOnErrorListener(OnErrorListener l) {} public void prepare() throws java.io.IOException {} public void start() { playing = src; } public void stop() { playing = null; } public void release() { playing = null; } }

@@ -9,6 +9,8 @@ import android.media.AudioFocusRequest;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -30,10 +32,15 @@ public class BenchRingService extends Service {
     static final double[][] CHIME = { { 784, 0, 0.45, 0, 0.35 }, { 1175, 0.22, 0.6, 0, 0.3 } };
     static final double[][] PULSE = { { 988, 0, 0.09, 2, 0.32 }, { 988, 0.14, 0.09, 2, 0.32 }, { 988, 0.28, 0.09, 2, 0.32 }, { 988, 0.42, 0.09, 2, 0.32 } };
     static final double[][] SOFT = { { 520, 0, 0.45, 0, 0.3 }, { 520, 0.6, 0.45, 0, 0.3 } };
+    static final double[][] MELODY = { { 587, 0, 0.34, 2, 0.3 }, { 740, 0.28, 0.34, 2, 0.3 }, { 880, 0.56, 0.34, 2, 0.3 }, { 1109, 0.84, 0.5, 2, 0.32 }, { 988, 1.26, 0.34, 2, 0.3 }, { 740, 1.54, 0.34, 2, 0.28 }, { 880, 1.82, 0.6, 2, 0.32 }, { 659, 2.4, 0.34, 2, 0.28 }, { 740, 2.68, 0.34, 2, 0.3 }, { 587, 2.96, 0.8, 2, 0.32 } };
+    static final double[][] CHEER = { { 784, 0, 0.14, 2, 0.3 }, { 988, 0.16, 0.14, 2, 0.3 }, { 1175, 0.32, 0.14, 2, 0.3 }, { 988, 0.48, 0.14, 2, 0.28 }, { 1319, 0.64, 0.3, 2, 0.34 }, { 1175, 0.96, 0.14, 2, 0.3 }, { 1568, 1.12, 0.44, 2, 0.34 }, { 392, 0, 0.3, 0, 0.2 }, { 523, 0.64, 0.3, 0, 0.2 }, { 392, 1.12, 0.4, 0, 0.2 } };
+    static final double[][] RISE = { { 523, 0, 0.6, 0, 0.03 }, { 659, 0.8, 0.6, 0, 0.05 }, { 523, 1.6, 0.6, 0, 0.09 }, { 659, 2.4, 0.6, 0, 0.14 }, { 784, 3.2, 0.6, 0, 0.2 }, { 659, 4, 0.6, 0, 0.27 }, { 784, 4.8, 0.6, 0, 0.34 }, { 1047, 5.4, 0.8, 0, 0.4 } };
+    static final double[][] SIREN = { { 1480, 0, 0.18, 1, 0.42 }, { 1109, 0.2, 0.18, 1, 0.42 }, { 1480, 0.4, 0.18, 1, 0.42 }, { 1109, 0.6, 0.18, 1, 0.42 } };
 
     private static volatile String ringing;
     private final Handler clock = new Handler(Looper.getMainLooper());
     private AudioTrack track;
+    private MediaPlayer tone;
     private AudioFocusRequest focus;
 
     static boolean isRinging(String key) {
@@ -103,7 +110,7 @@ public class BenchRingService extends Service {
         long ms = cue ? 1600 : Math.max(5, Math.min(300, p.optInt("seconds", 45))) * 1000L;
         clock.removeCallbacksAndMessages(null);
         silence();
-        sound(p, cue);
+        sound(p, cue, e.optBoolean("alarm"));
         clock.postDelayed(() -> finished(cue), ms);
         return START_NOT_STICKY;
     }
@@ -161,10 +168,11 @@ public class BenchRingService extends Service {
         return (AudioManager) getSystemService(Context.AUDIO_SERVICE);
     }
 
-    private void sound(JSONObject p, boolean cue) {
+    private void sound(JSONObject p, boolean cue, boolean alarm) {
         AudioManager am = audio();
         boolean mute = !p.optBoolean("onSilent", true) && am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
-        String name = p.optString("sound", "beeps");
+        boolean own = alarm && !p.optString("alarmSound", "").isEmpty(); // alarms can have a sound of their own
+        String name = p.optString(own ? "alarmSound" : "sound", "beeps"), uri = p.optString(own ? "alarmTone" : "tone", "");
         AudioAttributes how = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
         if (p.optBoolean("vibrate", true) && (!mute || am.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE)) vibrate(how, cue);
         if (mute || "off".equals(name)) return;
@@ -173,7 +181,8 @@ public class BenchRingService extends Service {
                 focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(how).build();
                 am.requestAudioFocus(focus);
             }
-            short[] pcm = wave(name);
+            if ("tone".equals(name) && !cue && phoneTone(uri, how)) return;
+            short[] pcm = wave(name); // a phone tone that has gone becomes the beeps: an alarm is never silent because of it
             track = new AudioTrack(how, new AudioFormat.Builder().setSampleRate(RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(), pcm.length * 2, AudioTrack.MODE_STATIC, AudioManager.AUDIO_SESSION_ID_GENERATE);
             track.write(pcm, 0, pcm.length);
             if (!cue) track.setLoopPoints(0, pcm.length, -1);
@@ -186,10 +195,38 @@ public class BenchRingService extends Service {
         }
     }
 
+    /** One of the phone's own alarm tones, over and over. False when it cannot be played. */
+    private boolean phoneTone(String uri, AudioAttributes how) {
+        if (uri.isEmpty()) return false;
+        MediaPlayer m = new MediaPlayer();
+        try {
+            m.setAudioAttributes(how);
+            m.setDataSource(this, Uri.parse(uri));
+            m.setLooping(true);
+            m.prepare();
+            m.start();
+            tone = m;
+            return true;
+        } catch (java.io.IOException | RuntimeException e) {
+            m.release();
+            return false;
+        }
+    }
+
     /** One round of a sound. The page plays quietly to suit headphones; here the notes fill the alarm volume the person has set. */
     static short[] wave(String name) {
-        double[][] notes = "chime".equals(name) ? CHIME : "pulse".equals(name) ? PULSE : "soft".equals(name) ? SOFT : BEEPS;
-        double loop = "chime".equals(name) ? 1.6 : "pulse".equals(name) ? 1.2 : "soft".equals(name) ? 2 : 1.4;
+        double[][] notes = BEEPS;
+        double loop = 1.4;
+        switch (name) {
+            case "chime": notes = CHIME; loop = 1.6; break;
+            case "pulse": notes = PULSE; loop = 1.2; break;
+            case "soft": notes = SOFT; loop = 2; break;
+            case "melody": notes = MELODY; loop = 4; break;
+            case "cheer": notes = CHEER; loop = 1.92; break;
+            case "rise": notes = RISE; loop = 6.4; break;
+            case "siren": notes = SIREN; loop = 0.8; break;
+            default: break;
+        }
         double[] mix = new double[(int) (loop * RATE)];
         double top = 1e-9;
         for (double[] n : notes) {
@@ -231,6 +268,15 @@ public class BenchRingService extends Service {
     }
 
     private void silence() {
+        if (tone != null) {
+            try {
+                tone.stop();
+            } catch (RuntimeException ignored) {
+                // it never started
+            }
+            tone.release();
+            tone = null;
+        }
         if (track != null) {
             try {
                 track.pause();

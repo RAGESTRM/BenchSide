@@ -31,7 +31,14 @@ EXTRA_PERMISSIONS = [
     "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
 ]
 JAVA = Path(__file__).resolve().parent / "java"
-PLUGINS = ["BenchHapticsPlugin", "BenchIconPlugin", "BenchAlarmPlugin", "BenchSavePlugin"]
+PLUGINS = [
+    "BenchHapticsPlugin",
+    "BenchIconPlugin",
+    "BenchAlarmPlugin",
+    "BenchSavePlugin",
+    "BenchTonePlugin",
+    "BenchClipPlugin",
+]
 HELPERS = ["BenchAlarms", "BenchAlarmReceiver", "BenchRingService"]  # used by BenchAlarmPlugin
 COMPONENTS = """
         <receiver android:name=".BenchAlarmReceiver" android:exported="false">
@@ -55,6 +62,7 @@ THEME_JS = Path(__file__).resolve().parents[2] / "docs" / "js" / "theme.js"
 ACTIVITY = """package {pkg};
 
 import android.os.Bundle;
+import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
 
 public class BenchActivity extends BridgeActivity {{
@@ -62,6 +70,12 @@ public class BenchActivity extends BridgeActivity {{
     public void onCreate(Bundle savedInstanceState) {{
 {register}
         super.onCreate(savedInstanceState);
+        // docs/js/fit.js draws the same page on every phone and fits it with the viewport tag, which a WebView only follows when told to.
+        // The phone's own font size would break lines in other places, so it is left out: Settings, Text size does that job.
+        WebSettings s = getBridge().getWebView().getSettings();
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setTextZoom(100);
     }}
 }}
 """

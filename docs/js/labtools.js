@@ -19,7 +19,13 @@
 #${id} .${p}-head h1 svg{box-sizing:content-box;padding:3px;border:2px solid var(--edge);border-radius:10px;background:color-mix(in srgb,var(--hue) 20%,var(--surface));transform:rotate(-4deg)}
 #${id} .${p}-btn,#${id} .${p}-seg button{border-color:var(--edge);min-height:48px}#${id} input,#${id} select{border-color:var(--edge)!important}
 #${id} .${p}-seg button[aria-pressed="true"],#${id} .${p}-seg button[aria-checked="true"],#${id} .${p}-seg button.on{background:var(--chosen)!important;color:var(--ink)!important;border-color:var(--edge)}
-#${id} .${p}-foot{border-top-color:var(--edge)}`;
+#${id} .${p}-foot{border-top-color:var(--line)}
+#${id} .${p}-head .${p}-ib,#${id} .${p}-head h1 svg{border-color:transparent}#${id} .${p}-head .${p}-ib{background:transparent}
+#${id} .${p}-btn.main{background:var(--cta);color:var(--cta-ink);border-color:transparent}
+#${id} :is(.${p}-pane,.${p}-up,.${p}-dlg) .${p}-btn:not(.main,.danger,[aria-pressed="true"],.on),#${id} .${p}-tools button:not([aria-pressed="true"]),#${id} .${p}-swatch{border-color:transparent;background-color:var(--well)}
+#${id} .${p}-btn[aria-pressed="true"],#${id} .${p}-tools button[aria-pressed="true"]{border-color:transparent}#${id} .${p}-seg button{border-color:transparent!important;background-color:var(--well)}#${id} .${p}-pane{background:var(--card)}
+#${id} input:not([type=range]),#${id} select{border-color:var(--field)!important}#${id} .${p}-in,#${id} .${p}-sel select{border:1.5px solid var(--field)!important;background-color:var(--card)}
+#${id} .${p}-item,#${id} .${p}-pick,#${id} .${p}-qa{border-color:var(--hair)}#${id} .${p}-eg{border:1.5px dashed var(--field)}#${id} .${p}-eg i{border-color:transparent}`;
   let box = null, name = null, api = null, H = null, screen = "home", under = "home", pushed = false, timer = 0;
 
   const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(r.error); r.readAsDataURL(blob); });

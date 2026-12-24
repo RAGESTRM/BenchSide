@@ -65,7 +65,7 @@ public class BenchAlarmPlugin extends Plugin {
         try {
             JSONObject e = new JSONObject();
             for (String k : new String[] { "title", "text", "big", "route", "snoozeLabel" }) e.put(k, call.getString(k, ""));
-            e.put("at", at).put("cue", Boolean.TRUE.equals(call.getBoolean("cue", false))).put("snoozeMs", call.getData().optLong("snoozeMs", 0));
+            e.put("at", at).put("cue", Boolean.TRUE.equals(call.getBoolean("cue", false))).put("alarm", Boolean.TRUE.equals(call.getBoolean("alarm", false))).put("snoozeMs", call.getData().optLong("snoozeMs", 0));
             JSONObject was = BenchAlarms.get(getContext(), key);
             if (was != null && was.optBoolean("snoozed") && was.optLong("at") == at) e.put("snoozed", true);
             else BenchAlarms.notes(getContext()).cancel(BenchAlarms.id(key)); // an old "Rang at" line for the same timer
@@ -108,6 +108,7 @@ public class BenchAlarmPlugin extends Plugin {
             JSONObject p = new JSONObject();
             p.put("sound", call.getString("sound", "beeps")).put("vibrate", !Boolean.FALSE.equals(call.getBoolean("vibrate", true)));
             p.put("seconds", call.getData().optInt("seconds", 45)).put("onSilent", !Boolean.FALSE.equals(call.getBoolean("onSilent", true))).put("clock", call.getString("clock", "auto"));
+            for (String k : new String[] { "tone", "alarmSound", "alarmTone" }) p.put(k, call.getString(k, ""));
             BenchAlarms.savePrefs(getContext(), p);
         } catch (JSONException ignored) {
             // the defaults stay

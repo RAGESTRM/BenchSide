@@ -332,7 +332,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   };
 
-  D.pickImage = source => new Promise(done => {
+  D.pickImage = source => source === "clipboard" ? window.BSClip.read() : new Promise(done => {
     const i = document.createElement("input");
     i.type = "file"; i.accept = "image/*"; if (source === "camera") i.setAttribute("capture", "environment");
     i.style.cssText = "position:fixed;left:-99px;width:1px;height:1px;opacity:0";
@@ -640,9 +640,10 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       screen = "camera"; tell("camera"); root.style.setProperty("--tb", "100px"); const nextName = await freeName(); const me = ++visit, here = () => screen === "camera" && me === visit; let busy = false, lost = 0;
       const native = window.BenchHost && window.BenchHost.pickImage, main = el("main", { class: "pm-cam" });
       app.replaceChildren(header(nextName, home2), main);
-      const pick = async from => { let f = null; try { f = await host("pickImage")(from); } catch (e) { toast(from === "camera" ? "The camera could not be opened." : "The photo could not be opened."); } if (f && screen === "camera") { stopCam(); startWith(f); } };
-      const links = () => [el("button", { class: "link", onclick: () => pick("gallery") }, "Choose from library")];
+      const pick = async from => { let f = null; try { f = await host("pickImage")(from); } catch (e) { toast(from === "camera" ? "The camera could not be opened." : from === "clipboard" ? e.message : "The photo could not be opened."); } if (f && screen === "camera") { stopCam(); startWith(f); } };
+      const links = () => [el("button", { class: "link", onclick: () => pick("gallery") }, "Choose from library"), ...(window.BSClip ? [el("button", { class: "link", onclick: () => pick("clipboard") }, "Paste from clipboard")] : [])];
       const intro = (text, label, go) => main.replaceChildren(ic("camera", 52), el("p", null, text), el("button", { class: "pm-btn main", onclick: go }, label), ...links());
+      if (window.BSClip) BSClip.on(f => { if (screen === "camera") { stopCam(); startWith(f); } }, toast); // Ctrl+V, and the image you have just copied
       const again = () => setTimeout(() => { if (here()) start(); }, 800); // the device needs a moment before it can be opened again
       const start = async () => {
         if (native) return pick("camera");
@@ -668,7 +669,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
         const l = links(), shut = el("button", { class: "pm-shut", "aria-label": "Take photo", onclick: snap, disabled: true }), ready = () => { if (v.readyState >= 2 && v.videoWidth > 16) shut.disabled = false; };
         v.addEventListener("loadeddata", ready); v.addEventListener("resize", ready);
         const poll = setInterval(() => { if (!here() || stream !== s) return clearInterval(poll); if (s.getVideoTracks()[0].readyState === "ended") return gone(); if (!snapping) ready(); }, 200); // in case an event came too early
-        main.replaceChildren(v, el("div", { class: "bar" }, l[0], shut, el("span", { style: "width:112px" })));
+        main.replaceChildren(v, el("div", { class: "bar" }, l[0], shut, l[1] || el("span", { style: "width:112px" })));
       };
       intro("Allow camera access to take photos directly in the app.", native ? "Take a photo" : "Enable camera", start);
       if (!native) try { const s = await navigator.permissions.query({ name: "camera" }); if (s.state === "granted" && here()) start(); } catch (e) { /* not supported */ }
@@ -939,7 +940,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     /* ---------- layout of the sheet and the view ---------- */
     let sheetPx = 0;
     function layout() {
-      const W = root.clientWidth, H = root.clientHeight, vv = window.visualViewport, kb = vv && Math.abs(vv.scale - 1) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const W = root.clientWidth, H = root.clientHeight, vv = window.visualViewport, kb = vv && Math.abs(vv.scale - (window.BSFit && BSFit.zoom() === 1 ? BSFit.scale() : 1)) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
       root.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px"); if (!typing) tallest = H; const short = typing && (kb > 80 || H < tallest - 120);
       root.classList.toggle("pm-wide", W >= 720); root.classList.toggle("pm-narrow", W < 384); root.classList.toggle("pm-side", W >= 720 && screen === "edit"); root.classList.toggle("pm-short", H - (kb > 80 ? kb : 0) < 560); root.classList.toggle("pm-tight", H < 720);
       if (screen !== "edit" || !p) return;
@@ -1139,7 +1140,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
 })();
 
 window.BENCH_MEASURE_CSS = `
-#measureRoot{--bg:#F2F2F0;--surface:#FFFFFF;--surface-2:#E7EBE9;--ink:#16201C;--muted:#5A6862;--line:#D2D9D6;--accent:#965A0B;--accent-ink:#FFFFFF;--accent-soft:#F5E6CC;--live:#25764A;--dead:#AE3434;--info:#2B5F8C;--g1:#2F7FB0;--g3:#3E9B5C;--g5:#C99A1E;--g6:#C24A84;--g14:#2A8CA6;--r:16px;--edge:var(--ink);--step:var(--g1);--grid:#E3E6E3;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--kb:0px;--step-soft:color-mix(in srgb,var(--step) 15%,var(--surface));--step-ink:color-mix(in srgb,var(--step) 62%,var(--ink))}
+#measureRoot{--bg:#F2F2F0;--surface:#FFFFFF;--surface-2:#E7EBE9;--ink:#16201C;--muted:#5A6862;--line:#D2D9D6;--accent:#965A0B;--accent-ink:#FFFFFF;--accent-soft:#F5E6CC;--live:#25764A;--dead:#AE3434;--info:#2B5F8C;--g1:#2F7FB0;--g3:#3E9B5C;--g5:#C99A1E;--g6:#C24A84;--g14:#2A8CA6;--r:16px;--edge:var(--ink);--step:var(--g1);--grid:#E3E6E3;--top:var(--sa-t,0px);--bot:var(--sa-b,0px);--kb:0px;--step-soft:color-mix(in srgb,var(--step) 15%,var(--surface));--step-ink:color-mix(in srgb,var(--step) 62%,var(--ink))}
 :root[data-theme="dark"] #measureRoot,#measureRoot[data-theme="dark"],#measureRoot.pm-dark{--bg:#0A0A0A;--surface:#161616;--surface-2:#222222;--ink:#EDEDED;--muted:#A3A3A3;--line:#303030;--accent:#E2A048;--accent-ink:#1A1206;--accent-soft:#2E2416;--live:#5CBF89;--dead:#EF7B7B;--info:#7EB3E0;--edge:#6B6B6B;--grid:#1B1B1B;color-scheme:dark}
 #measureRoot{position:fixed;inset:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.35 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;text-align:left;outline:none}
 #measureRoot *,#measureRoot *::before,#measureRoot *::after{box-sizing:border-box}

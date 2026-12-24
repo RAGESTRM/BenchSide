@@ -60,18 +60,18 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <sc-if value="{{isTimer}}" hint-placeholder-val="{{true}}">
       <section style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;animation:rise 240ms ease backwards">
         <div style="display:flex;gap:10px;align-items:flex-end">
-          <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Name</span><input class="fld" aria-label="New timer name" placeholder="{{nPh}}" value="{{nName}}" onChange="{{setNName}}"></label>
+          <label style="flex:1;min-width:0;display:flex;flex-direction:column"><input class="fld" aria-label="New timer name" placeholder="{{nPh}}" value="{{nName}}" onChange="{{setNName}}"></label>
           <button class="press" aria-label="{{nColAria}}" onClick="{{pickNCol}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #16201C;background:{{nColBg}};display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16201C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.7 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3 12 3z"/></svg></button>
         </div>
         <div style="border:2px solid #16201C;border-radius:20px;background:#FFFFFF;padding:10px 12px 8px">
           <div style="display:grid;grid-template-columns:repeat({{nWheelsN}},minmax(0,1fr));gap:12px">
             <sc-for list="{{nWheels}}" as="w" hint-placeholder-count="3">
               <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
-                <div style="position:relative;width:100%;height:220px">
-                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
-                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                <div style="position:relative;width:100%;height:170px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:66px;height:38px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:66px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
                     <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
-                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:38px;min-height:0;-webkit-tap-highlight-color:transparent;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
                     </sc-for>
                   </div>
                 </div>
@@ -167,16 +167,16 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <!-- ===================== ALARM TAB ===================== -->
     <sc-if value="{{isAlarm}}" hint-placeholder-val="{{false}}">
       <section style="flex:0 0 auto;background:#FFFFFF;border:2px solid #16201C;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;animation:rise 240ms ease backwards">
-        <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Name (optional)</span><input class="fld" aria-label="Alarm name" placeholder="e.g. Check the gel" value="{{aName}}" onChange="{{setAName}}"></label>
+        <label style="display:flex;flex-direction:column"><input class="fld" aria-label="Alarm name" placeholder="Name, e.g. Check the gel" value="{{aName}}" onChange="{{setAName}}"></label>
         <div style="border:2px solid #16201C;border-radius:20px;background:#FFFFFF;padding:10px 12px 8px">
           <div style="display:grid;grid-template-columns:repeat({{aWheelsN}},minmax(0,1fr));gap:12px">
             <sc-for list="{{aWheels}}" as="w" hint-placeholder-count="3">
               <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
-                <div style="position:relative;width:100%;height:220px">
-                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
-                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                <div style="position:relative;width:100%;height:170px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:66px;height:38px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:66px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
                     <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
-                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:38px;min-height:0;-webkit-tap-highlight-color:transparent;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
                     </sc-for>
                   </div>
                 </div>
@@ -257,11 +257,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="display:grid;grid-template-columns:repeat({{eWheelsN}},minmax(0,1fr));gap:12px">
             <sc-for list="{{eWheels}}" as="w" hint-placeholder-count="3">
               <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
-                <div style="position:relative;width:100%;height:220px">
-                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
-                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                <div style="position:relative;width:100%;height:170px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:66px;height:38px;box-sizing:border-box;border-radius:13px;background:#DDEFEB;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:66px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
                     <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
-                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:38px;min-height:0;-webkit-tap-highlight-color:transparent;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
                     </sc-for>
                   </div>
                 </div>
@@ -344,6 +344,10 @@ const fmtW = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000
 const fmtIn = ms => { const t = Math.max(0, Math.round(ms / 60000)), h = Math.floor(t / 60), m = t % 60; return t < 1 ? 'under a minute' : (h ? h + ' h ' : '') + (m ? m + ' min' : '').trim(); };
 const hhmm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
 const clk = (h, m) => (typeof window !== 'undefined' && window.BSTime ? window.BSTime.hm(h, m) : hhmm(h, m)), is24 = () => (typeof window !== 'undefined' && window.BSTime ? window.BSTime.is24() : true);
+// Turning the hour past 12, as on a clock, changes AM and PM: 12 PM back to 11 is 11 AM. From 12 on to 1 it does not.
+const flipAP = (was, now, ap) => ((was === 12 && now >= 6 && now < 12) || (now === 12 && was >= 6 && was < 12) ? (ap === 'AM' ? 'PM' : 'AM') : ap);
+// A typed hour without AM or PM means the next time the clock shows it.
+const soonest = (h12, m) => { const n = Date.now(); return nextRing(h24(h12, 'AM'), m, n) < nextRing(h24(h12, 'PM'), m, n) ? 'AM' : 'PM'; };
 const h24 = (h12, ap) => (h12 % 12) + (ap === 'PM' ? 12 : 0);
 const nextRing = (h, m, from) => { const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m); if (d.getTime() <= from) d.setDate(d.getDate() + 1); return d.getTime(); };
 let uid = 0;
@@ -360,13 +364,13 @@ const GUIDE = [
 // one sound for the whole app: js/kit.js (BSAlert)
 const AL = () => (typeof window !== 'undefined' && window.BSAlert) || null;
 const SOUNDS = () => (AL() ? AL().list().map(x => [x.id, x.name, x.sub]) : [['beeps', 'Beeps', '']]);
-const WH = 44;
+const WH = 38;
 // self: the component; key: unique on the canvas (e.g. 'tim-h'); vals: the options; cur: the value now; set(v): store a new value
 const mkWheel = (self, key, label, vals, cur, set, show) => {
   const i = Math.max(0, vals.indexOf(cur));
-  self.wheelDefs[key] = { i, n: vals.length, set: k => set(vals[k]) };
+  self.wheelDefs[key] = { i, n: vals.length, set: k => set(vals[k]), vals, val: cur, put: set, label };
   return { key, label, aria: label, opts: vals.map((v, k) => { const d = Math.abs(k - i), t = show ? show(v) : String(v).padStart(2, '0');
-    return { t, on: d === 0, aria: label + ' ' + t, fs: d === 0 ? 28 : d === 1 ? 23 : 21, fw: d === 0 ? 700 : 600, ink: d === 0 ? '#16201C' : d === 1 ? '#3D4944' : '#9AA4A0',
+    return { t, on: d === 0, aria: label + ' ' + t, fs: d === 0 ? 26 : d === 1 ? 21 : 19, fw: d === 0 ? 700 : 600, ink: d === 0 ? '#16201C' : d === 1 ? '#3D4944' : '#9AA4A0',
       pick: () => { if (d) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) { /* no vibration */ } set(v); } } }; }) };
 };
 class Component extends DCLogic {
@@ -381,6 +385,7 @@ class Component extends DCLogic {
       alarms: [], aName: '', aH: (hr % 12) || 12, aM: q % 60, aAP: hr >= 12 ? 'PM' : 'AM', freshA: null, ringIds: [] };
     this.boardKey = 'timer'; this.wheelDefs = {};
   }
+  typedHour(x) { const s = this.state; this.setState(x < 1 || x > 12 ? { aH: x % 12 || 12, aAP: x >= 12 ? 'PM' : 'AM', aHand: true } : { aH: x, aTyped: true, aAP: s.aHand ? s.aAP : soonest(x, s.aM) }); }
   syncWheels() {
     let R = (this.__host && this.__host.root) || null;
     if (!R) { try { R = (this.rootEl && this.rootEl.isConnected && this.rootEl) || document.querySelector('[data-bs-root="' + this.boardKey + '"]') || document; } catch (e) { return; } }
@@ -391,7 +396,9 @@ class Component extends DCLogic {
       const b = el.querySelector('button'), h = (b && b.offsetHeight) || WH, target = def.i * h, top = el.scrollTop;
       let st = ws[key];
       if (!st || st.el !== el) { el.scrollTop = target; ws[key] = { el, top: el.scrollTop, still: 0, user: false, quietUntil: now + 250 }; return; }
-      const moved = Math.abs(top - st.top) > 0.5; st.top = top;
+      if (window.BSWheel && BSWheel.now) { if (Math.abs(top - target) > 1) el.scrollTop = target; st.top = target; st.user = false; st.quietUntil = now + 400; return; } // being typed into: the wheel only follows
+      if (st.i !== undefined && st.i !== def.i && !st.user) { st.i = def.i; st.top = top; st.still = 0; if (Math.abs(top - target) > 1) { st.quietUntil = now + 650; el.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' }); } return; } // a number was tapped: go there, and do not take that for a swipe
+      st.i = def.i; const moved = Math.abs(top - st.top) > 2; st.top = top;
       if (moved) { st.still = 0; if (now > st.quietUntil) st.user = true; return; }
       if (++st.still < 2 || now < st.quietUntil) return;
       if (st.user) { st.user = false; const k = Math.max(0, Math.min(def.n - 1, Math.round(top / h)));
@@ -404,7 +411,7 @@ class Component extends DCLogic {
   // ---- sound: in the Android app the phone rings by itself (APP().phoneRings) ----
   audio() { return AL() ? AL().unlock() : null; }
   playOnce(kind) { if (AL()) AL().play(kind); }
-  startRing() { if (AL() && !(APP() && APP().phoneRings && APP().phoneRings())) AL().ring(); }
+  startRing(kind) { if (AL() && !(APP() && APP().phoneRings && APP().phoneRings())) AL().ring(kind); }
   stopRing() { if (AL()) AL().stopRing(); }
   tick() {
     const s = this.state, now = Date.now(), done = [], rang = [];
@@ -416,7 +423,7 @@ class Component extends DCLogic {
       const prev = s.banner && Date.now() - s.banner.at < 60000 ? s.banner.items : [];
       const items = prev.concat(done.map(t => ({ k: 'timer', name: t.name, sub: fmt(t.total) })), rang.map(a => ({ k: 'alarm', name: a.name || 'Alarm', sub: clk(a.h, a.m) })));
       this.setState({ timers, alarms, now, banner: { items, at: Date.now() }, ringIds: s.ringIds.concat(done.map(t => t.id)) });
-      this.startRing();
+      this.startRing(rang.length ? 'alarm' : 'timer');
       return;
     }
     // redraw only when something on screen is moving
@@ -495,7 +502,7 @@ class Component extends DCLogic {
         menuTop = Math.max(90, Math.min(s.menuY, 844 - 100 - menu.length * 50)); } }
     else if (s.kebab) {
       const nDone = s.timers.filter(t => !t.endAt && t.left === 0).length, nMoved = s.timers.filter(t => t.endAt || t.left < t.total).length;
-      menu = [mi('Tool guide', IC.guide, () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })), mi('Alarm sound: ' + (SOUNDS().find(x => x[0] === (AL() ? AL().prefs().sound : 'beeps')) || ['', ''])[1], 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', () => this.setState({ kebab: false, sheet: 'sound' }))];
+      menu = [mi('Tool guide', IC.guide, () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })), mi('Alarm sound: ' + (SOUNDS().find(x => x[0] === (AL() ? AL().prefs().sound : 'beeps')) || ['', 'from your phone'])[1], 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', () => this.setState({ kebab: false, sheet: 'sound' }))];
       if (tab === 0 && nMoved) menu.push(mi('Reset all timers', IC.reset, () => { hap(14); this.setState({ kebab: false, timers: s.timers.map(t => Object.assign({}, t, { left: t.total, endAt: 0 })) }); this.say('All timers reset'); }));
       if (tab === 0 && nDone) menu.push(mi(nDone === 1 ? 'Delete the finished timer' : 'Delete ' + nDone + ' finished timers', IC.del, () => this.ask('Delete finished timers?', nDone + (nDone === 1 ? ' timer that has' : ' timers that have') + ' run out will be removed.', 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(t => t.endAt || t.left > 0) }); this.say('Finished timers deleted'); }), '#C8323C'));
       if (tab === 1 && (s.wAcc || s.wStart)) menu.push(mi('Reset stopwatch', IC.reset, () => { hap(14); this.setState({ kebab: false, wStart: 0, wAcc: 0, laps: [] }); }));
@@ -523,7 +530,7 @@ class Component extends DCLogic {
       v.delEdit = () => { if (!t) return; this.ask('Delete this timer?', '“' + t.name + '” is removed' + (t.endAt ? ' and stops running.' : '.'), 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(x => x.id !== t.id), sheet: null }); this.say('Timer deleted'); }); };
     }
     v.isSoundSheet = sh === 'sound';
-    const curS = AL() ? AL().prefs().sound : 'beeps'; v.sounds = SOUNDS().map(x => { const on = curS === x[0]; return { name: x[1], sub: x[2], on, bg: on ? '#DDEFEB' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', dot: on ? 1 : 0, canPlay: x[0] !== 'off', playAria: 'Play ' + x[1],
+    const curS = AL() ? (AL().prefs().sound === 'tone' ? '' : AL().prefs().sound) : 'beeps'; v.sounds = SOUNDS().map(x => { const on = curS === x[0]; return { name: x[1], sub: x[2], on, bg: on ? '#DDEFEB' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', dot: on ? 1 : 0, canPlay: x[0] !== 'off', playAria: 'Play ' + x[1],
       pick: () => { hap(8); if (APP() && APP().setSound) APP().setSound(x[0]); this.setState({ now: Date.now() }); this.playOnce(x[0]); }, play: () => { hap(6); this.playOnce(x[0]); } }; });
     v.isGuideSheet = sh === 'guide';
     v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
@@ -552,11 +559,11 @@ class Component extends DCLogic {
     // ---------- alarms ----------
     const aH24 = h24(s.aH, s.aAP);
     v.aName = s.aName; v.setAName = e => this.setState({ aName: e.target.value });
-    v.aWheels = [mkWheel(this, 'tim-ah', 'Hour', rng(1, 12), s.aH, x => this.setState({ aH: x })), mkWheel(this, 'tim-am', 'Minute', rng(0, 59), s.aM, x => this.setState({ aM: x })), mkWheel(this, 'tim-ap', 'AM/PM', ['AM', 'PM'], s.aAP, x => this.setState({ aAP: x }), x => x)]; v.aWheelsN = 3;
+    v.aWheels = [mkWheel(this, 'tim-ah', 'Hour', rng(1, 12), s.aH, x => this.setState({ aH: x, aTyped: false, aAP: s.aHand ? s.aAP : flipAP(s.aH, x, s.aAP) })), mkWheel(this, 'tim-am', 'Minute', rng(0, 59), s.aM, x => this.setState(Object.assign({ aM: x }, s.aTyped && !s.aHand ? { aAP: soonest(s.aH, x) } : {}))), mkWheel(this, 'tim-ap', 'AM/PM', ['AM', 'PM'], s.aAP, x => this.setState({ aAP: x, aHand: true }), x => x)]; v.aWheelsN = 3;
     if (is24()) { v.aWheels.length = 0; v.aWheels.push(mkWheel(this, 'tim-ah24', 'Hour', rng(0, 23), aH24, x => this.setState({ aH: (x % 12) || 12, aAP: x >= 12 ? 'PM' : 'AM' })), mkWheel(this, 'tim-am', 'Minute', rng(0, 59), s.aM, x => this.setState({ aM: x }))); v.aWheelsN = 2; }
-    v.aAddLabel = 'Add alarm at ' + clk(aH24, s.aM);
+    v.aAddLabel = 'Add at ' + clk(aH24, s.aM) + ', in ' + fmtIn(nextRing(aH24, s.aM, now) - now);
     v.addAlarm = () => { this.audio(); const a = { id: nid('a'), h: aH24, m: s.aM, name: s.aName.trim(), on: true, ringAt: nextRing(aH24, s.aM, Date.now()) };
-      hap(14); this.setState({ alarms: s.alarms.concat([a]).sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m)), aName: '', freshA: a.id }); this.say('Alarm set for ' + clk(a.h, a.m)); };
+      hap(14); this.setState({ alarms: s.alarms.concat([a]).sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m)), aName: '', freshA: a.id, aHand: false, aTyped: false }); this.say('Alarm set for ' + clk(a.h, a.m)); };
     const today = new Date(now).toDateString();
     v.hasAlarms = s.alarms.length > 0; v.noAlarms = !s.alarms.length; v.alarmCount = s.alarms.length + (s.alarms.length === 1 ? ' alarm' : ' alarms');
     v.alarms = s.alarms.map(a => { const when = a.on && a.ringAt ? (new Date(a.ringAt).toDateString() === today ? 'today' : 'tomorrow') : '';

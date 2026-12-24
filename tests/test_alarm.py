@@ -37,7 +37,7 @@ def test_same_sounds_in_page_and_phone():
     page = (ROOT / "docs" / "js" / "kit.js").read_text(encoding="utf-8")
     phone = (JAVA / "BenchRingService.java").read_text(encoding="utf-8")
     wave = {"sine": 0, "square": 1, "triangle": 2}
-    for name in ("beeps", "chime", "pulse", "soft"):
+    for name in ("beeps", "chime", "pulse", "soft", "melody", "cheer", "rise", "siren"):
         row = re.search(rf"{name}: \{{ name:.*?notes: (\[\[.*?\]\]) \}}", page).group(1)
         web = [
             [float(a), float(b), float(c), wave[w], float(v)]
@@ -45,3 +45,6 @@ def test_same_sounds_in_page_and_phone():
         ]
         app = re.search(rf"{name.upper()} = \{{ (.*?) \}};", phone).group(1)
         assert web == [[float(x) for x in n.split(",")] for n in re.findall(r"\{ ([^{}]+) \}", app)], name
+        loop = float(re.search(rf"{name}: \{{ name:.*?loop: ([\d.]+)", page).group(1))
+        java = re.search(rf'case "{name}": notes = {name.upper()}; loop = ([\d.]+);', phone)
+        assert loop == (float(java.group(1)) if java else 1.4), name
