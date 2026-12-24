@@ -19,7 +19,7 @@ def start(ms, n, gap=0, names=()):
     h.click("Start run", 600)
 # 1. reload and rotate in the middle of a staggered run
 start(6000, 4, 2, ["A", "B", "C", "D"]); t0 = pg.evaluate("Date.now()"); h.click("Start in turn", 300); pg.set_viewport_size({"width": 844, "height": 390}); pg.wait_for_timeout(500); reload(); h.go("protocols", 800)
-ck("run is still open after a reload", st("pmode") == "run" and len(st("clocks")) == 4, st("pmode")); pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("window.__a=[]; { const o=alarm; alarm=m=>{__a.push([m,Date.now()]); o(m)} }")
+ck("run is still open after a reload", st("pmode") == "run" and len(st("clocks")) == 4, st("pmode")); pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("window.__a=[]; { const o=alarm; alarm=m=>{__a.push([m,Date.now()]); o(m)} }; void 0")
 pg.wait_for_timeout(max(0, 13200 - (pg.evaluate("Date.now()") - t0))); L = st("runLog"); fin = {e["label"]: e["at"] - t0 for e in L if e["what"] == "finished"}
 ck("every timer ends at its own time in spite of it", len(fin) == 4 and all(abs(fin[f"Spin · {k}"] - 6000 - 2000 * i) < 600 for i, k in enumerate("ABCD")), fin); quiet("run and reload")
 # 2. app closed while timers run out

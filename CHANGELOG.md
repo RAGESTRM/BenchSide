@@ -2,6 +2,20 @@
 
 Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.github.io/).
 
+## 2.13.0 (not released yet)
+
+- **Alarms:** timers and alarms ring in full with the app closed or the phone locked, with Stop and Snooze on the notification. One place in Settings for sound, length and vibration.
+- **Home:** pause, resume, add a minute to or remove a running timer without opening it.
+- **Back** closes the menu, sheet or picture that is open, instead of leaving the page.
+- **Time format:** same as the phone, 12-hour or 24-hour, everywhere in the app.
+- **Tablets and computers:** bigger tiles and cards that fill the screen, with three columns on wide monitors.
+- **Greetings and notifications:** many more lines that fit the hour, the weekday, the season and the day. Holiday wishes, and a birthday wish if you tell the app the day. It stays on your device. Both can be turned off.
+- **Notifications:** plain style, and an option to hide names.
+- **Status bar** icons are visible in light and dark mode. New toggles throughout.
+- **Updates** open a page on the website that shows what is new.
+- **Fixed:** a short number in the freezer search no longer matches dates.
+- Old Excel files (.xls) are read by the app itself, so one outside library is gone.
+
 ## 2.12.0 (23 Dec 2026)
 
 - **New look:** white cards, bold outlines, big titles and a pool of liquid along the bottom, the same as the website. Dark mode is grey instead of black. Eight app colours, and the app icon follows the one you choose.
