@@ -74,13 +74,19 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     p = page(b, "2026-12-24T06:00:00Z")  # 11:30 in Kolkata
     tap_wheel(p, "tim-nh")
-    ok("tapping the number opens a box with the number keyboard", p.evaluate("()=>BSWheel.now&&BSWheel.now.el.inputMode") == "numeric")
+    ok(
+        "tapping the number opens a box with the number keyboard",
+        p.evaluate("()=>BSWheel.now&&BSWheel.now.el.inputMode") == "numeric",
+    )
     typ(p, "013020")
     ok("two digits move on to the next box", st(p, "nH", "nM", "nS") == [1, 30, 20], st(p, "nH", "nM", "nS"))
     p.keyboard.press("Enter")
     wait(p)
     ok("done closes it", p.evaluate("()=>!BSWheel.now"))
-    ok("the wheel shows the typed number", p.locator('[data-wheel="tim-nm"] .wopt[aria-selected=true]').inner_text() == "30")
+    ok(
+        "the wheel shows the typed number",
+        p.locator('[data-wheel="tim-nm"] .wopt[aria-selected=true]').inner_text() == "30",
+    )
     p.evaluate("()=>BSBoards.current().setState({nH:0,nM:5,nS:0})")
     wait(p)
     tap_wheel(p, "tim-nm")
@@ -110,7 +116,11 @@ with sync_playwright() as pw:
     ok("12 to 1 stays PM", st(p, "aH", "aAP") == [1, "PM"], st(p, "aH", "aAP"))
     tap_wheel(p, "tim-ah")
     typ(p, "1131")
-    ok("typing 11:31 at 11:30 AM means this morning", st(p, "aH", "aM", "aAP") == [11, 31, "AM"], st(p, "aH", "aM", "aAP"))
+    ok(
+        "typing 11:31 at 11:30 AM means this morning",
+        st(p, "aH", "aM", "aAP") == [11, 31, "AM"],
+        st(p, "aH", "aM", "aAP"),
+    )
     p.keyboard.press("Escape")
     wait(p)
     add = p.get_by_role("button", name=re.compile("^Add at")).inner_text()
@@ -124,7 +134,10 @@ with sync_playwright() as pw:
     typ(p, "14")
     ok("14 is 2 PM", st(p, "aH", "aAP") == [2, "PM"], st(p, "aH", "aAP"))
     typ(p, "75")
-    ok("75 minutes past is refused", st(p, "aM")[0] <= 59 and p.evaluate("()=>BSWheel.now.el.getAttribute('aria-invalid')") == "true")
+    ok(
+        "75 minutes past is refused",
+        st(p, "aM")[0] <= 59 and p.evaluate("()=>BSWheel.now.el.getAttribute('aria-invalid')") == "true",
+    )
     p.keyboard.press("Escape")
     wait(p)
     p.screenshot(path="/tmp/wheel.png")
@@ -148,7 +161,13 @@ with sync_playwright() as pw:
     before = start.inner_text()
     start.click()
     wait(p, 700)
-    p.locator(".wsc").first.locator("[data-i]").nth(int(p.evaluate("()=>{const f=d=>{for(const e of d.querySelectorAll('*')){if(e.classList&&e.classList.contains('wsc'))return e;if(e.shadowRoot){const r=f(e.shadowRoot);if(r)return r}}};return Math.round(f(document).scrollTop/33)}"))).click()
+    p.locator(".wsc").first.locator("[data-i]").nth(
+        int(
+            p.evaluate(
+                "()=>{const f=d=>{for(const e of d.querySelectorAll('*')){if(e.classList&&e.classList.contains('wsc'))return e;if(e.shadowRoot){const r=f(e.shadowRoot);if(r)return r}}};return Math.round(f(document).scrollTop/33)}"
+            )
+        )
+    ).click()
     wait(p, 200)
     typ(p, "1420")
     wait(p, 300)

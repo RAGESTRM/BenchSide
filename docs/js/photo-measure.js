@@ -778,7 +778,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     ["pointerdown", "click", "input", "change"].forEach(k => root.addEventListener(k, e => { if (root.inert || (!p && edit && edit.contains(e.target))) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } }, true));
     async function leave() { root.inert = true; try { await leaveNow(); } finally { root.inert = false; } }
     async function leaveNow() { if (typing) blurField(); closePad(); await flush(); await thumb(); p = null; hist = null; drop(); home(); }
-    async function rename() { const n = await ask({ title: "Rename project", input: p.name, ok: "Save" }); if (n && p) { p.name = n; p.edited = Date.now(); setHead(); save(); } }
+    async function rename() { if (!p) return; const n = await ask({ title: "Rename project", input: p.name, ok: "Save" }); if (n && p) { p.name = n; p.edited = Date.now(); setHead(); save(); } }
     const editMenu = a => p && menu(a, c => [mi(c, "guide", "Tool guide", guide), mi(c, "pencil", "Rename", rename), p.scale.set ? mi(c, "share", "Share", exportPNG) : null, mi(c, "trash", "Delete", async () => {
       if (!await ask({ title: "Delete this measurement?", text: "The project goes to the trash. You can restore it from there.", ok: "Delete", danger: true })) return;
       clearTimeout(timer); clearTimeout(thumbTimer); timer = null; await chain; const id = p.id; await flush(); await thumb(); p = null; drop(); await toTrash([id]); }, true)]);

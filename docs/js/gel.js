@@ -1282,7 +1282,7 @@
       catch (e) { if (p === q) toast("The photo for this project is missing. Your labels are kept."); }
       busyBox.hidden = true; redraw();
     }
-    async function rename() { const n = await ask({ title: "Rename project", input: p.name, ok: "Save" }); if (n && p) { p.name = n; p.edited = Date.now(); setHead(); save(); } }
+    async function rename() { if (!p) return; const n = await ask({ title: "Rename project", input: p.name, ok: "Save" }); if (n && p) { p.name = n; p.edited = Date.now(); setHead(); save(); } }
     const editMenu = a => p && menu(a, c => [mi(c, "guide", "Tool guide", guide), mi(c, "pencil", "Rename", rename), mi(c, "share", "Share picture", exportPNG), mi(c, "file", "Save project file", saveFile), el("hr"),
       mi(c, "turn", "Clear annotations", async () => { if (await ask({ title: "Clear annotations?", text: "This removes every lane, label, box and callout. The photograph is kept.", ok: "Clear", danger: true })) { E.clearAnnotations(p); E.autoPage(p, measure, true); p.page.auto = true; sel = laneSel = reading = null; measuring = false; changed(); go(step === "ladder" ? "lanes" : step); } }, true),
       mi(c, "trash", "Delete project", async () => { if (await ask({ title: "Delete “" + p.name + "”?", text: "It goes to the trash. You can restore it from there.", ok: "Delete", danger: true })) { clearTimeout(timer); clearTimeout(thumbTimer); timer = null; await flush(); await thumb(); const id = p.id, gone = Array.from(dropped).filter(k => !p.image || k !== p.image.key); p = null; free2(img); img = null; if (gone.length) await dropBlobs(gone).catch(() => {}); await toTrash([id]); } }, true)]);

@@ -35,7 +35,10 @@ def wave(f):
     return re.findall(r' d="([^"]+)"', s[i : s.index("</svg></div>", s.index('class="wave side"', i))])
 
 
-check("the opening and the bar draw the same wave", wave("index.html") == wave("js/splash.js") and len(wave("index.html")) == 4)
+check(
+    "the opening and the bar draw the same wave",
+    wave("index.html") == wave("js/splash.js") and len(wave("index.html")) == 4,
+)
 
 GONE = "()=>!document.getElementById('splash')"
 # where the liquid's edge and its waves are, against the bar's own, in the last moment before the bar takes over
@@ -53,22 +56,38 @@ with sync_playwright() as pw:
         c = b.new_context(viewport={"width": w, "height": h}, service_workers="block", **kw)
         put = {"welcomed": True, "userName": "Kristen"} if welcomed else {}
         put.update(prefs or {})
-        c.add_init_script("if(!sessionStorage.__s){sessionStorage.__s=1;" + "".join(f"localStorage.setItem('benchside.{k}',{json.dumps(json.dumps(v))});" for k, v in put.items()) + "}")
+        c.add_init_script(
+            "if(!sessionStorage.__s){sessionStorage.__s=1;"
+            + "".join(f"localStorage.setItem('benchside.{k}',{json.dumps(json.dumps(v))});" for k, v in put.items())
+            + "}"
+        )
         p = c.new_page()
         p.errs = []
         p.on("pageerror", lambda e: p.errs.append(str(e)[:200]))
         p.goto(URL)
         return p
 
-    for name, w, h in (("phone", 390, 844), ("small phone", 360, 640), ("tablet", 820, 1180), ("wide", 1280, 800), ("phone on its side", 844, 390)):
+    for name, w, h in (
+        ("phone", 390, 844),
+        ("small phone", 360, 640),
+        ("tablet", 820, 1180),
+        ("wide", 1280, 800),
+        ("phone on its side", 844, 390),
+    ):
         p = page(w, h)
         p.wait_for_selector("#splash.leaving", timeout=6000)
         at = p.evaluate(LAND)
         check(f"{name}: it lands on the bar", at and at["gap"] < 1 and at["light"] > 0.99, at)
         check(f"{name}: the wave carries on", at and at["wave"] < 1.5, at)
         p.wait_for_timeout(3000)  # the bar has finished bobbing
-        st = p.evaluate("()=>({gone:!document.getElementById('splash'),tabs:[...document.querySelectorAll('nav.tabs .in>a')].map(a=>+getComputedStyle(a).opacity),y:getComputedStyle(document.querySelector('nav.tabs')).translate,tubi:!document.documentElement.classList.contains('tb-wait')})")
-        check(f"{name}: then it is gone and the bar is whole", st["gone"] and min(st["tabs"]) == 1 and len(st["tabs"]) == 5 and st["y"] in ("none", "0px") and st["tubi"], st)
+        st = p.evaluate(
+            "()=>({gone:!document.getElementById('splash'),tabs:[...document.querySelectorAll('nav.tabs .in>a')].map(a=>+getComputedStyle(a).opacity),y:getComputedStyle(document.querySelector('nav.tabs')).translate,tubi:!document.documentElement.classList.contains('tb-wait')})"
+        )
+        check(
+            f"{name}: then it is gone and the bar is whole",
+            st["gone"] and min(st["tabs"]) == 1 and len(st["tabs"]) == 5 and st["y"] in ("none", "0px") and st["tubi"],
+            st,
+        )
         x = "()=>[...document.querySelectorAll('nav.tabs .wave path')].map(e=>e.getBoundingClientRect()).filter(q=>q.width).map(q=>q.left+q.top)[0]"
         one = p.evaluate(x)
         p.wait_for_timeout(700)
@@ -84,20 +103,38 @@ with sync_playwright() as pw:
     p.evaluate("BSApp && document.querySelector('nav.tabs a[data-tab=tools]').click()")
     p.wait_for_timeout(900)
     check("the bar works after it", p.evaluate("location.hash") == "#tools")
-    p.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
-    check("the bar rests in the background", p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationPlayState") == "paused")
-    p.evaluate("Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
-    check("and moves again after", p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationPlayState") == "running")
+    p.evaluate(
+        "Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"
+    )
+    check(
+        "the bar rests in the background",
+        p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationPlayState") == "paused",
+    )
+    p.evaluate(
+        "Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"
+    )
+    check(
+        "and moves again after",
+        p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationPlayState") == "running",
+    )
     p.context.close()
 
     p = page(390, 844, reduced_motion="reduce")
     p.wait_for_timeout(1700)
-    check("without animations: a still picture, then the app", p.evaluate(GONE) and p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationName") == "none")
+    check(
+        "without animations: a still picture, then the app",
+        p.evaluate(GONE)
+        and p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationName") == "none",
+    )
     p.context.close()
 
     p = page(390, 844, welcomed=False)
     p.wait_for_timeout(4300)
-    check("first launch: it runs out and the login page is there", p.evaluate(GONE) and p.evaluate("!!document.getElementById('welcome')"), p.errs)
+    check(
+        "first launch: it runs out and the login page is there",
+        p.evaluate(GONE) and p.evaluate("!!document.getElementById('welcome')"),
+        p.errs,
+    )
     p.context.close()
 
     # Tubi never touches a word of any greeting
@@ -141,7 +178,12 @@ with sync_playwright() as pw:
     check("and back", len(p.evaluate(DEEP)) == 1, p.evaluate(DEEP))
     p.evaluate("BSFit.setFont('newsreader');location.hash='#home'")
     p.wait_for_timeout(900)
-    check("Newsreader is loaded for headings", "Newsreader" in p.evaluate("getComputedStyle(document.querySelector('.hi h1')).fontFamily") and p.evaluate("document.fonts.check('700 20px Newsreader')") and "Newsreader" not in p.evaluate("getComputedStyle(document.body).fontFamily"))
+    check(
+        "Newsreader is loaded for headings",
+        "Newsreader" in p.evaluate("getComputedStyle(document.querySelector('.hi h1')).fontFamily")
+        and p.evaluate("document.fonts.check('700 20px Newsreader')")
+        and "Newsreader" not in p.evaluate("getComputedStyle(document.body).fontFamily"),
+    )
     check("no errors", not p.errs, p.errs)
     b.close()
 print("ALL OK" if not fails else f"{len(fails)} FAILED: {fails}")

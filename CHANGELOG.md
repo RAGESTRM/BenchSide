@@ -23,6 +23,7 @@ Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.git
 - **Status bar** icons are visible in light and dark mode. New toggles throughout.
 - **Updates** open a page on the website that shows what is new.
 - **Fixed:** a short number in the freezer search no longer matches dates.
+- **Fixed:** growth curves say so when the blank is above every reading, instead of showing an empty chart.
 - Old Excel files (.xls) are read by the app itself, so one outside library is gone.
 
 ## 2.12.0 (23 Dec 2026)

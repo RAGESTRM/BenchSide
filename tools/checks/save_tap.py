@@ -53,7 +53,9 @@ with sync_playwright() as pw:
 
     def start():
         log()
-        pg.evaluate("()=>{window.__r='waiting';saveFile('Lysozyme: day 1/2.csv','a,b','text/csv').then(x=>window.__r=x)}")
+        pg.evaluate(
+            "()=>{window.__r='waiting';saveFile('Lysozyme: day 1/2.csv','a,b','text/csv').then(x=>window.__r=x)}"
+        )
         pg.wait_for_timeout(350)
 
     pg.locator("[data-act=export]").click()
@@ -64,7 +66,11 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(500)
     kinds, seen = log()
     ok("Save to this phone opens the save window, not the share sheet", kinds == ["write", "save"], seen)
-    ok("the backup has its name and type", seen[1][1].startswith("benchside-backup-") and seen[1][2] == "application/json", seen)
+    ok(
+        "the backup has its name and type",
+        seen[1][1].startswith("benchside-backup-") and seen[1][2] == "application/json",
+        seen,
+    )
     ok("it says so", "Saved to your phone" in toast(), toast())
 
     start()

@@ -73,7 +73,9 @@ with sync_playwright() as pw:
         (x2, y2), other2 = [(p["x"], p["y"]) for p in pg.evaluate(LINE)]
         good = abs(x2 - x - 24) < 3 and abs(y2 - y + 40) < 3 and abs(other[0] - other2[0]) < 1
         pg.evaluate(
-            "()=>{" + DEEP + "E.filter(e=>e.getAttribute('aria-label')==='More options'&&e.getClientRects().length).pop().click()}"
+            "()=>{"
+            + DEEP
+            + "E.filter(e=>e.getAttribute('aria-label')==='More options'&&e.getClientRects().length).pop().click()}"
         )
         pg.wait_for_timeout(400)
         menu = pg.evaluate(MENU)
