@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         at = p.evaluate(LAND)
         check(f"{name}: it lands on the bar", at and at["gap"] < 1 and at["light"] > 0.99, at)
         check(f"{name}: the wave carries on", at and at["wave"] < 1.5, at)
-        p.wait_for_timeout(2300)
+        p.wait_for_timeout(3000)  # the bar has finished bobbing
         st = p.evaluate("()=>({gone:!document.getElementById('splash'),tabs:[...document.querySelectorAll('nav.tabs .in>a')].map(a=>+getComputedStyle(a).opacity),y:getComputedStyle(document.querySelector('nav.tabs')).translate,tubi:!document.documentElement.classList.contains('tb-wait')})")
         check(f"{name}: then it is gone and the bar is whole", st["gone"] and min(st["tabs"]) == 1 and len(st["tabs"]) == 5 and st["y"] in ("none", "0px") and st["tubi"], st)
         x = "()=>[...document.querySelectorAll('nav.tabs .wave path')].map(e=>e.getBoundingClientRect()).filter(q=>q.width).map(q=>q.left+q.top)[0]"
