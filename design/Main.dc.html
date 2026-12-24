@@ -136,7 +136,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
               <button class="press" aria-label="More decimal places" onClick="{{dpUp}}" style="width:52px;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:24px;color:#16201C">+</button>
             </div>
             <button class="press" role="switch" aria-checked="{{showCalc}}" onClick="{{toggleCalc}}" style="height:52px;display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;padding:0;font:inherit;font-size:16px;font-weight:500;color:#16201C">Show calculation
-              <span style="width:44px;height:26px;border-radius:13px;background:{{swBg}};position:relative;transition:background-color 200ms"><span style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX({{swX}}px);transition:transform 240ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+              <span class="bs-sw" aria-hidden="true"></span>
             </button>
           </div>
         </sc-if>

@@ -831,7 +831,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       range.oninput = () => { o.set(+range.value); show(+range.value); redraw(); }; range.onchange = () => { if (o.done) o.done(); }; show(o.get());
       return el("div", { class: "pm-sl" }, el("span", { class: "lab" }, o.label), range, val);
     }
-    const sw = (label, on, set) => { const b = el("button", { class: "pm-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); buzz(5); set(v); } }, el("i")); return b; };
+    const sw = (label, on, set) => { const b = el("button", { class: "pm-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); buzz(5); set(v); } }, el("span", { class: "bs-sw", "aria-hidden": "true" })); return b; };
     const toggle = (label, on, set, sub) => el("div", { class: "pm-row" }, el("span", { class: "lab" }, el("span", null, label, sub ? el("small", null, sub) : null)), el("span", { class: "sp" }), sw(label, on, set));
     const seg = (label, list, cur, set, cls) => { const box = el("div", { class: "pm-seg " + (cls || ""), role: "group", "aria-label": label }, list.map(o => el("button", { "aria-label": o[2] || o[1], "aria-pressed": String(o[0] === cur), onclick: e => { Array.from(box.children).forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); set(o[0]); } }, o[1]))); return box; };
     const small = d => { const t = document.createElement("template"); t.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return t.content.firstChild; };
@@ -1230,11 +1230,7 @@ window.BENCH_MEASURE_CSS = `
 #measureRoot input[type=range]:focus-visible{outline-offset:-6px;border-radius:12px}
 #measureRoot .pm-val{width:100%;height:44px;border:0;background:none;text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0 2px;user-select:text;-webkit-user-select:text}
 #measureRoot .pm-val:focus,#measureRoot .pm-in:focus{outline:2px solid var(--step);outline-offset:-2px;border-radius:10px}
-#measureRoot .pm-sw{width:52px;height:44px;display:grid;place-items:center;flex:none}
-#measureRoot .pm-sw i{width:52px;height:30px;border-radius:99px;border:2px solid var(--edge);background:var(--surface-2);position:relative;transition:background .15s}
-#measureRoot .pm-sw i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;border:2px solid var(--edge);background:var(--surface);transition:left .15s}
-#measureRoot .pm-sw[aria-checked="true"] i{background:var(--step)}
-#measureRoot .pm-sw[aria-checked="true"] i::after{left:24px}
+#measureRoot .pm-sw{width:60px;height:48px;display:grid;place-items:center;flex:none}
 #measureRoot .pm-seg{display:flex;gap:6px}
 #measureRoot .pm-seg button{min-width:48px;height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:600;font-size:15px}
 #measureRoot .pm-seg button[aria-pressed="true"],#measureRoot .pm-b[aria-pressed="true"]{border-color:var(--edge);background:var(--step-soft);color:var(--step-ink)}
@@ -1464,9 +1460,6 @@ window.BENCH_MEASURE_CSS = `
 #measureRoot .pm-seg button{border-radius:14px;height:46px;border-color:var(--line);background:var(--surface);font-weight:600}
 #measureRoot .pm-seg button[aria-pressed="true"],#measureRoot .pm-b[aria-pressed="true"]{border-color:var(--edge);background:var(--on);color:var(--ink);box-shadow:none}
 #measureRoot .pm-b{border-radius:14px;height:46px}
-#measureRoot .pm-sw i{background:var(--surface-2)}
-#measureRoot .pm-sw i::after{top:3px;left:4px;width:20px;height:20px}
-#measureRoot .pm-sw[aria-checked="true"] i::after{left:24px}
 #measureRoot .pm-add{min-height:54px;border-radius:18px;background:var(--surface);color:var(--ink);font-weight:600;border-color:var(--muted)}
 #measureRoot .pm-note{border-radius:14px;background:color-mix(in srgb,var(--step) 13%,var(--surface));line-height:1.4}
 #measureRoot .pm-note.warn{background:color-mix(in srgb,#C98A2E 15%,var(--surface));border:2px solid #C98A2E}

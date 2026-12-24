@@ -94,7 +94,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </div>
         <button class="press" role="switch" aria-checked="{{perStep}}" onClick="{{togglePerStep}}" style="height:52px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:10px;padding:0 14px;color:#16201C">
           <span style="flex:1;text-align:left;font-size:15px;font-weight:600">Different dilution for every step</span>
-          <span style="width:52px;height:30px;border-radius:15px;background:{{psBg}};border:2px solid #16201C;position:relative;box-sizing:border-box;transition:background-color 200ms"><span style="position:absolute;top:3px;left:{{psX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+          <span class="bs-sw" aria-hidden="true"></span>
         </button>
         <sc-if value="{{byStepsAndCount}}" hint-placeholder-val="{{true}}">
           <div style="display:flex;align-items:center;gap:8px">
@@ -133,7 +133,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
             <div style="position:absolute;right:10px;top:54px;z-index:50;width:230px;background:#FFFFFF;border:2px solid #16201C;border-radius:16px;box-shadow:0 12px 28px rgba(22,32,28,.18);padding:12px 14px;display:flex;flex-direction:column;gap:12px;animation:popIn 160ms ease backwards;transform-origin:top right">
               <div><div style="font-size:14px;font-weight:600;color:#5A6862;margin-bottom:8px">Decimal places</div>
                 <div style="display:flex;align-items:center;justify-content:space-between"><button class="press" aria-label="Fewer decimal places" onClick="{{decDown}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:22px;font-weight:600;color:#16201C">−</button><span style="font-size:22px;font-weight:700">{{dec}}</span><button class="press" aria-label="More decimal places" onClick="{{decUp}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:22px;font-weight:600;color:#16201C">+</button></div></div>
-              <button class="press" role="switch" aria-checked="{{showCalc}}" onClick="{{toggleCalc}}" style="height:48px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:10px;padding:0;color:#16201C"><span style="flex:1;text-align:left;font-size:15px;font-weight:600">Show calculation</span><span style="width:52px;height:30px;border-radius:15px;background:{{calcBg}};border:2px solid #16201C;position:relative;box-sizing:border-box"><span style="position:absolute;top:3px;left:{{calcX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span></button>
+              <button class="press" role="switch" aria-checked="{{showCalc}}" onClick="{{toggleCalc}}" style="height:48px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:10px;padding:0;color:#16201C"><span style="flex:1;text-align:left;font-size:15px;font-weight:600">Show calculation</span><span class="bs-sw" aria-hidden="true"></span></button>
             </div>
           </sc-if>
           <sc-for list="{{res}}" as="x" hint-placeholder-count="2">

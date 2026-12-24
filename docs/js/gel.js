@@ -1589,7 +1589,7 @@
       show(o.get());
       return el("div", { class: "gl-sl" + (o.bold ? " b" : "") }, lab, range, val, o.bold || null);
     }
-    const toggle = (label, on, set, icon) => { const b = el("button", { class: "gl-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); set(v); changed(); } }, el("i")); return el("div", { class: "gl-row" }, el("span", { class: "lab" }, icon ? ic(icon, 19) : null, label), el("span", { class: "sp" }), b); };
+    const toggle = (label, on, set, icon) => { const b = el("button", { class: "gl-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); set(v); changed(); } }, el("span", { class: "bs-sw", "aria-hidden": "true" })); return el("div", { class: "gl-row" }, el("span", { class: "lab" }, icon ? ic(icon, 19) : null, label), el("span", { class: "sp" }), b); };
     const seg = (label, list, cur, set) => { const box = el("div", { class: "gl-seg", role: "group", "aria-label": label }, list.map(o => el("button", { "aria-label": o[2] || o[1], "aria-pressed": String(o[0] === cur), onclick: e => { Array.from(box.children).forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); set(o[0]); changed(); } }, o[1]))); return box; };
     const bold = (get, set) => { const b = el("button", { class: "gl-b", "aria-label": "Bold", "aria-pressed": String(get()), onclick: () => { set(!get()); b.setAttribute("aria-pressed", get()); changed(); } }, "B"); return b; };
     const mini = (d, w) => { const t = document.createElement("template"); t.innerHTML = `<svg width="${w || 28}" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return t.content.firstChild; };
@@ -1997,11 +1997,7 @@ window.BENCH_GEL_CSS = `
 #gelRoot input[type=range]:focus-visible{outline-offset:-6px;border-radius:12px}
 #gelRoot .gl-val{width:100%;height:44px;border:0;background:none;text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0 2px;user-select:text;-webkit-user-select:text}
 #gelRoot .gl-val:focus,#gelRoot .gl-in:focus{outline:2px solid var(--step);outline-offset:-2px;border-radius:10px}
-#gelRoot .gl-sw{width:52px;height:44px;display:grid;place-items:center;flex:none}
-#gelRoot .gl-sw i{width:52px;height:30px;border-radius:99px;border:2px solid var(--edge);background:var(--surface-2);position:relative;transition:background .15s}
-#gelRoot .gl-sw i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;border:2px solid var(--edge);background:var(--surface);transition:left .15s}
-#gelRoot .gl-sw[aria-checked="true"] i{background:var(--step)}
-#gelRoot .gl-sw[aria-checked="true"] i::after{left:24px}
+#gelRoot .gl-sw{width:60px;height:48px;display:grid;place-items:center;flex:none}
 #gelRoot .gl-seg{display:flex;gap:6px}
 #gelRoot .gl-seg button{min-width:48px;height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:600;font-size:15px}
 #gelRoot .gl-seg button[aria-pressed="true"],#gelRoot .gl-b[aria-pressed="true"]{border-color:var(--edge);background:var(--step-soft);color:var(--step-ink)}
@@ -2167,9 +2163,6 @@ window.BENCH_GEL_CSS = `
 #gelRoot .gl-seg button{border-radius:14px;height:46px;border-color:var(--line);background:var(--surface);font-weight:600}
 #gelRoot .gl-seg button[aria-pressed="true"],#gelRoot .gl-b[aria-pressed="true"]{border-color:var(--edge);background:var(--on);color:var(--ink);box-shadow:none}
 #gelRoot .gl-b{border-radius:14px;height:46px}
-#gelRoot .gl-sw i{background:var(--surface-2)}
-#gelRoot .gl-sw i::after{top:3px;left:4px;width:20px;height:20px}
-#gelRoot .gl-sw[aria-checked="true"] i::after{left:24px}
 #gelRoot .gl-add{min-height:54px;border-radius:18px;background:var(--surface);color:var(--ink);font-weight:600;border-color:var(--muted)}
 #gelRoot .gl-note{border-radius:14px;background:color-mix(in srgb,var(--step) 13%,var(--surface));line-height:1.4}
 #gelRoot .gl-note.warn{background:color-mix(in srgb,#C98A2E 15%,var(--surface));border:2px solid #C98A2E}

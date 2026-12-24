@@ -46,7 +46,7 @@ $$;
 revoke all on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
 
--- Version 2.5.0 synced research data into a table called public.items. 2.6.0 no longer uses it.
--- If you ran the 2.5.0 schema and want it gone (each device still has its own copy, and 2.6.0 uploads
--- that copy to Google Drive on first sign-in), uncomment the next line and run it:
--- drop table if exists public.items cascade;
+-- Version 2.5.0 kept research data in a table called public.items; since 2.6.0 it is in each person's own Google Drive.
+-- These two lines remove what may be left of it, and do nothing where it has already gone.
+drop table if exists public.items cascade;
+drop function if exists public.items_newest_wins();

@@ -154,7 +154,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
             <button class="press" onClick="{{toggleChoose}}" style="height:52px;border-radius:16px;border:2px solid #16201C;background:{{chooseBg}};color:{{chooseInk}};font:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{chooseIcon}}"/></svg>{{chooseLabel}}</button>
             <button class="press" role="switch" aria-checked="{{viab}}" onClick="{{toggleViab}}" style="height:52px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:10px;padding:0 14px;color:#16201C">
               <span style="flex:1;text-align:left"><span style="display:block;font-size:16px;font-weight:600">Live / dead</span><span style="font-size:13px;color:#5A6862">Count trypan-blue cells separately</span></span>
-              <span style="width:52px;height:30px;border-radius:15px;background:{{swBg}};border:2px solid #16201C;position:relative;box-sizing:border-box;transition:background-color 200ms"><span style="position:absolute;top:3px;left:{{swX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+              <span class="bs-sw" aria-hidden="true"></span>
             </button>
           </div>
         </sc-if>

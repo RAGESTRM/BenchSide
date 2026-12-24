@@ -186,7 +186,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
               </div></label>
             <button class="press" role="switch" aria-checked="{{water}}" onClick="{{toggleWater}}" style="min-height:52px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:10px;padding:8px 14px;color:#16201C">
               <span style="flex:1;text-align:left"><span style="display:block;font-size:15px;font-weight:600">Fill remainder with solvent</span><span style="font-size:13px;color:#5A6862">Top each reaction up to the full volume</span></span>
-              <span style="width:52px;height:30px;border-radius:15px;background:{{wBg}};border:2px solid #16201C;position:relative;box-sizing:border-box;transition:background-color 200ms"><span style="position:absolute;top:3px;left:{{wX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+              <span class="bs-sw" aria-hidden="true"></span>
             </button>
             <sc-if value="{{water}}" hint-placeholder-val="{{true}}">
               <input class="fld" aria-label="Solvent name" value="{{solvent}}" onChange="{{setSolvent}}" style="animation:rise 180ms ease backwards">

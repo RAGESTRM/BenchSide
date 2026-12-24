@@ -1,0 +1,3 @@
+package android.media;
+
+public class AudioTrack { public static final int MODE_STATIC = 0; public static int playing = 0, usage = 0; public static boolean looping; boolean on, loop; final int u; public AudioTrack(AudioAttributes a, AudioFormat f, int n, int m, int s) { u = a.usage; } public int write(short[] d, int o, int n) { return n; } public int setLoopPoints(int a, int b, int c) { loop = c == -1; return 0; } public void play() { on = true; playing++; usage = u; looping = loop; } public void pause() { if (on) { on = false; playing--; } } public void flush() {} public void release() { pause(); } }

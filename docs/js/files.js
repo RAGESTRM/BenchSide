@@ -77,7 +77,8 @@
     d.innerHTML = `<header><b></b><button type="button" data-z aria-label="Zoom in">1×</button><button type="button" data-s>Share</button><button type="button" data-c aria-label="Close">✕</button></header><div class="pg"><p>Opening…</p></div>`; d.querySelector("b").textContent = f.name || "File";
     document.body.appendChild(d); const pg = d.querySelector(".pg"), zb = d.querySelector("[data-z]"); let z = 1, live = true, base = 0;
     const size = () => { pg.querySelectorAll("img,canvas").forEach(e => { e.style.width = Math.round((base || pg.clientWidth) * z) + "px"; e.style.maxWidth = "none"; e.style.height = "auto"; }); };
-    const close = () => { live = false; d.remove(); removeEventListener("keydown", key); removeEventListener("hashchange", close); removeEventListener("resize", size); }, key = e => { if (e.key === "Escape") close(); };
+    const close = () => { if (!live) return; live = false; if (back) back(); if (window.BSTheme && BSTheme.bars) BSTheme.bars(null); d.remove(); removeEventListener("keydown", key); removeEventListener("hashchange", close); removeEventListener("resize", size); }, key = e => { if (e.key === "Escape") close(); };
+    const back = window.BSBack ? BSBack.open(close) : null; if (window.BSTheme && BSTheme.bars) BSTheme.bars("dark");
     addEventListener("keydown", key); addEventListener("hashchange", close); addEventListener("resize", size); d.querySelector("[data-c]").onclick = close; d.querySelector("[data-c]").focus();
     zb.onclick = () => { const cx = (pg.scrollLeft + pg.clientWidth / 2) / z, cy = (pg.scrollTop + pg.clientHeight / 2) / z; z = z >= 4 ? 1 : z * 2; zb.textContent = z + "×"; size(); pg.scrollLeft = cx * z - pg.clientWidth / 2; pg.scrollTop = cy * z - pg.clientHeight / 2; };
     const b = await blob(f.key).catch(() => null); if (!live) return d;

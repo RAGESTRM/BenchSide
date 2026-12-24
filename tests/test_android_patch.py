@@ -10,7 +10,8 @@ patch_android = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(patch_android)
 
 MANIFEST = """<manifest>
-    <application />
+    <application>
+    </application>
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
 """

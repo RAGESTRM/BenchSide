@@ -7,7 +7,8 @@ Usage: python scripts/android/patch_android.py android [--version-code N] [--ver
   sideloaded, so it applies. Remove it before any Play Store release.)
 * Sets versionCode / versionName so each build installs as an update.
 * Adds the plugins in scripts/android/java and registers them in the activity: BenchHaptics (crisp tap and
-  long-press haptics) and BenchIcon (the launcher icon follows the colour picked in Settings).
+  long-press haptics), BenchIcon (the launcher icon follows the colour picked in Settings) and BenchAlarm (alarms and
+  timers that ring in full with the app closed or the phone locked, with its receiver and its ring service).
 * Gives every colour in docs/js/theme.js a launcher entry of its own. The activity itself becomes BenchActivity and
   the first entry keeps the name MainActivity, so a shortcut already on someone's home screen survives the update.
 """
@@ -23,9 +24,33 @@ EXTRA_PERMISSIONS = [
     "android.permission.USE_EXACT_ALARM",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.VIBRATE",
+    "android.permission.WAKE_LOCK",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
 ]
 JAVA = Path(__file__).resolve().parent / "java"
-PLUGINS = ["BenchHapticsPlugin", "BenchIconPlugin"]
+PLUGINS = ["BenchHapticsPlugin", "BenchIconPlugin", "BenchAlarmPlugin"]
+HELPERS = ["BenchAlarms", "BenchAlarmReceiver", "BenchRingService"]  # used by BenchAlarmPlugin
+COMPONENTS = """
+        <receiver android:name=".BenchAlarmReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".BenchRingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|systemExempted" />
+"""
+# The flask, one colour, for the status bar (Android paints it).
+STATUS_ICON = """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M8.2 15h7.6l2.2 4H6z" android:fillColor="#FFFFFFFF" />
+</vector>
+"""
 THEME_JS = Path(__file__).resolve().parents[2] / "docs" / "js" / "theme.js"
 ACTIVITY = """package {pkg};
 
@@ -83,13 +108,16 @@ def install_plugins(app_dir: Path) -> Path:
     old = mains[0]
     pkg = re.search(r"^package\s+([\w.]+);", old.read_text(encoding="utf-8"), re.M).group(1)
     ids = ", ".join(f'"{t["id"]}"' for t in themes())
-    for name in PLUGINS:
+    for name in PLUGINS + HELPERS:
         code = (
             (JAVA / f"{name}.java")
             .read_text(encoding="utf-8")
             .replace("package com.benchside.app;", f"package {pkg};", 1)
         )
         (old.parent / f"{name}.java").write_text(code.replace("/*IDS*/", ids), encoding="utf-8")
+    icon = app_dir / "src" / "main" / "res" / "drawable" / "ic_stat_bench.xml"
+    icon.parent.mkdir(parents=True, exist_ok=True)
+    icon.write_text(STATUS_ICON, encoding="utf-8")
     main = old.with_name("BenchActivity.java")
     register = "\n".join(f"        registerPlugin({name}.class);" for name in PLUGINS)
     main.write_text(ACTIVITY.format(pkg=pkg, register=register), encoding="utf-8")
@@ -127,6 +155,10 @@ def patch_manifest(text: str) -> str:
         if "</manifest>" not in text:
             raise ValueError("AndroidManifest.xml has no closing </manifest> tag")
         text = text.replace("</manifest>", line + "</manifest>", 1)
+    if ".BenchRingService" not in text:
+        if text.count("</application>") != 1:
+            raise ValueError("AndroidManifest.xml needs exactly one </application> tag")
+        text = text.replace("</application>", COMPONENTS + "    </application>", 1)
     return text
 
 

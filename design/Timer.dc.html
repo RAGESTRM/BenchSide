@@ -199,7 +199,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
               <div style="font-size:14px;color:#3D4944">{{a.sub}}</div>
               <sc-if value="{{a.hasName}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;font-weight:700;margin-top:2px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{a.name}}</div></sc-if>
             </div>
-            <button class="press" role="switch" aria-checked="{{a.on}}" aria-label="{{a.switchAria}}" onClick="{{a.toggle}}" style="flex:0 0 64px;height:40px;border-radius:20px;border:2px solid #16201C;background:{{a.track}};position:relative;padding:0"><span style="position:absolute;top:4px;left:{{a.knob}}px;width:28px;height:28px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 180ms cubic-bezier(.3,1.4,.5,1)"></span></button>
+            <button class="press" role="switch" aria-checked="{{a.on}}" aria-label="{{a.switchAria}}" onClick="{{a.toggle}}" style="flex:0 0 64px;height:48px;border:0;background:transparent;padding:0;display:grid;place-items:center"><span class="bs-sw" aria-hidden="true"></span></button>
             <button class="press" onClick="{{a.del}}" aria-label="{{a.delAria}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
         </sc-for>
@@ -275,7 +275,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <button class="press" onClick="{{delEdit}}" style="min-height:50px;border-radius:16px;border:2px solid #C8323C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#C8323C;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete timer</button>
         </sc-if>
         <sc-if value="{{isSoundSheet}}" hint-placeholder-val="{{false}}">
-          <span style="font-size:14px;color:#5A6862;line-height:1.45">Plays when a timer or alarm goes off, until you tap the tick on the banner (up to a minute).</span>
+          <span style="font-size:14px;color:#5A6862;line-height:1.45">Plays when a timer or alarm goes off anywhere in BenchSide. How long it rings is in Settings.</span>
           <sc-for list="{{sounds}}" as="so" hint-placeholder-count="4">
             <div style="display:flex;align-items:center;gap:8px">
               <button class="press" role="radio" aria-checked="{{so.on}}" onClick="{{so.pick}}" style="flex:1;min-height:58px;border-radius:16px;border:2px solid {{so.line}};background:{{so.bg}};font:inherit;color:#16201C;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left">
@@ -343,6 +343,7 @@ const fmtW = ms => { const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000
   return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + String(c).padStart(2, '0'); };
 const fmtIn = ms => { const t = Math.max(0, Math.round(ms / 60000)), h = Math.floor(t / 60), m = t % 60; return t < 1 ? 'under a minute' : (h ? h + ' h ' : '') + (m ? m + ' min' : '').trim(); };
 const hhmm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+const clk = (h, m) => (typeof window !== 'undefined' && window.BSTime ? window.BSTime.hm(h, m) : hhmm(h, m)), is24 = () => (typeof window !== 'undefined' && window.BSTime ? window.BSTime.is24() : true);
 const h24 = (h12, ap) => (h12 % 12) + (ap === 'PM' ? 12 : 0);
 const nextRing = (h, m, from) => { const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m); if (d.getTime() <= from) d.setDate(d.getDate() + 1); return d.getTime(); };
 let uid = 0;
@@ -351,12 +352,14 @@ const mkTimer = (name, sec, col) => ({ id: nid('t'), name, col, total: sec * 100
 const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const GUIDE = [
   ['Timers', 'Name a timer, pick a colour, set hours, minutes and seconds (or a quick chip) and tap Add. Each card has its own play, pause and reset, and any number can run at once. The tube on the left empties as time runs out.'],
-  ['When a timer finishes', 'The card turns yellow with 0:00 in red, the phone buzzes and a banner drops from the top. Tap the tick to dismiss it. In the app, timers also ring when BenchSide is closed.'],
+  ['When a timer finishes', 'The card turns yellow with 0:00 in red, the phone buzzes and a banner drops from the top. Tap the tick to dismiss it. In the Android app, timers and alarms also ring with BenchSide closed or the phone locked. In a browser they ring only while BenchSide is open.'],
   ['Editing and order', 'The ⋮ button on a card edits its name, colour and time, duplicates it or deletes it. Reorder puts the cards in the order you want them.'],
   ['Stopwatch and alarms', 'The stopwatch counts up to the hundredth of a second; Lap marks a split while it runs. An alarm rings once at the time you set and then shows Completed. Switch it back on for the next day.'],
-  ['Sound', 'A finished timer or alarm rings until you tap the tick on the banner, for up to a minute. Pick the sound, or Silent, under ⋮ → Alarm sound.']
+  ['Sound', 'A finished timer or alarm rings until you stop it, or for the length you chose in Settings. Pick the sound, or Silent, under ⋮ → Alarm sound. It is the same setting as in Settings.']
 ];
-const SOUNDS = [['chime', 'Chime', 'Two soft notes'], ['beep', 'Beep', 'Classic lab-timer beeps'], ['pulse', 'Pulse', 'Fast, hard to miss'], ['none', 'Silent', 'Vibration and banner only']];
+// one sound for the whole app: js/kit.js (BSAlert)
+const AL = () => (typeof window !== 'undefined' && window.BSAlert) || null;
+const SOUNDS = () => (AL() ? AL().list().map(x => [x.id, x.name, x.sub]) : [['beeps', 'Beeps', '']]);
 const WH = 44;
 // self: the component; key: unique on the canvas (e.g. 'tim-h'); vals: the options; cur: the value now; set(v): store a new value
 const mkWheel = (self, key, label, vals, cur, set, show) => {
@@ -375,7 +378,7 @@ class Component extends DCLogic {
       sheet: null, colFor: null, editId: null, eName: '', eCol: 0, eH: 0, eM: 0, eS: 0,
       menuFor: null, menuY: 300, kebab: false, dlg: null, toast: null, banner: null,
       wStart: 0, wAcc: 0, laps: [],
-      alarms: [], aName: '', aH: (hr % 12) || 12, aM: q % 60, aAP: hr >= 12 ? 'PM' : 'AM', freshA: null, sound: 'chime', ringIds: [] };
+      alarms: [], aName: '', aH: (hr % 12) || 12, aM: q % 60, aAP: hr >= 12 ? 'PM' : 'AM', freshA: null, ringIds: [] };
     this.boardKey = 'timer'; this.wheelDefs = {};
   }
   syncWheels() {
@@ -397,25 +400,21 @@ class Component extends DCLogic {
     });
   }
   componentDidMount() { this.iv = setInterval(() => this.tick(), 90); this.wv = setInterval(() => this.syncWheels(), 110); }
-  componentWillUnmount() { clearInterval(this.iv); clearInterval(this.wv); clearTimeout(this.tt); this.stopRing(); }
-  // ---- sound: made in the browser, so there is nothing to download ----
-  audio() { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; if (!this.ac) this.ac = new A(); if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; } catch (e) { return null; } }
-  tone(ac, f, t, d, type, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05); }
-  playOnce(kind) { const ac = this.audio(); if (!ac || kind === 'none') return; const t = ac.currentTime + 0.02;
-    if (kind === 'chime') { this.tone(ac, 784, t, 0.45, 'sine', 0.35); this.tone(ac, 1175, t + 0.22, 0.6, 'sine', 0.3); }
-    else if (kind === 'beep') { [0, 0.18, 0.36].forEach(d => this.tone(ac, 1760, t + d, 0.11, 'square', 0.12)); }
-    else { [0, 0.11, 0.22, 0.33, 0.44, 0.55].forEach(d => this.tone(ac, 988, t + d, 0.07, 'triangle', 0.3)); } }
-  startRing() { this.stopRing(); const k = this.state.sound; this.playOnce(k); this.ringIv = setInterval(() => this.playOnce(this.state.sound), 1300); this.ringStop = setTimeout(() => this.stopRing(), 60000); }
-  stopRing() { clearInterval(this.ringIv); clearTimeout(this.ringStop); this.ringIv = null; }
+  componentWillUnmount() { clearInterval(this.iv); clearInterval(this.wv); clearTimeout(this.tt); if (this.state.banner && APP() && APP().keepRing) APP().keepRing(this.state.banner.items); else this.stopRing(); }
+  // ---- sound: in the Android app the phone rings by itself (APP().phoneRings) ----
+  audio() { return AL() ? AL().unlock() : null; }
+  playOnce(kind) { if (AL()) AL().play(kind); }
+  startRing() { if (AL() && !(APP() && APP().phoneRings && APP().phoneRings())) AL().ring(); }
+  stopRing() { if (AL()) AL().stopRing(); }
   tick() {
     const s = this.state, now = Date.now(), done = [], rang = [];
     let changed = false;
     const timers = s.timers.map(t => { if (!t.endAt) return t; changed = true; if (now >= t.endAt) { done.push(t); return Object.assign({}, t, { left: 0, endAt: 0 }); } return t; });
-    const alarms = s.alarms.map(a => { if (a.on && a.ringAt && now >= a.ringAt) { rang.push(a); return Object.assign({}, a, { on: false, ringAt: 0, done: true }); } return a; });
+    const alarms = s.alarms.map(a => { if (a.on && a.ringAt && now >= a.ringAt) { rang.push(a); return Object.assign({}, a, { on: false, ringAt: 0, done: true, snoozed: false }); } return a; });
     if (done.length || rang.length) {
       hap([400, 120, 400]);
       const prev = s.banner && Date.now() - s.banner.at < 60000 ? s.banner.items : [];
-      const items = prev.concat(done.map(t => ({ k: 'timer', name: t.name, sub: fmt(t.total) })), rang.map(a => ({ k: 'alarm', name: a.name || 'Alarm', sub: hhmm(a.h, a.m) })));
+      const items = prev.concat(done.map(t => ({ k: 'timer', name: t.name, sub: fmt(t.total) })), rang.map(a => ({ k: 'alarm', name: a.name || 'Alarm', sub: clk(a.h, a.m) })));
       this.setState({ timers, alarms, now, banner: { items, at: Date.now() }, ringIds: s.ringIds.concat(done.map(t => t.id)) });
       this.startRing();
       return;
@@ -496,7 +495,7 @@ class Component extends DCLogic {
         menuTop = Math.max(90, Math.min(s.menuY, 844 - 100 - menu.length * 50)); } }
     else if (s.kebab) {
       const nDone = s.timers.filter(t => !t.endAt && t.left === 0).length, nMoved = s.timers.filter(t => t.endAt || t.left < t.total).length;
-      menu = [mi('Tool guide', IC.guide, () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })), mi('Alarm sound: ' + SOUNDS.find(x => x[0] === s.sound)[1], 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', () => this.setState({ kebab: false, sheet: 'sound' }))];
+      menu = [mi('Tool guide', IC.guide, () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })), mi('Alarm sound: ' + (SOUNDS().find(x => x[0] === (AL() ? AL().prefs().sound : 'beeps')) || ['', ''])[1], 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', () => this.setState({ kebab: false, sheet: 'sound' }))];
       if (tab === 0 && nMoved) menu.push(mi('Reset all timers', IC.reset, () => { hap(14); this.setState({ kebab: false, timers: s.timers.map(t => Object.assign({}, t, { left: t.total, endAt: 0 })) }); this.say('All timers reset'); }));
       if (tab === 0 && nDone) menu.push(mi(nDone === 1 ? 'Delete the finished timer' : 'Delete ' + nDone + ' finished timers', IC.del, () => this.ask('Delete finished timers?', nDone + (nDone === 1 ? ' timer that has' : ' timers that have') + ' run out will be removed.', 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(t => t.endAt || t.left > 0) }); this.say('Finished timers deleted'); }), '#C8323C'));
       if (tab === 1 && (s.wAcc || s.wStart)) menu.push(mi('Reset stopwatch', IC.reset, () => { hap(14); this.setState({ kebab: false, wStart: 0, wAcc: 0, laps: [] }); }));
@@ -524,8 +523,8 @@ class Component extends DCLogic {
       v.delEdit = () => { if (!t) return; this.ask('Delete this timer?', '“' + t.name + '” is removed' + (t.endAt ? ' and stops running.' : '.'), 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(x => x.id !== t.id), sheet: null }); this.say('Timer deleted'); }); };
     }
     v.isSoundSheet = sh === 'sound';
-    v.sounds = SOUNDS.map(x => { const on = s.sound === x[0]; return { name: x[1], sub: x[2], on, bg: on ? '#DDEFEB' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', dot: on ? 1 : 0, canPlay: x[0] !== 'none', playAria: 'Play ' + x[1],
-      pick: () => { hap(8); this.setState({ sound: x[0] }); this.playOnce(x[0]); }, play: () => { hap(6); this.playOnce(x[0]); } }; });
+    const curS = AL() ? AL().prefs().sound : 'beeps'; v.sounds = SOUNDS().map(x => { const on = curS === x[0]; return { name: x[1], sub: x[2], on, bg: on ? '#DDEFEB' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', dot: on ? 1 : 0, canPlay: x[0] !== 'off', playAria: 'Play ' + x[1],
+      pick: () => { hap(8); if (APP() && APP().setSound) APP().setSound(x[0]); this.setState({ now: Date.now() }); this.playOnce(x[0]); }, play: () => { hap(6); this.playOnce(x[0]); } }; });
     v.isGuideSheet = sh === 'guide';
     v.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
 
@@ -536,7 +535,7 @@ class Component extends DCLogic {
       v.bannerTitle = [nt ? nt + (nt === 1 ? ' timer finished' : ' timers finished') : '', na ? na + (na === 1 ? ' alarm' : ' alarms') : ''].filter(Boolean).join(' · ');
       v.bannerSub = it.map(x => x.name + ' (' + x.sub + ')').join(', ');
       v.bannerIcon = nt ? 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9' : TABS[2][1];
-      v.dismissBanner = () => { hap(10); this.stopRing(); this.setState({ banner: null, ringIds: [] }); }; }
+      v.dismissBanner = () => { hap(10); this.stopRing(); if (APP() && APP().stopRinging) APP().stopRinging(); this.setState({ banner: null, ringIds: [] }); }; }
 
     // ---------- stopwatch ----------
     const wMs = s.wAcc + (s.wStart ? now - s.wStart : 0);
@@ -554,17 +553,18 @@ class Component extends DCLogic {
     const aH24 = h24(s.aH, s.aAP);
     v.aName = s.aName; v.setAName = e => this.setState({ aName: e.target.value });
     v.aWheels = [mkWheel(this, 'tim-ah', 'Hour', rng(1, 12), s.aH, x => this.setState({ aH: x })), mkWheel(this, 'tim-am', 'Minute', rng(0, 59), s.aM, x => this.setState({ aM: x })), mkWheel(this, 'tim-ap', 'AM/PM', ['AM', 'PM'], s.aAP, x => this.setState({ aAP: x }), x => x)]; v.aWheelsN = 3;
-    v.aAddLabel = 'Add alarm at ' + hhmm(aH24, s.aM);
+    if (is24()) { v.aWheels.length = 0; v.aWheels.push(mkWheel(this, 'tim-ah24', 'Hour', rng(0, 23), aH24, x => this.setState({ aH: (x % 12) || 12, aAP: x >= 12 ? 'PM' : 'AM' })), mkWheel(this, 'tim-am', 'Minute', rng(0, 59), s.aM, x => this.setState({ aM: x }))); v.aWheelsN = 2; }
+    v.aAddLabel = 'Add alarm at ' + clk(aH24, s.aM);
     v.addAlarm = () => { this.audio(); const a = { id: nid('a'), h: aH24, m: s.aM, name: s.aName.trim(), on: true, ringAt: nextRing(aH24, s.aM, Date.now()) };
-      hap(14); this.setState({ alarms: s.alarms.concat([a]).sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m)), aName: '', freshA: a.id }); this.say('Alarm set for ' + hhmm(a.h, a.m)); };
+      hap(14); this.setState({ alarms: s.alarms.concat([a]).sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m)), aName: '', freshA: a.id }); this.say('Alarm set for ' + clk(a.h, a.m)); };
     const today = new Date(now).toDateString();
     v.hasAlarms = s.alarms.length > 0; v.noAlarms = !s.alarms.length; v.alarmCount = s.alarms.length + (s.alarms.length === 1 ? ' alarm' : ' alarms');
     v.alarms = s.alarms.map(a => { const when = a.on && a.ringAt ? (new Date(a.ringAt).toDateString() === today ? 'today' : 'tomorrow') : '';
-      return { time: hhmm(a.h, a.m), name: a.name, hasName: !!a.name, on: a.on, bg: a.on ? '#FFFFFF' : '#ECEFEE', ink: a.on ? '#16201C' : '#5A6862',
-        sub: a.on ? 'Rings at ' + hhmm(a.h, a.m) + ' ' + when + ' · in ' + fmtIn(a.ringAt - now) : a.done ? 'Completed' : 'Off',
+      return { time: clk(a.h, a.m), name: a.name, hasName: !!a.name, on: a.on, bg: a.on ? '#FFFFFF' : '#ECEFEE', ink: a.on ? '#16201C' : '#5A6862',
+        sub: a.on ? (a.snoozed ? 'Snoozed until ' + (window.BSTime ? window.BSTime.clock(a.ringAt) : '') : 'Rings at ' + clk(a.h, a.m)) + ' ' + when + ' · in ' + fmtIn(a.ringAt - now) : a.done ? 'Completed' : 'Off',
         icon: a.on ? TABS[2][1] : a.done ? 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6' : TABS[2][1], iconInk: a.on ? '#16201C' : a.done ? '#1F7A6B' : '#5A6862', anim: a.id === s.freshA ? 'rise 320ms cubic-bezier(.2,1,.3,1) backwards' : 'none',
-        track: a.on ? '#1F7A6B' : '#C4CDC9', knob: a.on ? 28 : 4, switchAria: 'Alarm at ' + hhmm(a.h, a.m) + (a.name ? ', ' + a.name : ''), delAria: 'Delete alarm at ' + hhmm(a.h, a.m),
-        toggle: () => { hap(10); this.audio(); const on = !a.on; this.setState({ alarms: s.alarms.map(x => x.id === a.id ? Object.assign({}, x, { on, done: on ? false : x.done, ringAt: on ? nextRing(x.h, x.m, Date.now()) : 0 }) : x) }); },
+        switchAria: 'Alarm at ' + clk(a.h, a.m) + (a.name ? ', ' + a.name : ''), delAria: 'Delete alarm at ' + clk(a.h, a.m),
+        toggle: () => { hap(10); this.audio(); const on = !a.on; this.setState({ alarms: s.alarms.map(x => x.id === a.id ? Object.assign({}, x, { on, snoozed: false, done: on ? false : x.done, ringAt: on ? nextRing(x.h, x.m, Date.now()) : 0 }) : x) }); },
         del: () => { hap(14); this.setState({ alarms: s.alarms.filter(x => x.id !== a.id) }); this.say('Alarm deleted'); } }; });
     return v;
   }

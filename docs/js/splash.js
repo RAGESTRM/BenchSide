@@ -43,7 +43,7 @@
 
   let el = null, timer = 0;
   function end() {
-    if (!el) return; const e = el; el = null; clearTimeout(timer); removeEventListener("hashchange", end); e.classList.add("out"); setTimeout(() => e.remove(), calm ? 220 : 660);
+    if (!el) return; const e = el; el = null; if (window.BSTheme && BSTheme.bars) BSTheme.bars(null); clearTimeout(timer); removeEventListener("hashchange", end); e.classList.add("out"); setTimeout(() => e.remove(), calm ? 220 : 660);
     window.dispatchEvent(new Event("bs-splash-end"));
   }
   function show() {
@@ -52,6 +52,7 @@
     el.innerHTML = flask() + "<b>BenchSide</b><span></span>" + '<svg class="edge" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 0H400V14C350 40 310 40 260 22S150-6 90 18 20 34 0 22Z"/></svg>';
     el.querySelector("span").textContent = pref("welcomed") ? (h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (name ? ", " + name : "") : "Your lab bench, in your pocket";
     el.addEventListener("click", end); addEventListener("hashchange", end); // a tapped notification goes straight to its screen
+    if (window.BSTheme && BSTheme.bars) BSTheme.bars("dark");
     document.body.appendChild(el); timer = setTimeout(end, calm ? 900 : 2350);
   }
   const at = (location.hash || "#home").slice(1);

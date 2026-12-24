@@ -216,13 +216,14 @@
         const vals = this.c.renderVals();
         if (!vals.appBack) vals.appBack = () => window.BSApp && BSApp.back();
         if (!vals.appMenu) vals.appMenu = () => window.BSApp && BSApp.menu();
+        if (!this.painting) this.vals = vals;
         let html = renderNodes(compile(this.name).childNodes, [vals], ctx);
         if (window.BSSkin) html = BSSkin.html(html, this.name, this.dark);
         if (this.dark) html = toDark(html);
         if (window.BSIcons) html = BSIcons.expand(html);
         const t = document.createElement("template"); t.innerHTML = html; return t.content;
       };
-      const page = paint();
+      const page = paint(); // paint() keeps the screen's own handlers in this.vals for the back gesture
       if (wide) this.widen(page, paint, W);
       this.handlers = ctx.handlers;
       morph(this.box, page);
@@ -252,7 +253,26 @@
         if (js !== this.saved) { this.saved = js; try { localStorage.setItem(this.key, js); } catch (e) { /* storage full or off */ } }
       }
       if (this.onRender) { try { this.onRender(this.c.state); } catch (e) { console.warn("board hook", e); } }
+      this.layers();
       if (window.BenchFlask) { try { window.BenchFlask.paint(this.root); } catch (e) { console.warn("flask", e); } } // moving media in the cell culture flask
+    }
+    /* The back gesture (BSBack in js/kit.js). What is open on this screen, outermost first: an item or folder, then sheets, menus
+       and keypads (each has a cover behind it called "Close …"), then a question. Going back closes the last one with its own button. */
+    openNow() {
+      const st = this.c.state, out = [], back = () => { if (this.vals && this.vals.goBack) this.vals.goBack({ target: this.box }); };
+      if (st.screen && st.screen !== "list" && "screen" in st && this.vals && this.vals.goBack) out.push(back);
+      if (st.folder && (!st.screen || st.screen === "list")) out.push(back);
+      if (st.selecting || st.reordering) out.push(back);
+      this.box.querySelectorAll("button[aria-label^='Close'][style*='inset:0'],button[aria-label^='Close'][style*='inset: 0']").forEach(b => out.push(() => b.click()));
+      if (this.name === "Main" && st.focus) out.push(() => this.vals.closeKeypad());
+      const ask = this.box.querySelector("[role=alertdialog]"), no = ask && ask.querySelector("button"); if (no) out.push(() => no.click());
+      return out;
+    }
+    layers() {
+      if (!window.BSBack || this.dead) return;
+      const L = this.lay || (this.lay = []), n = this.openNow().length;
+      while (L.length > n) L.pop()();
+      while (L.length < n) { const done = BSBack.open(() => { L.splice(L.indexOf(done), 1); const now = this.openNow(), f = now[now.length - 1]; if (f) f(); this.schedule(); }, { stay: true, esc: true }); L.push(done); }
     }
     /* Tablets (js/boards-wide.js): two columns, and the tool's list beside the open item. */
     widen(page, paint, W) {
@@ -261,7 +281,7 @@
       if (split) {
         const real = this.c.state, own = "screen" in real, over = this.fromSide ? {} : { sheet: null, menuFor: null, kebab: false, dlg: null, toast: null };
         this.c.state = Object.assign({}, real, over, { screen: "list" }, "view" in real && own ? { view: "list" } : {});
-        let list = null; try { list = paint().firstElementChild; } finally { this.c.state = real; }
+        let list = null; this.painting = true; try { list = paint().firstElementChild; } finally { this.painting = false; this.c.state = real; }
         const side = document.createElement("div"), flow = e => e.localName === "header" || e.localName === "main", kids = Array.from(list.children);
         side.className = "bs-side"; kids.filter(flow).forEach(e => side.appendChild(e));
         const w = W >= 1240 ? 360 : 330; side.style.width = w + "px"; side.style.background = root.style.background || "";
@@ -289,10 +309,10 @@
         menu.style.top = Math.max(12, Math.min(R.height - hgt - 12, at.bottom - R.top + 8)) + "px";
       }
     }
-    destroy() { this.dead = true; if (this.ro) this.ro.disconnect(); if (this.oops) this.oops.remove(); if (this.c.componentWillUnmount) { try { this.c.componentWillUnmount(); } catch (e) { console.warn(e); } } }
+    destroy() { this.dead = true; (this.lay || []).splice(0).forEach(done => done()); if (this.ro) this.ro.disconnect(); if (this.oops) this.oops.remove(); if (this.c.componentWillUnmount) { try { this.c.componentWillUnmount(); } catch (e) { console.warn(e); } } }
   }
 
-  const BASE_CSS = "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
+  const BASE_CSS = (window.BSSwitch ? BSSwitch.CSS : "") + "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
     ".dc-root{position:absolute;inset:0}.dc-root>*{width:100% !important;height:100% !important}button{font-family:inherit}" +
     "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +

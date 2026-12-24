@@ -258,7 +258,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="display:flex;align-items:center;gap:10px;border:2px solid #C4CDC9;border-radius:16px;padding:8px 10px 8px 14px">
             <button class="press" role="switch" aria-checked="{{limOn}}" onClick="{{toggleLim}}" style="flex:1;min-height:48px;border:0;background:transparent;font:inherit;color:#16201C;display:flex;align-items:center;gap:10px;padding:0;text-align:left">
               <span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">Stop at a total</span><span style="font-size:13px;color:#5A6862">Beep and stop adding when the tiles reach it</span></span>
-              <span style="flex:0 0 52px;height:30px;border-radius:15px;background:{{limBg}};border:2px solid #16201C;position:relative;box-sizing:border-box;transition:background-color 200ms"><span style="position:absolute;top:3px;left:{{limX}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box;transition:left 220ms cubic-bezier(.3,1.4,.5,1)"></span></span>
+              <span class="bs-sw" aria-hidden="true"></span>
             </button>
             <sc-if value="{{limOn}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Stop at total, {{limTxt}}" onClick="{{padLim}}" style="flex:0 0 76px;height:48px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700;color:#16201C;font-variant-numeric:tabular-nums">{{limTxt}}</button></sc-if>
           </div>

@@ -6,14 +6,12 @@
 <title>BenchSide</title>
 <meta name="description" content="BenchSide: a phone-first lab companion with protocol timers, bench calculators, colony and cell counters, and plate maps.">
 <meta name="theme-color" content="#F2F4F3">
-<!--BENCHSIDE:PWA-->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/mark.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BenchSide">
-<!--/BENCHSIDE:PWA-->
 <style>
 /* base reset (standalone) */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -25,9 +23,7 @@ img{max-width:100%}
 :root[data-theme="dark"] header.top{background:var(--hdrTintD,#1A1A1A);border-bottom-color:#3A3A3A}
 :root[data-theme="dark"] .iconbtn{background:#1A1A1A;border-color:#444444;color:#EDEDED}
 </style>
-<!--BENCHSIDE:FONTS-->
 <link rel="stylesheet" href="fonts/fonts.css">
-<!--/BENCHSIDE:FONTS-->
 <style>
 /* Layout: one-column phone app — sticky header + running-timer strip, scrolling view, fixed bottom tab bar. Agar amber accent on cool bench-grey. */
 :root{
@@ -401,10 +397,6 @@ details.more[open]>summary::before{content:"－ "}
 .counter .cbtns button{min-height:64px;border-radius:16px;font-size:28px;font-weight:700;border:0}
 .counter .plus{background:var(--c);color:#fff}
 .counter .minus{background:var(--surface-2)}
-input.switch{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .15s;margin:0}
-input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
-input.switch:checked{background:var(--accent)}
-input.switch:checked::after{left:21px}
 .bkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer}
 .bkrow .bkcount{border-left:1px solid var(--line);padding-left:14px;min-width:56px;text-align:right}
 mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
@@ -424,9 +416,6 @@ input[type=number]{font-size:16px}
 input[type=checkbox]:not(.switch){width:26px;height:26px;accent-color:var(--live);flex:0 0 auto}
 .mat,.todo{min-height:48px;align-items:center}
 .mat input[type=checkbox],.todo input{width:28px;height:28px;margin-top:0}
-input.switch{width:60px;height:36px}
-input.switch::after{width:28px;height:28px;top:4px;left:4px}
-input.switch:checked::after{left:28px}
 .seg button{min-height:46px;font-size:15px}
 .key{min-height:56px;font-size:19px}
 .stepnum{width:40px;height:40px;font-size:15px}
@@ -727,10 +716,6 @@ nav.tabs a{z-index:1}
 
 .pm-panel{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .swrow{display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:transparent;padding:0;text-align:left;font-size:15px}
-.sw{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:0 0 auto;transition:background-color 200ms}
-.sw > span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform 240ms cubic-bezier(.3,1.4,.5,1)}
-[aria-checked="true"] > .sw{background:var(--live)}
-[aria-checked="true"] > .sw > span{transform:translateX(18px)}
 
 .progress{height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}
 .progress > div{height:8px;border-radius:8px;background:var(--g2);width:0;transition:width 600ms ease}
@@ -1026,11 +1011,6 @@ header.top.plain #sync,header.top.plain #hdrAsk{display:none}
 .sctrl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .pillsel{flex:0 0 104px;width:104px;height:44px;min-width:0;padding:0 28px 0 12px;border-radius:10px;border:1.5px solid var(--sbd);background:var(--ssurf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235A6862' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink)}
 .miniplay{flex:0 0 44px;min-width:44px;width:44px;height:44px;border-radius:11px;border:2px solid var(--out);background:var(--ssurf2);display:grid;place-items:center;color:var(--ink);padding:0;cursor:pointer}
-input.sw2,input[type=checkbox].sw2{-webkit-appearance:none;appearance:none;flex:0 0 48px;width:48px;min-width:48px;height:28px;margin:0;border-radius:14px;border:2px solid var(--out);background:var(--strk);position:relative;cursor:pointer;transition:background .16s}
-input.sw2::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;transition:left .16s}
-input.sw2:checked{background:var(--spri)}
-input.sw2:checked::after{left:22px}
-input.sw2:focus-visible{outline:3px solid var(--out);outline-offset:2px}
 .seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--strk)}
 .segbtn{min-height:44px;border-radius:12px;border:2px solid transparent;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 .segbtn[aria-checked="true"]{background:var(--surface);border-color:var(--out);color:var(--ink)}
@@ -1116,7 +1096,8 @@ header.top #hdrLeft .hdrcenter .hic svg{width:27px;height:27px;display:block}
 .home .sechead h2,.sechead h2{font-size:21px;font-weight:700;letter-spacing:-.02em}.home .sechead h2::before,.sechead h2::before{display:none}
 .sechead a{font-size:15px;font-weight:600;color:var(--ink)}
 .home .sechead{margin-bottom:-8px}
-.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}#ringsBox:empty{display:none}#ringsBox>.sechead{margin-bottom:10px}.ring{min-width:0;display:flex;flex-direction:column;gap:8px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ring.pause a svg{opacity:.6}.rings .rw{font-size:12px;font-weight:700;color:var(--muted)}.rbt{display:flex;justify-content:center;gap:8px}.rbt button{flex:1 1 48px;max-width:56px;min-width:44px;height:48px;border-radius:14px;border:2px solid var(--out);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}.rbt svg{width:20px;height:20px}@media (max-width:379px){.rings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ringHost:empty{display:none}.ringcard{position:fixed;z-index:95;top:calc(env(safe-area-inset-top,0px) + 12px);left:calc(50% + var(--rail,0px) / 2);transform:translateX(-50%);width:min(440px,calc(100vw - 24px - var(--rail,0px)));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface);color:var(--ink);border:2px solid var(--out);border-radius:20px;animation:rcIn .28s cubic-bezier(.2,1.2,.4,1)}.rcic{flex:0 0 46px;height:46px;border-radius:50%;background:var(--amb);color:#16201C;border:2px solid var(--out);display:grid;place-items:center}.rct{flex:1;min-width:0}.rct b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.rct small{display:block;font-size:14px;color:var(--muted);line-height:1.3}.ringcard button{flex:0 0 auto;min-width:72px;height:52px;border-radius:15px;border:2px solid var(--out);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:16px}@keyframes rcIn{from{opacity:0;transform:translate(-50%,-16px)}}@media (prefers-reduced-motion:reduce){.ringcard{animation:none}}
 .rings a{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);text-decoration:none;min-width:0}
 .rings a svg{position:absolute;inset:0;width:100%;height:100%}.rings a>*:not(svg){position:relative}
 .rings .rn{font-size:13px;font-weight:600;line-height:1.15;max-width:64%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
@@ -1178,7 +1159,8 @@ html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-
 .seg3{border:2px solid var(--out);border-radius:18px;background:var(--surface)}.segbtn{min-height:48px;border-radius:14px;font-size:15px}.segbtn[aria-checked="true"]{background:var(--chosen);color:var(--ink)}
 .sbtn{min-height:48px;border-radius:16px;font-size:15.5px}.sfld input,.sfld select{height:52px;border-radius:15px;font-size:16px}.sfld>span{font-size:14.5px}
 .pillsel{height:48px;border:2px solid var(--out);border-radius:15px;font-size:15px;background-color:var(--surface)}.miniplay{flex-basis:48px;width:48px;height:48px;border-radius:15px;background:var(--surface)}
-input.sw2,input[type=checkbox].sw2{flex-basis:56px;width:56px;min-width:56px;height:34px;border-radius:17px;background:var(--line)}input.sw2::after{width:26px;height:26px}input.sw2:checked{background:var(--amb)}input.sw2:checked::after{left:24px}
+
+
 @media (min-width:900px),(min-width:640px) and (max-height:520px){
   body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{left:0;right:auto;top:0;bottom:0;width:var(--rail);padding:calc(12px + env(safe-area-inset-top,0px)) 6px calc(12px + env(safe-area-inset-bottom,0px))}
   body nav.tabs,body:not(.board) nav.tabs,#bsScreen nav.tabs{width:calc(var(--rail) - 12px);border-right:0}
@@ -1226,6 +1208,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 })();</script>
 <script src="js/theme.js"></script>
 <script src="js/safety.js"></script>
+<script src="js/kit.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/core.js"></script>
 <script src="js/reagents.js"></script>
@@ -1245,6 +1228,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <script src="js/gel.js"></script>
 <script src="js/photo-measure.js"></script>
 <script src="js/xlsx-read.js"></script>
+<script src="js/xls-read.js"></script>
 <script src="js/colony.js"></script>
 <script src="js/labtools.js"></script>
 <script src="js/files.js"></script>
@@ -1259,6 +1243,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 <script src="js/exp.js"></script>
 <script src="js/exp-store.js"></script>
 <script src="js/report.js"></script>
+<script src="js/running.js"></script>
 <script src="js/moved.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/icons.js"></script>
@@ -1288,6 +1273,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 
 <div id="runBanner"></div>
 <div id="toastHost"></div>
+<div id="ringHost"></div>
 
 <script>
 "use strict";
@@ -1441,36 +1427,31 @@ function syncAppIcon() { const P = window.Capacitor && Capacitor.Plugins && Capa
 setTimeout(syncAppIcon, 4000);
 
 /* ---------- toast + alarm ---------- */
-let audioCtx = null;
-function ensureAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch {} }
-function beep(times = 3) {
-  if (!audioCtx) return;
-  try {
-    for (let i = 0; i < times; i++) {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + i * 0.32;
-      o.type = "square"; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-      o.start(t0); o.stop(t0 + 0.25);
-    }
-  } catch {}
-}
-let alarmLoop = null;
+const ensureAudio = () => BSAlert.unlock();
 let toastTimer = null;
 // toast(msg) auto-hides; toast(msg, "Dismiss") stays until tapped; toast(msg, "Undo", fn) runs fn on tap and hides after 7 s.
 function toast(msg, action, fn) {
   const host = $("#toastHost");
   host.innerHTML = `<div class="toast" role="status"><div class="grow">${esc(msg)}</div><button type="button" id="toastBtn" class="${fn ? "undo" : ""}">${esc(action || "OK")}</button></div>`;
-  $("#toastBtn").onclick = () => { host.innerHTML = ""; clearInterval(alarmLoop); alarmLoop = null; if (fn) fn(); };
+  $("#toastBtn").onclick = () => { host.innerHTML = ""; if (fn) fn(); };
   clearTimeout(toastTimer);
-  if (!action || fn) toastTimer = setTimeout(() => { if ($("#toastBtn") && !alarmLoop) host.innerHTML = ""; }, fn ? 7000 : 4500);
+  if (!action || fn) toastTimer = setTimeout(() => { if ($("#toastBtn")) host.innerHTML = ""; }, fn ? 7000 : 4500);
 }
-function alarm(msg) {
-  const a = alertPrefs();
-  playAlert(a.sound); clearInterval(alarmLoop); alarmLoop = null;
-  if (a.repeat > 1) { let n = 1; alarmLoop = setInterval(() => { playAlert(a.sound); buzz([300, 150, 300]); if (++n >= a.repeat) { clearInterval(alarmLoop); alarmLoop = null; } }, 2200); }
-  buzz([300, 150, 300, 150, 300]);
-  toast(msg, "Dismiss");
+/* Something finished: a card at the top with one Stop button, on whatever screen you are. In the Android app the phone itself does
+   the ringing (Phone.rings()), so there is one ring however many places know about it. */
+function alarm(n) {
+  const x = typeof n === "string" ? { title: n, text: "" } : n;
+  if (!Phone.rings()) BSAlert.ring();
+  state.rang = (state.rang || []).concat([x]).slice(-4); paintRing();
 }
+function paintRing() {
+  const host = $("#ringHost"), l = state.rang || []; if (!host) return;
+  if (!l.length) { host.innerHTML = ""; return; }
+  const x = l[l.length - 1];
+  host.innerHTML = `<div class="ringcard" role="alert"><span class="rcic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/></svg></span><span class="rct"><b>${esc(x.title)}</b><small>${esc(l.length > 1 ? `and ${l.length - 1} more` : x.text || "")}</small></span><button type="button">Stop</button></div>`;
+  host.querySelector("button").onclick = () => { haptic("tap"); stopRinging(); };
+}
+function stopRinging() { state.rang = []; paintRing(); BSAlert.stopRing(); Phone.stop(); }
 let wakeLock = null;
 async function syncWakeLock(anyRunning) {
   try {
@@ -1480,15 +1461,14 @@ async function syncWakeLock(anyRunning) {
 }
 
 /* ---------- libraries ---------- */
-// Local copies (GitHub Pages, APK). The Streamlit host swaps in CDN URLs via window.BENCHSIDE_LIBS.
+// Local copies. The claude.ai preview swaps in its own URLs with window.BENCHSIDE_LIBS.
 const LIBS = Object.assign({
   chart: "vendor/chart.umd.min.js",
   pdf: "vendor/pdf.min.js",
   pdfWorker: "vendor/pdf.worker.min.js",
   supabase: "vendor/supabase.js",
   jspdf: "vendor/jspdf.umd.min.js",
-  pdfFont: "vendor/pdf-font.js",
-  xlsx: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+  pdfFont: "vendor/pdf-font.js"
 }, window.BENCHSIDE_LIBS || {});
 const libCache = {};
 function loadLib(name, globalName) {
@@ -1525,30 +1505,79 @@ async function saveFile(name, content, mime, isBase64 = false) {
 }
 // Timer alarms that fire with the phone locked (APK only).
 function notifId(tid) { let h = 0; for (const ch of String(tid)) h = (h * 31 + ch.charCodeAt(0)) | 0; return (Math.abs(h) % 2147483646) + 1; }
-async function scheduleTimerNotif(p, t) {
-  const LN = Native.plugin("LocalNotifications"); if (!LN || !t.endAt) return;
-  try {
-    let perm = await LN.checkPermissions();
-    if (perm.display !== "granted") perm = await LN.requestPermissions();
-    if (perm.display !== "granted") { toast("Notifications are off, so timers can't alert you while the phone is locked."); return; }
-    await notifChannel(LN);
-    await LN.schedule({ notifications: [{ id: notifId(t.id), title: "Timer done: " + (t.label || "Timer"), body: p.title || "BenchSide", channelId: CHANNEL, extra: { route: p.kind === "protocol" ? "protocols" : "timer" }, schedule: { at: new Date(t.endAt), allowWhileIdle: true } }] });
-  } catch (e) { console.warn("notification", e); }
-}
-// One channel that pops up, sounds and vibrates (Android's default channel only shows a quiet icon). Tapping a notification opens
-// the screen it is about.
+// Timers saved by older versions, and those on a protocol's own steps.
+function scheduleTimerNotif(p, t) { if (t.endAt) scheduleNotif({ key: String(t.id), kind: t.alarmAt ? "alarm" : "timer", name: t.label || "", where: p.kind === "protocol" ? p.title : "", total: (t.seconds || 0) * 1000, at: t.endAt, route: p.kind === "protocol" ? "protocols" : "timer" }); }
+function cancelTimerNotif(t) { cancelNotif(String(t.id)); }
+// Calendar reminders stay ordinary notifications, on their own channel.
 const CHANNEL = "benchside-alerts"; let channelReady = null;
 function notifChannel(LN) {
-  if (!channelReady) channelReady = Promise.resolve(LN.createChannel ? LN.createChannel({ id: CHANNEL, name: "Timers and reminders", description: "Timers, alarms, split timers and calendar reminders", importance: 5, visibility: 1, vibration: true, lights: true }) : null).catch(e => console.warn("channel", e));
+  if (!channelReady) channelReady = Promise.resolve(LN.createChannel ? LN.createChannel({ id: CHANNEL, name: "Calendar reminders", description: "Reminders for things on your calendar", importance: 5, visibility: 1, vibration: true, lights: true }) : null).catch(e => console.warn("channel", e));
   return channelReady;
 }
+function openFrom(r) { if (r && /^[\w-]+$/.test(r)) { stopRinging(); go(r); } }
 function listenNotifs() {
-  const LN = Native.plugin("LocalNotifications"); if (!LN || !LN.addListener) return;
-  try { LN.addListener("localNotificationActionPerformed", a => { const x = a && a.notification && a.notification.extra; if (x && x.route) go(x.route); }); } catch (e) { console.warn("notification", e); }
+  const LN = Native.plugin("LocalNotifications"), A = Phone.plugin();
+  try { if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", a => { const x = a && a.notification && a.notification.extra; if (x) openFrom(x.route); }); } catch (e) { console.warn("notification", e); }
+  if (!A) return;
+  try { A.addListener("open", x => openFrom(x.route)); A.addListener("snoozed", x => applySnooze(x.key, x.at)); A.addListener("stopped", () => { state.rang = []; paintRing(); }); } catch (e) { console.warn("alarm", e); }
+  Phone.sendPrefs(); Phone.look(); setTimeout(Phone.reconcile, 4000);
+  if (pref("alarmV", 0) < 1) { // up to 2.12 these were ordinary notifications: hand them over once
+    setPref("alarmV", 1);
+    ["Timer", "CellCulture", "Protocols"].forEach(b => { const k = "benchside.notif." + b; if (LN) Object.keys(readSaved(k)).forEach(x => { LN.cancel({ notifications: [{ id: notifId(x) }] }).catch(() => {}); }); writeSaved(k, {}); });
+    if (LN) allTimers().forEach(x => { if (x.t.state === "running" && x.t.endAt > Date.now()) { LN.cancel({ notifications: [{ id: notifId(x.t.id) }] }).catch(() => {}); scheduleTimerNotif(x.p, x.t); } });
+    planTimers();
+  }
 }
-function cancelTimerNotif(t) {
-  const LN = Native.plugin("LocalNotifications"); if (!LN) return;
-  try { LN.cancel({ notifications: [{ id: notifId(t.id) }] }).catch(() => {}); } catch {}
+// Plans what the tools have saved, without opening them.
+function planTimers() {
+  ["Timer", "CellCulture", "Protocols"].forEach(b => { try { const sv = readSaved("benchside.board." + b); if (b === "Protocols") sv.items = [Store.get(sv.cur)].filter(Boolean); if (b === "CellCulture") sv.items = Store.list("culture"); notifyPlan(b, sv); } catch (e) { BSSafe.note("timers", e); } });
+}
+/* The phone's own alarms (scripts/android/java/BenchAlarm*.java): they ring at alarm volume with the app closed or the phone
+   locked, and carry Stop and Snooze. Everything here does nothing in a browser. */
+const Phone = {
+  can: null,
+  plugin() { return Native.plugin("BenchAlarm"); },
+  rings() { return !!this.plugin(); },
+  stop() { const A = this.plugin(); if (A) A.stop({}).catch(() => {}); },
+  sendPrefs() { const A = this.plugin(); if (A) { const p = BSAlert.prefs(); A.prefs({ sound: p.sound, vibrate: p.vibrate !== false, seconds: +p.seconds, onSilent: p.onSilent !== false, clock: BSTime.mode() }).catch(() => {}); } },
+  // what the phone allows, and its 24-hour switch
+  async look() {
+    const A = this.plugin(); if (!A) return null;
+    try { const c = await A.can(); const was = pref("phone24", null); this.can = c; if (typeof c.is24 === "boolean" && c.is24 !== was) { setPref("phone24", c.is24); if (BSTime.mode() === "auto") timeChanged(); } paintPhoneWarn(); return c; } catch (e) { return null; }
+  },
+  // after a restart or a snooze while the app was closed: bring the app's timers in line, and drop alarms nothing here knows about
+  async reconcile() {
+    const A = Phone.plugin(); if (!A) return;
+    try {
+      const l = (await A.list()).items || [], known = {};
+      l.filter(x => x.snoozed).forEach(x => applySnooze(x.key, x.at));
+      ["Timer", "CellCulture", "Protocols"].forEach(b => Object.assign(known, readSaved("benchside.notif." + b)));
+      allTimers().forEach(x => { known[x.t.id] = 1; });
+      l.filter(x => !x.snoozed && x.at > Date.now() + 2000 && !(x.key in known)).forEach(x => cancelNotif(x.key));
+    } catch (e) { BSSafe.note("alarms", e); }
+  }
+};
+/* Snoozed from the notification: the timer or alarm in the app gets the new time, so both show and ring the same. */
+function applySnooze(key, at) {
+  if (!key || !(at > Date.now())) return;
+  const kind = String(key).slice(0, 4), id = String(key).slice(4);
+  if (kind === "tim-" || kind === "alm-") {
+    TimerBoard.change(sv => {
+      const t = (kind === "tim-" ? sv.timers || [] : sv.alarms || []).find(x => x.id === id); if (!t) return;
+      if (kind === "tim-") Object.assign(t, { endAt: at, left: at - Date.now() }); else Object.assign(t, { on: true, ringAt: at, done: false, snoozed: true });
+    });
+  } else if (kind === "cul-") { const c = Store.list("culture").find(x => (x.timers || []).some(t => t.id === id)); if (c) { c.timers.find(t => t.id === id).endAt = at; Store.put(c, true); } }
+  if (route() === "home") renderHome();
+}
+function timeChanged() { replanAll(); if (window.BenchCal && BenchCal.redraw) BenchCal.redraw(); if (boardRoute) BSBoards.refresh(); else if (!isTyping()) render(); }
+function paintPhoneWarn() {
+  const h = $("#phoneWarn"); if (!h) return; const c = Phone.can, w = [];
+  if (c) {
+    if (c.notifications === false) w.push(["notifications", "Notifications are off for BenchSide.", "You won't see what finished, or be able to stop it from the lock screen."]);
+    if (c.exact === false) w.push(["exact", "Your phone doesn't let BenchSide set exact alarms.", "They may come late."]);
+    if (c.battery === false) w.push(["battery", "Battery saving can hold BenchSide back.", "On some phones that delays or silences alarms. Set it to Unrestricted."]);
+  }
+  h.innerHTML = w.map(x => `<div class="srow warnrow"><span class="grow"><span class="srowt">${x[1]}</span><span class="srows">${x[2]}</span></span><button type="button" class="sbtn" data-act="phone-set" data-what="${x[0]}">Fix</button></div>`).join("");
 }
 
 /* ---------- app updates (Android APK) ----------
@@ -1572,7 +1601,7 @@ const Updates = {
     const r = await fetch(UPDATE_URL + "latest.json", { cache: "no-store" });
     if (!r.ok) throw new Error(`The update server answered ${r.status}. Try again later.`);
     const rel = await r.json(), file = String(rel.file || ""); if (!/^[\w.-]+\.apk$/.test(file)) throw new Error("The update server sent something unexpected. Try again later.");
-    this.latest = { build: Number(rel.build) || 0, name: `BenchSide ${rel.version} (build ${rel.build})`, url: UPDATE_URL + file, page: SITE_URL + "#get", notes: String(rel.notes || "").slice(0, 800), published: rel.published };
+    this.latest = { build: Number(rel.build) || 0, name: `BenchSide ${rel.version} (build ${rel.build})`, url: UPDATE_URL + "?have=" + me.build, notes: String(rel.notes || "").slice(0, 800), published: rel.published };
     setPref("updateCheck", { at: Date.now(), latest: this.latest });
     return this.status();
   },
@@ -1585,16 +1614,15 @@ const Updates = {
 function showUpdateBar(st) {
   const bar = $("#updateBar"); if (!bar) return;
   if (!st || !st.available || pref("updateDismissed", 0) >= st.build) { bar.innerHTML = ""; return; }
-  bar.innerHTML = `<div class="updatebar" role="status"><span class="grow"><b>Update available:</b> build ${st.build} (you have ${st.current})</span><a class="btn sm primary" href="${esc(st.url)}">Download</a><button class="btn sm ghost" id="updLater">Later</button></div>`;
+  bar.innerHTML = `<div class="updatebar" role="status"><span class="grow"><b>Update available:</b> build ${st.build} (you have ${st.current})</span><a class="btn sm primary" href="${esc(st.url)}" target="_blank" rel="noopener">See the update</a><button class="btn sm ghost" id="updLater">Later</button></div>`;
   $("#updLater").onclick = () => { setPref("updateDismissed", st.build); bar.innerHTML = ""; };
 }
 function autoCheckUpdates() { Updates.check().then(showUpdateBar).catch(() => {}); }
 
 /* ---------- host ---------- */
-// "streamlit" when embedded by streamlit_app.py, "claude" inside a Claude artifact, otherwise "web" (GitHub Pages, local file).
+// "claude" inside a Claude artifact, otherwise "web" (the website, a local file, the APK).
 const HOST = window.BENCHSIDE_HOST || (window.claude ? "claude" : "web");
-// In-page links use "#view" hrefs. Inside Streamlit the page is a srcdoc iframe, where a bare "#x" link
-// resolves against the parent URL and would load the whole Streamlit app into the frame, so route them here.
+// In-page links use "#view" hrefs. Routed here, so tapping the page you are on draws it again.
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
@@ -1734,6 +1762,9 @@ const HUE_INK = { g1: "#1F5F86", g2: "#8E3A1C", g3: "#2C7547", g4: "#5E3A80", g5
 const TOOL_PATH = Object.fromEntries(BSIcons.ids.map(id => [id, "@" + id])); // js/icons.js; js/boards.js draws them
 const SEC_NAME = { exp: "Experimental", lab: "Lab", calc: "Calculators", library: "Library", general: "General" };
 window.BSApp = {
+  phoneRings: () => Phone.rings(), stopRinging: () => stopRinging(), setSound(id) { setPref("alert", Object.assign(BSAlert.prefs(), { sound: id })); Phone.sendPrefs(); },
+  // the Timer screen was left while it rang: the Stop card carries on elsewhere
+  keepRing(items) { state.rang = (items || []).map(x => ({ title: x.k === "alarm" ? `${x.sub} · ${x.name}` : `${x.name} is done · ${x.sub}`, text: "" })); paintRing(); },
   toast, tide: deep => { if (Tide.deep !== deep) Tide.set(deep); }, scrolled: y => Tide.scroll(y),
   back() { haptic("tap"); if (navDepth() > 0) history.back(); else swapTo(TAB_ROUTES.has(route()) ? "home" : "tools"); },
   menu() { haptic("tap"); openMenu(); },
@@ -1899,17 +1930,21 @@ function boardSaver(d) {
   };
 }
 /* ---- notifications: whatever the board has counting down ---- */
+function stepOf(p, itemId) { // which step a protocol timer sits on, and what comes after it
+  const l = ((p && p.nodes) || []).filter(n => n.kind === "step"), i = l.findIndex(n => (n.items || []).some(x => x.id === itemId));
+  return i < 0 ? {} : { step: i + 1, next: l[i + 1] ? l[i + 1].name : "", last: i === l.length - 1 };
+}
 function planFor(b, st) {
   const now = Date.now(), out = [];
   if (b === "Timer") {
-    (st.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "tim-" + t.id, title: "Timer done: " + (t.name || "Timer"), body: "BenchSide", at: t.endAt }); });
-    (st.alarms || []).forEach(a => { if (a.on && a.ringAt > now) out.push({ key: "alm-" + a.id, title: "Alarm" + (a.name ? ": " + a.name : ""), body: "BenchSide", at: a.ringAt }); });
+    (st.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "tim-" + t.id, kind: "timer", name: t.name || "", total: t.total, at: t.endAt }); });
+    (st.alarms || []).forEach(a => { if (a.on && a.ringAt > now) out.push({ key: "alm-" + a.id, kind: "alarm", name: a.name || "", at: a.ringAt }); });
   } else if (b === "CellCulture") {
-    (st.items || []).forEach(c => (c.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "cul-" + t.id, title: (c.name || "Cell line") + ": " + (t.name || "split"), body: "Cell Culture · BenchSide", at: t.endAt }); }));
+    (st.items || []).forEach(c => (c.timers || []).forEach(t => { if (t.endAt > now) out.push({ key: "cul-" + t.id, kind: "split", name: c.name || "", what: /split/i.test(t.name || "split") ? "" : t.name, at: t.endAt }); }));
   } else if (b === "Protocols") {
-    const p = (st.items || []).find(i => i.id === st.cur);
-    Object.keys(st.clocks || {}).forEach(k => { const c = st.clocks[k]; if (c && c.run && c.ms > 0 && c.t0) { const at = c.t0 + c.ms - (c.acc || 0); if (at > now) out.push({ key: "pro-" + k, title: "Timer done: " + (c.label || "Step timer"), body: (p && p.name) || "Protocol", at }); }
-      if (c && c.run && c.t0 && c.wait && c.t0 - c.acc > now) out.push({ key: "cue-" + k, title: "Start now: " + (c.who || c.label), body: (p && p.name) || "Protocol", at: c.t0 - c.acc, cue: true }); });
+    const p = (st.items || []).find(i => i.id === st.cur), where = (p && p.name) || "";
+    Object.keys(st.clocks || {}).forEach(k => { const c = st.clocks[k]; if (c && c.run && c.ms > 0 && c.t0) { const at = c.t0 + c.ms - (c.acc || 0); if (at > now) out.push(Object.assign({ key: "pro-" + k, kind: "step", name: c.label || "", where, at }, stepOf(p, k.split("#")[0]))); }
+      if (c && c.run && c.t0 && c.wait && c.t0 - c.acc > now) out.push({ key: "cue-" + k, kind: "cue", name: c.who || c.label || "", where, at: c.t0 - c.acc, cue: true }); });
   }
   return out;
 }
@@ -1919,8 +1954,9 @@ const PLAN_ROUTE = { Timer: "timer", CellCulture: "culture", Protocols: "protoco
 const duePlan = {};
 function ringDue(b, n) {
   if (Date.now() - n.at > 20000 || (b === "Timer" && route() === "timer")) return; // long past: the phone's own notification has told them
-  if (document.hidden && Native.plugin("LocalNotifications")) return; cancelNotif(n.key);
-  if (n.cue) { ensureAudio(); if (alertPrefs().sound !== "off") beep(2); buzz([200, 100, 200]); toast(n.title); } else alarm(n.title);
+  if (Phone.rings() && document.hidden) return;
+  const w = BSNotice.words(n);
+  if (n.cue) { if (!Phone.rings()) { BSAlert.play(BSAlert.prefs().sound); buzz([200, 100, 200]); } toast(w.title); } else alarm(w);
 }
 function watchDue(b, plan) { const now = Date.now(); (duePlan[b] || []).filter(n => n.at <= now && !plan.some(x => x.key === n.key && x.at === n.at)).forEach(n => ringDue(b, n)); duePlan[b] = plan; }
 setInterval(() => { const now = Date.now(); Object.keys(duePlan).forEach(b => { const due = duePlan[b].filter(n => n.at <= now); if (!due.length) return; duePlan[b] = duePlan[b].filter(n => n.at > now); due.forEach(n => ringDue(b, n)); }); }, 300);
@@ -1932,21 +1968,41 @@ function syncPlan(b, plan) {
   if (sentPlan[b] === js) return; sentPlan[b] = js;
   const key = "benchside.notif." + b, before = readSaved(key), after = {};
   plan.forEach(n => { after[n.key] = n.at; });
-  Object.keys(before).forEach(k => { if (!(k in after)) cancelNotif(k); });
+  // Its time has passed: it is ringing, or has rung. Only what was removed, paused or moved before that is cancelled.
+  Object.keys(before).forEach(k => { if (!(k in after) && before[k] > Date.now()) cancelNotif(k); });
   plan.forEach(n => { if (before[n.key] !== n.at) scheduleNotif(Object.assign({ route: PLAN_ROUTE[b] }, n)); });
   writeSaved(key, after);
 }
+let askedNotif = null;
+function notifAllowed(LN) { // asks once, and shares the answer between everything planned at the same moment
+  if (!askedNotif) askedNotif = (async () => { let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions(); setTimeout(() => { askedNotif = null; Phone.look(); }, 3000); return p.display === "granted"; })().catch(() => false);
+  return askedNotif;
+}
+const SNOOZE = { alarm: [5 * 60000, "Snooze 5 min"], timer: [60000, "Add 1 min"], split: [864e5, "Remind me tomorrow"] };
 async function scheduleNotif(n) {
-  const LN = Native.plugin("LocalNotifications"); if (!LN) return;
+  const LN = Native.plugin("LocalNotifications"), A = Phone.plugin(); if (!LN) return;
   try {
-    let perm = await LN.checkPermissions();
-    if (perm.display !== "granted") perm = await LN.requestPermissions();
-    if (perm.display !== "granted") { if (!state.notifTold) { state.notifTold = true; toast("Notifications are off for BenchSide, so it can't alert you while the phone is locked. Turn them on in your phone's settings."); } return; }
-    await notifChannel(LN);
-    await LN.schedule({ notifications: [{ id: notifId(n.key), title: n.title, body: n.body, channelId: CHANNEL, extra: { route: n.route || "home" }, schedule: { at: new Date(n.at), allowWhileIdle: true } }] });
+    const ok = await notifAllowed(LN);
+    if (!ok && !state.notifTold) { state.notifTold = true; toast(A ? "Notifications are off for BenchSide. Alarms still ring, but you can't stop them from the lock screen." : "Notifications are off for BenchSide, so it can't alert you while the phone is locked. Turn them on in your phone's settings."); }
+    const w = n.title ? { title: n.title, text: n.body, big: n.body } : BSNotice.words(n);
+    if (A && n.kind !== "event" && n.kind !== "booking") {
+      const z = SNOOZE[n.kind] || [0, ""];
+      await A.schedule({ key: n.key, title: w.title, text: w.text, big: w.big, at: n.at, cue: !!n.cue, snoozeMs: z[0], snoozeLabel: z[1], route: n.route || "home" });
+    } else if (ok) {
+      await notifChannel(LN);
+      await LN.schedule({ notifications: [{ id: notifId(n.key), title: w.title, body: w.text, largeBody: w.big, channelId: CHANNEL, extra: { route: n.route || "home" }, schedule: { at: new Date(n.at), allowWhileIdle: true } }] });
+    }
   } catch (e) { console.warn("notification", e); }
 }
-function cancelNotif(key) { const LN = Native.plugin("LocalNotifications"); if (!LN) return; try { LN.cancel({ notifications: [{ id: notifId(key) }] }).catch(() => {}); } catch (e) { /* none */ } }
+function cancelNotif(key) {
+  const LN = Native.plugin("LocalNotifications"), A = Phone.plugin();
+  try { if (A) A.cancel({ key }).catch(() => {}); if (LN) LN.cancel({ notifications: [{ id: notifId(key) }] }).catch(() => {}); } catch (e) { /* none */ }
+}
+// The words or the clock format changed: set every waiting notification again.
+function replanAll() {
+  setPref("noticeSaid", {}); Phone.sendPrefs(); Object.keys(duePlan).concat("Calendar").forEach(b => { const l = b === "Calendar" ? state.calDue : duePlan[b]; delete sentPlan[b]; if (l && l.length) l.forEach(n => scheduleNotif(Object.assign({ route: PLAN_ROUTE[b] }, n))); });
+  planCalendar(50);
+}
 /* ---- calendar reminders: planned again after every change, at start and whenever the app comes back ---- */
 let calPlanT = 0;
 function planCalendar(wait = 1200) {
@@ -1956,7 +2012,7 @@ function planCalendar(wait = 1200) {
 // In a browser there are no phone notifications: while BenchSide is open it reminds you itself.
 setInterval(() => {
   if (Native.plugin("LocalNotifications")) return; const now = Date.now(), due = (state.calDue || []).filter(x => x.at <= now); if (!due.length) return;
-  state.calDue = state.calDue.filter(x => x.at > now); due.filter(x => now - x.at < 180000).slice(0, 1).forEach(x => { alarm(x.title + " · " + x.body); try { if (window.Notification && Notification.permission === "granted") new Notification(x.title, { body: x.body }); } catch (e) { /* not allowed here */ } }); planCalendar();
+  state.calDue = state.calDue.filter(x => x.at > now); due.filter(x => now - x.at < 180000).slice(0, 1).forEach(x => { const w = BSNotice.words(x); alarm(w); try { if (window.Notification && Notification.permission === "granted") new Notification(w.title, { body: w.big }); } catch (e) { /* not allowed here */ } }); planCalendar();
 }, 10000);
 const LINK_KIND = { mix: "mix", buf: "recipe", plate: "plate", cult: "culture", count: "cellcount", blood: "bloodcount", note: "note", curve: "curve", counter: "counter", eq: "equation", data: "dataset" };
 // timers made in 2.8.1 move into the Timer board once
@@ -2353,7 +2409,7 @@ async function restoreBackup(file) {
 function activeRun(p) { const r = p.activeRun && Store.get(p.activeRun); return r && r.kind === "run" && r.status === "running" ? r : null; }
 function logRunEvent(p, ev) { const r = activeRun(p); if (!r) return; (r.events = r.events || []).push(Object.assign({ at: Date.now() }, ev)); Store.put(r, true); }
 function runsFor(pid) { return Store.list("run").filter(r => r.protocolId === pid).sort((a, b) => b.startedAt - a.startedAt); }
-const fmtWhen = t => new Date(t).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtWhen = t => BSTime.when(t);
 const fmtMins = ms => { const m = Math.round(ms / 60000); return ms < 60000 ? Math.max(0, Math.round(ms / 1000)) + " s" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 function runsCSV(p, runs) {
   const rows = runs.map(r => [r.protocolTitle || p.title, new Date(r.startedAt).toISOString(), r.endedAt ? new Date(r.endedAt).toISOString() : "", r.endedAt ? Math.round((r.endedAt - r.startedAt) / 60000) : "",
@@ -2541,7 +2597,7 @@ function renderRunRecord(id) {
   const r = Store.get(id);
   if (!r || r.kind !== "run") { $("#main").innerHTML = `<div class="card empty">This run record isn't here. <a href="#protocols">Back to protocols</a></div>`; return; }
   const p = Store.get(r.protocolId), st = runRecordStats(r), sm = r.summary;
-  const tl = (r.events || []).map(e => `<div class="binrow" style="padding:8px 0"><span class="mono small muted" style="flex:0 0 64px">${esc(new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span><span class="small grow">${e.type === "step" ? `Step ${e.step} ${e.done ? "done" : "un-ticked"}` : `Timer “${esc(e.label)}” ${esc(e.what)}`}</span></div>`).join("");
+  const tl = (r.events || []).map(e => `<div class="binrow" style="padding:8px 0"><span class="mono small muted" style="flex:0 0 64px">${esc(BSTime.clock(e.at))}</span><span class="small grow">${e.type === "step" ? `Step ${e.step} ${e.done ? "done" : "un-ticked"}` : `Timer “${esc(e.label)}” ${esc(e.what)}`}</span></div>`).join("");
   const celebrate = state.justFinished === id; state.justFinished = null;
   if (celebrate) requestAnimationFrame(() => { const h = document.getElementById("celHost"); if (h && window.BSMotion) BSMotion.burst(h); haptic("success"); });
   $("#main").innerHTML = `<div class="stack">
@@ -2551,7 +2607,7 @@ function renderRunRecord(id) {
     <div class="phead" style="${p ? cv(pHue(p)) : ""}">
       <span class="eyebrow">Run record${r.status === "running" ? " · in progress" : ""}</span>
       <h1 style="overflow-wrap:anywhere">${esc(r.protocolTitle || (p && p.title) || "Protocol")}</h1>
-      <div class="small mono muted">${esc(new Date(r.startedAt).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }))}${r.endedAt ? " → " + esc(new Date(r.endedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) + " · " + fmtMins(r.endedAt - r.startedAt) : ""}${sm && sm.samples > 1 ? ` · ${sm.samples} samples` : ""}</div>
+      <div class="small mono muted">${esc(BSTime.when(r.startedAt, { day: "numeric", month: "short", year: "numeric" }))}${r.endedAt ? " → " + esc(BSTime.clock(r.endedAt)) + " · " + fmtMins(r.endedAt - r.startedAt) : ""}${sm && sm.samples > 1 ? ` · ${sm.samples} samples` : ""}</div>
       <div class="row">${p ? `<a class="btn sm" href="#p-${esc(p.id)}">Open protocol</a>` : `<span class="small muted">The protocol has since been deleted.</span>`}<button class="btn sm primary" data-act="rec-pdf">Make a report (PDF)</button></div>
     </div>
     ${sm ? `<div class="grid3">
@@ -2862,7 +2918,7 @@ setInterval(() => {
     new Set(fired.map(x => x.p)).forEach(p => Store.put(p, true));
     const x = fired[0];
     fired.forEach(f => logRunEvent(f.p, { type: "timer", label: f.t.label || "Step " + (f.si + 1), what: "finished" }));
-    alarm(x.p.kind === "timer" ? `${x.t.alarmAt ? "Alarm" : "Timer done"}: ${x.t.label || "Timer"}` : `Timer done: ${x.t.label || "Step " + (x.si + 1)} · ${x.p.title}`);
+    alarm(BSNotice.words({ key: String(x.t.id), at: now, kind: x.t.alarmAt ? "alarm" : "timer", name: x.t.label || (x.p.kind === "timer" ? "" : "Step " + (x.si + 1)), where: x.p.kind === "timer" ? "" : x.p.title, total: (x.t.seconds || 0) * 1000 }));
     if (!isTyping()) render(); return;
   }
   const liveKey = all.filter(x => x.t.state === "running" || x.t.state === "paused").map(x => x.t.id + x.t.state).join();
@@ -2877,9 +2933,8 @@ function renderScan() {
   const canAI = HOST === "claude" || keyAI;
   $("#main").innerHTML = `
   <div class="stack">
-    ${HOST === "streamlit" && !keyAI ? `<div class="card stack"><h2>Scan a PDF or photo with AI</h2><p class="small muted" style="margin:0">Claude reads the protocol on the Scan page and sends it back here as a new protocol.</p><div><button class="btn primary" id="hostScan">Open Scan page</button></div></div>` : ""}
     <div class="card stack">
-      ${!canAI && HOST !== "streamlit" ? `<p class="small muted" style="margin:0">To scan PDFs and photos with AI, add an API key in <a href="#settings">Settings</a>.</p>` : ""}
+      ${!canAI ? `<p class="small muted" style="margin:0">To scan PDFs and photos with AI, add an API key in <a href="#settings">Settings</a>.</p>` : ""}
       <div id="aiBox" class="stack" ${canAI ? "" : "hidden"}>
         <p class="muted" style="margin:0">Add photos of a printed protocol or a PDF. The assistant turns it into steps, materials and timers you can edit before running. The original stays with the protocol.</p>
         <label class="dtpick">${S_ICO(DT_ICO.file, 26)}<span><b id="scanPicked">Add photos or a PDF</b><small>You can pick several</small></span><input type="file" class="sr" id="scanFile" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></label>
@@ -2892,19 +2947,6 @@ function renderScan() {
   </div>`;
   const status = m => ($("#scanStatus").textContent = m);
   $("#scanFile").onchange = e => { const f = Array.from(e.target.files || []); $("#scanPicked").textContent = !f.length ? "Add photos or a PDF" : f.length === 1 ? f[0].name : f.length + " files added"; };
-  if ($("#hostScan")) $("#hostScan").onclick = () => {
-    // Same-origin srcdoc frame: hand the Scan URL to Streamlit's client-side router through a history
-    // change (a click on its sidebar link would also pop the sidebar open on phones).
-    try {
-      const P = window.parent, a = P.document.querySelector('a[href$="/scan"]');
-      if (a) {
-        try { P.history.pushState({}, "", a.href); P.dispatchEvent(new PopStateEvent("popstate", { state: {} })); }
-        catch { a.click(); }
-        return;
-      }
-    } catch {}
-    toast("Open the » menu at the top left of the page and choose Scan protocol.");
-  };
   $("#splitGo").onclick = () => {
     const d = splitProtocol($("#scanText").value);
     if (!d.steps.length) { status("Paste some protocol text first."); return; }
@@ -3022,7 +3064,7 @@ function normalizeScan(d, sourceName, source = "scan") {
   };
 }
 async function keepOriginals(p, files) { for (const f of files.slice(0, 12)) { try { const m = await BSFiles.add(f); (p.originals = p.originals || []).push({ key: m.image.key, name: m.name }); } catch (e) { BSSafe.note("original", e); toast(`${f.name} was read, but it could not be kept with the protocol.`); } } }
-// Scan with the user's own API key (GitHub Pages, Streamlit, APK).
+// Scan with the user's own API key (website, APK).
 async function imageToB64(file, maxEdge = 1568) {
   const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   const k = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
@@ -3286,7 +3328,7 @@ function calcMolarity(root) {
   function openAnsSettings(anchor) {
     const html = () => `<div class="pm-title" style="text-align:center">Decimal places</div>
       <div class="row" style="justify-content:center;gap:14px;flex-wrap:nowrap"><button type="button" class="iconbtn" data-dp="-1" aria-label="Fewer decimal places">−</button><b class="mono" style="font-size:22px;min-width:24px;text-align:center" id="m-dp">${S.dp}</b><button type="button" class="iconbtn" data-dp="1" aria-label="More decimal places">+</button></div>
-      <button type="button" class="swrow" role="switch" aria-checked="${!!S.showCalc}" data-calc="1"><span class="grow">Show calculation</span><span class="sw"><span></span></span></button>`;
+      <button type="button" class="swrow" role="switch" aria-checked="${!!S.showCalc}" data-calc="1"><span class="grow">Show calculation</span><span class="bs-sw" aria-hidden="true"></span></button>`;
     const panel = BSMotion.popPanel(anchor, html(), e => {
       const d = e.target.closest("[data-dp]"); if (d) { S.dp = Math.max(0, Math.min(8, S.dp + +d.dataset.dp)); save(); $("#m-dp").textContent = S.dp; paintAns(true); return; }
       const c = e.target.closest("[data-calc]"); if (c) { S.showCalc = !S.showCalc; save(); c.setAttribute("aria-checked", String(S.showCalc)); paintAns(false); }
@@ -3524,7 +3566,7 @@ function aiModelName() { const s = aiSettings(); return s.model || BenchAI.PROVI
 const ICON_SUN = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-3px"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
 const ICON_MOON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-3px"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>`;
 const ICON_HALF = `<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>`;
-function aiSyncOn() { return HOST !== "streamlit" && pref("aiSync", true) && Drive.connected(); }
+function aiSyncOn() { return pref("aiSync", true) && Drive.connected(); }
 function aiNoteText() {
   return aiSyncOn()
     ? "Your key is kept on this device and in a hidden part of your own Google Drive, which only BenchSide signed in as you can open. It is never in the BenchSide folder, so sharing that folder can't give it away. It is sent only to the provider you pick. Use a key with a monthly spending limit."
@@ -3602,12 +3644,12 @@ function appDetails() {
   return `BenchSide ${window.BENCHSIDE_VERSION || ""} (${Native.cap() ? "Android app" : HOST})` + (l.length ? "\nProblems the app noticed:\n" + l.join("\n") : "");
 }
 function openPrivacySheet() {
-  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in a BenchSide folder in your own Google Drive, where the app can see only the files it made. The optional account keeps your email, your name and photo from Google if you sign in that way, and your app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div></div>`, { label: "Privacy" });
+  openSheet(sheetHead("Privacy", "How BenchSide treats your data.") + `<div class="set2"><div class="sgroup pad"><div class="srows" style="margin:0">No ads, no analytics, no tracking. Your research data stays on this device and, if you turn on sync, in a BenchSide folder in your own Google Drive, where the app can see only the files it made. The optional account keeps your email, your name and photo from Google if you sign in that way, and your app preferences. AI requests go straight from this device to the provider you picked, so they need a connection. Calculators and bench tools work without one.</div></div><div class="sgroup">${[["privacy.html", "Read the full privacy policy"], ["terms.html", "Terms of use"]].map(([f, t]) => `<a class="srow" href="${SITE_URL}${f}" target="_blank" rel="noopener"><span class="grow"><span class="srowt">${t}</span><span class="srows">Opens on the website</span></span>${S_CHV}</a>`).join("")}</div><div class="sgroup pad"><div class="srows" style="margin:0"><b>Deleting your account</b> removes your email, name and saved preferences from BenchSide’s server. Your work stays on your device and in your own Google Drive until you delete it there.</div></div></div>`, { label: "Privacy" });
 }
 function openAccountSheet() {
   const g = googleMode();
   const sh = openSheet(sheetHead("Create an account or sign in", "An account keeps your preferences in step across devices. Your research data stays on your device or in your own Google Drive.") + `<div class="stack">
-    ${g ? `<button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Continue with Google</button><div id="sMsg" class="small" aria-live="polite"></div><div class="small muted" style="text-align:center">or</div>` : ""}
+    ${g ? `<button class="btn primary" data-sact="google" style="justify-content:center;gap:10px">${GOOGLE_G} Continue with Google</button><div id="sMsg" class="small" aria-live="polite"></div>${EMAIL_CODES ? `<div class="small muted" style="text-align:center">or</div>` : ""}` : ""}
     <section id="syncAcct" class="stack"></section></div>`, { label: "Create account or sign in" });
   paintAcctBox();
   return sh;
@@ -3619,6 +3661,8 @@ function openNameSheet() {
   sh.onclick = e => { if (e.target.closest("#nm-go")) go(); };
   $("#nm-in").onkeydown = e => { if (e.key === "Enter") go(); };
 }
+const timeSample = () => `Times look like this: ${BSTime.hm(19, 1)}`;
+const noticeSample = () => (BSNotice.fun() ? "What finished, then a line that changes every time." : "Only the facts.");
 function renderSettings() {
   const s = aiSettings(), al = alertPrefs(), theme = pref("theme", "light");
   const sw = (id, on, title, sub) => `<label class="srow"><span class="grow"><span class="srowt">${title}</span>${sub ? `<span class="srows">${sub}</span>` : ""}</span><input type="checkbox" class="sw2" id="${id}" ${on ? "checked" : ""}></label>`;
@@ -3645,16 +3689,28 @@ function renderSettings() {
       ${sw("st-haptics", pref("haptics", true), "Haptic feedback", "A gentle click on taps, sharper on long-press.")}
     </div>
 
-    <div class="sgrplbl">Sound &amp; feel</div>
+    <div class="sgrplbl">Alarms &amp; notifications</div>
+    <div class="sgroup" id="phoneWarn"></div>
     <div class="sgroup">
-      <div class="srow"><span class="grow"><span class="srowt">Timer sound</span><span class="srows">Played when a timer finishes.</span></span>
-        <div class="sctrl"><select id="al-sound" class="pillsel" aria-label="Timer sound">${opts([["beeps", "Beeps"], ["chime", "Chime"], ["soft", "Soft"], ["off", "Silent"]], al.sound)}</select>
-        <button type="button" class="miniplay" data-act="al-play" aria-label="Play the timer sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>
-      <div class="srow"><span class="grow"><span class="srowt">Repeat</span><span class="srows">How long the alert keeps sounding.</span></span>
-        <div class="sctrl"><select id="al-repeat" class="pillsel" aria-label="Repeat">${opts([[1, "Once"], [3, "3 times"], [6, "6 times"], [27, "1 minute"]], al.repeat)}</select></div></div>
-      ${sw("al-vib", al.vibrate, "Vibration", "Buzz when a timer finishes (phones that support it).")}
-      <div class="srow" style="flex-direction:column;align-items:flex-start;gap:8px"><button type="button" class="sbtn" data-act="al-test">Test full alert</button><span class="srows" style="margin:0">On the Android app a notification also fires when the phone is locked; its sound follows the phone’s notification settings.</span></div>
+      <div class="srow"><span class="grow"><span class="srowt">Sound</span><span class="srows">For every timer and alarm in the app.</span></span>
+        <div class="sctrl"><select id="al-sound" class="pillsel" aria-label="Alarm sound">${opts(BSAlert.list().map(x => [x.id, x.name]), al.sound)}</select>
+        <button type="button" class="miniplay" data-act="al-play" aria-label="Play the alarm sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>
+      <div class="srow"><span class="grow"><span class="srowt">Rings for</span><span class="srows">Or until you stop it.</span></span>
+        <div class="sctrl"><select id="al-len" class="pillsel" aria-label="How long it rings">${opts(BSAlert.LENGTHS, al.seconds)}</select></div></div>
+      ${sw("al-vib", al.vibrate, "Vibration", "Buzz while it rings (phones that support it).")}
+      ${Native.cap() ? sw("al-sil", al.onSilent, "Ring on silent", "Alarms use the phone’s alarm volume, so they ring on silent and vibrate too.") : ""}
     </div>
+    <div class="sgroup">
+      <div class="srow" style="flex-wrap:wrap"><span class="grow"><span class="srowt">Notification style</span><span class="srows" id="ntSub">${noticeSample()}</span></span>
+        <div class="sctrl"><select id="nt-style" class="pillsel" aria-label="Notification style">${opts([["fun", "Fun"], ["plain", "Plain"]], BSNotice.fun() ? "fun" : "plain")}</select></div></div>
+      ${sw("nt-hide", BSNotice.hide(), "Hide names on notifications", "For a phone other people can see. “Trypsin is done” becomes “Timer is done”.")}
+      <div class="srow" style="flex-direction:column;align-items:flex-start;gap:8px"><button type="button" class="sbtn" data-act="al-test">Test the alarm</button><span class="srows" style="margin:0">${Native.cap() ? "It rings in 6 seconds. Lock the phone or leave the app to try it for real. Do Not Disturb lets alarms through unless you changed that." : "In a browser, BenchSide can only ring while it is open. The Android app also rings with the app closed or the phone locked."}</span></div>
+    </div>
+
+    <div class="sgrplbl">Time</div>
+    <div class="sgroup pad"><span class="srowt" id="tfLbl">Time format</span>
+      <div class="seg3" role="radiogroup" aria-labelledby="tfLbl">${[["auto", "Same as phone"], ["12", "12-hour"], ["24", "24-hour"]].map(([k, l]) => `<button type="button" class="segbtn" role="radio" aria-checked="${BSTime.mode() === k}" data-tf="${k}"><span>${l}</span></button>`).join("")}</div>
+      <div class="srows" id="tfSub" style="margin:0">${timeSample()}</div></div>
 
     <div class="sgrplbl" id="aiBlock">AI assistant</div>
     <div class="sgroup pad">
@@ -3666,7 +3722,7 @@ function renderSettings() {
       <label class="sfld" id="ai-base-wrap"><span>API base URL</span><input id="ai-base" autocomplete="off" spellcheck="false" value="${esc(s.baseUrl)}" placeholder=""></label>
       <div class="btnrow"><button type="button" class="sbtn pri" data-act="save">Save</button><button type="button" class="sbtn" data-act="test">Test connection</button><button type="button" class="sbtn red" data-act="forget" id="aiForget" ${s.apiKey ? "" : "hidden"}>Remove key</button></div>
       <div id="aiStatus" class="srows" style="margin:0" aria-live="polite"></div>
-      ${HOST === "streamlit" ? "" : `<div class="sdiv">${sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to a hidden part of your Google Drive (${esc(Drive.email)}), not the BenchSide folder, so you type them once.` : `Stored only in a hidden part of your own Google Drive. Needs Google Drive sync. <a href="#sync">Connect it</a>`)}</div>`}
+      <div class="sdiv">${sw("ai-sync", pref("aiSync", true), "Sync AI settings across my devices", driveOn ? `Provider, key, model and base URL go to a hidden part of your Google Drive (${esc(Drive.email)}), not the BenchSide folder, so you type them once.` : `Stored only in a hidden part of your own Google Drive. Needs Google Drive sync. <a href="#sync">Connect it</a>`)}</div>
       <div class="srows" id="aiNote" style="margin:0">${aiNoteText()}</div>
     </div>
 
@@ -3697,7 +3753,7 @@ function renderSettings() {
     </div>
 
     <div class="sgrplbl">About</div>
-    <div class="sgroup pad"><div class="srows" style="margin:0"><b>BenchSide ${esc(window.BENCHSIDE_VERSION || "")}</b> <span class="betapill">Beta</span><br>Running ${HOST === "streamlit" ? "on Streamlit" : Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</div></div>
+    <div class="sgroup pad"><div class="srows" style="margin:0"><b>BenchSide ${esc(window.BENCHSIDE_VERSION || "")}</b> <span class="betapill">Beta</span><br>Running ${Native.cap() ? "as an Android app" : HOST === "claude" ? "inside Claude" : "in a browser"}. Calculators and AI answers are aids: check anything that goes into a GLP, GMP or clinical record.</div></div>
   </div>`;
   paintAcctCard();
   { const f = $("#fbBug"); if (f) f.onclick = () => { try { navigator.clipboard.writeText(appDetails()).then(() => toast("App version copied. Paste it into the form."), () => {}); } catch { /* the form still opens */ } }; }
@@ -3713,8 +3769,12 @@ function renderSettings() {
   const status = m => { const s = $("#aiStatus"); if (s) s.textContent = m; }; // the answer can arrive after you have left Settings
   // a key or a model name belongs to one provider: never carry it over to another
   $("#ai-prov").onchange = e => { const c = aiSettings(), back = e.target.value === c.provider; $("#ai-key").value = back ? c.apiKey : ""; $("#ai-model").value = back ? c.model : ""; $("#ai-base").value = back ? c.baseUrl : ""; status(""); syncHints(); };
-  const saveAlert = () => setPref("alert", { sound: $("#al-sound").value, repeat: +$("#al-repeat").value, vibrate: $("#al-vib").checked });
-  ["#al-sound", "#al-repeat", "#al-vib"].forEach(sel => ($(sel).onchange = saveAlert));
+  const saveAlert = () => { setPref("alert", { sound: $("#al-sound").value, seconds: +$("#al-len").value, vibrate: $("#al-vib").checked, onSilent: $("#al-sil") ? $("#al-sil").checked : al.onSilent }); Phone.sendPrefs(); };
+  ["#al-sound", "#al-len", "#al-vib", "#al-sil"].forEach(sel => { if ($(sel)) $(sel).onchange = saveAlert; });
+  $("#nt-style").onchange = e => { setPref("noticeStyle", e.target.value); $("#ntSub").textContent = noticeSample(); replanAll(); };
+  $("#nt-hide").onchange = e => { setPref("noticeHide", e.target.checked); replanAll(); };
+  $$("[data-tf]").forEach(b => (b.onclick = () => { setPref("timeFmt", b.dataset.tf); haptic("tap"); $$("[data-tf]").forEach(x => x.setAttribute("aria-checked", String(x === b))); $("#tfSub").textContent = timeSample(); replanAll(); }));
+  paintPhoneWarn(); Phone.look();
   $("#st-haptics").onchange = e => { setPref("haptics", e.target.checked); if (e.target.checked) setTimeout(() => haptic("long"), 60); };
   if ($("#ai-sync")) $("#ai-sync").onchange = e => { setPref("aiSync", e.target.checked); $("#aiNote").textContent = aiNoteText(); if (e.target.checked && Drive.engine) Drive.schedule(300); };
   $$("[data-tint-pick]").forEach(b => (b.onclick = () => { setPref("tint", b.dataset.tintPick); haptic("tap"); $$("[data-tint-pick]").forEach(x => x.setAttribute("aria-checked", String(x === b))); }));
@@ -3741,8 +3801,9 @@ function renderSettings() {
     else if (a === "save") { setPref("ai", read()); Drive.aiChanged(); $("#aiForget").hidden = !read().apiKey; status(aiSyncOn() ? "Saved. It will sync to your other devices." : "Saved on this device."); }
     else if (a === "forget") { setPref("ai", Object.assign(read(), { apiKey: "" })); Drive.aiChanged(); $("#ai-key").value = ""; $("#aiForget").hidden = true; status(aiSyncOn() ? "Key removed here and, at the next sync, from your other devices." : "Key removed from this device."); }
     else if (a === "export") exportBackup();
-    else if (a === "al-test") { ensureAudio(); setTimeout(() => alarm("Test alert"), 50); if (Native.plugin("LocalNotifications")) { scheduleNotif({ key: "test-alert", title: "BenchSide test", body: "Notifications work. Timers and reminders will look like this.", at: Date.now() + 6000, route: "settings" }); toast("A test notification comes in 6 seconds. Lock the phone to see it there.", "Dismiss"); } }
-    else if (a === "al-play") { const k = $("#al-sound").value; ensureAudio(); setTimeout(() => playAlert(k === "off" ? "beeps" : k), 30); }
+    else if (a === "al-test") { ensureAudio(); if (Phone.rings()) { scheduleNotif({ key: "test-alert", kind: "alarm", name: "BenchSide test", at: Date.now() + 6000, route: "settings" }); toast("It rings in 6 seconds. Lock the phone or leave the app to hear it there.", "OK"); } else setTimeout(() => alarm(BSNotice.words({ key: "test" + Date.now(), kind: "alarm", name: "BenchSide test", at: Date.now() })), 50); }
+    else if (a === "al-play") { const k = $("#al-sound").value; ensureAudio(); setTimeout(() => BSAlert.play(k === "off" ? "beeps" : k), 30); }
+    else if (a === "phone-set") { const A = Phone.plugin(); if (A) A.openSettings({ what: b.dataset.what }).catch(() => {}); }
     else if (a === "upd-check") {
       b.disabled = true; $("#updStatus").textContent = "Checking…";
       try { const st = await Updates.check(true); paintUpdates(st); showUpdateBar(st); }
@@ -3767,9 +3828,9 @@ function renderSettings() {
     if (!me) { $("#updInfo").textContent = "This copy has no build number (a local build), so it can't check for updates."; return; }
     $("#updInfo").textContent = `Version ${me.version}, build ${me.build}${me.commit ? " (" + me.commit + ")" : ""}. Checks for new builds automatically every few hours.`;
     $("#updActions").hidden = false;
-    $("#updLink").innerHTML = `<a class="sbtn" href="${SITE_URL}#get" target="_blank" rel="noopener">Download page</a>`;
+    $("#updLink").innerHTML = `<a class="sbtn" href="${UPDATE_URL}?have=${me.build}" target="_blank" rel="noopener">Update page</a>`;
     if (st) $("#updStatus").innerHTML = st.available
-      ? `<b>Build ${st.build} is available.</b> <a class="sbtn pri" href="${esc(st.url)}">Download</a><br><span class="muted">After it downloads, tap the file and choose Update. Your data is kept.</span>`
+      ? `<b>Build ${st.build} is available.</b> <a class="sbtn pri" href="${esc(st.url)}" target="_blank" rel="noopener">See the update</a><br><span class="muted">It opens in your browser: download, tap the file, choose Update. Your work is kept.</span>`
       : `<span class="muted">You have the latest build.</span>`;
   };
   Updates.local().then(() => paintUpdates(Updates.status()));
@@ -4308,12 +4369,8 @@ function dtImportSheet() {
     const f = e.target.files && e.target.files[0]; if (!f) return; const base = f.name.replace(/\.[^.]+$/, "");
     try {
       if (/\.xlsx$/i.test(f.name)) { status("Reading the Excel file…"); fromRows(await BSXlsx.read(await f.arrayBuffer()), base); }
-      else if (/\.xls$/i.test(f.name)) {
-        status("Reading the Excel file…");
-        const XLSX = await loadLib("xlsx", "XLSX").catch(() => { throw new Error("Old .xls files need an internet connection the first time. Saving the sheet as .xlsx or CSV works offline."); });
-        const wb = XLSX.read(await f.arrayBuffer(), { type: "array", cellDates: true }), ws = wb.Sheets[wb.SheetNames[0]];
-        fromRows(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" }).map(r => r.map(c => c instanceof Date ? c.toISOString().slice(0, 16).replace("T", " ").replace(" 00:00", "") : String(c).trim())).filter(r => r.some(Boolean)), base);
-      } else fromRows(BenchCore.parseDelimited(await f.text()), base);
+      else if (/\.xls$/i.test(f.name)) { status("Reading the Excel file…"); fromRows(await BSXls.read(await f.arrayBuffer()), base); }
+      else fromRows(BenchCore.parseDelimited(await f.text()), base);
     } catch (err) { status(err.message || "That file couldn't be read."); }
     e.target.value = "";
   };
@@ -4779,8 +4836,8 @@ function noteOpen() {
 function stickyHTML() {
   const l = dayList(), tasks = l.tasks || [], carry = !tasks.length ? prevOpenTasks() : [];
   const dt = new Date().toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-  const evs = calSummary().events || [], hm = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  return `<section class="towel" aria-label="Today's note"><div class="paper" aria-hidden="true"><div class="mid"></div><svg class="tear" viewBox="0 0 358 17" preserveAspectRatio="none"><path d="M1 0V9L20 15 40 6 60 14 80 6 100 15 120 6 139 14 159 6 179 15 199 6 219 14 239 6 259 15 279 6 299 14 319 6 338 15 357 7V0"/></svg></div><div class="body"><a class="sthead" href="#calendar" aria-label="Open the calendar for today"><b>Today</b><span class="small">${esc(dt)}${tasks.length ? ` · ${tasks.filter(x => x.done).length}/${tasks.length} done` : ""}</span><span class="stgo" aria-hidden="true">Calendar</span></a>
+  const evs = calSummary().events || [], hm = d => BSTime.clock(d);
+  return `<section class="towel" aria-label="Today's note"><div class="paper" aria-hidden="true"><div class="mid"></div><svg class="tear" viewBox="0 0 358 17" preserveAspectRatio="none"><path d="M1 0V9L20 15 40 6 60 14 80 6 100 15 120 6 139 14 159 6 179 15 199 6 219 14 239 6 259 15 279 6 299 14 319 6 338 15 357 7V0"/></svg></div><div class="body"><a class="sthead" href="#calendar" aria-label="Today, ${esc(dt)}. Open the calendar."><b>Today</b><span class="small">${esc(dt)}${tasks.length ? ` · ${tasks.filter(x => x.done).length}/${tasks.length} done` : ""}</span><span class="stgo" aria-hidden="true">Calendar</span></a>
     ${evs.length ? `<a class="stevs" href="#calendar" aria-label="Today's calendar events, open the calendar">${evs.slice(0, 3).map(x => `<span class="stev"><i style="background:${cssVarHue(x.color)}" aria-hidden="true"></i><span class="stevt">${x.allDay ? "All day" : hm(x.s)}</span><span class="stevn">${esc(x.title)}</span></span>`).join("")}${evs.length > 3 ? `<span class="stev more">+${evs.length - 3} more</span>` : ""}</a>` : ""}
     ${tasks.map(x => `<div class="strow${x.done ? " done" : ""}${state.justTick === x.id ? " just" : ""}${state.justNew === x.id ? " new" : ""}"><button class="stchk" data-act="st-tick" data-id="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.t)}"><i aria-hidden="true"></i></button><span class="sttext"><span>${esc(x.t)}</span></span>
       <button class="stbtn" data-act="st-cal" data-id="${esc(x.id)}" aria-label="Add “${esc(x.t)}” to your calendar" title="Add to calendar">${ICON_CAL}</button><button class="stbtn" data-act="st-del" data-id="${esc(x.id)}" aria-label="Remove “${esc(x.t)}”" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}
@@ -4797,17 +4854,17 @@ function taskIcs(title, dateStr, timeStr, mins) {
     "SUMMARY:" + icsEscape(title), "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(title), "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n";
 }
 function openCalSheet(task) {
-  const now = new Date(), nextH = new Date(now.getTime() + 3600000), hh = String(nextH.getHours()).padStart(2, "0") + ":00";
+  const now = new Date(), nextH = new Date(now.getTime() + 3600000);
   const sh = openSheet(sheetHead("Add to the calendar", "Saves it in the BenchSide calendar. You can also save a file for your phone's calendar.") + `<div class="stack">
     <div class="small"><b>${esc(task.t)}</b></div>
     <label class="f">Date<input id="cd-date" type="date" value="${dayKey()}"></label>
-    <label class="f">Time<input id="cd-time" type="time" value="${hh}"></label>
+    <div class="row" style="flex-wrap:nowrap;gap:10px"><label class="f grow">Hour<select id="cd-h">${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${i === nextH.getHours() ? "selected" : ""}>${BSTime.is24() ? String(i).padStart(2, "0") : BSTime.hour(i)}</option>`).join("")}</select></label><label class="f grow">Minute<select id="cd-m">${Array.from({ length: 12 }, (_, i) => `<option>${String(i * 5).padStart(2, "0")}</option>`).join("")}</select></label></div>
     <label class="f">Length<select id="cd-len">${[[15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [90, "1.5 hours"], [120, "2 hours"], [240, "4 hours"]].map(([m, l]) => `<option value="${m}" ${m === 60 ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <button class="btn primary" id="cd-go" style="justify-content:center">Add to BenchSide calendar</button>
     <button class="btn" id="cd-ics" style="justify-content:center">Save a calendar file (.ics)</button></div>`, { label: "Add to calendar" });
   sh.onclick = async e => {
     const go = e.target.closest("#cd-go"), ics = e.target.closest("#cd-ics"); if (!go && !ics) return;
-    const d = $("#cd-date").value, t = $("#cd-time").value; if (!d || !t) { toast("Pick a date and a time."); return; }
+    const d = $("#cd-date").value, t = $("#cd-h").value.padStart(2, "0") + ":" + $("#cd-m").value; if (!d || !t) { toast("Pick a date and a time."); return; }
     if (go) { if (!window.BenchCal) { toast("The calendar is not available."); return; } BenchCal.addQuick({ title: task.t, date: d, time: t, mins: +$("#cd-len").value }); closeSheet(); haptic("tap"); renderHome(); toast("Added to the calendar.", "Open", () => { state.calFresh = false; location.hash = "calendar"; }); return; }
     const ok = await saveFile(`${slugify(task.t)}.ics`, taskIcs(task.t, d, t, +$("#cd-len").value), "text/calendar");
     if (ok !== false) { closeSheet(); toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); }
@@ -4826,15 +4883,15 @@ function renderHome() {
   const tipI = (pref("homeTip", null) ?? Math.floor(Date.now() / 864e5)) % HOME_TIPS.length, tip = HOME_TIPS[tipI];
   const bits = []; if (runs.length) bits.push(runs.length + (runs.length === 1 ? " run in progress" : " runs in progress")); if (live.length) bits.push(live.length + (live.length === 1 ? " timer running" : " timers running")); if (!bits.length && protos.length) bits.push(protos.length + (protos.length === 1 ? " protocol saved" : " protocols saved"));
   const cs = calSummary(); if (cs.n) bits.push(cs.n + (cs.n === 1 ? " event today" : " events today")); const heroSub = esc(bits.join(" · ") || "Ready when you are.") + (!name ? ` · <a href="#settings" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">Add your name</a>` : "");
-  const rings = homeRings(), open = protos.map(p => ({ p, pr: BSApp.runProgress ? BSApp.runProgress(p.id) : null })).filter(x => x.pr).concat(runs.map(p => { const st = protoStats(p); return { p, pr: { done: st.done, total: st.total }, old: true }; })).filter((x, i, a) => a.findIndex(y => y.p.id === x.p.id) === i);
+  const open = protos.map(p => ({ p, pr: BSApp.runProgress ? BSApp.runProgress(p.id) : null })).filter(x => x.pr).concat(runs.map(p => { const st = protoStats(p); return { p, pr: { done: st.done, total: st.total }, old: true }; })).filter((x, i, a) => a.findIndex(y => y.p.id === x.p.id) === i);
   const chev = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>`;
   $("#main").innerHTML = `<div class="stack home"><div class="hcol">
     <div class="hi"><a href="#calendar" aria-label="${esc(greet)}. Open the calendar."><h1${state.greetSaid === greet ? "" : ' class="say"'}>${greet.split(" ").map((w, i, a) => `<span class="gw" style="--i:${i}">${esc(w)}${i < a.length - 1 ? " " : ""}</span>`).join("")}</h1></a><p class="sub">${heroSub}</p><button class="heroshuf" data-act="shuffle" aria-label="Another greeting" title="Another greeting">${ICON_SHUF}</button></div>
     ${stickyHTML()}
-    ${rings.length ? `<div class="sechead"><h2>Running now</h2><a href="#timer">${rings.length} timer${rings.length === 1 ? "" : "s"}</a></div><div class="rings">${rings.slice(0, 6).map(ringHTML).join("")}</div>` : ""}
+    <div id="ringsBox">${ringsHTML()}</div>
     ${open.map(({ p, pr, old }) => { const step = (p.steps || [])[Math.min(pr.done, pr.total - 1)]; return `<a class="goon" href="${old ? "#run-" + esc(p.id) : "#protocols"}"><span class="t"><span><b>${esc(p.title || p.name || "Untitled")}</b><small>${pr.done >= pr.total ? "All steps done, finish the run" : `Step ${pr.done + 1} of ${pr.total}${step ? ", " + esc(String(stepName(step, pr.done)).toLowerCase()) : ""}`}</small></span>${chev}</span>
       ${pr.total <= 13 ? `<span class="wells" aria-hidden="true">${Array.from({ length: pr.total }, (_, i) => `<i class="${i < pr.done ? "on" : i === pr.done ? "at" : ""}"></i>`).join("")}</span>` : `<span class="lvl" style="display:block" aria-hidden="true"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></span>`}</a>`; }).join("")}
-    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready to download.</div></div><a class="btn sm primary" href="${esc(upd.url)}">Get it</a></div>` : ""}
+    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready.</div></div><a class="btn sm primary" href="${esc(upd.url)}" target="_blank" rel="noopener">Get it</a></div>` : ""}
     <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search protocols, tables, tools</span></a></div><div class="hcol">
     <div class="sechead"><h2>Tools</h2><a href="#tools">All tools</a></div>
     <div class="tgrid">${rowTools.map((x, i) => `<a href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${x.icon}</span><span>${esc(HOME_SHORT[x.id] || x.title)}</span></a>`).join("")}</div>
@@ -4842,7 +4899,7 @@ function renderHome() {
     <div class="sechead"><h2>Protocols</h2><a href="#protocols">All protocols</a></div>
     ${protos.length ? `<div class="stack hprot" style="gap:10px">${protos.slice(0, matchMedia("(min-width:700px)").matches ? 4 : 3).map(p => homeProtoCard(p)).join("")}</div>`
       : `<div class="tip">${BSArt.svg("proto", 76)}<div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
-    <button class="tipn" data-act="tip" aria-label="Tip: ${esc(tip[0])}. Tap for the next tip."><b>${esc(tip[0])}</b><span role="status">${esc(tip[1])}</span></button>
+    <button class="tipn" data-act="tip" aria-label="${esc(tip[0])} ${esc(tip[1])} Tap for the next tip."><b>${esc(tip[0])}</b><span role="status">${esc(tip[1])}</span></button>
   </div></div>`;
   state.greetSaid = greet; state.justTick = state.justNew = null;
   const main = $("#main");
@@ -4862,23 +4919,46 @@ function renderHome() {
   };
 }
 const HOME_SHORT = { curve: "Standard curve", colonies: "Colonies", blood: "Blood count", buffer: "Medium, buffer", ptable: "Elements" };
-const TIMER_COL = ["#4FA86C", "#3F8BC0", "#8E6BC1", "#D9804A", "#5F7690", "#C95E87", "#2E9483", "#A86F57"]; // as in the Timer tool
-// Everything counting down in the app, soonest first: the Timer tool, protocol runs, and timers saved by older versions.
-function homeRings() {
-  const now = Date.now(), tb = readSaved("benchside.board.Timer"), pr = readSaved("benchside.board.Protocols"), out = [];
-  (tb.timers || []).forEach(t => { if (t.endAt || (t.left > 0 && t.left < t.total)) out.push({ id: t.id, name: t.name || "Timer", total: t.total, end: t.endAt || 0, left: t.endAt ? Math.max(0, t.endAt - now) : t.left, hue: TIMER_COL[(t.col || 0) % TIMER_COL.length], href: "#timer" }); });
-  Object.entries(pr.clocks || {}).forEach(([k, c]) => { if (c && c.run && c.ms > 0) { const end = c.t0 ? c.t0 + c.ms - (c.acc || 0) : 0; if (end > now - 36e5) out.push({ id: k, name: c.label || "Step timer", total: c.ms, end, left: Math.max(0, end - now), hue: "#C1532C", href: "#protocols" }); } });
-  allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").forEach(x => { if (!out.some(o => o.id === x.t.id)) out.push({ id: x.t.id, name: x.t.label || "Timer", total: (x.t.seconds || 0) * 1000, end: x.t.state === "running" ? x.t.endAt : 0, left: timerLeft(x.t), hue: HUE_HEX[x.t.color] || "#C1532C", href: x.p.kind === "timer" ? "#timer" : "#p-" + x.p.id }); });
-  return out.sort((a, b) => a.left - b.left);
-}
-function ringHTML(r) {
-  const L = 2 * Math.PI * 40, c = /^#[0-9a-f]{6}$/i.test(r.hue || "") ? r.hue : "#C1532C", f = r.total ? Math.max(0, Math.min(1, r.left / r.total)) : 0;
-  return `<a href="${esc(r.href)}" data-ring="${esc(r.id)}" data-end="${r.end || 0}" data-total="${r.total || 0}" style="--c:${c}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.6" fill="${r.left > 0 ? "var(--surface)" : "color-mix(in srgb,var(--c) 34%,var(--surface))"}" stroke="var(--ink)" stroke-width="1.8"/><circle cx="50" cy="50" r="40" fill="none" stroke="color-mix(in srgb,var(--c) 26%,var(--surface))" stroke-width="7.5"/><circle class="arc" cx="50" cy="50" r="40" fill="none" stroke="color-mix(in srgb,var(--c) 78%,var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - f)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><span class="rn">${esc(r.name)}${r.end ? "" : ", paused"}</span><span class="rt">${ringTime(r.left)}</span></a>`;
-}
+const homeRings = () => BSRunning.list();
 const ringTime = ms => { const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const RIC = { pause: "M6.5 4h4v16h-4zM13.5 4h4v16h-4z", play: "M7 4.5v15l12-7.5z" };
+function ringHTML(r) {
+  const L = 2 * Math.PI * 40, c = /^#[0-9a-f]{6}$/i.test(r.hue || "") ? r.hue : "#C1532C", f = r.total ? Math.max(0, Math.min(1, r.left / r.total)) : 0, n = esc(r.name), done = r.state === "done";
+  const word = done ? "Done" : r.state === "pause" ? "Paused" : r.waits ? "Waiting" : "", main = done ? ["restart", "Restart", `<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`] : r.state === "run" ? ["pause", "Pause", `<path d="${RIC.pause}"/>`] : ["resume", "Resume", `<path d="${RIC.play}"/>`];
+  return `<div class="ring ${r.state}" data-rid="${esc(r.id)}" style="--c:${c}"><a href="${esc(r.href)}" data-ring="${esc(r.id)}" data-end="${r.end || 0}" data-total="${r.total || 0}" aria-label="${n}${word ? ", " + word.toLowerCase() : ""}, ${ringTime(r.left)} left. Open."><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.6" fill="${done ? "color-mix(in srgb,var(--c) 34%,var(--surface))" : "var(--surface)"}" stroke="var(--ink)" stroke-width="1.8"/><circle cx="50" cy="50" r="40" fill="none" stroke="color-mix(in srgb,var(--c) 26%,var(--surface))" stroke-width="7.5"/><circle class="arc" cx="50" cy="50" r="40" fill="none" stroke="color-mix(in srgb,var(--c) 78%,var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - f)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><span class="rn">${n}</span><span class="rt">${ringTime(r.left)}</span>${word ? `<span class="rw">${word}</span>` : ""}</a>
+    ${r.fixed ? "" : `<div class="rbt"><button type="button" data-ract="${main[0]}" aria-label="${main[1]} ${n}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${main[2]}</svg></button><button type="button" data-ract="more" aria-label="More for ${n}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>`}</div>`;
+}
+function ringsHTML(l = homeRings()) { return l.length ? `<div class="sechead"><h2>Running now</h2><a href="#timer">${l.length} timer${l.length === 1 ? "" : "s"}</a></div><div class="rings">${l.slice(0, 6).map(ringHTML).join("")}</div>` : ""; }
+function paintRings() { const b = $("#ringsBox"); if (b) b.innerHTML = ringsHTML(); }
+function ringRemove(x) {
+  const undo = BSRunning.remove(x.id), reset = x.src === "pro" || x.step; haptic("tap"); paintRings();
+  toast(reset ? "Timer reset" : "Timer removed", "Undo", () => { undo(); paintRings(); });
+}
+function ringMenu(id) {
+  const x = BSRunning.one(id); if (!x) { paintRings(); return; }
+  const reset = x.src === "pro" || x.step;
+  const sh = openSheet(sheetHead(x.name, x.state === "done" ? "Done" : ringTime(x.left) + " left") + `<div class="menu">
+    ${x.state === "done" ? MI("restart", "play", "Restart") : x.state === "run" ? MI("pause", "timer", "Pause") : MI("resume", "play", "Resume")}
+    ${BSRunning.canMinute(x) ? MI("minute", "plus", "Add 1 minute") : ""}
+    ${MI("open", x.src === "pro" || x.step ? "edit" : "grid", x.src === "pro" || x.step ? "Open the protocol" : "Open Timers")}
+    ${MI("remove", "bin", reset ? "Reset this timer" : "Remove", "danger")}</div>`, { label: "Options for " + x.name });
+  sh.onclick = e => { const b = e.target.closest("[data-mact]"); if (!b) return; e.stopPropagation(); const a = b.dataset.mact; closeSheet();
+    if (a === "open") { location.hash = x.href; return; } if (a === "remove") { ringRemove(x); return; } haptic("tap"); BSRunning[a](id); paintRings(); };
+}
+// Taps on a ring's buttons, and a long press anywhere on it.
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-ract]"); if (!b) return; const id = b.closest("[data-rid]").dataset.rid;
+  if (b.dataset.ract === "more") ringMenu(id); else { BSRunning[b.dataset.ract](id); paintRings(); const f = $(`[data-rid="${CSS.escape(id)}"] [data-ract]`); if (f) f.focus({ preventScroll: true }); }
+});
+{ let t = 0, held = 0; const off = () => clearTimeout(t);
+  document.addEventListener("pointerdown", e => { const r = e.target.closest && e.target.closest(".ring:not(:has([data-ract]:active)) a"); off(); if (r && r.parentNode.querySelector("[data-ract]")) t = setTimeout(() => { held = Date.now(); ringMenu(r.dataset.ring); }, 480); }, { passive: true });
+  ["pointerup", "pointercancel", "pointermove"].forEach(k => document.addEventListener(k, e => { if (k !== "pointermove" || Math.hypot(e.movementX || 0, e.movementY || 0) > 6) off(); }, { passive: true }));
+  document.addEventListener("click", e => { if (Date.now() - held < 700 && e.target.closest(".ring a,.sheetbg")) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".ring")) e.preventDefault(); }); }
 setInterval(() => {
-  if (document.hidden || route() !== "home") return; const now = Date.now(), L = 2 * Math.PI * 40;
-  $$("#main [data-ring]").forEach(a => { const end = +a.dataset.end; if (!end) return; const left = Math.max(0, end - now), t = a.querySelector(".rt"), arc = a.querySelector(".arc"), txt = ringTime(left); if (t.textContent !== txt) t.textContent = txt; arc.setAttribute("stroke-dashoffset", (L * (1 - (+a.dataset.total ? Math.min(1, left / a.dataset.total) : 0))).toFixed(1)); if (!left && !a.dataset.rang) { a.dataset.rang = 1; a.querySelector("circle").setAttribute("fill", "color-mix(in srgb,var(--c) 34%,var(--surface))"); } });
+  if (document.hidden || route() !== "home") return; const now = Date.now(), L = 2 * Math.PI * 40; let ended = false;
+  $$("#main [data-ring]").forEach(a => { const end = +a.dataset.end; if (!end || a.parentNode.classList.contains("done")) return; const left = Math.max(0, end - now), t = a.querySelector(".rt"), arc = a.querySelector(".arc"), txt = ringTime(left); if (t.textContent !== txt) t.textContent = txt; arc.setAttribute("stroke-dashoffset", (L * (1 - (+a.dataset.total ? Math.min(1, left / a.dataset.total) : 0))).toFixed(1)); if (!left) ended = true; });
+  if (ended && !document.getElementById("sheetBg")) paintRings();
 }, 500);
 window.addEventListener("scroll", () => { document.body.classList.toggle("scrolled", scrollY > 6); Tide.scroll(scrollY); }, { passive: true });
 let homeOpened = false;
@@ -5021,16 +5101,18 @@ function openSheet(html, opts = {}) {
   bg.className = "sheetbg"; bg.id = "sheetBg";
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(opts.label || "Options")}"><div class="grab" aria-hidden="true"></div>${html}</div>`;
   bg.addEventListener("click", e => { if (e.target === bg || e.target.closest("[data-sheet-close]")) closeSheet(); });
-  document.body.appendChild(bg);
+  document.body.appendChild(bg); sheetBack = BSBack.open(() => { sheetBack = null; closeSheet(); });
   document.body.style.overflow = "hidden";
   const first = bg.querySelector(opts.focus || "input, select, textarea"); if (first && opts.focus) first.focus();
   return bg.querySelector(".sheet");
 }
-function closeSheet() { const bg = document.getElementById("sheetBg"); if (bg) bg.remove(); document.body.style.overflow = ""; }
+let sheetBack = null;
+function closeSheet() { if (sheetBack) { const b = sheetBack; sheetBack = null; b(); } const bg = document.getElementById("sheetBg"); if (bg) bg.remove(); document.body.style.overflow = ""; }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("sheetBg")) closeSheet(); });
 const sheetHead = (title, sub) => `<div class="row between" style="flex-wrap:nowrap;margin-bottom:8px"><div style="min-width:0"><h2 style="margin:0">${esc(title)}</h2>${sub ? `<div class="small muted">${sub}</div>` : ""}</div><button class="iconbtn" data-sheet-close aria-label="Close">✕</button></div>`;
 
-function closeSwitcher() { const b = document.getElementById("swBg"); if (b) b.remove(); window.removeEventListener("hashchange", closeSwitcher); }
+let swBack = null;
+function closeSwitcher() { if (swBack) { const k = swBack; swBack = null; k(); } const b = document.getElementById("swBg"); if (b) b.remove(); window.removeEventListener("hashchange", closeSwitcher); }
 function openSwitcher(anchor) {
   closeSwitcher();
   const cur = toolForRoute(route()), pin = pinnedId();
@@ -5042,7 +5124,7 @@ function openSwitcher(anchor) {
     groups.map(([k, l]) => { const rows = TOOLS.filter(x => x.sec === k && ok(x)).map(row).join(""); return rows ? `<div class="swlab">${l}</div>${rows}` : ""; }).join("");
   const bg = document.createElement("div"); bg.id = "swBg"; bg.className = "swbg";
   bg.innerHTML = `<div class="swpop" role="menu" aria-label="Switch tool"><div class="swhint">Pick a tool. It takes the fourth spot in the bottom bar.</div>${body}</div>`;
-  document.body.appendChild(bg);
+  document.body.appendChild(bg); swBack = BSBack.open(() => { swBack = null; closeSwitcher(); });
   const pop = bg.firstElementChild, r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
   const w = Math.min(320, innerWidth - 16);
   pop.style.width = w + "px";
@@ -5339,21 +5421,8 @@ function renderSearch() {
   q.focus();
 }
 
-/* ---------- alerts: sound + vibration preferences (2.4) ---------- */
-function alertPrefs() { return Object.assign({ sound: "beeps", vibrate: true, repeat: 6 }, pref("alert", {}) || {}); }
-function playAlert(kind) {
-  if (!audioCtx || kind === "off") return;
-  const notes = { beeps: [[880, 0], [880, 0.32], [880, 0.64]], chime: [[660, 0], [880, 0.18], [1320, 0.36]], soft: [[520, 0], [520, 0.6]] }[kind] || [[880, 0]];
-  const type = kind === "beeps" ? "square" : "sine", len = kind === "soft" ? 0.45 : 0.22, vol = kind === "beeps" ? 0.18 : 0.3;
-  try {
-    notes.forEach(([f, dt]) => {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + dt;
-      o.type = type; o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
-      o.start(t0); o.stop(t0 + len + 0.03);
-    });
-  } catch {}
-}
+/* ---------- alerts: the one sound setting lives in js/kit.js (BSAlert) ---------- */
+const alertPrefs = () => BSAlert.prefs();
 function buzz(pattern) { try { if (alertPrefs().vibrate && navigator.vibrate) navigator.vibrate(pattern); } catch {} }
 // Button feedback (Settings > Haptic feedback).
 // "tap" = gentle click for a normal press, "long" = sharp click for a long press, "tick" = very light (held steppers).
@@ -5490,7 +5559,7 @@ function renderTimer() {
       const al = t || { id: newId(), kind: "timer", label: ($("#alLabel").value || "").trim() || "Alarm", alarmAt: at, color: "g4", createdAt: Date.now() };
       al.endAt = nextAlarmTime(at); al.seconds = Math.round((al.endAt - Date.now()) / 1000); al.state = "running"; al.remaining = null;
       Store.put(al); scheduleTimerNotif(al, al);
-      toast(`Alarm set for ${new Date(al.endAt).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}.`);
+      toast(`Alarm set for ${new Date(al.endAt).toLocaleDateString([], { weekday: "short" }) + " " + BSTime.clock(al.endAt)}.`);
     }
     else if (act.startsWith("sw-")) {
       const s = swState();
@@ -5736,7 +5805,7 @@ function renderCalendar() {
 // Home, reminders and "add to calendar" use the calendar before its page has ever been opened, so it gets these at start.
 function calHelpers() {
   const sv = (title, ds, ts, mins, notes) => saveFile(`${slugify(title)}.ics`, taskIcs(title, ds, ts, mins), "text/calendar").then(ok => { if (ok !== false) toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); });
-  return { Store, dayList, saveDayList, toast, haptic, stepName, protocols: () => Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent), saveIcs: sv,
+  return { Store, dayList, saveDayList, toast, toastDo: (m, l, f) => toast(m, l, f), haptic, stepName, protocols: () => Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent), saveIcs: sv,
     hasProtocol: id => !!Store.get(id), openProtocol: id => { state.protoFrom = null; location.hash = "p-" + id; } };
 }
 function renderNotes() {
@@ -6100,29 +6169,18 @@ function renderPlates() {
   plate.onpointerup = end; plate.onpointercancel = end;
 }
 
-/* ---------- imports handed over by the Streamlit scan page ---------- */
-function applyHostImports() {
-  const list = Array.isArray(window.BENCHSIDE_IMPORTS) ? window.BENCHSIDE_IMPORTS : [];
-  const done = pref("importedIds", []);
-  let last = null;
-  list.forEach(x => {
-    if (!x || typeof x.importId !== "string" || done.includes(x.importId) || !x.protocol) return;
-    const p = normalizeScan(x.protocol, x.sourceName || "scan", "scan");
-    Store.put(p, true); done.push(x.importId); last = p;
-  });
-  setPref("importedIds", done.slice(-50));
-  if (last) { location.hash = "p-" + last.id; toast(`Imported “${last.title}”. Check it against the original.`); }
-}
-
 /* ---------- account (Supabase) + research-data sync (Google Drive) ---------- */
 // Supabase holds only the account and harmless preferences. Research data lives in each user's own
 // Google Drive (a visible BenchSide folder, scope drive.file; the AI settings in the hidden app folder, scope drive.appdata). The publishable key and the web client ID are
 // public identifiers; row-level security and Google's consent screen protect the data.
 const CLOUD = Object.assign({ url: "https://ubtyixmazuaojujnoort.supabase.co", key: "sb_publishable_jT5ER3wWcQxjGveUUjWeAA_SVgqd_Y3" }, window.BENCHSIDE_CLOUD || {});
+/* Sign-in with a code sent by email. Off: Supabase's own mail service only writes to the project's team, so nobody else would get a code.
+   Turn it on after connecting a mail service in Supabase (Authentication > Emails > SMTP). */
+const EMAIL_CODES = false;
 const GOOGLE = Object.assign({ webClientId: "589123795118-ahi3840u5pm47cq30fsimkdummd382sf.apps.googleusercontent.com", pagesUrl: "https://benchsideapp.github.io/app/" }, window.BENCHSIDE_GOOGLE || {});
 // Two permissions, both the narrow kind: the files BenchSide itself makes, and its hidden settings (the AI key).
 const DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/drive.appdata"], DRIVE_SCOPE = DRIVE_SCOPES.join(" ");
-const SETTINGS_KEYS = ["alert", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "tint", "haptics", "userName"];
+const SETTINGS_KEYS = ["alert", "timeFmt", "noticeStyle", "noticeHide", "calcTab", "pSort", "syncAuto", "autoBackup", "theme", "tint", "haptics", "userName"];
 // Where Google sign-in can work: the Android app, the website over https, or a test stub.
 function googleMode() {
   if (window.BENCHSIDE_TEST_GOOGLE) return "test";
@@ -6130,7 +6188,7 @@ function googleMode() {
   if (HOST === "web" && location.protocol === "https:") return "web";
   return null;
 }
-const fmtStamp = t => { const d = new Date(t); return `${d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}, ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`; };
+const fmtStamp = t => { const d = new Date(t); return `${d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}, ${BSTime.clock(d)}`; };
 
 const Account = {
   client: null, user: null, codeSent: false, pendingEmail: pref("cloudEmail", ""), settingsTimer: null, applying: false,
@@ -6211,7 +6269,7 @@ const Account = {
       if (error || !data) { if (!error) this.pushSettingsSoon(); return; }
       if (Number(data.updated_at) > pref("settingsAt", 0)) {
         this.applying = true;
-        SETTINGS_KEYS.forEach(k => { if (data.settings && k in data.settings) setPref(k, data.settings[k]); });
+        SETTINGS_KEYS.forEach(k => { if (data.settings && k in data.settings) setPref(k, data.settings[k]); }); Phone.sendPrefs();
         setPref("settingsAt", Number(data.updated_at)); this.applying = false;
       } else if (Number(data.updated_at) < pref("settingsAt", 0)) this.pushSettingsSoon();
     } catch { /* settings sync is best-effort */ }
@@ -6405,7 +6463,7 @@ const Drive = {
     } finally { this.ctl = null; this.progress = ""; this.label(); paintSync(); }
   },
   label() {
-    if (!this.connected()) { setSync(Account.user ? "signed in" : HOST === "streamlit" ? "saved in this browser" : "saved on this device"); return; }
+    if (!this.connected()) { setSync(Account.user ? "signed in" : "saved on this device"); return; }
     const n = this.engine ? this.engine.pending() : 0;
     setSync(this.state === "syncing" ? "syncing…" : this.needsReconnect ? "reconnect Drive" : this.state === "offline" ? `offline${n ? " · " + n + " waiting" : ""}` : this.state === "error" ? "sync problem" : n ? `${n} to sync` : "synced");
   },
@@ -6473,7 +6531,7 @@ function paintDriveBox() {
   const box = document.getElementById("syncDrive"); if (!box) return;
   const mode = googleMode();
   if (!mode) {
-    box.innerHTML = `<h2>Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside ${HOST === "streamlit" ? "Streamlit's frame" : "this preview"}. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the BenchSide website</a>`;
+    box.innerHTML = `<h2>Google Drive</h2><p class="small muted" style="margin:0">Google sign-in can't run inside this preview. Sync from the Android app or the website:</p><a class="btn" href="${esc(GOOGLE.pagesUrl)}" target="_blank" rel="noopener">Open the BenchSide website</a>`;
     return;
   }
   if (!Drive.connected()) {
@@ -6509,6 +6567,7 @@ function paintAcctBox() {
       <p class="small muted" style="margin:0">Your account keeps your email, name and app preferences (alert sound, sort order, calculator tab, sync switches) in step across devices. Research data never goes here.</p>`;
     return;
   }
+  if (!EMAIL_CODES) { box.innerHTML = googleMode() || Drive.connected() ? "" : `<h2>Account</h2><p class="small muted" style="margin:0">Sign in with Google from the Android app or the website.</p>`; return; }
   box.innerHTML = `<h2>Account</h2><p class="small muted" style="margin:0">${Drive.connected() ? "Signing in with Google also signs you in here." : "Syncs your app preferences. For your data, use Sign in with Google."} Or use your email: we send a one-time code, and a new email creates your account.</p>
     ${A.codeSent ? `<label class="f">Code sent to ${esc(A.pendingEmail)}<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code"></label>
       <div class="row"><button class="btn sm primary" data-sact="verify">Sign in</button><button class="btn sm ghost" data-sact="resend">Send again</button><button class="btn sm ghost" data-sact="change">Different email</button></div>`
@@ -6603,7 +6662,7 @@ const BSWelcome = (() => {
       <div class="wact">${mode ? `<button type="button" class="wgo" data-w="google">${GOOGLE_G}<span>Continue with Google</span></button>` : `<p class="wnote">Sign-in works in the Android app.</p>`}
         <p class="wmsg small" aria-live="polite"></p>
         <button type="button" class="wskip" data-w="skip">Use without an account</button></div>
-      <p class="wfine">Signing in shares your email, name and photo with BenchSide. <button type="button" data-w="privacy">Privacy</button></p>`, "hello");
+      <p class="wfine">Signing in shares your email, name and photo with BenchSide. <a href="${SITE_URL}privacy.html" target="_blank" rel="noopener">Privacy policy</a> and <a href="${SITE_URL}terms.html" target="_blank" rel="noopener">terms</a>. <button type="button" data-w="privacy">In short</button></p>`, "hello");
   }
   function wait(text) { draw("BenchSide", esc(text), `<span class="wspin" aria-hidden="true"></span><p class="wmsg small" aria-live="polite"></p><button type="button" class="wskip" data-w="skip">Carry on without waiting</button>`, "wait"); }
   function name() {
@@ -6614,7 +6673,7 @@ const BSWelcome = (() => {
       <div class="wact"><button type="button" class="wgo ink" data-w="done"><span>Start</span></button></div>`, "name", `<span class="avatarbtn wav" aria-hidden="true">${avatarInner()}</span>`);
     q("#w-name").onkeydown = e => { if (e.key === "Enter") finish(); };
   }
-  function close() { setPref("welcomed", true); if (!el) return; const old = el; el = null; step = ""; old.classList.add("out"); document.body.classList.remove("welcoming"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = false; }); setTimeout(() => old.remove(), 260); state.greet = null; render(); }
+  function close() { setPref("welcomed", true); if (!el) return; const old = el; el = null; step = ""; old.classList.add("out"); document.body.classList.remove("welcoming"); BSTheme.bars(null); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = false; }); setTimeout(() => old.remove(), 260); state.greet = null; render(); }
   function finish() { const v = (q("#w-name").value || "").trim().slice(0, 30); if (v && v !== pref("userName", "")) setPref("userName", v); close(); }
   async function google() {
     if (busy) return; busy = true; const b = q("[data-w=google]"); if (b) b.disabled = true; say("Opening Google…");
@@ -6627,7 +6686,7 @@ const BSWelcome = (() => {
   function show(note, waiting) {
     if (!el) {
       closeSheet(); el = document.createElement("section"); el.id = "welcome"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Welcome to BenchSide"); el.innerHTML = '<div class="whero"></div><div class="wbody"></div>'; document.body.appendChild(el);
-      document.body.classList.add("welcoming"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = true; });
+      document.body.classList.add("welcoming"); BSTheme.bars("dark"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = true; });
       el.addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return; haptic("tap"); const a = b.dataset.w; if (a === "google") google(); else if (a === "skip") close(); else if (a === "done") finish(); else if (a === "privacy") openPrivacySheet(); });
     }
     if (waiting) { wait("Signing you in…"); setTimeout(() => { if (el && step === "wait" && !Account.user) hello("That is taking longer than usual. You can try again."); }, 15000); } else hello(note);
@@ -6635,13 +6694,13 @@ const BSWelcome = (() => {
   return { show, close, get open() { return !!el; },
     // the website comes back from Google with a fresh page, so the account can appear while this screen waits
     async user() { if (el && step === "wait" && Account.user) { await settled(); if (el && step === "wait") name(); } },
-    boot(back) { if (back) show("", true); else if (!pref("welcomed", false) && !pref("acctOn", false) && !Drive.connected() && HOST !== "streamlit") show(); else if (!pref("welcomed", false)) setPref("welcomed", true); } };
+    boot(back) { if (back) show("", true); else if (!pref("welcomed", false) && !pref("acctOn", false) && !Drive.connected()) show(); else if (!pref("welcomed", false)) setPref("welcomed", true); } };
 })();
 window.BSWelcome = BSWelcome;
 
 /* ---------- boot ---------- */
 navKeep = true; navMark();
-Store.loadLocal();
+Store.loadLocal(); BSAlert.moveOld();
 if (window.BenchCal) BenchCal.init(calHelpers());
 BSReport.init({ Store, esc, cv, toast, openSheet, closeSheet, sheetHead, pdfWriter, fmtStamp, fmtWhen, fmtMins, fmtDur, durText, runsFor, statsHTML, chartPicture, slugify, userName: () => userName(), byRecent: (a, b) => byRecent(a, b), runStats: r => runRecordStats(r),
   protocol: id => { const p = Store.get(id); return p && !p.binnedAt ? protoToBoard(p) : null; }, linkName: id => BSApp.linkName(id), linkInfo: id => BSApp.linkInfo(id),
@@ -6652,8 +6711,7 @@ BSExp.init({ Store, esc, cv, fmt, toast, haptic, openSheet, closeSheet, sheetHea
   openTable(name, cols, rows) { const d = makeDataset(name, cols, rows); Store.put(d, true); state.dataTab = "table"; dtOpen(d.id); } });
 purgeBin(); // deletes in the Bin are kept 30 days, then removed for good (and on every synced device via tombstones)
 if (pref("ai", null) && !pref("aiAt", 0)) { try { localStorage.setItem("benchside.aiAt", "1"); } catch {} }
-applyHostImports();
-if (HOST !== "claude") setSync(HOST === "streamlit" ? "saved in this browser" : "saved on this device");
+if (HOST !== "claude") setSync("saved on this device");
 render(); if (window.BSMotion) BSMotion.page("fade");
 Store.connect();
 listenNotifs(); planCalendar(2500);
@@ -6679,10 +6737,10 @@ if (googleMode() && Drive.mustAllow()) { Drive.needsReconnect = true; Drive.labe
     <p class="small muted" style="margin:0">Sync waits until you do. It is also in Settings, under Sync, backup &amp; restore.</p></div>`, { label: "Allow the BenchSide folder" });
   sh.addEventListener("click", e => { const b = e.target.closest("[data-da]"); if (!b) return; closeSheet(); if (b.dataset.da === "yes") Drive.reconnect().catch(err => toast((err && err.message) || "Google didn't answer. Try again in Settings.")); });
 }, 1500); }
-const MOVED = BSMoved.boot({ Store, esc, pref, setPref, toast, saveFile, render, to: GOOGLE.pagesUrl, restore: b => restoreBackup(b) });
+const MOVED = BSMoved.boot({ Store, esc, pref, setPref, toast, saveFile, render, to: GOOGLE.pagesUrl, restore: b => restoreBackup(b), planTimers });
 if (!MOVED) BSWelcome.boot(pref("pendingGoogle", false) && !pref("welcomed", false) && /[?&]code=/.test(location.search));
 if (pref("acctOn", false) || pref("pendingGoogle", false) || /[?&]code=/.test(location.search)) Account.init().catch(() => {});
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { renderRunbar(); planCalendar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { BSTheme.bars(); Phone.look(); if (route() === "home") paintRings(); renderRunbar(); planCalendar(); autoCheckUpdates(); if (pref("syncAuto", true)) Drive.schedule(500); } });
 // the same app open in two browser tabs: take over what the other one saved, instead of writing over it
 window.addEventListener("storage", e => {
   if (e.key !== LS || !e.newValue) return;
