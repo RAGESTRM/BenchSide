@@ -9,7 +9,7 @@ Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.git
 - **Type the time:** tap the wheel and type it, in timers, alarms, protocols and the calendar. An alarm shows how long until it rings, and picks the AM or PM that comes next.
 - **One layout on every phone:** the same lines and spacing whatever the screen's size or shape.
 - **Text size and font:** four sizes and four fonts, in Settings under Appearance.
-- **Calmer look:** fewer outlines, softer buttons and tighter spacing. The colours, drawings and liquid stay.
+- **Tighter spacing on phones,** so more fits on a screen.
 - **Paste a photo:** paste from the clipboard wherever a photo can be added. If you have just copied an image, BenchSide asks if you want to use it.
 - **Home:** pause, resume, add a minute to or remove a running timer without opening it.
 - **Back** closes the menu, sheet or picture that is open, instead of leaving the page.

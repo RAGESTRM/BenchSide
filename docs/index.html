@@ -467,7 +467,7 @@ nav.tabs a[data-tab="quick"] svg{color:var(--c,currentColor)}
 .swbg{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.28)}
 .swpop{position:fixed;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border-radius:22px;padding:6px 6px 10px;box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 1px var(--line)}
 .swhint{font-size:12.5px;color:var(--muted);padding:10px 12px 6px}
-.swlab{font-size:14px;font-weight:700;color:var(--muted);padding:12px 12px 4px}
+.swlab{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
 .swrow{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 12px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:17px;font-weight:600;text-align:left;cursor:pointer}
 .swrow:active,.swrow:hover{background:var(--surface-2)}
 .swrow[aria-current="true"]{background:var(--accent-soft)}
@@ -1062,7 +1062,7 @@ html,body{height:auto}body{min-height:calc(var(--vh,1vh)*100);min-height:calc(va
 #main :is(p,.small,.srows,.note,.askfine) a:not(.btn,.sbtn){color:var(--accent);font-weight:600}
 /* top of a page */
 header.top,header.top.tinted,header.top.mid,:root[data-theme="dark"] header.top{background:var(--bg);border-bottom:2px solid transparent;border-radius:0;transition:border-color .2s}
-body.scrolled header.top{border-bottom-color:var(--hair)}
+body.scrolled header.top{border-bottom-color:var(--out)}
 .iconbtn,:root[data-theme="dark"] .iconbtn{border:2px solid var(--out);background:var(--surface);color:var(--ink);border-radius:15px}
 .askbtn{color:var(--ink)}
 header.top #hdrAsk svg{width:25px;height:25px}
@@ -1199,41 +1199,12 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + var(
 .tints button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;border:0;border-radius:18px;background:transparent;font:inherit;font-size:13px;font-weight:600;line-height:1.15;color:var(--ink);cursor:pointer}
 .tints img{width:56px;height:56px;display:block;border-radius:15px;outline:2px solid transparent;outline-offset:3px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .tints [aria-checked="true"]{font-weight:700}.tints [aria-checked="true"] img{outline:3px solid var(--ink);transform:rotate(-4deg)}
-/* ---- 2.13: the calm look, for the app's own pages (tool screens get the same rules from calm() in js/skin.js). Only the outer card is
-   outlined; what sits in it has a soft fill. Fields you type in keep a thin grey line. One main button, in the liquid's colour. ---- */
-:root{--cta:var(--amb);--cta-ink:#16201C;--field:#8A948F;--hair:#C6CDC9;--well:#F0F2EF;--track:#E4E8E4;--card:#FFFFFF;--fieldline:var(--field)}
-:root[data-theme="dark"]{--field:#8B9490;--hair:#5A6063;--well:#2F3235;--track:#232527;--card:#383B3D}
-.bs-sw,input[type=checkbox].sw2{--out:var(--field)!important;--surface:var(--card)!important}[aria-checked=true]>.bs-sw,input[type=checkbox].sw2:checked{--out:var(--ink)!important}
-/* the main button */
-.btn.primary,a.btn.primary,.dtnew,.askgo,#welcome .wgo.ink,.sbtn.pri,.xp .btn.primary,.xps .btn.primary{background:var(--cta)!important;color:var(--cta-ink)!important;border-color:transparent!important;border-radius:16px}
-.btn.primary svg,.dtnew svg{color:var(--cta-ink)}.dtnew,.askgo{min-height:52px}
-/* bar at the top */
-header.top .iconbtn,:root[data-theme="dark"] header.top .iconbtn,header.top .sync,.hi .heroshuf{border-color:transparent;background:transparent}header.top .hdrcenter .hic{border-color:transparent}
-/* what is inside a card */
-:is(.set2 .sgroup,.card,.dtsec,.viz,.mcard,.sheet,.pcard,.xpcard,.dtcard,.askpage .msg,.canvascard)>*{--out:transparent;--strk:transparent;--surface:var(--well)}
+/* ---- 2.13: Text size and Font in Settings, a step tighter on phones, the clipboard question ---- */
 .set2 .sgroup:empty{display:none}
-.set2 .sgroup :is(.sbtn:not(.pri),.miniplay,.pillsel),:is(.card,.dtsec,.sheet) :is(.btn:not(.primary),.sbtn:not(.pri),.dtchip,.miniplay,.iconbtn){background-color:var(--well);border-color:transparent}
-:is(.card,.dtsec,.sheet,.sgroup) :is(.btn,.sbtn).danger,.sbtn.red{background:transparent;border-color:transparent}
-.sheet .iconbtn[data-sheet-close]{background:transparent}
-.set2 .srow .sic{border-color:transparent}.set2 .avatarbtn,.set2 .avcam{border-color:transparent!important}.set2 .profcard{border-color:transparent}
-/* fields */
-:is(#main,.sheet,#welcome) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],.sr,#stNew),textarea):not(table.grid *,.searchbar *,.askbar *,.dttop *){border:1.5px solid var(--field)!important;background:var(--card);border-radius:14px}
-:is(#main,.sheet) select:not(.pillsel,.dttop *){border:1.5px solid var(--field)!important;background-color:var(--card);border-radius:14px}
-.searchbar,.xpsearch input,.askbar{border:1.5px solid var(--field)!important}
-/* one of a few */
-.seg3,.dtseg,.dttabs,.xpseg{border-color:transparent!important;background:var(--track)!important}.dtseg [aria-checked=true],.segbtn[aria-checked="true"]{box-shadow:none!important;border-color:transparent!important}.segbtn{background:transparent}
-.dtchip{border-color:var(--hair)!important}.dtchip[aria-pressed=true]{border-color:transparent!important}
-/* tinted tiles and labels: the colour is enough */
-.tgrid .tic,.pcardn .tic,.xptag,.dtex i,.recent .thumb,.dtcard .th,.dtlink .th{border-color:transparent!important}.tgrid .tic{background:color-mix(in srgb,var(--c) 17%,var(--card))}
-.dtex,.dtpick{border:1.5px dashed var(--field)!important}
-/* experimental tools */
-.xp .dtsec .btn:not(.primary),.xpstep button,.xpamt,.xpenz button:not([aria-pressed=true]),.xprow .iconbtn{border-color:transparent!important;background-color:var(--well)!important}.xp .dttabs [aria-selected=true]{box-shadow:none!important}.xpt-w,.xpplate{border:1.5px solid var(--hair)!important}.xpans,.xpwarn{border-color:transparent}.xpkv div{border-color:transparent;background:var(--well)}.xptab th{border-bottom:1.5px solid var(--hair)}.xpwell,.xpplate [class*=xpw]{border-color:var(--hair)}.xprow{border-radius:18px}.xpw{border:1.5px solid var(--hair)}
-.xp .dtchip[aria-pressed=true],.xpenz button[aria-pressed=true]{background-color:var(--chosen)}.xpbar .btn:not(.primary){border:1.5px solid var(--hair);background:var(--card)}
-/* a step tighter on phones, so more fits */
 .seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg4 .segbtn{flex-direction:column;gap:3px;font-size:13px;min-height:58px;padding:6px 2px}
-.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fonts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:62px;padding:9px 12px;border:2px solid transparent;border-radius:14px;background:var(--well);color:var(--ink);font:inherit;cursor:pointer}.fonts b{font-size:18px;line-height:1.2}.fonts span{font-size:13px;color:var(--muted);line-height:1.25}.fonts [aria-checked=true]{background:var(--chosen)}.fonts [aria-checked=true] span{color:var(--ink)}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fonts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:62px;padding:9px 12px;border:2px solid var(--out);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.fonts b{font-size:18px;line-height:1.2}.fonts span{font-size:13px;color:var(--muted);line-height:1.25}.fonts [aria-checked=true]{background:var(--chosen)}.fonts [aria-checked=true] span{color:var(--ink)}
 @media (max-width:599px){.stack{gap:12px}.set2 .srow{min-height:58px;padding-block:9px}.dtcard,.dtlink{min-height:72px;padding:10px 12px}.dtsec{padding:13px 12px;gap:12px}.hi h1{font-size:36px}.home .searchbar{min-height:50px}.sechead{margin-top:2px}.set2 .profcard{padding:12px 14px}.set2 .avatarbtn{flex-basis:50px;width:50px;height:50px}.sgrplbl{margin-top:6px}.pcardn{padding:10px 12px}}
-.clipask{position:fixed;z-index:93;left:50%;transform:translateX(-50%);bottom:calc(var(--pool,84px) + 22px + var(--sa-b,0px));width:min(420px,calc(100% - 28px));box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;padding:14px;border:2px solid var(--out);border-radius:22px;background:var(--card);color:var(--ink);animation:wIn .24s cubic-bezier(.2,.9,.3,1) backwards}.clipask b{font-size:16.5px}.clipask div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.clipask .btn{justify-content:center}.clipask .btn:not(.primary){background:var(--well);border-color:transparent}
+.clipask{position:fixed;z-index:93;left:50%;transform:translateX(-50%);bottom:calc(var(--pool,84px) + 22px + var(--sa-b,0px));width:min(420px,calc(100% - 28px));box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;padding:14px;border:2px solid var(--out);border-radius:22px;background:var(--surface);color:var(--ink);animation:wIn .24s cubic-bezier(.2,.9,.3,1) backwards}.clipask b{font-size:16.5px}.clipask div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.clipask .btn{justify-content:center}
 </style>
 <!--BENCHSIDE:BOOT-->
 <script>window.BENCHSIDE_VERSION = "2.13.0";
