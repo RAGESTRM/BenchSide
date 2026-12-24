@@ -882,7 +882,7 @@ html{touch-action:pan-x pan-y}
 @media (min-width:600px){:root{--col:calc(100vw - var(--rail))}}
 @media (min-width:900px){:root{--rail:92px}}
 @media (min-width:640px) and (max-height:520px){:root{--rail:72px}}
-.wrap{max-width:min(var(--col),1180px)}
+.wrap{max-width:min(var(--col),1180px)}body[data-r=home] .wrap{max-width:min(var(--col),1680px)}
 #bsScreen{left:var(--rail);max-width:none;margin:0;box-shadow:none}
 body:not(.board) nav.tabs{left:50%;right:auto;width:min(calc(100vw - 24px),660px);transform:translateX(-50%)}
 @media (min-width:600px){#bsScreen nav.tabs{left:50%;right:auto;width:min(calc(100% - 24px),660px);transform:translateX(-50%)}}
@@ -900,11 +900,15 @@ body:not(.board) nav.tabs{left:50%;right:auto;width:min(calc(100vw - 24px),660px
 }
 .hcol{display:contents}
 @media (min-width:700px){
-  .home{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:20px!important;align-items:start}
+  .home{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:clamp(20px,2.4vw,36px)!important;align-items:start}.home.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.95fr)}.home.cols3 .tgrid .tic{max-width:160px}
   .hcol{display:flex;flex-direction:column;gap:16px;min-width:0}
   .home .toolrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));overflow:visible}.home .toolrow .tile{width:auto;min-width:0}
   .home .recent{flex-wrap:wrap;overflow:visible}
-  .hprot{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px!important}.hprot>*{min-width:0}
+  .hprot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px!important}.hprot>*{min-width:0}
+  /* bigger where there is room: every tile fills its share of the row, so no column of the screen is left empty */
+  .home .tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px clamp(10px,1.3vw,20px)}
+  .home .tgrid a{font-size:clamp(13.5px,1.2vw,16px);gap:9px}.home .tgrid span:last-child{max-width:100%}
+  .home .tgrid .tic{width:100%;max-width:136px;height:auto;aspect-ratio:1;border-radius:clamp(19px,2vw,28px)}.home .tgrid .tic svg{width:58%;height:58%}
   #main>.set2.stack{display:block;columns:2;column-gap:20px}
   #main>.set2.stack>*{margin:0 0 14px;break-inside:avoid}#main>.set2.stack>.sgrplbl{margin:6px 4px 8px;break-after:avoid}
   body[data-r=sync] #main>.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}body[data-r=sync] #main>.stack>h1{grid-column:1/-1}
@@ -1170,7 +1174,8 @@ html.tide .toast,body:has(#sheetBg) .toast{bottom:auto;top:calc(84px + env(safe-
   .wrap#main{padding-bottom:40px}.toast{bottom:28px}.askbar{bottom:20px}#runBanner{bottom:16px}#protoBack{bottom:22px}
 }
 @media (min-width:640px) and (max-height:520px){nav.tabs a{height:min(58px,calc((100vh - 48px) / 5))}nav.tabs a[aria-current="page"] svg{padding:7px;margin:0}.hdrtitle.big{font-size:32px}}
-@media (min-width:700px){.home .recent a{flex:0 0 150px}.towel{transform:rotate(-.5deg)}.rings{max-width:460px}}
+@media (min-width:700px){.home .recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:14px}.home .recent a{padding:12px}.home .recent .thumb{height:clamp(76px,9vw,116px)}.home .recent .thumb svg{width:50px;height:50px}.home .recent b{font-size:16px}.home .recent .small{font-size:14px}.towel{transform:rotate(-.5deg)}.home .ring{max-width:170px;width:100%;justify-self:center}
+  .home .pcardn .tic{width:62px;height:62px}.home .pcardn b{font-size:18px}.home .pcardn small{font-size:15px}.home .hi h1{font-size:clamp(34px,3.6vw,50px)}}
 @media (max-width:359px){header.top .hdrcenter .hic{display:none!important}header.top.mid .hdrcenter{font-size:18px}.hdrtitle.big{font-size:36px}nav.tabs a span.lbl{font-size:11.5px}}
 nav.tabs .wave.side{display:none}
 @media (min-width:900px),(min-width:640px) and (max-height:520px){nav.tabs .wave.side{display:block}:root,:root.tide{--nav-h:12px}}
@@ -4870,6 +4875,8 @@ function openCalSheet(task) {
     if (ok !== false) { closeSheet(); toast(Native.cap() ? "Choose your calendar app to add it." : "Saved. Open the file to add it to your calendar."); }
   };
 }
+const HOME_MQ = ["(min-width:700px)", "(min-width:1560px)"].map(q => matchMedia(q)), HOME_COLS = () => 1 + HOME_MQ.filter(m => m.matches).length;
+HOME_MQ.forEach(m => m.addEventListener("change", () => { if (route() === "home" && !(document.activeElement && document.activeElement.id === "stNew" && $("#stNew").value)) renderHome(); }));
 function renderHome() {
   noteOpenOnce();
   const protos = Store.list("protocol").filter(p => !p.binnedAt).sort(byRecent);
@@ -4877,30 +4884,33 @@ function renderHome() {
   const live = allTimers().filter(x => x.t.state === "running" || x.t.state === "paused").sort((a, b) => timerLeft(a.t) - timerLeft(b.t));
   const greet = homeGreeting(false), name = userName();
   const q = quickTool(), recent = pref("recentTools", []).map(id => TOOLS.find(t => t.id === id));
-  const filler = ["timer", "dilution", "cells", "curve", "mix", "molarity", "seqt", "sci"].map(id => TOOLS.find(t => t.id === id));
-  const rowTools = [q.t, ...recent, ...filler].filter((t, i, arr) => t && !NOT_QUICK.has(t.id) && arr.indexOf(t) === i).slice(0, 8);
+  const filler = ["timer", "dilution", "cells", "curve", "mix", "molarity", "seqt", "sci", "plates", "buffer", "convert", "ladder"].map(id => TOOLS.find(t => t.id === id));
+  const rowTools = [q.t, ...recent, ...filler].filter((t, i, arr) => t && !NOT_QUICK.has(t.id) && arr.indexOf(t) === i).slice(0, HOME_COLS() === 3 ? 12 : 8);
   const upd = Updates.status && Updates.status(), recents = recentProjects();
   const tipI = (pref("homeTip", null) ?? Math.floor(Date.now() / 864e5)) % HOME_TIPS.length, tip = HOME_TIPS[tipI];
   const bits = []; if (runs.length) bits.push(runs.length + (runs.length === 1 ? " run in progress" : " runs in progress")); if (live.length) bits.push(live.length + (live.length === 1 ? " timer running" : " timers running")); if (!bits.length && protos.length) bits.push(protos.length + (protos.length === 1 ? " protocol saved" : " protocols saved"));
   const cs = calSummary(); if (cs.n) bits.push(cs.n + (cs.n === 1 ? " event today" : " events today")); const heroSub = esc(bits.join(" · ") || "Ready when you are.") + (!name ? ` · <a href="#settings" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">Add your name</a>` : "");
   const open = protos.map(p => ({ p, pr: BSApp.runProgress ? BSApp.runProgress(p.id) : null })).filter(x => x.pr).concat(runs.map(p => { const st = protoStats(p); return { p, pr: { done: st.done, total: st.total }, old: true }; })).filter((x, i, a) => a.findIndex(y => y.p.id === x.p.id) === i);
   const chev = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>`;
-  $("#main").innerHTML = `<div class="stack home"><div class="hcol">
-    <div class="hi"><a href="#calendar" aria-label="${esc(greet)}. Open the calendar."><h1${state.greetSaid === greet ? "" : ' class="say"'}>${greet.split(" ").map((w, i, a) => `<span class="gw" style="--i:${i}">${esc(w)}${i < a.length - 1 ? " " : ""}</span>`).join("")}</h1></a><p class="sub">${heroSub}</p><button class="heroshuf" data-act="shuffle" aria-label="Another greeting" title="Another greeting">${ICON_SHUF}</button></div>
+  /* The same blocks in one, two or three columns, in reading order for each. A phone, a pop-up window or half a split screen gets one. */
+  const B = {
+    top: `    <div class="hi"><a href="#calendar" aria-label="${esc(greet)}. Open the calendar."><h1${state.greetSaid === greet ? "" : ' class="say"'}>${greet.split(" ").map((w, i, a) => `<span class="gw" style="--i:${i}">${esc(w)}${i < a.length - 1 ? " " : ""}</span>`).join("")}</h1></a><p class="sub">${heroSub}</p><button class="heroshuf" data-act="shuffle" aria-label="Another greeting" title="Another greeting">${ICON_SHUF}</button></div>
     ${stickyHTML()}
     <div id="ringsBox">${ringsHTML()}</div>
     ${open.map(({ p, pr, old }) => { const step = (p.steps || [])[Math.min(pr.done, pr.total - 1)]; return `<a class="goon" href="${old ? "#run-" + esc(p.id) : "#protocols"}"><span class="t"><span><b>${esc(p.title || p.name || "Untitled")}</b><small>${pr.done >= pr.total ? "All steps done, finish the run" : `Step ${pr.done + 1} of ${pr.total}${step ? ", " + esc(String(stepName(step, pr.done)).toLowerCase()) : ""}`}</small></span>${chev}</span>
       ${pr.total <= 13 ? `<span class="wells" aria-hidden="true">${Array.from({ length: pr.total }, (_, i) => `<i class="${i < pr.done ? "on" : i === pr.done ? "at" : ""}"></i>`).join("")}</span>` : `<span class="lvl" style="display:block" aria-hidden="true"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></span>`}</a>`; }).join("")}
-    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready.</div></div><a class="btn sm primary" href="${esc(upd.url)}" target="_blank" rel="noopener">Get it</a></div>` : ""}
-    <a class="searchbar" href="#search">${ICON_SEARCH}<span>Search protocols, tables, tools</span></a></div><div class="hcol">
-    <div class="sechead"><h2>Tools</h2><a href="#tools">All tools</a></div>
-    <div class="tgrid">${rowTools.map((x, i) => `<a href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${x.icon}</span><span>${esc(HOME_SHORT[x.id] || x.title)}</span></a>`).join("")}</div>
-    ${recents.length ? `<div class="sechead"><h2>Recent</h2></div><div class="recent">${recents.map(r => `<a href="${esc(r.href)}" style="${cv(r.hue)}"><span class="thumb">${r.thumb}</span><b>${esc(r.title)}</b><span class="small">${esc(r.sub)}</span></a>`).join("")}</div>` : ""}
-    <div class="sechead"><h2>Protocols</h2><a href="#protocols">All protocols</a></div>
-    ${protos.length ? `<div class="stack hprot" style="gap:10px">${protos.slice(0, matchMedia("(min-width:700px)").matches ? 4 : 3).map(p => homeProtoCard(p)).join("")}</div>`
-      : `<div class="tip">${BSArt.svg("proto", 76)}<div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}
-    <button class="tipn" data-act="tip" aria-label="${esc(tip[0])} ${esc(tip[1])} Tap for the next tip."><b>${esc(tip[0])}</b><span role="status">${esc(tip[1])}</span></button>
-  </div></div>`;
+    ${upd && upd.available ? `<div class="tip" style="--c:var(--accent)"><span class="ticon">✦</span><div class="grow"><b>What's new: build ${esc(String(upd.build))}</b><div class="small muted">An update is ready.</div></div><a class="btn sm primary" href="${esc(upd.url)}" target="_blank" rel="noopener">Get it</a></div>` : ""}`,
+    find: `<a class="searchbar" href="#search">${ICON_SEARCH}<span>Search protocols, tables, tools</span></a>`,
+    tools: `<div class="sechead"><h2>Tools</h2><a href="#tools">All tools</a></div>
+    <div class="tgrid">${rowTools.map((x, i) => `<a href="#${x.href}" style="${cv(x.hue)};--i:${i}"><span class="tic">${x.icon}</span><span>${esc(HOME_SHORT[x.id] || x.title)}</span></a>`).join("")}</div>`,
+    recent: `${recents.length ? `<div class="sechead"><h2>Recent</h2></div><div class="recent">${recents.map(r => `<a href="${esc(r.href)}" style="${cv(r.hue)}"><span class="thumb">${r.thumb}</span><b>${esc(r.title)}</b><span class="small">${esc(r.sub)}</span></a>`).join("")}</div>` : ""}`,
+    protocols: `<div class="sechead"><h2>Protocols</h2><a href="#protocols">All protocols</a></div>
+    ${protos.length ? `<div class="stack hprot" style="gap:10px">${protos.slice(0, HOME_COLS() > 1 ? 4 : 3).map(p => homeProtoCard(p)).join("")}</div>`
+      : `<div class="tip">${BSArt.svg("proto", 76)}<div class="grow"><b>No protocols yet</b><div class="small muted">Try the example miniprep to see steps, to-dos and timers.</div></div><button class="btn sm primary" data-act="example">Use example</button></div>`}`,
+    tip: `<button class="tipn" data-act="tip" aria-label="${esc(tip[0])} ${esc(tip[1])} Tap for the next tip."><b>${esc(tip[0])}</b><span role="status">${esc(tip[1])}</span></button>`
+  };
+  const cols = HOME_COLS();
+  $("#main").innerHTML = `<div class="stack home cols${cols}">${{ 1: [["top", "find", "tools", "recent", "protocols", "tip"]], 2: [["top", "find", "recent"], ["tools", "protocols", "tip"]], 3: [["top", "find"], ["tools", "tip"], ["recent", "protocols"]] }[cols].map(c => `<div class="hcol">${c.map(k => B[k]).join("")}</div>`).join("")}</div>`;
   state.greetSaid = greet; state.justTick = state.justNew = null;
   const main = $("#main");
   const addTask = () => { const i = $("#stNew"), v = i ? i.value.trim() : ""; if (!v) return; const l = dayList(); if ((l.tasks || []).length >= 14) { toast("That's a full note. Tick something off first."); return; } state.justNew = newId(); l.tasks = (l.tasks || []).concat([{ id: state.justNew, t: v, done: false }]); saveDayList(l); haptic("tap"); renderHome(); const n = $("#stNew"); if (n) n.focus(); };
