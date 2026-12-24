@@ -260,6 +260,24 @@ ok("restored", pg.locator(".xpname").count() == 1)
 h.go("#x-nothere", 500)
 ok("a dead link goes to Tools", pg.evaluate("location.hash") == "#tools")
 ok("synced", pg.evaluate("['assay','reagent','freezer'].every(k => BenchSync.SYNCED_KINDS.includes(k))"))
+h.go("#growth", 500)
+pg.evaluate(
+    "()=>([...document.querySelectorAll('#main button')].find(b=>/example/i.test(b.innerText))||document.querySelector('#main [data-open]')).click()"
+)
+pg.wait_for_timeout(700)
+pg.get_by_role("tab", name="Readings").click()
+pg.wait_for_timeout(300)
+f = pg.locator("[data-f=blank]").first
+f.fill("5")
+f.blur()
+pg.wait_for_timeout(500)
+pg.get_by_role("tab", name="Result").click()
+pg.wait_for_timeout(400)
+ok(
+    "a blank above every reading is explained, not an empty chart",
+    "at or below the blank" in txt() and not pg.locator("[data-x=png]").count(),
+    txt(),
+)
 ok("no page errors", not h.errs, h.errs)
 print(sum(R), "of", len(R))
 h.close()

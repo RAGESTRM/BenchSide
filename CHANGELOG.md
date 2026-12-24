@@ -2,6 +2,30 @@
 
 Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.github.io/).
 
+## 2.13.0 (24 Dec 2026)
+
+- **Alarms:** timers and alarms ring in full with the app closed or the phone locked, with Stop and Snooze on the notification. One place in Settings for sound, length and vibration.
+- **More sounds:** four new ones made for BenchSide, any alarm tone already on your phone, and alarms can have a different sound from timers.
+- **Type the time:** tap the wheel and type it, in timers, alarms, protocols and the calendar. An alarm shows how long until it rings, and picks the AM or PM that comes next.
+- **One layout on every phone:** the same lines and spacing whatever the screen's size or shape.
+- **Notebook paper and Tubi:** every page is squared paper with a red margin. Tubi, a tube with a face, keeps you company on Home and in the tools. How full he is shows your to-dos done or how far a protocol has got. You can switch him off in Settings.
+- **The opening** runs down and becomes the bar at the bottom, which now keeps moving.
+- **Text size and font:** four sizes and five fonts, in Settings under Appearance.
+- **Tighter spacing on phones,** so more fits on a screen.
+- **Paste a photo:** paste from the clipboard wherever a photo can be added. If you have just copied an image, BenchSide asks if you want to use it.
+- **Home:** pause, resume, add a minute to or remove a running timer without opening it.
+- **Back gesture:** works in every tool and menu of the Android app, one step at a time: the open menu, then the open item, then the tool, then Home. It also leaves Focus mode. During a protocol run it asks before leaving.
+- **Save to this phone:** backups, tables, pictures and PDFs can be kept in a folder you pick. Before, the Android app could only share them.
+- **Time format:** same as the phone, 12-hour or 24-hour, everywhere in the app.
+- **Tablets and computers:** bigger tiles and cards that fill the screen, with three columns on wide monitors.
+- **Greetings and notifications:** many more lines that fit the hour, the weekday, the season and the day. Holiday wishes, and a birthday wish if you tell the app the day. It stays on your device. Both can be turned off.
+- **Notifications:** plain style, and an option to hide names.
+- **Status bar** icons are visible in light and dark mode. New toggles throughout.
+- **Updates** open a page on the website that shows what is new.
+- **Fixed:** a short number in the freezer search no longer matches dates.
+- **Fixed:** growth curves say so when the blank is above every reading, instead of showing an empty chart.
+- Old Excel files (.xls) are read by the app itself, so one outside library is gone.
+
 ## 2.12.0 (23 Dec 2026)
 
 - **New look:** white cards, bold outlines, big titles and a pool of liquid along the bottom, the same as the website. Dark mode is grey instead of black. Eight app colours, and the app icon follows the one you choose.

@@ -11,11 +11,26 @@ from harness import H  # noqa: E402
 
 h = H()
 C = h.check
-ctx = h.b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
+ctx = h.b.new_context(
+    viewport={"width": 390, "height": 844},
+    device_scale_factor=2,
+    is_mobile=True,
+    has_touch=True,
+    service_workers="block",
+)
 ctx.add_init_script("try{localStorage.setItem('benchside.welcomed','true')}catch(e){}")
 pg = ctx.new_page()
 if os.environ.get("NOFIX"):  # shows that the check really catches it
-    pg.route("**/index.html", lambda r: r.fulfill(body=r.fetch().text().replace("maximum-scale=1,user-scalable=no,", "").replace("html{touch-action:pan-x pan-y}", ""), content_type="text/html"))
+    pg.route(
+        "**/index.html",
+        lambda r: r.fulfill(
+            body=r.fetch()
+            .text()
+            .replace("maximum-scale=1,user-scalable=no,", "")
+            .replace("html{touch-action:pan-x pan-y}", ""),
+            content_type="text/html",
+        ),
+    )
 pg.goto(h.base + "#home")
 pg.wait_for_timeout(300)
 pg.evaluate("window.BSSplash&&BSSplash.end()")
@@ -24,7 +39,10 @@ cdp = ctx.new_cdp_session(pg)
 
 
 def touch(kind, pts):
-    cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": a, "y": b, "id": i} for i, (a, b) in enumerate(pts)]})
+    cdp.send(
+        "Input.dispatchTouchEvent",
+        {"type": kind, "touchPoints": [{"x": a, "y": b, "id": i} for i, (a, b) in enumerate(pts)]},
+    )
 
 
 def pinch(x, y, by=2.5):
@@ -86,7 +104,9 @@ b = pg.locator("#col-wrap").bounding_box()
 pinch(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, 2.5)
 z = pg.evaluate("Col.zoom")
 C("a pinch on the plate photo zooms the photo", z > 1.8 and abs(pg.evaluate("visualViewport.scale") - 1) < 0.01, z)
-m = pg.evaluate("(()=>{const w=document.querySelector('#col-wrap');return [(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,(w.scrollTop+w.clientHeight/2)/w.scrollHeight]})()")
+m = pg.evaluate(
+    "(()=>{const w=document.querySelector('#col-wrap');return [(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,(w.scrollTop+w.clientHeight/2)/w.scrollHeight]})()"
+)
 C("it stays centred on the fingers", abs(m[0] - 0.5) < 0.06 and abs(m[1] - 0.5) < 0.06, m)
 pg.evaluate("document.querySelector('#col-wrap').scrollIntoView({block:'center'})")
 pg.wait_for_timeout(250)
@@ -95,7 +115,11 @@ n0 = int(pg.inner_text("#col-count"))
 pg.touchscreen.tap(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
 pg.wait_for_timeout(300)
 k = pg.evaluate("Col.marks[Col.marks.length-1]") or {"x": 0, "y": 0}
-C("a tap while zoomed marks the right spot", int(pg.inner_text("#col-count")) == n0 + 1 and abs(k["x"] - 450) < 60 and abs(k["y"] - 450) < 60, k)
+C(
+    "a tap while zoomed marks the right spot",
+    int(pg.inner_text("#col-count")) == n0 + 1 and abs(k["x"] - 450) < 60 and abs(k["y"] - 450) < 60,
+    k,
+)
 pg.tap("#col-zoom")
 C("Fit goes back", pg.evaluate("Col.zoom") == 1)
 n = sum(1 for r in h.results if r[1])

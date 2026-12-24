@@ -325,7 +325,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <sc-for list="{{optSwitches}}" as="o">
             <button class="press" role="switch" aria-checked="{{o.on}}" onClick="{{o.toggle}}" style="min-height:60px;border-radius:15px;border:2px solid {{o.line}};background:{{o.bg}};font:inherit;text-align:left;padding:8px 12px;color:#16201C;display:flex;align-items:center;gap:12px;flex:0 0 auto">
               <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:700">{{o.label}}</span><span style="display:block;font-size:13px;color:#5A6862;line-height:1.3">{{o.sub}}</span></span>
-              <span aria-hidden="true" style="flex:0 0 46px;height:28px;border-radius:999px;border:2px solid #16201C;background:{{o.trk}};position:relative"><span style="position:absolute;top:2px;left:{{o.knob}}px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:2px solid #16201C;box-sizing:border-box"></span></span>
+              <span class="bs-sw" aria-hidden="true"></span>
             </button>
           </sc-for>
           <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Significant figures shown</span>

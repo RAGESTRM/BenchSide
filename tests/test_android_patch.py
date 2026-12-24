@@ -10,7 +10,8 @@ patch_android = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(patch_android)
 
 MANIFEST = """<manifest>
-    <application />
+    <application>
+    </application>
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
 """
@@ -50,6 +51,14 @@ def test_haptics_plugin_installed_and_registered(tmp_path):
     text = main.read_text()
     assert "registerPlugin(BenchHapticsPlugin.class);" in text
     assert text.index("registerPlugin") < text.index("super.onCreate")
+    # the page is fitted with the viewport tag (docs/js/fit.js)
+    for call in ("setUseWideViewPort(true)", "setLoadWithOverviewMode(true)", "setTextZoom(100)"):
+        assert text.index("super.onCreate") < text.index(call)
+    for name in ("BenchSave", "BenchTone", "BenchClip"):
+        assert (
+            f"registerPlugin({name}Plugin.class);" in text
+            and f'name = "{name}"' in (pkg_dir / f"{name}Plugin.java").read_text()
+        )
     plugin = (pkg_dir / "BenchHapticsPlugin.java").read_text()
     assert plugin.startswith("package com.benchside.app;") and '@CapacitorPlugin(name = "BenchHaptics")' in plugin
     assert "VIBRATE" in patch_android.patch_manifest(MANIFEST)

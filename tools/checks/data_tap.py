@@ -50,7 +50,9 @@ def paste(text, name):
 
 
 def cells(sel):
-    return pg.evaluate("s=>[...document.querySelectorAll(s+' tbody tr')].map(r=>[...r.cells].map(c=>c.innerText.trim()))", sel)
+    return pg.evaluate(
+        "s=>[...document.querySelectorAll(s+' tbody tr')].map(r=>[...r.cells].map(c=>c.innerText.trim()))", sel
+    )
 
 
 def ds():
@@ -62,7 +64,10 @@ ctl = [4.1, 3.9, 4.4, 4.0, 4.6, 3.7]
 trt = [5.2, 6.8, 4.9, 7.4, 6.1]
 rows = "\n".join(f"{a}\t{b}" for a, b in itertools.zip_longest(ctl, trt, fillvalue="n.d."))
 paste("Control\tTreated\n" + rows, "Toy two groups")
-C("paste opens the new table on its graph", pg.evaluate("location.hash").startswith("#ds-") and pg.locator(".p-graph").is_visible())
+C(
+    "paste opens the new table on its graph",
+    pg.evaluate("location.hash").startswith("#ds-") and pg.locator(".p-graph").is_visible(),
+)
 C("text cell is not read as a number", ds()["rows"][5][1] == "n.d.")
 tab("stats")
 t = cells("#statsBox")
@@ -80,7 +85,16 @@ o = pg.inner_text("#cmpOut")
 r = stats.ttest_ind(ctl, trt, equal_var=False)
 ci = r.confidence_interval()
 m = re.search(r"t\(([\d.]+)\) = (\S+), p = (\S+?)\. Mean difference (\S+) \(95% CI (\S+) to (\S+)\)", o)
-C("Welch t-test on screen matches SciPy", m and near(num(m[1]), r.df, 5e-3) and near(num(m[2]), r.statistic) and near(num(m[3]), r.pvalue, 6e-3) and near(num(m[5]), ci.low) and near(num(m[6]), ci.high), (o, r, ci))
+C(
+    "Welch t-test on screen matches SciPy",
+    m
+    and near(num(m[1]), r.df, 5e-3)
+    and near(num(m[2]), r.statistic)
+    and near(num(m[3]), r.pvalue, 6e-3)
+    and near(num(m[5]), ci.low)
+    and near(num(m[6]), ci.high),
+    (o, r, ci),
+)
 C("the verdict agrees with p", ("Significant difference" in o) == (r.pvalue < 0.05))
 
 # 2. paired, with a missing pair
@@ -95,7 +109,11 @@ pg.wait_for_timeout(300)
 o = pg.inner_text("#cmpOut")
 r = stats.ttest_rel(be, af)
 m = re.search(r"t\(([\d.]+)\) = (\S+), p = (\S+?)\. ", o)
-C("paired t-test matches SciPy and skips the half pair", "Paired" in o and m and num(m[1]) == 4 and near(num(m[2]), r.statistic) and near(num(m[3]), r.pvalue, 6e-3), (o, r))
+C(
+    "paired t-test matches SciPy and skips the half pair",
+    "Paired" in o and m and num(m[1]) == 4 and near(num(m[2]), r.statistic) and near(num(m[3]), r.pvalue, 6e-3),
+    (o, r),
+)
 paired_n = [int(x[1]) for x in cells("#cmpOut .tablewrap")]
 C("the paired group table counts only complete pairs", paired_n == [5, 5], paired_n)
 
@@ -123,16 +141,37 @@ F = stats.f_oneway(*g.values())
 m = re.search(r"F\((\d+), (\d+)\) = (\S+), p (?:= )?(.+?), η² = ([\d.]+)", o)
 allv = np.concatenate(list(g.values()))
 eta = sum(len(v) * (np.mean(v) - allv.mean()) ** 2 for v in g.values()) / ((allv - allv.mean()) ** 2).sum()
-C("one-way ANOVA matches SciPy", m and (m[1], m[2]) == ("2", "11") and near(num(m[3]), F.statistic) and (F.pvalue < 1e-4 or near(num(m[4]), F.pvalue, 6e-3)) and near(num(m[5]), eta, 5e-3), (o, F, eta))
+C(
+    "one-way ANOVA matches SciPy",
+    m
+    and (m[1], m[2]) == ("2", "11")
+    and near(num(m[3]), F.statistic)
+    and (F.pvalue < 1e-4 or near(num(m[4]), F.pvalue, 6e-3))
+    and near(num(m[5]), eta, 5e-3),
+    (o, F, eta),
+)
 pairs = list(itertools.combinations(g, 2))
 want = holm([stats.ttest_ind(g[a], g[b], equal_var=False).pvalue for a, b in pairs])
-got = pg.evaluate("compareGroups(Store.get(state.dataId), Store.get(state.dataId).compare).posthoc.map(x=>[x.a,x.b,x.pHolm])")
-C("pairwise p-values with Holm match SciPy", all(near(p, dict(zip(pairs, want)).get((a, b), dict(zip(pairs, want)).get((b, a))), 1e-6) for a, b, p in got), (got, want))
+got = pg.evaluate(
+    "compareGroups(Store.get(state.dataId), Store.get(state.dataId).compare).posthoc.map(x=>[x.a,x.b,x.pHolm])"
+)
+C(
+    "pairwise p-values with Holm match SciPy",
+    all(near(p, dict(zip(pairs, want)).get((a, b), dict(zip(pairs, want)).get((b, a))), 1e-6) for a, b, p in got),
+    (got, want),
+)
 tab("graph")
 pg.click('[data-type="meansd"]')
 pg.wait_for_timeout(700)
 c = pg.evaluate("({l:chartObj.data.labels,m:chartObj.data.datasets[0].data,e:chartObj.data.datasets[0].errs})")
-C("bars plot each group's mean and SD", c["l"] == list(g) and all(near(a, np.mean(v), 1e-9) and near(e, np.std(v, ddof=1), 1e-9) for a, e, v in zip(c["m"], c["e"], g.values())), c)
+C(
+    "bars plot each group's mean and SD",
+    c["l"] == list(g)
+    and all(
+        near(a, np.mean(v), 1e-9) and near(e, np.std(v, ddof=1), 1e-9) for a, e, v in zip(c["m"], c["e"], g.values())
+    ),
+    c,
+)
 pg.click('[data-err="sem"]')
 pg.wait_for_timeout(600)
 c = pg.evaluate("chartObj.data.datasets[0].errs")
@@ -144,8 +183,22 @@ rng = np.random.default_rng(7)
 sets = []
 for _ in range(300):
     k = int(rng.integers(2, 6))
-    sets.append([list(np.round(rng.normal(rng.uniform(-50, 50), rng.uniform(0.1, 20), int(rng.integers(3, 15))) * 10 ** float(rng.integers(-4, 5)), 9)) for _ in range(k)])
-got = pg.evaluate("""S=>S.map(s=>{const g=s.map((v,i)=>({label:'g'+i,values:v}));const w=BenchCore.welchT(s[0],s[1]),a=s.length>2?BenchCore.anova1(g):null,p=s.length>2?BenchCore.pairwiseWelchHolm(g):null,n=Math.min(s[0].length,s[1].length),q=BenchCore.pairedT(s[0].slice(0,n),s[1].slice(0,n)),f=BenchCore.linearFit(s[0].slice(0,n),s[1].slice(0,n));return{w:[w.t,w.df,w.p,...w.ci95],a:a&&[a.F,a.p],p:p&&p.map(x=>x.pHolm),q:[q.t,q.p],f:[f.slope,f.intercept,f.r2]}})""", json.loads(json.dumps(sets)))
+    sets.append(
+        [
+            list(
+                np.round(
+                    rng.normal(rng.uniform(-50, 50), rng.uniform(0.1, 20), int(rng.integers(3, 15)))
+                    * 10 ** float(rng.integers(-4, 5)),
+                    9,
+                )
+            )
+            for _ in range(k)
+        ]
+    )
+got = pg.evaluate(
+    """S=>S.map(s=>{const g=s.map((v,i)=>({label:'g'+i,values:v}));const w=BenchCore.welchT(s[0],s[1]),a=s.length>2?BenchCore.anova1(g):null,p=s.length>2?BenchCore.pairwiseWelchHolm(g):null,n=Math.min(s[0].length,s[1].length),q=BenchCore.pairedT(s[0].slice(0,n),s[1].slice(0,n)),f=BenchCore.linearFit(s[0].slice(0,n),s[1].slice(0,n));return{w:[w.t,w.df,w.p,...w.ci95],a:a&&[a.F,a.p],p:p&&p.map(x=>x.pHolm),q:[q.t,q.p],f:[f.slope,f.intercept,f.r2]}})""",
+    json.loads(json.dumps(sets)),
+)
 bad = []
 worst = 0
 
@@ -174,7 +227,9 @@ for i, (s, o) in enumerate(zip(sets, got)):
         r = stats.f_oneway(*s)
         cmp("anova", i, o["a"][0], r.statistic)
         cmp("anova p", i, o["a"][1], r.pvalue)
-        for a, b in zip(o["p"], holm([stats.ttest_ind(x, y, equal_var=False).pvalue for x, y in itertools.combinations(s, 2)])):
+        for a, b in zip(
+            o["p"], holm([stats.ttest_ind(x, y, equal_var=False).pvalue for x, y in itertools.combinations(s, 2)])
+        ):
             cmp("holm", i, a, b)
 C(f"300 random toy sets agree with SciPy (worst relative gap {worst:.1e})", not bad, bad[:6])
 
@@ -195,7 +250,11 @@ pg.wait_for_timeout(700)
 ym = (np.round(y1, 4) + np.round(y2, 4)) / 2
 f = stats.linregress(x, ym)
 got = cells("#cvOut .tablewrap")
-C("unknowns match SciPy's line, times the dilution", all(near(num(r[2]), (s - f.intercept) / f.slope * 5) for r, s in zip(got, (0.231, 0.9, 0.31))), (got, [(s - f.intercept) / f.slope * 5 for s in (0.231, 0.9, 0.31)]))
+C(
+    "unknowns match SciPy's line, times the dilution",
+    all(near(num(r[2]), (s - f.intercept) / f.slope * 5) for r, s in zip(got, (0.231, 0.9, 0.31))),
+    (got, [(s - f.intercept) / f.slope * 5 for s in (0.231, 0.9, 0.31)]),
+)
 C("a reading above the top standard is flagged", "Above highest" in got[1][0] and "Above" not in got[0][0], got)
 C("an unnamed line gets a name", got[2][0].startswith("Sample 3"), got)
 pg.click('[data-cvmodel="quadratic"]')
@@ -218,14 +277,22 @@ pg.click('[data-cmpcol="0"]')
 pg.click('[data-cmpcol="1"]')
 pg.click('[data-act="cmp-run"]')
 pg.wait_for_timeout(200)
-C("a flat column does not crash the test", "NaN" not in pg.inner_text(".p-stats") and "Infinity" not in pg.inner_text(".p-stats"), pg.inner_text("#cmpOut"))
+C(
+    "a flat column does not crash the test",
+    "NaN" not in pg.inner_text(".p-stats") and "Infinity" not in pg.inner_text(".p-stats"),
+    pg.inner_text("#cmpOut"),
+)
 paste("x\ty\n1\t5\n2\t\n3\t", "Toy one value")
 tab("stats")
 pg.click('[data-cmpcol="0"]')
 pg.click('[data-cmpcol="1"]')
 pg.click('[data-act="cmp-run"]')
 pg.wait_for_timeout(200)
-C("one value in a group gives a message, not a number", pg.locator("#cmpOut .dterr").count() == 1, pg.inner_text("#cmpOut"))
+C(
+    "one value in a group gives a message, not a number",
+    pg.locator("#cmpOut .dterr").count() == 1,
+    pg.inner_text("#cmpOut"),
+)
 
 # 7. files
 d = tempfile.mkdtemp()
@@ -253,7 +320,11 @@ pg.click("[data-dt=new]")
 pg.set_input_files("#dataFile", d + "/typed.xlsx")
 pg.wait_for_timeout(1200)
 y = ds()["rows"]
-C("Excel keeps full precision, dates and odd characters", y[0][:3] == ["2026-12-22", "0.123456789", "µg & <b>"] and y[1] == ["2026-12-22 09:30", "1234.5", "", "TRUE"], y)
+C(
+    "Excel keeps full precision, dates and odd characters",
+    y[0][:3] == ["2026-12-22", "0.123456789", "µg & <b>"] and y[1] == ["2026-12-22 09:30", "1234.5", "", "TRUE"],
+    y,
+)
 open(d + "/fake.xlsx", "w").write("not a workbook")
 h.go("data", 400)
 pg.click("[data-dt=new]")
@@ -271,7 +342,10 @@ tab("graph")
 for k in ("line", "scatter", "bar", "meansd", "auto"):
     pg.click(f'[data-type="{k}"]')
     pg.wait_for_timeout(350)
-    C(f"chart type {k} draws", pg.locator("#chartCv").count() == 1 and pg.get_attribute(f'[data-type="{k}"]', "aria-checked") == "true")
+    C(
+        f"chart type {k} draws",
+        pg.locator("#chartCv").count() == 1 and pg.get_attribute(f'[data-type="{k}"]', "aria-checked") == "true",
+    )
 pg.check("#ch-log")
 pg.wait_for_timeout(500)
 C("log scale", pg.evaluate("chartObj.options.scales.y.type") == "logarithmic")
@@ -283,7 +357,13 @@ pg.fill("#ch-title", "Growth")
 pg.fill("#ch-xl", "Hours")
 pg.fill("#ch-yl", "OD")
 pg.wait_for_timeout(600)
-C("title and labels reach the chart", pg.evaluate("[chartObj.options.plugins.title.text,chartObj.options.scales.x.title.text,chartObj.options.scales.y.title.text].join()") == "Growth,Hours,OD")
+C(
+    "title and labels reach the chart",
+    pg.evaluate(
+        "[chartObj.options.plugins.title.text,chartObj.options.scales.x.title.text,chartObj.options.scales.y.title.text].join()"
+    )
+    == "Growth,Hours,OD",
+)
 pg.select_option("#ch-x", "-1")
 pg.wait_for_timeout(500)
 C("X axis can be the row number", pg.evaluate("Store.get(state.dataId).chart.xi") == -1)
@@ -294,7 +374,11 @@ pg.click('[data-act="png"]')
 tab("table")
 pg.click('[data-act="csv"]')
 fs = pg.evaluate("window.__f.map(a=>[a[0],String(a[1]).slice(0,30),a[2]])")
-C("save image and save CSV make files", [f[0] for f in fs] == ["growth.png", "growth.csv"] and fs[1][1].startswith("Time (h),OD600"), fs)
+C(
+    "save image and save CSV make files",
+    [f[0] for f in fs] == ["growth.png", "growth.csv"] and fs[1][1].startswith("Time (h),OD600"),
+    fs,
+)
 pg.click('[data-act="add-row"]')
 pg.wait_for_timeout(300)
 C("add a row", len(ds()["rows"]) == 7 and pg.locator("#gridBox tbody tr").count() == 7)
@@ -323,7 +407,11 @@ pg.wait_for_timeout(400)
 b = ds()["columns"]
 pg.click("#toastBtn")
 pg.wait_for_timeout(400)
-C("delete a column, then undo brings back data and chart", b == ["OD600", "Mutant"] and ds()["columns"][0] == "Time (h)" and ds()["chart"]["title"] == ch["title"], b)
+C(
+    "delete a column, then undo brings back data and chart",
+    b == ["OD600", "Mutant"] and ds()["columns"][0] == "Time (h)" and ds()["chart"]["title"] == ch["title"],
+    b,
+)
 pg.fill("#dsName", "Growth 2")
 pg.click("#hdrMenu")
 pg.wait_for_timeout(300)
@@ -351,7 +439,7 @@ h.go("data", 300)
 pg.click('.dtcard:has-text("Toy Bradford")')
 pg.wait_for_timeout(600)
 JS = """()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('page scrolls sideways '+document.documentElement.scrollWidth);
-for(const e of document.querySelectorAll('.dt button,.dt select,.dt a,.dt label.dtsw,.dt input:not(.sw2):not(.sr)')){const r=e.getBoundingClientRect();if(!r.width)continue;if(r.height<43.5)o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)));if(!e.closest('.grid-wrap')&&(r.right>W+1||r.left<-1))o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
+for(const e of document.querySelectorAll('.dt button,.dt select,.dt a,.dt label.dtsw,.dt input:not(.sw2):not(.sr)')){const r=e.getBoundingClientRect();if(!r.width)continue;if(r.height<43.5*Math.min(1,window.BSFit?BSFit.scale():1))o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)));if(!e.closest('.grid-wrap')&&(r.right>W+1||r.left<-1))o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
 for w, hh in ((320, 640), (390, 844), (844, 390), (600, 900), (820, 1180), (1280, 800)):
     pg.set_viewport_size({"width": w, "height": hh})
     pg.wait_for_timeout(250)

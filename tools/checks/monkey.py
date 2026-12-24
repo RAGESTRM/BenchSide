@@ -1,11 +1,61 @@
 """Random taps and rubbish input on every screen. usage: monkey.py seed steps [routes...]"""
-import sys, json, random, time; sys.path.insert(0,'/home/claude/tap')
+
+import sys, json, random, time
+
+sys.path.insert(0, "/home/claude/tap")
 import harness
 from harness import H
-seed=int(sys.argv[1]); steps=int(sys.argv[2]); only=sys.argv[3:]
-R=['tools','calc-molarity','calc-dilution','calc-serial','cells','blood','calc-mix','calc-buffer','culture','plates','protocols','timer','counter','eq','curve','notes','calc-convert','lib-aa','lib-codon','lib-ladder','lib-ptable','colonies','seq','data','scan','ask','sync','settings','search','calendar','calc-sci','home','gel','photo-measure','calc-curve','qpcr','growth','kinetics','digest','reader','stock','freezer','account']
-SIZES=[(390,844),(320,640),(844,390),(820,1180),(1180,820),(600,960)]
-MONKEY=r"""
+
+seed = int(sys.argv[1])
+steps = int(sys.argv[2])
+only = sys.argv[3:]
+R = [
+    "tools",
+    "calc-molarity",
+    "calc-dilution",
+    "calc-serial",
+    "cells",
+    "blood",
+    "calc-mix",
+    "calc-buffer",
+    "culture",
+    "plates",
+    "protocols",
+    "timer",
+    "counter",
+    "eq",
+    "curve",
+    "notes",
+    "calc-convert",
+    "lib-aa",
+    "lib-codon",
+    "lib-ladder",
+    "lib-ptable",
+    "colonies",
+    "seq",
+    "data",
+    "scan",
+    "ask",
+    "sync",
+    "settings",
+    "search",
+    "calendar",
+    "calc-sci",
+    "home",
+    "gel",
+    "photo-measure",
+    "calc-curve",
+    "qpcr",
+    "growth",
+    "kinetics",
+    "digest",
+    "reader",
+    "stock",
+    "freezer",
+    "account",
+]
+SIZES = [(390, 844), (320, 640), (844, 390), (820, 1180), (1180, 820), (600, 960)]
+MONKEY = r"""
 (() => { if (window.__mk) return; window.open=()=>null; window.alert=()=>{}; window.confirm=()=>window.__rnd()<.5; window.prompt=()=>window.__rnd()<.5?null:'zz <b>"\'&';
  let s=SEED; window.__rnd=()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296 };
  HTMLInputElement.prototype.showPicker=function(){}; const oc=HTMLInputElement.prototype.click; HTMLInputElement.prototype.click=function(){ if(this.type==='file') return; return oc.call(this) };
@@ -30,48 +80,87 @@ MONKEY=r"""
    if(e.isConnected){ if(e.click) e.click(); else e.dispatchEvent(new MouseEvent('click',o)) } return name };
 })()
 """
-t0=time.time(); found={}
-rng=random.Random(seed)
+t0 = time.time()
+found = {}
+rng = random.Random(seed)
 for r in R:
-    if only and r not in only: continue
-    h=H('/tmp/x'); pg=h.pg
+    if only and r not in only:
+        continue
+    h = H("/tmp/x")
+    pg = h.pg
     pg.set_default_timeout(20000)
-    w=rng.choice(SIZES); pg.set_viewport_size({'width':w[0],'height':w[1]})
-    pg.evaluate(MONKEY.replace('SEED',str(rng.randint(1,10**9))))
-    pg.evaluate("r=>{location.hash='#'+r}",r); pg.wait_for_timeout(700)
-    log=[]; seen=0; hung=False; navs=[]
-    base=h.base.split('#')[0]
-    pg.on('framenavigated', lambda f: f==pg.main_frame and (f.url.split('#')[0]!=base) and navs.append(f.url))
-    pg.on('load', lambda *_: navs.append('RELOAD'))
+    w = rng.choice(SIZES)
+    pg.set_viewport_size({"width": w[0], "height": w[1]})
+    pg.evaluate(MONKEY.replace("SEED", str(rng.randint(1, 10**9))))
+    pg.evaluate("r=>{location.hash='#'+r}", r)
+    pg.wait_for_timeout(700)
+    log = []
+    seen = 0
+    hung = False
+    navs = []
+    base = h.base.split("#")[0]
+    pg.on("framenavigated", lambda f: f == pg.main_frame and (f.url.split("#")[0] != base) and navs.append(f.url))
+    pg.on("load", lambda *_: navs.append("RELOAD"))
     # open the example half of the time
-    if rng.random()<.6:
-        pg.evaluate(r"""()=>{ const all=(R,o)=>{R.querySelectorAll('*').forEach(e=>{o.push(e); if(e.shadowRoot) all(e.shadowRoot,o)}); return o}; const b=all(document,[]).find(e=>e.tagName==='BUTTON'&&/^Example /.test((e.textContent||'').trim())); if(b) b.click() }"""); pg.wait_for_timeout(500); log.append('EXAMPLE')
+    if rng.random() < 0.6:
+        pg.evaluate(
+            r"""()=>{ const all=(R,o)=>{R.querySelectorAll('*').forEach(e=>{o.push(e); if(e.shadowRoot) all(e.shadowRoot,o)}); return o}; const b=all(document,[]).find(e=>e.tagName==='BUTTON'&&/^Example /.test((e.textContent||'').trim())); if(b) b.click() }"""
+        )
+        pg.wait_for_timeout(500)
+        log.append("EXAMPLE")
     for i in range(steps):
-        x=rng.random()
+        x = rng.random()
         try:
-            if x<.02: s=rng.choice(SIZES); pg.set_viewport_size({'width':s[0],'height':s[1]}); log.append('size %dx%d'%s)
-            elif x<.035: pg.evaluate("()=>document.documentElement.setAttribute('data-theme',__rnd()<.5?'dark':'light')"); log.append('theme')
-            elif x<.06: pg.keyboard.press(rng.choice(['Escape','Enter','Tab','Backspace','ArrowDown'])); log.append('key')
-            elif x<.08: pg.evaluate("()=>{ window.BSApp&&BSApp.back&&BSApp.back() }"); log.append('BACK')
-            elif x<.1: pg.evaluate("r=>{location.hash='#'+r}",r); log.append('GO '+r)
-            else: log.append(pg.evaluate("()=>window.__mk?window.__mk():'reloaded'"))
+            if x < 0.02:
+                s = rng.choice(SIZES)
+                pg.set_viewport_size({"width": s[0], "height": s[1]})
+                log.append("size %dx%d" % s)
+            elif x < 0.035:
+                pg.evaluate("()=>document.documentElement.setAttribute('data-theme',__rnd()<.5?'dark':'light')")
+                log.append("theme")
+            elif x < 0.06:
+                pg.keyboard.press(rng.choice(["Escape", "Enter", "Tab", "Backspace", "ArrowDown"]))
+                log.append("key")
+            elif x < 0.08:
+                pg.evaluate("()=>{ window.BSApp&&BSApp.back&&BSApp.back() }")
+                log.append("BACK")
+            elif x < 0.1:
+                pg.evaluate("r=>{location.hash='#'+r}", r)
+                log.append("GO " + r)
+            else:
+                log.append(pg.evaluate("()=>window.__mk?window.__mk():'reloaded'"))
         except Exception as ex:
-            log.append('EXC '+str(ex)[:120]); 
-            if 'Timeout' in str(ex): hung=True
-            try: pg.wait_for_load_state(); pg.evaluate(MONKEY.replace('SEED',str(rng.randint(1,10**9))))
-            except Exception as e2: log.append('EXC2 '+str(e2)[:80])
+            log.append("EXC " + str(ex)[:120])
+            if "Timeout" in str(ex):
+                hung = True
+            try:
+                pg.wait_for_load_state()
+                pg.evaluate(MONKEY.replace("SEED", str(rng.randint(1, 10**9))))
+            except Exception as e2:
+                log.append("EXC2 " + str(e2)[:80])
         if navs:
-            print('NAV',r,i,navs[:3],'<-',' | '.join(map(str,log[-5:])),flush=True)
-            if any(n!='RELOAD' for n in navs): pg.goto(h.base+'#'+r); pg.wait_for_timeout(600); pg.evaluate(MONKEY.replace('SEED',str(rng.randint(1,10**9))))
+            print("NAV", r, i, navs[:3], "<-", " | ".join(map(str, log[-5:])), flush=True)
+            if any(n != "RELOAD" for n in navs):
+                pg.goto(h.base + "#" + r)
+                pg.wait_for_timeout(600)
+                pg.evaluate(MONKEY.replace("SEED", str(rng.randint(1, 10**9))))
             navs.clear()
-        if log[-1]=='reloaded': pg.wait_for_timeout(300); pg.evaluate(MONKEY.replace('SEED',str(rng.randint(1,10**9))))
-        pg.wait_for_timeout(15 if i%8 else 60)
-        rej=pg.evaluate("()=>{const x=window.__rej||[]; window.__rej=[]; return x}")
-        new=h.errs[seen:]+rej; seen=len(h.errs)
+        if log[-1] == "reloaded":
+            pg.wait_for_timeout(300)
+            pg.evaluate(MONKEY.replace("SEED", str(rng.randint(1, 10**9))))
+        pg.wait_for_timeout(15 if i % 8 else 60)
+        rej = pg.evaluate("()=>{const x=window.__rej||[]; window.__rej=[]; return x}")
+        new = h.errs[seen:] + rej
+        seen = len(h.errs)
         for e in new:
-            k=e[:140]
-            if k not in found: found[k]=(r,log[-6:]); print('ERR',r,i,e[:260].replace('\n',' '),'\n    <-',' | '.join(map(str,log[-6:])),flush=True)
-    blank=pg.evaluate("()=>{ let n=document.body.innerText.trim().length; document.querySelectorAll('*').forEach(e=>{ if(e.shadowRoot) n+=e.shadowRoot.textContent.length }); return n }")
-    if blank<200: print('BLANK',r,blank,log[-6:])
+            k = e[:140]
+            if k not in found:
+                found[k] = (r, log[-6:])
+                print("ERR", r, i, e[:260].replace("\n", " "), "\n    <-", " | ".join(map(str, log[-6:])), flush=True)
+    blank = pg.evaluate(
+        "()=>{ let n=document.body.innerText.trim().length; document.querySelectorAll('*').forEach(e=>{ if(e.shadowRoot) n+=e.shadowRoot.textContent.length }); return n }"
+    )
+    if blank < 200:
+        print("BLANK", r, blank, log[-6:])
     h.close()
-print('done seed',seed,'distinct errors',len(found),'secs',round(time.time()-t0))
+print("done seed", seed, "distinct errors", len(found), "secs", round(time.time() - t0))

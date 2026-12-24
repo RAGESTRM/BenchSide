@@ -699,11 +699,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="display:grid;grid-template-columns:repeat({{tWheelsN}},minmax(0,1fr));gap:12px">
             <sc-for list="{{tWheels}}" as="w" hint-placeholder-count="3">
               <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px">
-                <div style="position:relative;width:100%;height:220px">
-                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:88px;height:44px;box-sizing:border-box;border-radius:13px;background:#FBE9EC;border:2px solid #16201C"></div>
-                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
+                <div style="position:relative;width:100%;height:170px">
+                  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:66px;height:38px;box-sizing:border-box;border-radius:13px;background:#FBE9EC;border:2px solid #16201C"></div>
+                  <div class="noscroll" data-wheel="{{w.key}}" role="listbox" aria-label="{{w.aria}}" style="position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;padding:66px 0;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%,#000 66%,transparent 100%)">
                     <sc-for list="{{w.opts}}" as="o" hint-placeholder-count="5">
-                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:44px;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
+                      <button class="wopt" role="option" aria-selected="{{o.on}}" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="display:block;width:100%;height:38px;min-height:0;-webkit-tap-highlight-color:transparent;scroll-snap-align:center;border:0;padding:0;background:transparent;font:inherit;font-size:{{o.fs}}px;font-weight:{{o.fw}};color:{{o.ink}};font-variant-numeric:tabular-nums;position:relative;cursor:pointer">{{o.t}}</button>
                     </sc-for>
                   </div>
                 </div>
@@ -916,13 +916,13 @@ const GUIDE = [
   ['Past runs and reports', 'Every finished run is kept with its times, ticks, tables and your notes. Make a report puts the protocol, the run, photos and results into one PDF.'],
   ['Materials & reagents', 'Keep what you need at the top of the protocol and tick things off as you set them out. The list stays with the protocol between runs.']
 ];
-const WH = 44;
+const WH = 38;
 // self: the component; key: unique on the canvas (e.g. 'tim-h'); vals: the options; cur: the value now; set(v): store a new value
 const mkWheel = (self, key, label, vals, cur, set, show) => {
   const i = Math.max(0, vals.indexOf(cur));
-  self.wheelDefs[key] = { i, n: vals.length, set: k => set(vals[k]) };
+  self.wheelDefs[key] = { i, n: vals.length, set: k => set(vals[k]), vals, val: cur, put: set, label };
   return { key, label, aria: label, opts: vals.map((v, k) => { const d = Math.abs(k - i), t = show ? show(v) : String(v).padStart(2, '0');
-    return { t, on: d === 0, aria: label + ' ' + t, fs: d === 0 ? 28 : d === 1 ? 23 : 21, fw: d === 0 ? 700 : 600, ink: d === 0 ? '#16201C' : d === 1 ? '#3D4944' : '#9AA4A0',
+    return { t, on: d === 0, aria: label + ' ' + t, fs: d === 0 ? 26 : d === 1 ? 21 : 19, fw: d === 0 ? 700 : 600, ink: d === 0 ? '#16201C' : d === 1 ? '#3D4944' : '#9AA4A0',
       pick: () => { if (d) { try { navigator.vibrate && navigator.vibrate(6); } catch (e) { /* no vibration */ } set(v); } } }; }) };
 };
 class Component extends DCLogic {
@@ -980,7 +980,9 @@ class Component extends DCLogic {
       const b = el.querySelector('button'), h = (b && b.offsetHeight) || WH, target = def.i * h, top = el.scrollTop;
       let st = ws[key];
       if (!st || st.el !== el) { el.scrollTop = target; ws[key] = { el, top: el.scrollTop, still: 0, user: false, quietUntil: now + 250 }; return; }
-      const moved = Math.abs(top - st.top) > 0.5; st.top = top;
+      if (window.BSWheel && BSWheel.now) { if (Math.abs(top - target) > 1) el.scrollTop = target; st.top = target; st.user = false; st.quietUntil = now + 400; return; } // being typed into: the wheel only follows
+      if (st.i !== undefined && st.i !== def.i && !st.user) { st.i = def.i; st.top = top; st.still = 0; if (Math.abs(top - target) > 1) { st.quietUntil = now + 650; el.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' }); } return; } // a number was tapped: go there, and do not take that for a swipe
+      st.i = def.i; const moved = Math.abs(top - st.top) > 2; st.top = top;
       if (moved) { st.still = 0; if (now > st.quietUntil) st.user = true; return; }
       if (++st.still < 2 || now < st.quietUntil) return;
       if (st.user) { st.user = false; const k = Math.max(0, Math.min(def.n - 1, Math.round(top / h)));

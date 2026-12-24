@@ -33,7 +33,9 @@ for n in (1, 2, 3):
         a.close()
 a.wait_for_timeout(3300)
 C("it leaves by itself", a.evaluate(ON) is False)
-a.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('resume'));dispatchEvent(new Event('focus'))")
+a.evaluate(
+    "Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('resume'));dispatchEvent(new Event('focus'))"
+)
 a.wait_for_timeout(400)
 C("coming back from the background does not play it", a.evaluate(ON) is False)
 a.reload()
@@ -73,7 +75,12 @@ pg.select_option("#col-df", "1000")
 pg.fill("#col-vol", "100")
 pg.wait_for_timeout(200)
 t = pg.inner_text("#col-cfu")
-C("CFU per mL = colonies x dilution / mL", abs(pg.evaluate("num(document.querySelector('#col-cfu').textContent.replace(/,/g,''))") - k * 1000 / 0.1) < 1 or "3.7" in t, t)
+C(
+    "CFU per mL = colonies x dilution / mL",
+    abs(pg.evaluate("num(document.querySelector('#col-cfu').textContent.replace(/,/g,''))") - k * 1000 / 0.1) < 1
+    or "3.7" in t,
+    t,
+)
 bx = pg.locator("#col-cv").bounding_box()
 pg.locator("#col-cv").scroll_into_view_if_needed()
 bx = pg.locator("#col-cv").bounding_box()
@@ -100,7 +107,12 @@ pg.fill("#q", "zebra")
 pg.wait_for_timeout(200)
 pg.click("#qres a")
 pg.wait_for_timeout(600)
-C("a found table opens", pg.evaluate("location.hash").startswith("#ds-") and pg.input_value("#dsName") == "Zebra plate" if pg.locator("#dsName").is_visible() else pg.evaluate("document.querySelector('#dsName').value") == "Zebra plate")
+C(
+    "a found table opens",
+    pg.evaluate("location.hash").startswith("#ds-") and pg.input_value("#dsName") == "Zebra plate"
+    if pg.locator("#dsName").is_visible()
+    else pg.evaluate("document.querySelector('#dsName').value") == "Zebra plate",
+)
 h.go("search", 300)
 pg.fill("#q", "qqqq")
 C("nothing found says so", "Nothing matches" in pg.inner_text("#qres"))
@@ -112,7 +124,7 @@ pg.wait_for_timeout(300)
 C("restore empties the Bin", "The Bin is empty" in pg.inner_text("#main"))
 
 # each page on small, wide and landscape screens
-JS = """()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('scrolls sideways');for(const e of document.querySelectorAll('#main button,#main a.btn,#main select,#main input:not(.sr):not(.sw2),#main label.dtpick,header.top button')){const r=e.getBoundingClientRect();if(!r.width)continue;if(e.type!=='range'&&r.height<43)o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)||e.getAttribute('aria-label')));if(r.right>W+1||r.left<-1)o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
+JS = """()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('scrolls sideways');for(const e of document.querySelectorAll('#main button,#main a.btn,#main select,#main input:not(.sr):not(.sw2),#main label.dtpick,header.top button')){const r=e.getBoundingClientRect();if(!r.width)continue;if(e.type!=='range'&&r.height<43*Math.min(1,window.BSFit?BSFit.scale():1))o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)||e.getAttribute('aria-label')));if(r.right>W+1||r.left<-1)o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
 for w, hh in ((320, 640), (844, 390), (820, 1180), (1280, 800)):
     pg.set_viewport_size({"width": w, "height": hh})
     out = []

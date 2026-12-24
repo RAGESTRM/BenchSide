@@ -684,7 +684,7 @@ const durS = ms => { const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floo
   return [d ? d + ' d' : '', d || h ? h + ' h' : '', m + ' min', d ? '' : s + ' s'].filter(Boolean).join(' '); };
 const dayWord = ts => { const a = new Date(ts), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const k = Math.round((a - b) / 864e5);
   return k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : k === -1 ? 'Yesterday' : k < 0 ? -k + ' days ago' : 'In ' + k + ' days'; };
-const hm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const hm = ts => { const d = new Date(ts); if (typeof window !== 'undefined' && window.BSTime) return window.BSTime.clock(d); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const dmy = iso => { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear(); };
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const isoAdd = (iso, days) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };

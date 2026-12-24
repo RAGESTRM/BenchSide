@@ -45,7 +45,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <sc-if value="{{sec.note}}" hint-placeholder-val="{{false}}"><p style="margin:-6px 0 14px;font-size:14.5px;line-height:1.4;color:#5A6862">{{sec.note}}</p></sc-if>
           <div class="toolgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:15px 4px">
             <sc-for list="{{sec.tools}}" as="t" hint-placeholder-count="4">
-              <button class="press" onClick="{{t.open}}" aria-label="{{t.name}}" style="position:relative;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;text-align:center;color:#16201C;min-width:0">
+              <button class="press" onClick="{{t.open}}" style="position:relative;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;text-align:center;color:#16201C;min-width:0">
                 <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="{{t.ink}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;box-sizing:content-box;padding:12px;border:2px solid #16201C;border-radius:19px;background:{{t.tint}}"><path d="{{t.icon}}"/></svg>
                 <span style="font-weight:600;font-size:13px;line-height:1.15;max-width:86px;overflow-wrap:break-word">{{t.short}}</span>
                 <sc-if value="{{t.badge}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:-7px;left:50%;margin-left:12px;font-size:12px;font-weight:700;line-height:18px;padding:0 7px;border-radius:11px;border:2px solid #16201C;background:#F2BE62;color:rgb(22,32,28)">{{t.badge}}</span></sc-if>

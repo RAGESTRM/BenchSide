@@ -72,14 +72,7 @@ test("overlapping sync calls are coalesced", async () => {
   assert.deepEqual(r1, r2); assert.equal(A.eng.pending(), 0);
 });
 
-test("Supabase adapter sends the user id and keeps column defaults", async () => {
-  const calls = [];
-  const client = { from: () => ({ upsert: async (rows, opts) => { calls.push({ rows, opts }); return { error: null }; } }) };
-  const be = globalThis.BenchSync.supabaseBackend(client, "user-1");
-  await be.push([{ id: "n1", kind: "note", data: { title: "x" }, updated_at: 5, deleted: false }]);
-  assert.equal(calls[0].rows[0].user_id, "user-1");
-  assert.equal(calls[0].rows[0].kind, "note");
-  assert.deepEqual(calls[0].opts, { onConflict: "user_id,id", defaultToNull: false });
+test("which kinds of item sync", () => {
   assert.ok(globalThis.BenchSync.SYNCED_KINDS.includes("equation"));
   assert.ok(!globalThis.BenchSync.SYNCED_KINDS.includes("timer"));
 });

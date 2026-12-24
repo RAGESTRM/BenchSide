@@ -18,23 +18,26 @@ on:
       - ".github/workflows/android.yml"
 
 permissions:
-  contents: write # to publish the APK as a GitHub Release
+  contents: read
 
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  apk:
+  # Two halves on purpose. This one runs other people's code (npm packages, Gradle plugins), so it never sees the signing key and
+  # cannot write to the repository. It hands an unsigned APK to the second half, which only signs and publishes.
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.stamp.outputs.version }}
     env:
-      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
@@ -46,7 +49,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3, fixed to one commit
         with:
           # The legacy "tools" package no longer exists in current cmdline-tools.
           packages: platform-tools
@@ -55,9 +58,11 @@ jobs:
         run: npm ci
 
       - name: Stamp the build number into the app
+        id: stamp
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           # The in-app update checker compares this build number with the latest Release.
           printf '{"version":"%s","build":%s,"repo":"%s","commit":"%s","builtAt":"%s"}\n' \
             "$VERSION" "$BUILD_NUMBER" "${{ github.repository }}" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%MZ)" > docs/build.json
@@ -75,36 +80,79 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          if [ -n "$KEYSTORE_BASE64" ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
-
-      - name: Sign (when a release key is configured) or keep the debug build
-        run: |
-          mkdir -p dist
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-            "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD \
-              --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
-              --v4-signing-enabled false \
-              --out "dist/BenchSide-$VERSION-build$BUILD_NUMBER.apk" aligned.apk
-            "$BT/apksigner" verify "dist/BenchSide-$VERSION-build$BUILD_NUMBER.apk"
-            rm -f release.jks aligned.apk
-            echo "SIGNED=true" >> "$GITHUB_ENV"
+          mkdir -p ../out
+          if [ "$HAS_KEY" = "true" ]; then
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release-unsigned.apk ../out/unsigned.apk
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/BenchSide-$VERSION-build$BUILD_NUMBER-debug.apk"
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../out/BenchSide-$VERSION-build$BUILD_NUMBER-debug.apk"
             echo "::warning::No release key configured, so this is a debug build and no Release is published. See README > Android app > Signing."
           fi
-          ls -la dist
 
       - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ env.HAS_KEY == 'true' && 'unsigned' || 'benchside-apk' }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    needs: build
+    if: github.repository == 'RAGESTRM/BenchSide'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to publish the APK as a GitHub Release
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/download-artifact@v5
+        id: get
+        continue-on-error: true # without a release key there is only a debug build, and nothing to sign
+        with:
+          name: unsigned
+
+      - name: Align
+        if: steps.get.outcome == 'success'
+        run: |
+          mkdir -p dist
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "BT=$BT" >> "$GITHUB_ENV"
+          "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
+
+      - name: Sign
+        if: steps.get.outcome == 'success'
+        env: # the only step that can read the key
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          trap 'rm -f release.jks' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+            --v4-signing-enabled false \
+            --out "dist/BenchSide-$VERSION-build$BUILD_NUMBER.apk" aligned.apk
+          "$BT/apksigner" verify "dist/BenchSide-$VERSION-build$BUILD_NUMBER.apk"
+          echo "SIGNED=true" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v5
+        if: env.SIGNED == 'true'
         with:
           name: benchside-apk
           path: dist/*.apk
           if-no-files-found: error
 
-      - name: Release notes
-        if: env.SIGNED == 'true'
+      # Only main and version tags become a Release. A run started by hand on another branch is a test build: the APK is in the run's page,
+      # and nobody's app offers it as an update.
+      - name: Publish the Release
+        if: env.SIGNED == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           {
             echo "BenchSide $VERSION, build $BUILD_NUMBER."
@@ -112,16 +160,7 @@ jobs:
             echo "**Install or update:** download the .apk below on your phone and open it. Your data is kept."
             echo
             echo "### Changes"
-            git log -1 --pretty=format:'- %s' "$GITHUB_SHA"
-            echo
+            printf -- '- %s\n' "$(printf '%s' "$MESSAGE" | head -1)"
           } > release-notes.md
-
-      - name: Publish the Release (signed builds only)
-        if: env.SIGNED == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
-          name: BenchSide ${{ env.VERSION }} (build ${{ github.run_number }})
-          body_path: release-notes.md
-          files: dist/*.apk
-          make_latest: true
+          gh release create "$TAG" dist/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "BenchSide $VERSION (build $BUILD_NUMBER)" --notes-file release-notes.md --latest
