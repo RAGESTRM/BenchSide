@@ -29,7 +29,7 @@
   const deep = () => screen !== "home";
   function step() { if (deep() && !pushed) { pushed = true; try { history.pushState({ benchLab: name }, ""); } catch (e) { pushed = false; } } }
   window.addEventListener("popstate", () => {
-    if (!pushed || !api) return; pushed = false;
+    if (!pushed || !api || (history.state && history.state.benchLab)) return; pushed = false; // only a menu on top of the project was closed
     if (!deep()) return;
     api.back(); clearTimeout(timer); timer = setTimeout(step, 450); // still in the project (only a sheet was closed): be ready for the next press
   });
@@ -73,5 +73,7 @@
     css.textContent = T.css() + LOOK(T.id, T.id === "gelRoot" ? "gl" : "pm") + `\n#${T.id}{position:absolute;--top:0px}` + (window.BSFit && BSFit.w() < 340 ? `\n#${T.id} h1:not(.item) svg{display:none!important}` : ""); root.id = T.id; sr.append(css, root);
     return api = tool.mount(root);
   }
-  window.BenchLab = { mount, unmount, editing: () => screen !== "home" && (screen !== "sheet" || under !== "home"), current: () => name, api: () => api };
+  window.BenchLab = { mount, unmount, editing: () => screen !== "home" && (screen !== "sheet" || under !== "home"), current: () => name, api: () => api,
+    /** The phone's back gesture: closes the sheet or the project, straight away, however fast the presses come. */
+    phoneBack() { if (!api || !deep()) return false; clearTimeout(timer); api.back(); timer = setTimeout(step, 450); return true; } };
 })();

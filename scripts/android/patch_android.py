@@ -9,6 +9,7 @@ Usage: python scripts/android/patch_android.py android [--version-code N] [--ver
 * Adds the plugins in scripts/android/java and registers them in the activity: BenchHaptics (crisp tap and
   long-press haptics), BenchIcon (the launcher icon follows the colour picked in Settings) and BenchAlarm (alarms and
   timers that ring in full with the app closed or the phone locked, with its receiver and its ring service).
+* Hands the back gesture to the page, which goes back one step (BSApp.phoneBack in docs/index.html).
 * Gives every colour in docs/js/theme.js a launcher entry of its own. The activity itself becomes BenchActivity and
   the first entry keeps the name MainActivity, so a shortcut already on someone's home screen survives the update.
 """
@@ -63,6 +64,7 @@ ACTIVITY = """package {pkg};
 
 import android.os.Bundle;
 import android.webkit.WebSettings;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class BenchActivity extends BridgeActivity {{
@@ -76,6 +78,20 @@ public class BenchActivity extends BridgeActivity {{
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setTextZoom(100);
+        // The back gesture and the back button. Android gives them to the activity, not to the page, and on its own the activity just closes.
+        // So the page is asked first (BSApp.phoneBack in docs/index.html): it goes back one step and says true. When there is nowhere
+        // left to go, on Home, the app steps aside but stays in memory, so timers carry on and it comes back where it was.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
+            @Override
+            public void handleOnBackPressed() {{
+                getBridge().getWebView().evaluateJavascript(
+                    "!!(window.BSApp && BSApp.phoneBack && BSApp.phoneBack())",
+                    done -> {{
+                        if (!"true".equals(done)) moveTaskToBack(true);
+                    }}
+                );
+            }}
+        }});
     }}
 }}
 """

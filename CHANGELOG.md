@@ -14,7 +14,7 @@ Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.git
 - **Tighter spacing on phones,** so more fits on a screen.
 - **Paste a photo:** paste from the clipboard wherever a photo can be added. If you have just copied an image, BenchSide asks if you want to use it.
 - **Home:** pause, resume, add a minute to or remove a running timer without opening it.
-- **Back** closes the menu, sheet or picture that is open, instead of leaving the page.
+- **Back gesture:** works in every tool and menu of the Android app, one step at a time: the open menu, then the open item, then the tool, then Home. It also leaves Focus mode. During a protocol run it asks before leaving.
 - **Save to this phone:** backups, tables, pictures and PDFs can be kept in a folder you pick. Before, the Android app could only share them.
 - **Time format:** same as the phone, 12-hour or 24-hour, everywhere in the app.
 - **Tablets and computers:** bigger tiles and cards that fill the screen, with three columns on wide monitors.

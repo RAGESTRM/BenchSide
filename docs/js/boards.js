@@ -281,14 +281,16 @@
       this.layers();
       if (window.BenchFlask) { try { window.BenchFlask.paint(this.root); } catch (e) { console.warn("flask", e); } } // moving media in the cell culture flask
     }
-    /* The back gesture (BSBack in js/kit.js). What is open on this screen, outermost first: an item or folder, then sheets, menus
-       and keypads (each has a cover behind it called "Close …"), then a question. Going back closes the last one with its own button. */
+    /* The back gesture (BSBack in js/kit.js). What is open on this screen, outermost first: an item or folder, then Focus mode, then sheets,
+       menus and keypads (each has a cover behind it called "Close …"), then a question. Going back closes the last one with its own button. */
     openNow() {
       const st = this.c.state, out = [], back = () => { if (this.vals && this.vals.goBack) this.vals.goBack({ target: this.box }); };
       if (st.screen === "list") this.direct = false; // direct: a link opened this item, so back returns to where the link was
       if (st.screen && st.screen !== "list" && !this.direct && this.vals && this.vals.goBack) out.push(back);
       if (st.folder && (!st.screen || st.screen === "list")) out.push(back);
       if (st.selecting || st.reordering) out.push(back);
+      // Focus mode and Pipetting mode: the bar you drag to leave them guards against stray taps, and a back gesture is not one
+      const bar = this.box.querySelector("[role=dialog] input[type=range][aria-label*=' to exit']"), leave = bar && this.vals && (this.vals.swipeSet || this.vals.exitSlide); if (leave) out.push(() => leave({ target: { value: 100 } }));
       this.box.querySelectorAll("button[aria-label^='Close'][style*='inset:0'],button[aria-label^='Close'][style*='inset: 0']").forEach(b => out.push(() => b.click()));
       if (this.name === "Main" && st.focus) out.push(() => this.vals.closeKeypad());
       const ask = this.box.querySelector("[role=alertdialog]"), no = ask && ask.querySelector("button"); if (no) out.push(() => no.click());

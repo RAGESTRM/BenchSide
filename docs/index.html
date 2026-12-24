@@ -1694,13 +1694,14 @@ const state = { editing: null, calcTab: pref("calcTab", "sci"), plateId: null, d
 function route() { return (location.hash || "#home").slice(1) || "home"; }
 /* How many BenchSide screens lie behind this one. history.length also counts pages from before the app was opened, and going
    back to those would leave it, so each history entry carries its own number. */
-let navAt = 0, navKeep = false;
+let navAt = 0, navKeep = false, navTab = false; // navTab: the page is being opened from the bar
+addEventListener("click", e => { navTab = !!(e.target.closest && e.target.closest("nav.tabs a")); }, true);
 function navDepth() { const st = history.state; return st && st.bsAt !== undefined ? st.bsAt : st && st.benchLab ? navAt + 1 : 0; }
 function navMark() {
   const st = history.state;
   if (st && st.bsAt !== undefined) navAt = st.bsAt;
-  else { if (!navKeep) navAt++; try { history.replaceState(Object.assign({}, st, { bsAt: navAt }), ""); } catch (e) { /* sandboxed frame */ } }
-  navKeep = false;
+  else { if (!navKeep) navAt++; try { history.replaceState(Object.assign({}, st, { bsAt: navAt, bsTab: navTab }), ""); } catch (e) { /* sandboxed frame */ } }
+  navKeep = navTab = false;
 }
 // A tool opened from a protocol step shows the way back to that step.
 function paintProtoBack() {
@@ -1825,6 +1826,21 @@ window.BSApp = {
   keepRing(items) { state.rang = (items || []).map(x => ({ title: x.k === "alarm" ? `${x.sub} · ${x.name}` : `${x.name} is done · ${x.sub}`, text: "" })); paintRing(); },
   toast, tide: deep => { if (Tide.deep !== deep) Tide.set(deep); }, scrolled: y => Tide.scroll(y),
   back() { haptic("tap"); if (navDepth() > 0) history.back(); else swapTo(TAB_ROUTES.has(route()) ? "home" : "tools"); },
+  /* The phone's back gesture or button; Android asks this first (scripts/android/patch_android.py). True: something went back.
+     False: nothing left to go back to, so Android puts the app away. One step at a time: what is open on top, then the item in
+     the tool, then the tool, then Home. */
+  phoneBack() {
+    const r = route();
+    if (BSSplash.open) { BSSplash.end(); return true; }
+    if (BSWheel.now) { BSWheel.close(); return true; }
+    if (BSBack.depth()) { history.back(); return true; }
+    if (BSWelcome.open) return BSWelcome.back();
+    if (window.BenchLab && BenchLab.phoneBack()) return true;
+    if (r === "home") return false;
+    const st = history.state; // a main page opened from the bar goes Home; one that a link led to goes back to where the link was
+    if (TAB_ROUTES.has(r) && (navDepth() < 1 || (st && st.bsTab))) swapTo("home"); else if (navDepth() > 0) history.back(); else swapTo("tools");
+    return true;
+  },
   menu() { haptic("tap"); openMenu(); },
   swap(el) { haptic("tap"); openSwitcher(el); },
   swappable() { const r = route(), x = toolForRoute(r === "calc-serial" ? "calc-dilution" : r); return !!x && !NOT_QUICK.has(x.id); },
@@ -6794,6 +6810,7 @@ const BSWelcome = (() => {
     if (waiting) { wait("Signing you in…"); setTimeout(() => { if (el && step === "wait" && !Account.user) hello("That is taking longer than usual. You can try again."); }, 15000); } else hello(note);
   }
   return { show, close, get open() { return !!el; },
+    back() { if (step !== "wait") return false; hello(); return true; }, // out of the waiting page; from the others the phone leaves the app
     // the website comes back from Google with a fresh page, so the account can appear while this screen waits
     async user() { if (el && step === "wait" && Account.user) { await settled(); if (el && step === "wait") name(); } },
     boot(back) { if (back) show("", true); else if (!pref("welcomed", false) && !pref("acctOn", false) && !Drive.connected()) show(); else if (!pref("welcomed", false)) setPref("welcomed", true); } };
