@@ -112,7 +112,7 @@
     const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg font-family="Figtree, Arial, Helvetica, sans-serif" width="${w}" height="${h}" `));
     try { await img.decode(); } catch (e) { X.toast("The picture could not be made."); return; }
     const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext("2d"); g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-    if (await X.saveFile(fileName(name) + ".png", c.toDataURL("image/png").split(",")[1], "image/png", true) !== false) X.toast("Picture saved.");
+    if (await X.saveFile(fileName(name) + ".png", c.toDataURL("image/png").split(",")[1], "image/png", true) === true) X.toast("Picture saved.");
   }
   const tsv = rows => rows.map(r => r.join("\t")).join("\n");
   const csv = rows => rows.map(r => r.map(v => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(",")).join("\n");

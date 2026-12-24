@@ -31,7 +31,7 @@ EXTRA_PERMISSIONS = [
     "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
 ]
 JAVA = Path(__file__).resolve().parent / "java"
-PLUGINS = ["BenchHapticsPlugin", "BenchIconPlugin", "BenchAlarmPlugin"]
+PLUGINS = ["BenchHapticsPlugin", "BenchIconPlugin", "BenchAlarmPlugin", "BenchSavePlugin"]
 HELPERS = ["BenchAlarms", "BenchAlarmReceiver", "BenchRingService"]  # used by BenchAlarmPlugin
 COMPONENTS = """
         <receiver android:name=".BenchAlarmReceiver" android:exported="false">

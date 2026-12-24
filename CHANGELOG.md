@@ -7,6 +7,7 @@ Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.git
 - **Alarms:** timers and alarms ring in full with the app closed or the phone locked, with Stop and Snooze on the notification. One place in Settings for sound, length and vibration.
 - **Home:** pause, resume, add a minute to or remove a running timer without opening it.
 - **Back** closes the menu, sheet or picture that is open, instead of leaving the page.
+- **Save to this phone:** backups, tables, pictures and PDFs can be kept in a folder you pick. Before, the Android app could only share them.
 - **Time format:** same as the phone, 12-hour or 24-hour, everywhere in the app.
 - **Tablets and computers:** bigger tiles and cards that fill the screen, with three columns on wide monitors.
 - **Greetings and notifications:** many more lines that fit the hour, the weekday, the season and the day. Holiday wishes, and a birthday wish if you tell the app the day. It stays on your device. Both can be turned off.

@@ -1493,14 +1493,34 @@ const Native = {
   plugin(name) { const c = this.cap(); if (!c) return null; return (c.Plugins && c.Plugins[name]) || (c.registerPlugin ? c.registerPlugin(name) : null); }
 };
 // Save a file: share sheet inside the APK (WebView can't download), normal download elsewhere.
-async function saveFile(name, content, mime, isBase64 = false) {
+/* In the Android app a file can be kept on the phone or handed to another app, so it asks. A browser just downloads it.
+   how: "save" or "share" skips the question. The answer: true = saved, "shared" = handed over, false = changed their mind or it failed. */
+function askSave(name) {
+  return new Promise(done => {
+    const sh = openSheet(sheetHead("Save the file", esc(name)) + `<div class="stack" style="gap:10px">
+      <button class="btn primary" data-sv="save" style="justify-content:center">Save to this phone</button>
+      <button class="btn" data-sv="share" style="justify-content:center">Share or send</button></div>`, { label: "Save the file" });
+    const bg = sh.parentNode, gone = new MutationObserver(() => { if (!bg.isConnected) end(""); });
+    const end = v => { gone.disconnect(); done(v); };
+    gone.observe(document.body, { childList: true });
+    sh.addEventListener("click", e => { const b = e.target.closest("[data-sv]"); if (!b) return; haptic("tap"); gone.disconnect(); closeSheet(); done(b.dataset.sv); });
+  });
+}
+async function saveFile(name, content, mime, isBase64 = false, how = "") {
   const FS = Native.plugin("Filesystem"), Share = Native.plugin("Share");
   if (FS && Share) {
+    const Keep = Native.plugin("BenchSave"); name = String(name).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-");
+    if (!Keep || mime === "text/calendar") how = "share"; // a calendar event goes to the calendar app
+    if (!how) how = await askSave(name); if (!how) return false;
     try {
       const r = await FS.writeFile({ path: name, data: content, directory: "CACHE", ...(isBase64 ? {} : { encoding: "utf8" }) });
+      if (how === "save") {
+        try { const s = await Keep.save({ name, mime }); if (s && s.saved) toast("Saved to your phone."); return !!(s && s.saved); }
+        catch (e) { if (!e || e.code !== "nopicker") { toast("Couldn't save the file: " + (e && e.message || e)); return false; } }
+      }
       await Share.share({ title: name, files: [r.uri] });
-      return true;
-    } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Couldn't share the file: " + (e && e.message || e)); return false; }
+      return "shared";
+    } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Couldn't " + (how === "save" ? "save" : "share") + " the file: " + (e && e.message || e)); return false; }
   }
   try {
     const blob = isBase64 ? new Blob([Uint8Array.from(atob(content), c => c.charCodeAt(0))], { type: mime }) : new Blob([content], { type: mime });
@@ -1880,7 +1900,7 @@ function showLabTool(r) {
   BenchLab.mount(scr, d[0], {
     back: () => BSApp.back(), swap: el => BSApp.swap(el), haptic,
     nav: on => { nav.style.display = on ? "" : "none"; document.body.classList.toggle("labedit", !on && $("#bsScreen .bs-lab") !== null && BenchLab.editing()); },
-    saveFile: async (name, b64, mime) => { const ok = await saveFile(name, b64, mime, true); return ok === false ? false : Native.cap() ? "shared" : true; },
+    saveFile: async (name, b64, mime) => { const ok = await saveFile(name, b64, mime, true); return ok; },
     ladders: () => Store.list("ladder"), saveLadder: item => Store.put(item, true)
   });
   return true;
@@ -2388,13 +2408,13 @@ function newProtocolAndEdit() {
   };
   $("#np-title").onkeydown = e => { if (e.key === "Enter") $("#np-go").click(); };
 }
-async function exportBackup() {
+async function exportBackup(how = "") {
   const { n, bytes } = await BenchProjects.size().catch(() => ({ n: 0, bytes: 0 }));
   const save = async withPhotos => {
     const d = { app: "benchside", version: 3, exportedAt: new Date().toISOString(), items: Object.values(Store.items) };
     try {
       if (withPhotos) { toast("Making the backup…"); Object.assign(d, await BenchProjects.pack()); }
-      await saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, withPhotos ? 0 : 2), "application/json");
+      await saveFile(`benchside-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(d, null, withPhotos ? 0 : 2), "application/json", false, how);
     } catch (e) { BSSafe.note("backup", e); toast("The backup could not be made. Try it without photos and files."); }
   };
   if (!n) return save(false);
@@ -6637,9 +6657,9 @@ document.addEventListener("click", async e => {
       msg("Checking…", false, "cMsg"); await Account.verify(code); toast("Signed in.");
     }
     else if (a === "change") { Account.codeSent = false; paintAcctBox(); }
-    else if (a === "bk-export") exportBackup();
+    else if (a === "bk-export") exportBackup("save");
     else if (a === "bk-create") { b.textContent = "Creating…"; await Drive.backups().create(Drive.payload(), { auto: false }); toast("Backup saved to Google Drive."); paintBackups(true); }
-    else if (a === "bk-save") { const d = await Drive.backups().read(b.dataset.id); saveFile(`benchside-backup-${(d.exportedAt || new Date().toISOString()).slice(0, 10)}.json`, JSON.stringify(d, null, 2), "application/json"); }
+    else if (a === "bk-save") { const d = await Drive.backups().read(b.dataset.id); saveFile(`benchside-backup-${(d.exportedAt || new Date().toISOString()).slice(0, 10)}.json`, JSON.stringify(d, null, 2), "application/json", false, "save"); }
     else if (a === "bk-del") { await Drive.backups().remove(b.dataset.id); state.bkOpen = null; paintBackups(true); }
     else if (a === "bk-restore") {
       const it = (Drive._bk || []).find(x => x.fileId === b.dataset.id);
