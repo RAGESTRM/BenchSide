@@ -78,7 +78,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <div style="position:relative;flex:0 0 64px;height:64px">
       <sc-for list="{{tokens}}" as="t" hint-placeholder-count="7">
         <sc-if value="{{t.isVar}}" hint-placeholder-val="{{true}}">
-          <button class="tok" aria-label="{{t.aria}}" onClick="{{t.pick}}" style="position:absolute;top:4px;left:{{t.x}}px;width:{{t.w}}px;height:56px;padding:0;border-radius:16px;border:2px solid {{t.border}};background:{{t.bg}};color:{{t.color}};font-family:'Figtree',sans-serif;font-weight:700;font-size:28px;opacity:{{t.op}};transform:scale({{t.sc}});z-index:{{t.z}};pointer-events:{{t.pe}};cursor:pointer">{{t.text}}</button>
+          <button class="tok" aria-label="{{t.aria}}" onClick="{{t.pick}}" style="position:absolute;top:4px;left:{{t.x}}px;width:{{t.w}}px;height:56px;padding:0;border-radius:16px;border:2px solid {{t.border}};background:{{t.bg}};color:{{t.color}};font-family:'Figtree',sans-serif;font-weight:700;font-size:{{t.fs}}px;opacity:{{t.op}};transform:scale({{t.sc}});z-index:{{t.z}};pointer-events:{{t.pe}};cursor:pointer">{{t.text}}</button>
         </sc-if>
         <sc-if value="{{t.isOp}}" hint-placeholder-val="{{false}}">
           <span class="tok" aria-hidden="true" style="position:absolute;top:4px;left:{{t.x}}px;width:{{t.w}}px;height:56px;line-height:56px;text-align:center;font-family:'Figtree',sans-serif;font-weight:600;font-size:24px;color:#5A6862;opacity:{{t.op}};transform:scale({{t.sc}})">{{t.text}}</span>
@@ -363,13 +363,13 @@ class Component extends DCLogic {
     const f = F[mode][unk], ids = f[0];
     // formula tokens: union of all ids, absent ones fade at their last position
     const gap = 6; let total = 0; ids.forEach((id, i) => { total += TOK[id][1] + (i ? gap : 0); });
-    let x = (358 - total) / 2; const pos = {};
+    const room = window.BSFit && BSFit.w() < 380 ? BSFit.w() - 32 : 358, sq = Math.min(1, room / total); let x = (358 - total) / 2; const pos = {}; // squeezed when the text is set large
     ids.forEach(id => { pos[id] = x; x += TOK[id][1] + gap; });
     const tokens = TOK_IDS.map(id => {
       const on = id in pos; if (on) this.lastX[id] = pos[id];
       const isVar = !!VARS[id], isUnk = id === unk;
       return {
-        isVar, isOp: !isVar, text: TOK[id][0], w: TOK[id][1], x: (on ? pos[id] : (this.lastX[id] != null ? this.lastX[id] : 179)).toFixed(1),
+        isVar, isOp: !isVar, text: TOK[id][0], w: (TOK[id][1] * sq).toFixed(1), fs: (sq < 1 ? 24 : 28), x: (179 + ((on ? pos[id] : (this.lastX[id] != null ? this.lastX[id] : 179)) - 179) * sq).toFixed(1),
         op: on ? 1 : 0, sc: on ? 1 : 0.5, z: isUnk ? 3 : 1, pe: on && !isUnk ? 'auto' : 'none',
         bg: isUnk ? '#F5E6CC' : '#FFFFFF', border: isUnk ? '#965A0B' : '#D2D9D6', color: isUnk ? '#6E4208' : '#16201C',
         aria: isUnk ? 'Solving for ' + (VARS[id] ? VARS[id][0] : '') : 'Solve for ' + (VARS[id] ? VARS[id][0] : ''),

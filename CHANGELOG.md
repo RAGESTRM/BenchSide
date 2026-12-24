@@ -5,6 +5,12 @@ Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.git
 ## 2.13.0 (not released yet)
 
 - **Alarms:** timers and alarms ring in full with the app closed or the phone locked, with Stop and Snooze on the notification. One place in Settings for sound, length and vibration.
+- **More sounds:** four new ones made for BenchSide, any alarm tone already on your phone, and alarms can have a different sound from timers.
+- **Type the time:** tap the wheel and type it, in timers, alarms, protocols and the calendar. An alarm shows how long until it rings, and picks the AM or PM that comes next.
+- **One layout on every phone:** the same lines and spacing whatever the screen's size or shape.
+- **Text size and font:** four sizes and four fonts, in Settings under Appearance.
+- **Calmer look:** fewer outlines, softer buttons and tighter spacing. The colours, drawings and liquid stay.
+- **Paste a photo:** paste from the clipboard wherever a photo can be added. If you have just copied an image, BenchSide asks if you want to use it.
 - **Home:** pause, resume, add a minute to or remove a running timer without opening it.
 - **Back** closes the menu, sheet or picture that is open, instead of leaving the page.
 - **Save to this phone:** backups, tables, pictures and PDFs can be kept in a folder you pick. Before, the Android app could only share them.

@@ -76,7 +76,7 @@
     if (!tool) { box.innerHTML = '<div class="card" style="margin:20px">This tool could not load. Reload the app and try again.</div>'; return null; }
     const sr = box.attachShadow({ mode: "open" }), css = document.createElement("style"), root = document.createElement("div");
     // the app's screen already starts below the status bar, so the tool adds no space of its own at the top
-    css.textContent = T.css() + LOOK(T.id, T.id === "gelRoot" ? "gl" : "pm") + `\n#${T.id}{position:absolute;--top:0px}`; root.id = T.id; sr.append(css, root);
+    css.textContent = T.css() + LOOK(T.id, T.id === "gelRoot" ? "gl" : "pm") + `\n#${T.id}{position:absolute;--top:0px}` + (window.BSFit && BSFit.w() < 340 ? `\n#${T.id} h1:not(.item) svg{display:none!important}` : ""); root.id = T.id; sr.append(css, root);
     return api = tool.mount(root);
   }
   window.BenchLab = { mount, unmount, editing: () => screen !== "home" && (screen !== "sheet" || under !== "home"), current: () => name, api: () => api };

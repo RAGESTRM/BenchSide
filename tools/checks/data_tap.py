@@ -351,7 +351,7 @@ h.go("data", 300)
 pg.click('.dtcard:has-text("Toy Bradford")')
 pg.wait_for_timeout(600)
 JS = """()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('page scrolls sideways '+document.documentElement.scrollWidth);
-for(const e of document.querySelectorAll('.dt button,.dt select,.dt a,.dt label.dtsw,.dt input:not(.sw2):not(.sr)')){const r=e.getBoundingClientRect();if(!r.width)continue;if(r.height<43.5)o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)));if(!e.closest('.grid-wrap')&&(r.right>W+1||r.left<-1))o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
+for(const e of document.querySelectorAll('.dt button,.dt select,.dt a,.dt label.dtsw,.dt input:not(.sw2):not(.sr)')){const r=e.getBoundingClientRect();if(!r.width)continue;if(r.height<43.5*Math.min(1,window.BSFit?BSFit.scale():1))o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)));if(!e.closest('.grid-wrap')&&(r.right>W+1||r.left<-1))o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
 for w, hh in ((320, 640), (390, 844), (844, 390), (600, 900), (820, 1180), (1280, 800)):
     pg.set_viewport_size({"width": w, "height": hh})
     pg.wait_for_timeout(250)

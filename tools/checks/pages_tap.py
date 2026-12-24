@@ -112,7 +112,7 @@ pg.wait_for_timeout(300)
 C("restore empties the Bin", "The Bin is empty" in pg.inner_text("#main"))
 
 # each page on small, wide and landscape screens
-JS = """()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('scrolls sideways');for(const e of document.querySelectorAll('#main button,#main a.btn,#main select,#main input:not(.sr):not(.sw2),#main label.dtpick,header.top button')){const r=e.getBoundingClientRect();if(!r.width)continue;if(e.type!=='range'&&r.height<43)o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)||e.getAttribute('aria-label')));if(r.right>W+1||r.left<-1)o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
+JS = """()=>{const o=[],W=innerWidth;if(document.documentElement.scrollWidth>W+1)o.push('scrolls sideways');for(const e of document.querySelectorAll('#main button,#main a.btn,#main select,#main input:not(.sr):not(.sw2),#main label.dtpick,header.top button')){const r=e.getBoundingClientRect();if(!r.width)continue;if(e.type!=='range'&&r.height<43*Math.min(1,window.BSFit?BSFit.scale():1))o.push('short '+Math.round(r.height)+' '+(e.id||e.textContent.trim().slice(0,20)||e.getAttribute('aria-label')));if(r.right>W+1||r.left<-1)o.push('off '+(e.id||e.textContent.trim().slice(0,20)))}return o}"""
 for w, hh in ((320, 640), (844, 390), (820, 1180), (1280, 800)):
     pg.set_viewport_size({"width": w, "height": hh})
     out = []

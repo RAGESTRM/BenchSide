@@ -470,7 +470,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     function menu(anchor, make, pad) {
       const box = el("div", { class: "pm-menu" + (pad ? " pad" : ""), role: pad ? "group" : "menu" }), close = layer(box, { clear: true });
       box.append(...make(close).filter(Boolean));
-      const r = root.getBoundingClientRect(), a = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+      const at = e => (window.BSFit ? BSFit.rect(e) : e.getBoundingClientRect()), r = at(root), a = at(anchor), w = box.offsetWidth, h = box.offsetHeight;
       box.style.left = E.clamp(a.right - r.left - w, 10, Math.max(10, r.width - w - 10)) + "px";
       const below = a.bottom - r.top + 6, H = box.parentNode.clientHeight;
       box.style.top = (below + h <= H - 10 ? below : Math.max(10, Math.min(a.top - r.top - h - 6, H - h - 10))) + "px";
@@ -940,7 +940,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     /* ---------- layout of the sheet and the view ---------- */
     let sheetPx = 0;
     function layout() {
-      const W = root.clientWidth, H = root.clientHeight, vv = window.visualViewport, kb = vv && Math.abs(vv.scale - (window.BSFit && BSFit.zoom() === 1 ? BSFit.scale() : 1)) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const W = root.clientWidth, H = root.clientHeight, vv = window.visualViewport, kb = vv && Math.abs(vv.scale - (window.BSFit && BSFit.zoom() === 1 ? BSFit.scale() : 1)) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) / (window.BSFit ? BSFit.zoom() : 1) : 0;
       root.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px"); if (!typing) tallest = H; const short = typing && (kb > 80 || H < tallest - 120);
       root.classList.toggle("pm-wide", W >= 720); root.classList.toggle("pm-narrow", W < 384); root.classList.toggle("pm-side", W >= 720 && screen === "edit"); root.classList.toggle("pm-short", H - (kb > 80 ? kb : 0) < 560); root.classList.toggle("pm-tight", H < 720);
       if (screen !== "edit" || !p) return;
@@ -1018,7 +1018,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
 
     /* ---------- touch and mouse on the stage ---------- */
     const pts = new Map(); let act = null, pinch = null, lastTap = null;
-    const at = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return { sx: x, sy: y, x: (x - view.x) / view.k, y: (y - view.y) / view.k }; };
+    const at = e => { const r = cv.getBoundingClientRect(), z = (window.BSFit ? BSFit.zoom() : 1), x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z; return { sx: x, sy: y, x: (x - view.x) / view.k, y: (y - view.y) / view.k }; };
     const nearest = (list, q, max) => { let b = null; list.forEach(h => { const d = Math.min(Math.hypot(sx(h.hx) - q.sx, sy(h.hy) - q.sy), Math.hypot(sx(h.x) - q.sx, sy(h.y) - q.sy) + 6); if (d <= max && (!b || d < b.d)) b = { h, d }; }); return b && b.h; };
     const pan = extra => { const v = { x: view.x, y: view.y }; return Object.assign({ move: (q, dx, dy) => { view.auto = false; view.x = v.x + dx * view.k; view.y = v.y + dy * view.k; }, still: true }, extra); };
     const within = (x, y) => { const v = area(); return { x: E.clamp(x, v.x, v.x + v.w), y: E.clamp(y, v.y, v.y + v.h) }; };
@@ -1129,7 +1129,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
 
     return root.measureTool = {
       back() { if (layers.length) { layers[layers.length - 1].close(null); return true; } if (pad) { closePad(); return true; } if (typing) { blurField(); return true; } if (screen === "edit" && p) { if (editing && p.scale.upp) { editing = false; render(true); fit(true); } else leave(); return true; } if (screen === "camera") { home2(); return true; } if (picked) { picked = null; home(); return true; } if (folder) { folder = null; home(); return true; } return false; },
-      flush, project: () => p && E.copy(p), toScreen: (x, y) => { const r = cv.getBoundingClientRect(); return { x: r.left + sx(x), y: r.top + sy(y) }; },
+      flush, project: () => p && E.copy(p), toScreen: (x, y) => { const r = cv.getBoundingClientRect(), z = (window.BSFit ? BSFit.zoom() : 1); return { x: r.left + sx(x) * z, y: r.top + sy(y) * z }; },
       unmount() { dead = true; flush(); stopCam(); watch.disconnect(); size.disconnect(); window.removeEventListener("keydown", onkey); window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", away); if (window.visualViewport) { visualViewport.removeEventListener("resize", layout); visualViewport.removeEventListener("scroll", layout); } root.replaceChildren(); delete root.measureTool; }
     };
   }

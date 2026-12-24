@@ -944,7 +944,7 @@
     function menu(anchor, make, pad) {
       const box = el("div", { class: "gl-menu" + (pad ? " pad" : ""), role: pad ? "group" : "menu" }), close = layer(box, { clear: true });
       box.append(...make(close).filter(Boolean));
-      const r = root.getBoundingClientRect(), a = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+      const at = e => (window.BSFit ? BSFit.rect(e) : e.getBoundingClientRect()), r = at(root), a = at(anchor), w = box.offsetWidth, h = box.offsetHeight;
       box.style.left = E.clamp(a.right - r.left - w, 10, Math.max(10, r.width - w - 10)) + "px";
       const below = a.bottom - r.top + 6, H = box.parentNode.clientHeight;
       box.style.top = (below + h <= H - 10 ? below : Math.max(10, Math.min(a.top - r.top - h - 6, H - h - 10))) + "px";
@@ -1335,7 +1335,7 @@
     let sheetPx = 0;
     function layout() {
       const W = root.clientWidth, H = root.clientHeight, vv = window.visualViewport;
-      const kb = vv && Math.abs(vv.scale - (window.BSFit && BSFit.zoom() === 1 ? BSFit.scale() : 1)) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const kb = vv && Math.abs(vv.scale - (window.BSFit && BSFit.zoom() === 1 ? BSFit.scale() : 1)) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) / (window.BSFit ? BSFit.zoom() : 1) : 0;
       root.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px");
       if (!typing) tallest = H;
       const short = typing && (kb > 80 || H < tallest - 120);
@@ -1469,7 +1469,7 @@
 
     /* ---------- touch and mouse on the stage ---------- */
     const pts = new Map(); let act = null, pinch = null, lastTap = null;
-    const at = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return { sx: x, sy: y, x: (x - view.x) / view.k, y: (y - view.y) / view.k }; };
+    const at = e => { const r = cv.getBoundingClientRect(), z = (window.BSFit ? BSFit.zoom() : 1), x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z; return { sx: x, sy: y, x: (x - view.x) / view.k, y: (y - view.y) / view.k }; };
     const nearest = (list, q, max) => { let b = null; list.forEach(h => { const d = Math.hypot(sx(h.x) - q.sx, sy(h.y) - q.sy); if (d <= max && (!b || d < b.d)) b = { h, d }; }); return b; };
     const pan = () => { const v = { x: view.x, y: view.y }; return { move: (q, dx, dy) => { view.auto = false; view.x = v.x + dx * view.k; view.y = v.y + dy * view.k; }, still: true }; };
     const inside = (r, q) => q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h;
@@ -1818,7 +1818,7 @@
 
     return root.gelTool = {
       back() { if (layers.length) { layers[layers.length - 1].close(null); return true; } if (typing) { blurField(); return true; } if (screen === "edit" && p) { leave(); return true; } if (screen === "camera") { home2(); return true; } if (picked) { picked = null; home(); return true; } if (folder) { folder = null; home(); return true; } return false; },
-      flush, project: () => p && E.copy(p), toScreen: (x, y) => { const r = cv.getBoundingClientRect(); return { x: r.left + sx(x), y: r.top + sy(y) }; },
+      flush, project: () => p && E.copy(p), toScreen: (x, y) => { const r = cv.getBoundingClientRect(), z = (window.BSFit ? BSFit.zoom() : 1); return { x: r.left + sx(x) * z, y: r.top + sy(y) * z }; },
       unmount() { dead = true; flush(); stopCam(); watch.disconnect(); size.disconnect(); window.removeEventListener("keydown", onkey); window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", away); if (window.visualViewport) { visualViewport.removeEventListener("resize", layout); visualViewport.removeEventListener("scroll", layout); } root.replaceChildren(); delete root.gelTool; }
     };
   }

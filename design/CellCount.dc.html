@@ -140,7 +140,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <button class="press" onClick="{{toggleSetup}}" aria-expanded="{{setupOpen}}" style="width:100%;height:56px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:10px;padding:0 16px;color:#16201C">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"/></svg>
           <span style="flex:0 0 auto;font-weight:700;font-size:17px;white-space:nowrap">Count setup</span>
-          <span style="flex:1;min-width:0;text-align:right;font-size:14px;color:#5A6862;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.2">{{setupSummary}}</span>
+          <span style="flex:1;min-width:0;text-align:right;font-size:13px;color:#5A6862;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2">{{setupSummary}}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{setupRot}}deg);transition:transform 220ms ease"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <sc-if value="{{setupOpen}}" hint-placeholder-val="{{true}}">
@@ -601,7 +601,7 @@ class Component extends DCLogic {
     const T = TYPES[it.type], c = this.calc(it), side = it.viab ? s.side : 'live', manual = s.mode === 'manual';
     v.curName = it.name;
     v.setupOpen = s.setupOpen; v.setupRot = s.setupOpen ? 180 : 0; v.toggleSetup = () => this.setState({ setupOpen: !s.setupOpen });
-    v.setupSummary = s.setupOpen ? '' : T.short + ' · ' + it.chosen.length + ' squares' + (it.viab ? ' · live/dead' : '');
+    v.setupSummary = s.setupOpen ? '' : T.short + ', ' + it.chosen.length + ' squares' + (it.viab ? ', live/dead' : '');
     const hasCounts = c.liveSum + c.deadSum > 0;
     const guard = (f, what) => { if (hasCounts) this.ask('Reset counts?', 'Changing ' + what + ' clears all square counts.', 'Reset counts', f, false); else f(); };
     v.types = ['large', 'small'].map((k, i) => ({ label: TYPES[k].label, on: it.type === k, color: it.type === k ? '#16201C' : '#5A6862', pick: () => { if (it.type === k) return; hap(10); guard(() => this.edit(n => { n.type = k; n.chosen = TYPES[k].def.slice(); n.live = {}; n.dead = {}; n.area = String(TYPES[k].area); }), 'the cell size'); } }));

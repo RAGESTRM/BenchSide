@@ -1139,7 +1139,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .seg{background:var(--surface);box-shadow:0 0 0 2px var(--out)}.seg-pill{background:var(--chosen);box-shadow:0 0 0 2px var(--out)}.seg>[aria-pressed="true"],.seg>[aria-selected="true"]{color:var(--ink)}
 .sheet{border-top:2px solid var(--out);border-radius:28px 28px 0 0;box-shadow:none}
 .sheet h2{font-size:24px;letter-spacing:-.03em}
-.swpop,.pm{border:2px solid var(--out);box-shadow:0 14px 34px rgba(22,32,28,.22)}.swrow[aria-current="true"]{background:var(--chosen);color:var(--ink)}.swpin{color:inherit}
+.swpop,.pm{border:2px solid var(--out);box-shadow:0 14px 34px rgba(22,32,28,.22)}.swrow[aria-current="true"]{background:var(--chosen);color:var(--ink)}.swpin{color:inherit}html{text-rendering:geometricPrecision}.tints span{width:min-content;min-width:52px;text-align:center}#stNew{text-overflow:ellipsis}#stNew::placeholder{text-overflow:ellipsis}.swpop .swrow{padding:4px 12px;gap:12px;min-height:46px;font-size:16px}
 .updatebar{border:2px solid var(--out);border-radius:18px;background:var(--pale);color:#16201C}:root[data-theme="dark"] .updatebar{background:var(--chosen);color:var(--ink)}
 .banner{border:2px solid var(--out);border-radius:18px;background:var(--warn-soft)}
 .toast{border-radius:18px}.askhero :is(h2,p),body[data-r=search] #main a{overflow-wrap:anywhere}
@@ -1201,7 +1201,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + var(
 .tints [aria-checked="true"]{font-weight:700}.tints [aria-checked="true"] img{outline:3px solid var(--ink);transform:rotate(-4deg)}
 /* ---- 2.13: the calm look, for the app's own pages (tool screens get the same rules from calm() in js/skin.js). Only the outer card is
    outlined; what sits in it has a soft fill. Fields you type in keep a thin grey line. One main button, in the liquid's colour. ---- */
-:root{--cta:var(--amb);--cta-ink:#16201C;--field:#8A948F;--hair:#C6CDC9;--well:#F0F2EF;--track:#E4E8E4;--card:#FFFFFF}
+:root{--cta:var(--amb);--cta-ink:#16201C;--field:#8A948F;--hair:#C6CDC9;--well:#F0F2EF;--track:#E4E8E4;--card:#FFFFFF;--fieldline:var(--field)}
 :root[data-theme="dark"]{--field:#8B9490;--hair:#5A6063;--well:#2F3235;--track:#232527;--card:#383B3D}
 .bs-sw,input[type=checkbox].sw2{--out:var(--field)!important;--surface:var(--card)!important}[aria-checked=true]>.bs-sw,input[type=checkbox].sw2:checked{--out:var(--ink)!important}
 /* the main button */
@@ -6006,7 +6006,7 @@ function colWire() {
   };
   $("#col-zoom").onclick = () => zoomTo(Col.zoom > 1.02 ? 1 : 2.5, wrap.clientWidth / 2, wrap.clientHeight / 2);
   let last = null;
-  const two = e => { const r = wrap.getBoundingClientRect(), [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top }; };
+  const two = e => { const r = wrap.getBoundingClientRect(), z = BSFit.zoom(), [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / z || 1, x: ((a.clientX + b.clientX) / 2 - r.left) / z, y: ((a.clientY + b.clientY) / 2 - r.top) / z }; };
   wrap.ontouchstart = e => { if (e.touches.length === 2) { e.preventDefault(); last = two(e); } };
   wrap.addEventListener("touchmove", e => { if (!last || e.touches.length !== 2) return; e.preventDefault(); const n = two(e); zoomTo(Col.zoom * n.d / last.d, last.x, last.y, n.x, n.y); last = n; }, { passive: false });
   wrap.ontouchend = wrap.ontouchcancel = e => { if (e.touches.length < 2) last = null; };

@@ -13,9 +13,10 @@
 
   /* The bar at the top: no tint, no line, a bigger title, the tool's icon on its tile. */
   const TITLE_ICON = new RegExp(`<svg width="28" height="28"([^>]*?)stroke="(${HEX})"([^>]*?)style="flex:0 0 auto"`, "g");
+  const small = () => !!window.BSFit && BSFit.w() < 340;
   function header(tag) {
     return tag.replace(/^<header[^>]*>/, h => h.replace(new RegExp(`background:${HEX}`), "background:" + BG).replace(new RegExp(`border-bottom:2px solid ${HEX}`), "border-bottom:2px solid " + BG).replace("border-radius:0 0 24px 24px", "border-radius:0"))
-      .replace(TITLE_ICON, (_, a, hue, b) => `<svg width="28" height="28"${a}stroke="${mix(hue, INK, 0.82)}"${b}style="flex:0 0 auto;box-sizing:content-box;padding:3px;margin-left:-4px;border:2px solid ${INK};border-radius:10px;background:${mix(hue, "#FFFFFF", 0.2)};transform:rotate(-4deg)"`)
+      .replace(TITLE_ICON, (_, a, hue, b) => `<svg width="28" height="28"${a}stroke="${mix(hue, INK, 0.82)}"${b}style="flex:0 0 auto;box-sizing:content-box;padding:3px;margin-left:-4px;border:2px solid ${INK};border-radius:10px;background:${mix(hue, "#FFFFFF", 0.2)};transform:rotate(-4deg)${small() ? ";display:none" : ""}"`) // with the text set large, the name needs the room
       .replace(/font-weight:700;font-size:(19|20)px/g, "font-weight:700;letter-spacing:-.04em;font-size:20.5px").replace(/font-weight:700;font-size:18px/g, "font-weight:700;letter-spacing:-.02em;font-size:18.5px");
   }
   /* Something you can choose, when it is chosen: amber, whatever colour the tool used. A swatch, a well or a base keeps its own. */
@@ -74,11 +75,13 @@
   const tight = st => st.replace(/(^|;)((?:min-)?height:)(\d+)px/g, (m, a, k, v) => (LOW[v] ? a + k + LOW[v] + "px" : m)).replace(/(^|;)padding:(\d+)px(?=[; ]|$)/g, (m, a, v) => (+v > 10 && +v < 22 ? a + "padding:" + (+v - 3) + "px" + (/^padding:\d+px(;|$)/.test(m.slice(a.length) + ";") ? "" : "") : m))
     .replace(/flex-direction:column([^"]*?);gap:(\d+)px/g, (m, a, v) => (+v > 9 ? `flex-direction:column${a};gap:${+v - (+v > 13 ? 3 : 2)}px` : m));
   function calm(s, name, phone) {
+    const narrow = small();
     const open = []; let svg = 0, inHead = 0, cta = 0;
     return s.replace(TAG, (m, end, tag, attrs) => {
       const self = VOID.test(tag) || /\/$/.test(attrs);
       if (end) { for (let i = open.length - 1; i >= 0; i--) if (open[i].tag === tag) { while (open.length > i) { const x = open.pop(); if (x.svg) svg--; if (x.head) inHead--; if (x.cta) cta--; } break; } return m; }
-      const me = { tag, svg: tag === "svg", head: tag === "header" }; let out = m;
+      const me = { tag, svg: tag === "svg", head: tag === "header", tab: /role="tab"/.test(attrs) }; let out = m;
+      if (narrow && me.svg && open.length && open[open.length - 1].tab) out = out.replace("<svg", "<svg display=\"none\"");
       if (cta) out = out.replace(/#FFFFFF/g, ON);
       const sm = !svg && / style="([^"]*)"/.exec(out);
       if (sm && !/data-art|class="bs-(?:level|dock|sw)/.test(attrs)) {
@@ -104,6 +107,7 @@
           else if (ink) me.box = "card";
         } else if (tinted && !btn && !me.box && /border-radius:(?:1[4-9]|2\d)px/.test(st) && /padding/.test(st)) me.box = "tint";
         if (/role="dialog"/.test(attrs)) me.box = "card";
+        if (narrow && /role="tab"/.test(attrs)) st = st.replace(/font-size:1[5-9]px/, "font-size:14px").replace(/gap:\d+px/, "gap:4px") + ";padding:0;min-width:0"; // the largest text size
         if (phone && !inHead && !/position:(?:absolute|fixed)/.test(st) && tag !== "main") st = tight(st);
         if (st !== sm[1]) out = out.replace(sm[0], ` style="${st}"`);
       }
