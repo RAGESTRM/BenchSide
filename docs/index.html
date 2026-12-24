@@ -1213,6 +1213,7 @@ body[data-r=calc]:not(.board) .wrap#main{padding-bottom:calc(var(--nav-h) + env(
 })();</script>
 <script src="js/theme.js"></script>
 <script src="js/safety.js"></script>
+<script src="js/quips.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/core.js"></script>
@@ -2008,6 +2009,13 @@ function replanAll() {
   setPref("noticeSaid", {}); Phone.sendPrefs(); Object.keys(duePlan).concat("Calendar").forEach(b => { const l = b === "Calendar" ? state.calDue : duePlan[b]; delete sentPlan[b]; if (l && l.length) l.forEach(n => scheduleNotif(Object.assign({ route: PLAN_ROUTE[b] }, n))); });
   planCalendar(50);
 }
+/* One quiet wish at nine on your birthday, only when you told BenchSide the day. It is a plain notification: it never rings like an alarm. */
+function planBirthday() {
+  const at = BSQuips.nextBirthday(), was = pref("bdayAt", 0); if (at === was) return; setPref("bdayAt", at);
+  if (was > Date.now()) cancelNotif("birthday");
+  if (at) { const l = BSQuips.BIRTHDAY.note, n = userName(); scheduleNotif({ key: "birthday", kind: "event", title: "Happy birthday" + (n && !BSNotice.hide() ? ", " + n : "") + "!", body: BSNotice.fun() ? l[Math.floor(Math.random() * l.length)] : "Have a lovely day.", at, route: "home" }); }
+}
+setTimeout(() => { try { planBirthday(); } catch (e) { BSSafe.note("birthday", e); } }, 4000);
 /* ---- calendar reminders: planned again after every change, at start and whenever the app comes back ---- */
 let calPlanT = 0;
 function planCalendar(wait = 1200) {
@@ -3667,7 +3675,8 @@ function openNameSheet() {
   $("#nm-in").onkeydown = e => { if (e.key === "Enter") go(); };
 }
 const timeSample = () => `Times look like this: ${BSTime.hm(19, 1)}`;
-const noticeSample = () => (BSNotice.fun() ? "What finished, then a line that changes every time." : "Only the facts.");
+const bdaySub = () => (BSQuips.birthday() ? "You’ll get a wish on the day. Stays on this device." : "For a wish on the day. No year needed, and it stays on this device.");
+const noticeSample = () => (BSNotice.fun() ? "What finished, then a joke that fits the day." : "Only the facts.");
 function renderSettings() {
   const s = aiSettings(), al = alertPrefs(), theme = pref("theme", "light");
   const sw = (id, on, title, sub) => `<label class="srow"><span class="grow"><span class="srowt">${title}</span>${sub ? `<span class="srows">${sub}</span>` : ""}</span><input type="checkbox" class="sw2" id="${id}" ${on ? "checked" : ""}></label>`;
@@ -3710,6 +3719,14 @@ function renderSettings() {
         <div class="sctrl"><select id="nt-style" class="pillsel" aria-label="Notification style">${opts([["fun", "Fun"], ["plain", "Plain"]], BSNotice.fun() ? "fun" : "plain")}</select></div></div>
       ${sw("nt-hide", BSNotice.hide(), "Hide names on notifications", "For a phone other people can see. “Trypsin is done” becomes “Timer is done”.")}
       <div class="srow" style="flex-direction:column;align-items:flex-start;gap:8px"><button type="button" class="sbtn" data-act="al-test">Test the alarm</button><span class="srows" style="margin:0">${Native.cap() ? "It rings in 6 seconds. Lock the phone or leave the app to try it for real. Do Not Disturb lets alarms through unless you changed that." : "In a browser, BenchSide can only ring while it is open. The Android app also rings with the app closed or the phone locked."}</span></div>
+    </div>
+
+    <div class="sgrplbl">Greetings</div>
+    <div class="sgroup">
+      <div class="srow" style="flex-direction:column;align-items:stretch;gap:10px"><span class="grow"><span class="srowt">Your birthday</span><span class="srows" id="bdSub">${bdaySub()}</span></span>
+        <div class="sctrl" style="justify-content:flex-start"><select id="bd-d" class="pillsel" aria-label="Day of your birthday">${opts([["", "Day"]].concat(Array.from({ length: 31 }, (_, i) => [i + 1, i + 1])), (BSQuips.birthday() || {}).d || "")}</select>
+        <select id="bd-m" class="pillsel" aria-label="Month of your birthday">${opts([["", "Month"]].concat(Array.from({ length: 12 }, (_, i) => [i + 1, new Date(2024, i, 1).toLocaleDateString([], { month: "short" })])), (BSQuips.birthday() || {}).m || "")}</select></div></div>
+      ${sw("bd-feast", BSQuips.feasts(), "Holiday wishes", "On Home, at the opening and under notifications.")}
     </div>
 
     <div class="sgrplbl">Time</div>
@@ -3777,6 +3794,11 @@ function renderSettings() {
   const saveAlert = () => { setPref("alert", { sound: $("#al-sound").value, seconds: +$("#al-len").value, vibrate: $("#al-vib").checked, onSilent: $("#al-sil") ? $("#al-sil").checked : al.onSilent }); Phone.sendPrefs(); };
   ["#al-sound", "#al-len", "#al-vib", "#al-sil"].forEach(sel => { if ($(sel)) $(sel).onchange = saveAlert; });
   $("#nt-style").onchange = e => { setPref("noticeStyle", e.target.value); $("#ntSub").textContent = noticeSample(); replanAll(); };
+  const saveBday = () => { const d = +$("#bd-d").value, m = +$("#bd-m").value, most = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    if (d && m && d > most) { $("#bd-d").value = String(most); return saveBday(); }
+    setPref("bday", d && m ? { d, m } : null); setPref("greetDay", ""); state.greet = null; $("#bdSub").textContent = bdaySub(); planBirthday(); if (d && m) haptic("tap"); };
+  $("#bd-d").onchange = saveBday; $("#bd-m").onchange = saveBday;
+  $("#bd-feast").onchange = e => { setPref("feasts", e.target.checked); setPref("greetDay", ""); state.greet = null; replanAll(); };
   $("#nt-hide").onchange = e => { setPref("noticeHide", e.target.checked); replanAll(); };
   $$("[data-tf]").forEach(b => (b.onclick = () => { setPref("timeFmt", b.dataset.tf); haptic("tap"); $$("[data-tf]").forEach(x => x.setAttribute("aria-checked", String(x === b))); $("#tfSub").textContent = timeSample(); replanAll(); }));
   paintPhoneWarn(); Phone.look();
@@ -4662,7 +4684,7 @@ function greetCtx() {
   const d = new Date(), h = d.getHours(), dow = d.getDay(), l = dayList(), tasks = l.tasks || [];
   const protos = Store.list("protocol").filter(p => !p.binnedAt), today0 = new Date().setHours(0, 0, 0, 0);
   const last = pref("lastOpen", 0), opens = pref("opens", { d: "", n: 0 });
-  return { h, dow, m: d.getMonth() + 1, d: d.getDate(), name: userName(), protos: protos.length, runs: protos.filter(p => activeRun(p)).length,
+  return { h, dow, m: d.getMonth() + 1, d: d.getDate(), r: BSQuips.region(), name: userName(), protos: protos.length, runs: protos.filter(p => activeRun(p)).length,
     timers: allTimers().filter(x => x.t.state === "running").length, total: tasks.length, left: tasks.filter(x => !x.done).length,
     doneToday: Store.list("run").filter(r => r.status === "done" && (r.endedAt || 0) >= today0).length,
     events: calSummary().n, nextEv: calSummary().next, nextAt: calSummary().nextTime,
@@ -4786,23 +4808,6 @@ const GREETINGS = [
   { w: 1.5, t: "Friday{n}. Feed the cells, then yourself.", when: c => c.dow === 5 },
   { w: 1.5, t: "Saturday science hits different{n}.", when: c => c.dow === 6 && c.h < 24 },
   { w: 1.5, t: "Weekend{n}. The cells didn't get the memo.", when: c => c.weekend },
-  // the calendar on the wall
-  { w: 14, t: "Happy New Year{n}. New year, new notebook.", when: c => c.m === 1 && c.d === 1 },
-  { w: 14, t: "Women and Girls in Science Day{n}. Go make history.", when: c => c.m === 2 && c.d === 11 },
-  { w: 14, t: "Happy Darwin Day{n}. Keep evolving.", when: c => c.m === 2 && c.d === 12 },
-  { w: 14, t: "Roses are red{n}, trypan is blue.", when: c => c.m === 2 && c.d === 14 },
-  { w: 14, t: "National Science Day{n}. Scatter some light.", when: c => c.m === 2 && c.d === 28 },
-  { w: 14, t: "Happy Pi Day{n}. 3.14159 reasons to smile.", when: c => c.m === 3 && c.d === 14 },
-  { w: 14, t: "The gel loaded itself today{n}. April fool.", when: c => c.m === 4 && c.d === 1 },
-  { w: 14, t: "Happy Earth Day{n}. Refill the tip boxes.", when: c => c.m === 4 && c.d === 22 },
-  { w: 14, t: "Happy DNA Day{n}. You're one in 3 billion bases.", when: c => c.m === 4 && c.d === 25 },
-  { w: 14, t: "World Environment Day{n}. Turn off that idle hood.", when: c => c.m === 6 && c.d === 5 },
-  { w: 14, t: "Teachers' Day{n}. Thank whoever taught you to pipette.", when: c => c.m === 9 && c.d === 5 },
-  { w: 14, t: "Happy Mole Day{n}. 6.022 × 10²³ cheers.", when: c => c.m === 10 && c.d === 23 },
-  { w: 14, t: "Something is growing in plate 3{n}. Happy Halloween.", when: c => c.m === 10 && c.d === 31 },
-  { w: 14, t: "Festive aliquots{n}. Wrap them in foil.", when: c => c.m === 12 && c.d === 24 },
-  { w: 14, t: "Merry Christmas{n}. The cells can wait.", when: c => c.m === 12 && c.d === 25 },
-  { w: 14, t: "Last run of the year{n}. Make it a clean one.", when: c => c.m === 12 && c.d === 31 },
   // more of what is going on in the app
   { w: 4, t: "Mid-protocol{n}. Don't lose your step.", when: c => c.runs > 0 },
   { w: 4, t: "Your run missed you{n}.", when: c => c.runs > 0 },
@@ -4817,15 +4822,18 @@ const GREETINGS = [
   { w: 4, t: "{events} on the calendar today{n}.", when: c => c.events > 1 }, { w: 4, t: "One thing on the calendar today{n}.", when: c => c.events === 1 },
   { w: 5, t: "Next up at {nextAt}{n}.", when: c => !!c.nextEv }, { w: 4, t: "{nextTitle} is next{n}.", when: c => !!c.nextEv },
   { w: 3, t: "Clear calendar today{n}. Plan something?", when: c => c.events === 0 && c.protos > 0 && c.h < 17 }
-];
-// The last 40 lines shown are remembered, so the same one does not come back for days.
+].concat(BSQuips.HOME); // hours, weekdays and seasons; holidays and birthdays are in js/quips.js too
+// The last 80 lines shown are remembered, so the same one does not come back for days. On a birthday, a holiday or a science day, that comes first and then turns up now and then.
 function pickGreeting(c) {
-  const pool = GREETINGS.filter(g => g.when(c)); let seen = pref("greetSeen", []); if (!Array.isArray(seen)) seen = [];
+  const now = new Date(), today = BSQuips.today(now, c.r), day = today.flatMap(x => x.home.map(t => ({ w: (x === BSQuips.BIRTHDAY ? 60 : x.feast ? 24 : 10) / x.home.length, t })));
+  const opening = today.length && !c.first && pref("greetDay", "") !== dayKey();
+  if (opening) setPref("greetDay", dayKey());
+  const pool = opening ? today[0].home.map(t => ({ w: 1, t })) : GREETINGS.filter(g => g.when(c)).concat(day); let seen = pref("greetSeen", []); if (!Array.isArray(seen)) seen = [];
   let list = pool.filter(g => !seen.includes(hashStr(g.t))); if (!list.length) { const last = seen[seen.length - 1]; list = pool.filter(g => hashStr(g.t) !== last); if (!list.length) list = pool; }
   let r = Math.random() * list.reduce((a, g) => a + g.w, 0), g = list[0];
   for (const x of list) { r -= x.w; if (r <= 0) { g = x; break; } }
-  setPref("greetSeen", seen.concat(hashStr(g.t)).slice(-40));
-  const s = String(g.t).replace("{n}", c.name ? ", " + c.name : "").replace("{timers}", c.timers).replace("{protos}", c.protos).replace("{left}", c.left).replace("{doneToday}", c.doneToday + (c.doneToday === 1 ? " run" : " runs")).replace("{events}", c.events + " things").replace("{nextAt}", c.nextAt || "").replace("{nextTitle}", c.nextEv ? c.nextEv.title : "");
+  setPref("greetSeen", seen.concat(hashStr(g.t)).slice(-80));
+  const s = BSQuips.fill(g.t, now).replace("{n}", c.name ? ", " + c.name : "").replace("{timers}", c.timers).replace("{protos}", c.protos).replace("{left}", c.left).replace("{doneToday}", c.doneToday + (c.doneToday === 1 ? " run" : " runs")).replace("{events}", c.events + " things").replace("{nextAt}", c.nextAt || "").replace("{nextTitle}", c.nextEv ? c.nextEv.title : "");
   return s;
 }
 function homeGreeting(force) {

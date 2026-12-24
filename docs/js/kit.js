@@ -77,15 +77,15 @@
   /* ---- what notifications say. The useful part is always the title; the line below may joke. Settings > Notification style.
      Never a joke that hides an instruction, hints at skipping a step, or laughs at a failed experiment. ---- */
   const LINES = {
-    alarm: ["Past you set this. Past you had a plan.", "This is the thing you said you'd remember.", "Whatever you're doing, it was going to be interrupted anyway.", "You asked for this. Literally.", "Time's up. The bench is calling.", "Your alarm has entered the chat.", "No, five more minutes isn't a protocol step."],
-    alarmNoName: ["It's time. For what? You'd know if you'd named it."],
-    timer: ["Right on time. Unlike the last delivery.", "Go on, before it over-incubates.", "Put the coffee down first.", "That's the easy part finished.", "Your sample would like a word.", "Done. Quick, look busy.", "Precisely as long as you asked for.", "Gloves on. It's time."],
-    step: ["One step closer to a figure panel.", "Tick it off. You've earned the tick.", "Still following the protocol? Impressive.", "Reviewer 2 would approve. Probably."],
-    last: ["That was the last one. Label your tubes."],
-    cue: ["The last one has a head start.", "Go, go, go.", "Your turn, {name}.", "Keep the gap."],
-    split: ["It's getting crowded in there.", "They grow up so fast.", "Personal space has become an issue.", "Before they start piling up.", "Fresh medium, fresh start.", "Check them under the microscope first."],
-    event: ["Enough time to find your notebook.", "Consider this your head start."],
-    booking: ["Enough time to find your notebook.", "Consider this your head start.", "The centrifuge booking waits for no one."]
+    alarm: ["Past you set this. Past you had a plan.", "This is the thing you said you'd remember.", "Whatever you're doing, it was going to be interrupted anyway.", "You asked for this. Literally.", "Time's up. The bench is calling.", "Your alarm has entered the chat.", "No, five more minutes isn't a protocol step.", "A message from you, to you, by way of me.", "It's now o'clock.", "This alarm is peer reviewed.", "The future you planned for has arrived.", "Consider yourself induced.", "External stimulus applied. Awaiting response.", "Reminder delivered. Expression expected shortly."],
+    alarmNoName: ["It's time. For what? You'd know if you'd named it.", "An unlabelled alarm. Bold move for a scientist."],
+    timer: ["Right on time. Unlike the last delivery.", "Go on, before it over-incubates.", "Put the coffee down first.", "That's the easy part finished.", "Your sample would like a word.", "Done. Quick, look busy.", "Precisely as long as you asked for.", "Gloves on. It's time.", "Reaction complete. Scientist required.", "Zero left. Like the good pipettes.", "Your sample has reached equilibrium. Have you?", "Good things came. You incubated.", "And that, kids, is how kinetics works.", "The wait is over. The washing-up isn't.", "Significant figures: 0:00.", "Tube-ular timing.", "Incubation's over. Curtain up.", "t = final."],
+    step: ["One step closer to a figure panel.", "Tick it off. You've earned the tick.", "Still following the protocol? Impressive.", "Reviewer 2 would approve. Probably.", "The Methods section is writing itself.", "Smooth. Like a freshly poured gel.", "Onwards. The next step has been waiting its turn.", "That step had good kinetics.", "Precision, thy name is you.", "Another step in the right orientation. 5′ to 3′."],
+    last: ["That was the last one. Label your tubes.", "Last step done. The bench would like a wipe-down.", "Protocol complete. Write it down while you remember it."],
+    cue: ["The last one has a head start.", "Go, go, go.", "Your turn, {name}.", "Keep the gap.", "Baton passed.", "Ready, steady, pipette.", "Stagger with style.", "Next in line, please."],
+    split: ["It's getting crowded in there.", "They grow up so fast.", "Personal space has become an issue.", "Before they start piling up.", "Fresh medium, fresh start.", "Check them under the microscope first.", "Contact inhibition is setting in.", "Time for some to move out.", "They're nearly shoulder to shoulder.", "New flask, who dis?", "Rush hour at 37 degrees.", "The neighbours are complaining."],
+    event: ["Enough time to find your notebook.", "Consider this your head start.", "Just enough time for one unwise experiment. Don't.", "Your calendar has spoken.", "Time to look like you remembered.", "Take a pen. Someone always needs a pen.", "Gloves off for this one, maybe."],
+    booking: ["Enough time to find your notebook.", "Consider this your head start.", "The centrifuge booking waits for no one.", "The instrument is warming up to you.", "Bring your samples. And a USB stick.", "Your slot, your rules. Until the next person.", "Be early. Legends are early."]
   };
   const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
   const dur = ms => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + two(m) : m) + ":" + two(s % 60); };
@@ -100,6 +100,15 @@
       const i = left.shift(); bag[set] = left; bag._was = Object.assign({}, bag._was, { [set]: i }); write("noticeBag", bag);
       return all[i];
     },
+    /** The joke for something that goes off at a certain moment. On a birthday or a holiday the day usually has the word; otherwise the hour,
+        the weekday or the season does now and then. The rest of the time the kind's own lines, which never run dry. */
+    line(set, at) {
+      const Q = G.BSQuips; if (!Q || !["alarm", "timer", "step", "split", "event", "booking"].includes(set)) return this.next(set);
+      const q = Q.notice(new Date(at)), seen = read("noticeSeen", []) || [], fits = t => ["timer", "step"].includes(set) || !/timer|sample|incubat|this one/i.test(t);
+      const day = q.day.filter(t => fits(t) && !seen.includes(t)), plain = ["event", "booking"].includes(set) ? [] : q.plain.filter(t => fits(t) && !seen.includes(t));
+      const from = day.length && Math.random() < 0.6 ? day : plain.length && Math.random() < 0.3 ? plain : null; if (!from) return this.next(set);
+      const t = from[Math.floor(Math.random() * from.length)]; write("noticeSeen", seen.concat(t).slice(-12)); return t;
+    },
     /** Title and text for something counting down. The words are picked once per key and time, so redrawing a screen changes nothing. */
     words(n) {
       const fun = this.fun(), hide = this.hide(), said = read("noticeSaid", {}) || {}, name = cut(n.name, 40);
@@ -108,7 +117,7 @@
       if (fun) {
         joke = said[id];
         if (!joke) {
-          joke = this.next(set); said[id] = joke;
+          joke = this.line(set, n.at); said[id] = joke;
           const old = Date.now() - 864e5; Object.keys(said).forEach(k => { if (+k.slice(k.lastIndexOf("@") + 1) < old) delete said[k]; });
           write("noticeSaid", said);
         }

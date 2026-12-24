@@ -50,7 +50,7 @@
     if (el) return; const h = new Date().getHours(), g = pref("gProfile") || {}, name = String(pref("userName") || g.name || "").trim().split(/\s+/)[0].slice(0, 30);
     el = document.createElement("div"); el.id = "splash"; el.className = calm ? "calm" : "go"; el.setAttribute("role", "img"); el.setAttribute("aria-label", "BenchSide");
     el.innerHTML = flask() + "<b>BenchSide</b><span></span>" + '<svg class="edge" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 0H400V14C350 40 310 40 260 22S150-6 90 18 20 34 0 22Z"/></svg>';
-    el.querySelector("span").textContent = pref("welcomed") ? (h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (name ? ", " + name : "") : "Your lab bench, in your pocket";
+    el.querySelector("span").textContent = pref("welcomed") ? ((window.BSQuips && BSQuips.hello(new Date())) || (h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening")) + (name ? ", " + name : "") : "Your lab bench, in your pocket";
     el.addEventListener("click", end); addEventListener("hashchange", end); // a tapped notification goes straight to its screen
     if (window.BSTheme && BSTheme.bars) BSTheme.bars("dark");
     document.body.appendChild(el); timer = setTimeout(end, calm ? 900 : 2350);
