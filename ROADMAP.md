@@ -13,7 +13,7 @@
 - [ ] Publish the Google consent screen (removes the 7-day re-sign-in of Testing mode)
 - [ ] Custom SMTP for email-code sign-in outside the Supabase organisation
 
-## Design and tools (2.7.0 → 2.12.0)
+## Design and tools (2.7.0 → 2.13.0)
 - [x] **2.7.0**: new bottom bar with last-used tool; ✦ Ask in every header; ⇄ tool switcher and ⋮ menus with tool guides; Light/Dark (black and grey)/Auto; haptics, sound preview, vibration; glove-sized controls and steppers; Home and Tools redesign; Bin with Undo; new-protocol sheet with icon and colour; materials with catalogue no., location and per-sample scaling; quick timer chips; swipe in run mode; Protocol complete screen and run records with PDF export; run banner
 - [x] **2.7.1 and next** (what shipped is in [CHANGELOG.md](CHANGELOG.md)):
   - [x] 2.7.1 Haptics: click-based taps (no buzz when a scroll starts on a button), gentle click for taps, sharp click for long press, ticks while a stepper is held (native BenchHaptics plugin)
@@ -31,6 +31,7 @@
 - [x] **2.9.0** calendar, cell culture, plate labelling with auto-label, library fixes, gel labeller, photo measure
 - [x] **2.10.0** login page, tool drawings and icons, tables remodel, offline Excel, common rotors
 - [x] **2.12.0** new look, grey dark mode, eight colours with matching icons
+- [x] **2.13.0** notebook paper and Tubi, alarms that ring in full with the app closed, the back gesture in every tool and menu, text size and font settings, one layout on every phone
 
 ## Ideas for biotech and life-science students
 - [x] 4-parameter logistic (4PL) curves for ELISA (IC50/EC50 dose–response fits still to do)

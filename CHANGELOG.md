@@ -2,7 +2,7 @@
 
 Newest first. Get the app from [benchsideapp.github.io](https://benchsideapp.github.io/).
 
-## 2.13.0 (not released yet)
+## 2.13.0 (24 Dec 2026)
 
 - **Alarms:** timers and alarms ring in full with the app closed or the phone locked, with Stop and Snooze on the notification. One place in Settings for sound, length and vibration.
 - **More sounds:** four new ones made for BenchSide, any alarm tone already on your phone, and alarms can have a different sound from timers.
