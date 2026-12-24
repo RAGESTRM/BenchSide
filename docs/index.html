@@ -1904,7 +1904,7 @@ function showBoard(r) {
     const c = BSBoards.mount($("#bsScreen"), d.b, { persist: d.persist, storeKey: key, onRender: boardSaver(d) });
     boardRoute = target;
     const o = boardOpen; boardOpen = null;
-    if (o && c && c.bsOpen) { c.bsOpen(o); BSBoards.refresh(); }
+    if (o && c && c.bsOpen) { if (o.open) c.__host.direct = true; c.bsOpen(o); BSBoards.refresh(); }
   }
   else BSBoards.refresh();
   return true;

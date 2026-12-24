@@ -21,7 +21,7 @@ T=lambda: pg.inner_text('#welcome') if pg.locator('#welcome').count() else ''
 P=lambda k: pg.evaluate("k=>pref(k,null)",k)
 fresh(); ck('welcome shows on first open','Continue with Google' in T(),T()); pg.screenshot(path=S+'1.png')
 pg.keyboard.press('Tab'); ck('the app behind is out of reach',pg.evaluate("document.querySelector('#main').inert&&document.querySelector('nav.tabs').inert"))
-pg.click('text=Privacy'); pg.wait_for_timeout(200); ck('privacy opens on top',pg.evaluate("(()=>{const s=document.querySelector('#sheetBg .sheet').getBoundingClientRect();return !!document.elementFromPoint(s.left+40,s.top+60).closest('#sheetBg')})()")); pg.keyboard.press('Escape')
+pg.click('[data-w=privacy]'); pg.wait_for_timeout(200); ck('privacy opens on top',pg.evaluate("(()=>{const s=document.querySelector('#sheetBg .sheet').getBoundingClientRect();return !!document.elementFromPoint(s.left+40,s.top+60).closest('#sheetBg')})()")); pg.keyboard.press('Escape')
 pg.evaluate("localStorage.__cancel='1'"); pg.click('text=Continue with Google'); pg.wait_for_timeout(400); ck('cancelling says so and stays','cancelled' in T() and pg.locator('[data-w=google]').is_enabled(),T()); pg.evaluate("delete localStorage.__cancel")
 pg.click('text=Continue with Google'); pg.wait_for_selector('#w-name'); pg.wait_for_timeout(500); ck('name comes from the account',pg.input_value('#w-name')=='Asha',pg.input_value('#w-name')); ck('sync is on','sync is on' in T(),T()); pg.screenshot(path=S+'2.png')
 pg.click('text=Start'); pg.wait_for_timeout(700); ck('welcome leaves',pg.locator('#welcome').count()==0 and not pg.evaluate("document.querySelector('#main').inert")); ck('greeting uses the name','Asha' in pg.evaluate("greetCtx&&userName()"))

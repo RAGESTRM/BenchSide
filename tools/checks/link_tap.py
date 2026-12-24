@@ -55,8 +55,8 @@ pg.evaluate("()=>{const sr=document.querySelector('#calHost').shadowRoot; [...sr
 m=pg.evaluate("Store.list('calevent').find(e=>e.title==='Lab meeting')"); h.check('Start after previous moves it to the end of the experiment', m['startDate']!=pg.evaluate(E+".startDate") or m['startTime']!='10:30', [m['startDate'],m['startTime']]); print(m['startDate'],m['startTime'],m['endTime'])
 # repeats: one day only
 pg.evaluate("()=>{ const e=Store.list('calevent').find(e=>e.title==='Lab meeting'); e.repeat='daily'; Store.put(e)}"); h.go('#home',200); h.go('#calendar',500)
-r=pg.evaluate("BenchCal.reminders().filter(x=>/Lab meeting/.test(x.title)).length"); h.check('a daily event reminds every day', r>=20, r)
-pg.evaluate("()=>{ const e=Store.list('calevent').find(e=>e.title==='Lab meeting'); const d=new Date(Date.now()+4*864e5); e.skip=[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')]; Store.put(e)}"); r2=pg.evaluate("BenchCal.reminders().filter(x=>/Lab meeting/.test(x.title)).length"); h.check('a skipped day stays quiet', r2<=r and r2>=r-1 , [r,r2])
+r=pg.evaluate("BenchCal.reminders().filter(x=>/Lab meeting/.test(x.name)).length"); h.check('a daily event reminds every day', r>=20, r)
+pg.evaluate("()=>{ const e=Store.list('calevent').find(e=>e.title==='Lab meeting'); const d=new Date(Date.now()+4*864e5); e.skip=[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')]; Store.put(e)}"); r2=pg.evaluate("BenchCal.reminders().filter(x=>/Lab meeting/.test(x.name)).length"); h.check('a skipped day stays quiet', r2<=r and r2>=r-1 , [r,r2])
 pg.wait_for_timeout(1500); n=len(sent()); pg.evaluate("()=>{ Store.list('calevent').forEach(e=>Store.remove(e.id)) }"); pg.wait_for_timeout(1700); h.check('deleting cancels the reminders', len([x for x in sent() if x['route']=='calendar'])==0, n)
 # other tools
 h.go('#timer',400); c('Add 5:00',0,700); c('Start',0,700)

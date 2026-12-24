@@ -135,31 +135,35 @@
      with the layers really open says what a move through the history meant, so a layer closed by its own ✕, a link inside a menu,
      or one menu opening another never leaves a dead step. ---- */
   const stack = [], at = () => { const s = G.history && G.history.state; return (s && s.bsLayer) || 0; };
-  let going = 0, tidyT = 0;
+  let going = 0, tidyT = 0, from = null, was = 0, wasOn = "", seen = ""; // was, wasOn: the step before this one
   const pushStep = () => { try { G.history.pushState(Object.assign({}, G.history.state, { bsLayer: stack.length }), ""); } catch (e) { /* a frame without history */ } };
-  const tidy = ms => { clearTimeout(tidyT); tidyT = setTimeout(() => { const n = at() - stack.length; if (n <= 0) return; going = Date.now(); G.history.go(-n); }, ms); };
+  const tidy = ms => { clearTimeout(tidyT); tidyT = setTimeout(() => { const n = at() - stack.length; if (n <= 0) return; going = Date.now(); from = seen = G.location.hash; G.history.go(-n); }, ms); };
+  const mark = () => { was = at(); wasOn = G.location.hash; };
   const BSBack = {
     depth: () => stack.length,
     /** Call when a layer opens. close() runs on back. Returns done(): call it when the layer was closed any other way.
         opt.stay: the layer belongs to a screen that looks after itself, so leaving the page does not call close(). */
     open(close, opt = {}) {
-      const e = { close, stay: !!opt.stay, esc: !!opt.esc };
-      stack.push(e); if (at() < stack.length) pushStep();
-      return () => { const i = stack.indexOf(e); if (i < 0) return; stack.splice(i, 1); tidy(0); };
+      const e = { close, stay: !!opt.stay, esc: !!opt.esc, on: G.location.hash };
+      stack.push(e); if (at() < stack.length) pushStep(); mark();
+      return () => { const i = stack.indexOf(e); if (i < 0) return; stack.splice(i, 1); tidy(300); }; // not at once: a link may be about to be followed
     },
     onPop() {
-      const own = going && Date.now() - going < 1500; going = 0;
+      const own = going && Date.now() - going < 1500, before = was, beforeOn = wasOn; going = 0; mark();
+      if (own && seen !== from) { G.location.hash = seen; return; } // a page was opened in the same instant: go on to it
+      if (stack.length && stack[stack.length - 1].on !== G.location.hash) return; // a link was followed: that sends popstate too, and leave() does the rest
       if (stack.length > at()) {
         if (own) { while (at() < stack.length) { const n = stack.length, before = at(); pushStep(); if (at() === before || at() >= n) break; } return; } // a layer opened while an old step was being removed
         const e = stack.pop(); try { e.close(); } catch (err) { /* the layer had already gone */ }
-      } else if (stack.length < at()) tidy(450); // a step whose layer closed when a link was followed: pass over it, unless the screen opens it again
+      } else if (!own && stack.length === at() && before > at() && beforeOn === G.location.hash) G.history.back(); // that press only passed a step that was already closed: do what was meant
+      else if (stack.length < at()) tidy(450); // a step whose layer closed when a link was followed: pass over it, unless the screen opens it again
     },
     /** The page changed: whatever was open on the old one goes. */
     leave() { while (stack.length) { const e = stack.pop(); if (!e.stay) try { e.close(); } catch (err) { /* already gone */ } } }
   };
   if (G.addEventListener && G.history) {
     G.addEventListener("popstate", () => BSBack.onPop());
-    G.addEventListener("hashchange", () => BSBack.leave());
+    G.addEventListener("hashchange", () => { seen = G.location.hash; BSBack.leave(); mark(); });
     G.addEventListener("keydown", e => { const t = stack[stack.length - 1]; if (e.key === "Escape" && t && t.esc && !e.defaultPrevented) G.history.back(); });
   }
   /* ---- the one toggle. <span class="bs-sw"> inside anything with aria-checked, or a checkbox with class sw2. The tick says "on"

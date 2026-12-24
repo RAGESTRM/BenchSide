@@ -56,7 +56,7 @@ h.click('More samples',120)
 pg.evaluate(r"""()=>{const i=document.querySelector('.bs-board').shadowRoot.querySelector('input[aria-label="Name of sample 1"]'); i.focus(); const d=new DataTransfer(); d.setData('text','Control 1\nLPS αβ, 6 h\nസാമ്പിൾ 3\n'); i.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,composed:true,cancelable:true})); }"""); pg.wait_for_timeout(300)
 ck('pasted names fill in and add samples',st('sampDraft')==3 and st('sampDraftN')[:3]==['Control 1','LPS αβ, 6 h','സാമ്പിൾ 3'],(st('sampDraft'),st('sampDraftN'))); pg.screenshot(path=S+'names.png')
 ck('names show in the boxes',pg.evaluate("[...document.querySelector('.bs-board').shadowRoot.querySelectorAll('input[aria-label^=\"Name of sample\"]')].map(i=>i.value)")==['Control 1','LPS αβ, 6 h','സാമ്പിൾ 3'])
-pg.evaluate("()=>{window.__t=[]; const _a=alarm,_t=toast; alarm=m=>{__t.push(['alarm',m,Date.now()]); _a(m)}; toast=(m,...r)=>{ if(/^Start now/.test(m)) __t.push(['cue',m,Date.now()]); return _t(m,...r)}}")
+pg.evaluate("()=>{window.__t=[]; const _a=alarm,_t=toast; alarm=m=>{__t.push(['alarm',m,Date.now()]); _a(m)}; toast=(m,...r)=>{ if(/^Start .* now$/.test(m)) __t.push(['cue',m,Date.now()]); return _t(m,...r)}}")
 h.click('Start run',700); t=B(); ck('clocks carry the names','Lysis · Control 1' in t and 'Lysis · LPS αβ, 6 h' in t,t[:500]); ck('gap choice shows','Time between samples' in t)
 pg.evaluate("()=>BSBoards.current().edit(m=>{m.gap=2})"); pg.wait_for_timeout(200)   # 2 s, so the test is quick; the buttons are checked next
 h.click('30 s',250); ck('30 s is kept on the protocol',P()['gap']==30); ck('it says when the last one starts','after 1 min' in B(),B()[:700]); pg.screenshot(path=S+'gap.png')
@@ -65,7 +65,7 @@ t0=pg.evaluate("Date.now()"); h.click('Start in turn',300); t=B(); ck('next one 
 pg.wait_for_timeout(2300); ck('second started','Next: സാമ്പിൾ 3' in B(),B()[:500])
 # leave the screen: it must still tell you
 h.go('home',600); pg.wait_for_timeout(7000); ev=pg.evaluate("__t"); cues=[e for e in ev if e[0]=='cue']; al=[e for e in ev if e[0]=='alarm']
-ck('a cue for each later sample',[c[1] for c in cues]==['Start now: LPS αβ, 6 h','Start now: സാമ്പിൾ 3'],cues); ck('cues on time',all(abs(c[2]-t0-2000*(i+1))<700 for i,c in enumerate(cues)),[c[2]-t0 for c in cues])
+ck('a cue for each later sample',[c[1] for c in cues]==['Start LPS αβ, 6 h now','Start സാമ്പിൾ 3 now'],cues); ck('cues on time',all(abs(c[2]-t0-2000*(i+1))<700 for i,c in enumerate(cues)),[c[2]-t0 for c in cues])
 ck('an alarm for each timer, once',len(al)==3,al); ck('alarms on time',all(abs(c[2]-t0-4000-2000*i)<900 for i,c in enumerate(al)),[c[2]-t0 for c in al])
 h.go('protocols',900); log=[(e['type'],e['label'],e['what'],e['at']-t0) for e in st('runLog')]; ck('log has the true times',len(log)==6 and all(abs(l[3]-w)<450 for l,w in zip(sorted(log,key=lambda x:(x[1],x[3])),[0,4000,2000,6000,4000,8000])),sorted(log,key=lambda x:(x[1],x[3])))
 h.click('~Next',500) if h.click('Next step',500)!='ok' else None; t=B(); ck('sample checklist uses names','സാമ്പിൾ 3' in t and 'Control 1' in t,t[:500])

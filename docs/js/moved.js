@@ -52,7 +52,7 @@
     w.innerHTML = `<div>${addr}<p role="status">Checking what is saved in this browser…</p></div>`;
     [...document.body.children].forEach(e => { if (!/^(SCRIPT|STYLE)$/.test(e.tagName) && e.id !== "toastHost") e.inert = true; }); document.body.appendChild(w); document.body.style.overflow = "hidden";
     if (X.Store.ready) await within(X.Store.ready, 3000);
-    const items = Object.values(X.Store.items).filter(i => !i.binnedAt && i.kind !== "boardmeta" && i.kind !== "calconfig").length, nt = timers(), look = root.BenchProjects.count().catch(() => null);
+    const items = Object.values(X.Store.items).filter(i => !i.binnedAt && i.kind !== "boardmeta" && i.kind !== "calconfig").length, nt = timers(), look = root.BenchProjects.count().then(k => (k || root.BenchProjects.ready() ? k : null)).catch(() => null); // storage that failed to open counts as unknown, not as empty
     const pics = await within(look, 3000, null), many = (n, a) => `${n} ${a}${n === 1 ? "" : "s"}`;
     if (pics === 0 && !items && !nt) { location.replace(to); return; } // surely nothing here. When the count is unknown, nobody is sent away.
     const told = p => { const n = items + (p || 0), l = [n || p === null && !nt ? many(n, "saved item") : "", nt ? (nt === 1 ? "1 timer or alarm" : nt + " timers and alarms") : ""].filter(Boolean).join(" and "); return `You have ${l} in this browser. Bring your work along with one tap. A copy stays here.${p === null ? " We couldn't check your saved gels and photos, so there may be more." : ""}`; };

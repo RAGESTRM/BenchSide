@@ -260,7 +260,8 @@
        and keypads (each has a cover behind it called "Close …"), then a question. Going back closes the last one with its own button. */
     openNow() {
       const st = this.c.state, out = [], back = () => { if (this.vals && this.vals.goBack) this.vals.goBack({ target: this.box }); };
-      if (st.screen && st.screen !== "list" && "screen" in st && this.vals && this.vals.goBack) out.push(back);
+      if (st.screen === "list") this.direct = false; // direct: a link opened this item, so back returns to where the link was
+      if (st.screen && st.screen !== "list" && !this.direct && this.vals && this.vals.goBack) out.push(back);
       if (st.folder && (!st.screen || st.screen === "list")) out.push(back);
       if (st.selecting || st.reordering) out.push(back);
       this.box.querySelectorAll("button[aria-label^='Close'][style*='inset:0'],button[aria-label^='Close'][style*='inset: 0']").forEach(b => out.push(() => b.click()));
