@@ -46,7 +46,10 @@ def main(argv):
     (out / "latest.json").write_text(json.dumps(info, indent=1) + "\n")
     page = out / "index.html"  # the update page names a file too, for when latest.json can't be read
     if page.exists():
-        page.write_text(re.sub(r'href="BenchSide-[\w.-]+\.apk"', f'href="{name}"', page.read_text(encoding="utf-8")), encoding="utf-8")
+        page.write_text(
+            re.sub(r'href="BenchSide-[\w.-]+\.apk"', f'href="{name}"', page.read_text(encoding="utf-8")),
+            encoding="utf-8",
+        )
     print("download", name, info["size"])
 
 

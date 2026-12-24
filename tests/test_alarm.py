@@ -1,4 +1,5 @@
 """The phone's alarm code (scripts/android/java) run against stand-ins for Android, and its sounds compared with the page's."""
+
 import re
 import shutil
 import subprocess
@@ -13,12 +14,15 @@ FILES = ["BenchAlarms", "BenchAlarmReceiver", "BenchRingService", "BenchAlarmPlu
 
 @pytest.mark.skipif(not shutil.which("javac"), reason="needs a Java compiler")
 def test_alarm_rules(tmp_path):
-    sources = [str(JAVA / f"{f}.java") for f in FILES] + [str(p) for p in (ROOT / "tests" / "android_fakes").rglob("*.java")]
+    sources = [str(JAVA / f"{f}.java") for f in FILES] + [
+        str(p) for p in (ROOT / "tests" / "android_fakes").rglob("*.java")
+    ]
     built = subprocess.run(["javac", "-nowarn", "-d", str(tmp_path), *sources], capture_output=True, text=True)
     assert built.returncode == 0, built.stderr
     ran = subprocess.run(["java", "-cp", str(tmp_path), "com.benchside.app.AlarmTest"], capture_output=True, text=True)
     lines = ran.stdout.strip().splitlines()
     assert ran.returncode == 0 and lines and lines[-1] == "0", ran.stdout + ran.stderr
+
     # the page and the phone must give a key the same number (notifId in docs/index.html)
     def number(key):
         h = 0
@@ -35,6 +39,9 @@ def test_same_sounds_in_page_and_phone():
     wave = {"sine": 0, "square": 1, "triangle": 2}
     for name in ("beeps", "chime", "pulse", "soft"):
         row = re.search(rf"{name}: \{{ name:.*?notes: (\[\[.*?\]\]) \}}", page).group(1)
-        web = [[float(a), float(b), float(c), wave[w], float(v)] for a, b, c, w, v in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+), "(\w+)", ([\d.]+)\]', row)]
+        web = [
+            [float(a), float(b), float(c), wave[w], float(v)]
+            for a, b, c, w, v in re.findall(r'\[([\d.]+), ([\d.]+), ([\d.]+), "(\w+)", ([\d.]+)\]', row)
+        ]
         app = re.search(rf"{name.upper()} = \{{ (.*?) \}};", phone).group(1)
         assert web == [[float(x) for x in n.split(",")] for n in re.findall(r"\{ ([^{}]+) \}", app)], name
