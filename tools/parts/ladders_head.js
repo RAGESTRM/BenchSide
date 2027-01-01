@@ -73,7 +73,8 @@ function ladderHit(l, q) {
 }
 // where a band sits on the schematic lane (top = largest)
 const lanePos = (l, size) => { const s = l.bands.map(b => b[0]), hi = Math.log10(Math.max.apply(null, s)), lo = Math.log10(Math.min.apply(null, s)), span = Math.max(0.01, hi - lo); return (hi - Math.log10(size)) / span; };
-// size an unknown band: straight line through log10(size) against distance run
+// size an unknown band: log10(size) in a straight line between the two nearest ladder bands, carried on past the end bands.
+// One line through all bands would be up to 30 % off on agarose, where long fragments crowd together (Southern 1979). The gel labeller does the same.
 function bandFit(pts) {
   const p = pts.filter(q => isFinite(q.d) && q.d >= 0 && q.s > 0); if (p.length < 2) return null;
   const n = p.length, mx = p.reduce((a, q) => a + q.d, 0) / n, ys = p.map(q => Math.log10(q.s)), my = ys.reduce((a, y) => a + y, 0) / n;
@@ -81,13 +82,15 @@ function bandFit(pts) {
   if (sxx === 0) return null;
   const b = sxy / sxx, a = my - b * mx; let ssr = 0, sst = 0; p.forEach((q, i) => { const e = ys[i] - (a + b * q.d); ssr += e * e; sst += (ys[i] - my) * (ys[i] - my); });
   const dmin = Math.min.apply(null, p.map(q => q.d)), dmax = Math.max.apply(null, p.map(q => q.d));
-  return { a, b, n, r2: sst === 0 ? 1 : 1 - ssr / sst, dmin, dmax, size: d => Math.pow(10, a + b * d) };
+  const z = p.slice().sort((u, w) => u.d - w.d || w.s - u.s), order = z.every((q, i) => !i || (q.s < z[i - 1].s && q.d > z[i - 1].d));
+  const size = d => { let i = 1; while (i < z.length - 1 && z[i].d < d) i++; const u = z[i - 1], w = z[i], t = (d - u.d) / (w.d - u.d); return Math.pow(10, order ? Math.log10(u.s) + (Math.log10(w.s) - Math.log10(u.s)) * t : a + b * d); };
+  return { a, b, n, r2: sst === 0 ? 1 : 1 - ssr / sst, dmin, dmax, order, size };
 }
 const LGUIDE = [
   ['What is this for?', 'Check which bands a ladder should show, compare it with your lane, and work out the size of an unknown band from how far it ran.'],
   ['Is the drawing a real gel?', 'No. The lane is a sketch. Bands are spread by the logarithm of their size across the ladder’s own range. On a real gel the spacing depends on the gel percentage, the buffer and the voltage.'],
   ['What are the bold bands?', 'Reference bands. Makers load them brighter, or in another colour, so you can find your place in the lane at a glance.'],
-  ['How do I size an unknown band?', 'Measure how far each ladder band ran from the well, in any unit but the same for every band. Enter at least two, then enter the distance of your unknown band. BenchSide fits a straight line through log size against distance.'],
+  ['How do I size an unknown band?', 'Measure how far each ladder band ran from the well, in any unit but the same for every band. Enter at least two, and always the ones on either side of your band, then enter the distance of your unknown band. BenchSide reads log size in a straight line between the two nearest ladder bands. One line through the whole ladder can be 30% off, because long fragments crowd together near the top.'],
   ['Can I add my own ladder?', 'Yes. Tap New ladder, name it, pick DNA, protein or RNA, type the band sizes and tap a size to mark it as a reference band. Your ladders are kept on this device and sync with your other data.'],
   ['Can I trust the sizes?', 'They come from each maker’s product page, but lots differ. Ladders marked as not confirmed could not be checked against the maker’s sheet. Always check the datasheet that came with your lot.']
 ];

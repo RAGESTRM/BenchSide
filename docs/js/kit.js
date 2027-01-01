@@ -186,11 +186,63 @@
   /* ---- the one toggle. <span class="bs-sw"> inside anything with aria-checked, or a checkbox with class sw2. The tick says "on"
      without relying on colour. Every place with a style box of its own (tools, calendar) gets this same text. ---- */
   const TICK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.8l4.2 4.2L18.5 8'/%3E%3C/svg%3E\")";
-  const T = "display:inline-block;-webkit-appearance:none;appearance:none;position:relative;flex:0 0 56px;width:56px;min-width:56px;height:32px;min-height:32px;margin:0;padding:0;box-sizing:border-box;border-radius:16px;border:2px solid var(--out);background:var(--surface);transition:background-color .16s;cursor:pointer";
-  const N = "content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid var(--out);background:var(--surface);transition:left .18s cubic-bezier(.3,1.3,.5,1),background-color .16s";
-  const on = "left:27px;border-color:#16201C;background:#fff " + TICK + " center/14px 14px no-repeat";
-  const BSSwitch = { CSS: `.bs-sw,input[type=checkbox].sw2{${T}}.bs-sw::after,input[type=checkbox].sw2::after{${N}}[aria-checked=true]>.bs-sw,input[type=checkbox].sw2:checked{background:var(--amb)}[aria-checked=true]>.bs-sw::after,input[type=checkbox].sw2:checked::after{${on}}:disabled>.bs-sw,input[type=checkbox].sw2:disabled{opacity:.45;cursor:default}@media (prefers-reduced-motion:reduce){.bs-sw,.bs-sw::after,input.sw2,input.sw2::after{transition:none!important}}` };
-  if (G.document && G.document.head) { const st = G.document.createElement("style"); st.textContent = BSSwitch.CSS; G.document.head.appendChild(st); }
+  const T = "display:inline-block;-webkit-appearance:none;appearance:none;position:relative;flex:0 0 56px;width:56px;min-width:56px;height:32px;min-height:32px;margin:0;padding:0;box-sizing:border-box;border-radius:16px;border:2px solid var(--out);background:color-mix(in srgb,var(--out) 14%,var(--surface));transition:background-color .26s ease;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent";
+  const N = "content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;box-sizing:border-box;border-radius:12px;border:2px solid var(--out);background:var(--surface) " + TICK + " center/0 0 no-repeat;transform:translateX(0);box-shadow:0 2px 5px -1px rgba(22,32,28,.28);transition:transform .4s cubic-bezier(.3,1.5,.45,1),width .26s cubic-bezier(.3,1.35,.45,1),background-color .2s,background-size .22s cubic-bezier(.3,1.35,.45,1)";
+  const on = "transform:translateX(24px);border-color:#16201C;background-color:#fff;background-size:14px 14px", IN = ":is(.bs-sw,input[type=checkbox].sw2)", ON = ":is([aria-checked=true]>.bs-sw,input[type=checkbox].sw2:checked)";
+  /* Everything that can be pressed sinks by the same few pixels, whatever its size (--sq, set below), and springs back. It uses "scale", so a button that
+     is turned or centred with a transform of its own keeps it. The knob of a switch stretches under the finger and its tick grows in. */
+  const FEEL = `:where(button,summary){-webkit-tap-highlight-color:transparent;transition:scale .34s cubic-bezier(.3,1.35,.45,1),background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
+.press{transition:scale .34s cubic-bezier(.3,1.35,.45,1),background-color .2s ease,color .2s ease,border-color .2s ease,filter .2s ease,opacity .2s ease}
+button:not(:disabled,[role=switch]:has(>.bs-sw:only-child)):active,.press:not(:disabled):active{scale:var(--sq,.97);transition-duration:.09s;transition-timing-function:ease-out}.press:active{transform:none;filter:brightness(.95)}
+@media (hover:hover){.press:not(:disabled):hover{filter:brightness(.975)}.press:not(:disabled):active{filter:brightness(.94)}}
+@media (prefers-reduced-motion:reduce){button:active,.press:active{scale:none!important}}`;
+  const BSSwitch = { FEEL, CSS: `${IN}{${T}}${IN}::after{${N}}${ON}{background:var(--amb)}${ON}::after{${on}}:not(:disabled):active>.bs-sw::after,input[type=checkbox].sw2:not(:disabled):active::after{width:30px}[aria-checked=true]:not(:disabled):active>.bs-sw::after,input[type=checkbox].sw2:not(:disabled):checked:active::after{transform:translateX(18px)}${IN}[data-drag]::after{transform:translateX(var(--kx,0px))!important;width:30px!important;transition:width .2s,background-size .2s!important}${IN}[data-drag=on]{background:var(--amb)!important}${IN}[data-drag=off]{background:color-mix(in srgb,var(--out) 14%,var(--surface))!important}${IN}[data-drag=on]::after{background-size:14px 14px!important}${IN}[data-drag=off]::after{background-size:0 0!important}:disabled>.bs-sw,input[type=checkbox].sw2:disabled{opacity:.45;cursor:default}@media (prefers-reduced-motion:reduce){.bs-sw,.bs-sw::after,input.sw2,input.sw2::after{transition:none!important}}` };
+  if (G.document && G.document.addEventListener) {
+    G.document.addEventListener("pointerdown", e => {
+      for (const n of e.composedPath()) if (n.nodeType === 1 && n.matches("button,a,label,summary,[role=button],[role=switch]")) { const w = Math.max(n.offsetWidth || 48, n.offsetHeight || 48); n.style.setProperty("--sq", (1 - Math.min(0.07, 4.5 / w)).toFixed(4)); break; }
+    }, { capture: true, passive: true });
+    /* How full a slider is, for its track; and a faint tick under the finger as it passes each step. */
+    const fill = r => { const a = +r.min || 0, b = r.max === "" ? 100 : +r.max; r.style.setProperty("--p", (b > a ? (r.value - a) / (b - a) * 100 : 0).toFixed(1) + "%"); }; let last = 0;
+    const range = n => n && n.nodeType === 1 && n.localName === "input" && n.type === "range";
+    G.document.addEventListener("input", e => { const n = e.composedPath()[0]; if (!range(n)) return; if (n.isConnected && n.getRootNode() === G.document) fill(n); const t = Date.now(); if (t - last > 45 && !/ to exit/.test(n.getAttribute("aria-label") || "") && G.BSApp && G.BSApp.tick) { last = t; G.BSApp.tick(); } }, true);
+    /* A switch, the way a phone's own ones work, with just a bit of bounce: one crisp click at the moment it goes over (never two), and it can be dragged as well as tapped.
+       Many screens are drawn afresh once a switch has changed; its knob then goes on from where it was instead of jumping. */
+    const D = G.document, knob = e => { for (const n of e.composedPath()) { if (n.nodeType !== 1) continue; if (n.matches(".bs-sw,input[type=checkbox].sw2")) return n; if (n.matches("[aria-checked]") && n.querySelector(":scope>.bs-sw")) return n.querySelector(":scope>.bs-sw"); if (n.matches("label") && n.querySelector("input[type=checkbox].sw2")) return n.querySelector("input[type=checkbox].sw2"); if (n.matches("button,a,main,section")) return null; } return null; };
+    const box = k => k.matches("input") ? k : k.closest("[aria-checked]"), isOn = k => k.matches("input") ? k.checked : !!box(k) && box(k).getAttribute("aria-checked") === "true", off = k => { const b = box(k); return !b || b.disabled; };
+    const click = v => { if (quietFor === v && !hold) return; if (G.BSApp && G.BSApp.tick) G.BSApp.tick(v ? "on" : "off"); }, at = k => { const t = G.getComputedStyle(k, "::after").transform; return t && t !== "none" ? new DOMMatrixReadOnly(t).m41 : 0; };
+    const still = () => G.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const from = (k, x, v) => { k.dataset.drag = v ? "on" : "off"; k.style.setProperty("--kx", x + "px"); at(k); void k.offsetWidth; delete k.dataset.drag; k.style.removeProperty("--kx"); }; // stands there first, then glides home by itself
+    const tag = k => { const b = box(k); return b ? b.id || b.getAttribute("aria-label") || b.textContent.trim() : ""; };
+    function follow(k, was) { // the knob on its way, also across a redraw
+      const r0 = k.getBoundingClientRect(), root = k.getRootNode(), name = tag(k), t0 = Date.now(); let x = at(k), told = false, over = false;
+      const look = () => { // runs right after the page has changed and before it is painted, so the knob is never seen at the far end too early
+        if (over) return; if (!k.isConnected) {
+          const all = Array.from((root === D || root.host && root.host.isConnected ? root : D).querySelectorAll(".bs-sw,input[type=checkbox].sw2")), near = n => { const r = n.getBoundingClientRect(); return Math.hypot(r.left - r0.left, r.top - r0.top); };
+          const q = all.filter(n => name && tag(n) === name).sort((a, b) => near(a) - near(b))[0] || all.find(n => near(n) < 6); if (!q) return; const to = isOn(q) ? 24 : 0; k = q; if (!still() && Math.abs(to - x) > 1) from(q, x, was);
+        }
+        if (!told && isOn(k) !== was) { told = true; click(!was); }
+      };
+      const mo = new MutationObserver(look); [root, D.body].forEach(n => n && mo.observe(n, { childList: true, subtree: true })); setTimeout(look, 0);
+      const f = () => { look(); if (k.isConnected) x = at(k); if (Date.now() - t0 < 360) G.requestAnimationFrame(f); else { over = true; mo.disconnect(); } }; G.requestAnimationFrame(f);
+    }
+    let hold = null, eaten = 0;
+    D.addEventListener("click", e => { if (eaten && e.isTrusted && Date.now() - eaten < 110) { eaten = 0; e.preventDefault(); e.stopImmediatePropagation(); return; } const k = knob(e); if (!k || off(k) || (e.target.localName === "label" && e.isTrusted) || (k.matches("input") && e.composedPath()[0] !== k)) return; follow(k, k.matches("input") ? !k.checked : isOn(k)); }, true); // a label sends its box a click of its own; that one counts
+    D.addEventListener("pointerdown", e => { const p = e.composedPath()[0], k = knob(e); hold = null; if (!k || off(k) || (e.pointerType === "mouse" && e.button) || !p.closest) return; const r = k.getBoundingClientRect(); if (e.clientX < r.left - 6 || e.clientX > r.right + 6) return; hold = { k, id: e.pointerId, x: e.clientX, was: isOn(k), now: isOn(k), z: r.width / (k.offsetWidth || 56), go: false }; }, { capture: true, passive: true });
+    D.addEventListener("pointermove", e => {
+      const h = hold; if (!h || e.pointerId !== h.id) return; const d = (e.clientX - h.x) / h.z; if (!h.go) { if (Math.abs(d) < 5) return; h.go = true; }
+      const x = Math.max(0, Math.min(18, (h.was ? 18 : 0) + d)), v = h.now ? x > 6 : x > 12; h.k.style.setProperty("--kx", x.toFixed(1) + "px"); if (v !== h.now) { h.now = v; click(v); } h.k.dataset.drag = h.now ? "on" : "off";
+    }, { capture: true, passive: true });
+    const let_go = e => { const h = hold; if (!h || e.pointerId !== h.id) return; hold = null; if (!h.go) return; const k = h.k, x = parseFloat(k.style.getPropertyValue("--kx")) || 0; eaten = Date.now(); quietFor = h.now; const b = box(k); if (e.type === "pointerup" && h.now !== h.was && b && k.isConnected) b.click(); delete k.dataset.drag; k.style.removeProperty("--kx");  setTimeout(() => { quietFor = null; }, 360); };
+    let quietFor = null; ["pointerup", "pointercancel"].forEach(n => D.addEventListener(n, let_go, true));
+    /* One of several, side by side: the amber follows the finger along the row and stays where it is let go. */
+    let run = null;
+    D.addEventListener("pointerdown", e => { const s = e.target.closest && e.target.closest(".seg3[role=radiogroup]"); run = s && !(e.pointerType === "mouse" && e.button) ? { s, id: e.pointerId, x: e.clientX, i: -1, go: false, b: Array.from(s.children).filter(n => n.matches("button")) } : null; if (run) run.i = run.from = run.b.findIndex(n => n.getAttribute("aria-checked") === "true"); }, { capture: true, passive: true });
+    D.addEventListener("pointermove", e => { const h = run; if (!h || e.pointerId !== h.id || h.from < 0) return; if (!h.go) { if (Math.abs(e.clientX - h.x) < 8 || !h.b[h.from].contains(D.elementFromPoint(h.x, h.b[h.from].getBoundingClientRect().top + 8))) return; h.go = true; h.s.classList.add("held"); } const a = h.b[0].getBoundingClientRect(), z = h.b[h.b.length - 1].getBoundingClientRect(), n = h.b.length - 1, p = Math.max(0, Math.min(n, h.from + (e.clientX - h.x) / ((z.left - a.left) / n || 1))), i = Math.round(p); h.s.style.setProperty("--i", p.toFixed(3)); if (i !== h.i) { h.i = i; if (G.BSApp && G.BSApp.tick) G.BSApp.tick("tick"); } }, { capture: true, passive: true });
+    ["pointerup", "pointercancel"].forEach(n => D.addEventListener(n, e => { const h = run; if (!h || e.pointerId !== h.id) return; run = null; if (!h.go) return; h.s.classList.remove("held"); h.s.style.setProperty("--i", e.type === "pointerup" ? h.i : h.from); eaten = Date.now(); if (e.type === "pointerup" && h.i !== h.from) h.b[h.i].click(); setTimeout(() => { eaten = 0; h.s.style.removeProperty("--i"); }, 360); }, true));
+    const all = r => r.querySelectorAll && r.querySelectorAll("input[type=range]").forEach(fill);
+    G.addEventListener("DOMContentLoaded", () => { const m = G.document.getElementById("main"); if (!m) return; all(m); new MutationObserver(l => { if (l.some(x => x.addedNodes.length)) all(m); }).observe(m, { childList: true, subtree: true }); });
+  }
+  if (G.document && G.document.head) { const st = G.document.createElement("style"); st.textContent = FEEL + BSSwitch.CSS; G.document.head.appendChild(st); }
   /* ---- typing into a time wheel. Tap the number in the middle and it turns into a box; the wheel stays as it is underneath.
      The box lies on top of the wheel, outside the screen's own markup, so a screen that redraws every second cannot take it away.
      o: { at: () => element it covers, into: where to put it, get(), label, type(text) -> a value or null, set(value), step(±1), next() or null, done() } ---- */
@@ -201,13 +253,13 @@
       this.close(); const el = G.document.createElement("input"), F = G.BSFit; let raf = 0, dead = false;
       el.type = "text"; el.inputMode = "numeric"; el.maxLength = 2; el.autocomplete = "off"; el.setAttribute("enterkeyhint", o.next ? "next" : "done"); el.setAttribute("aria-label", o.label + ", type a number");
       el.setAttribute("style", "position:fixed;z-index:90;box-sizing:border-box;margin:0;padding:0;text-align:center;border:2px solid var(--accent,#965A0B);border-radius:13px;background:var(--card,#FFFFFF);color:var(--ink,#16201C);font:700 26px/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;outline:none;caret-color:var(--accent,#965A0B)");
-      el.placeholder = String(o.get()).padStart(2, "0");
+      const was = o.get(); el.placeholder = String(was).padStart(2, "0");
       const place = () => { if (dead) return; const t = o.at(); if (!t || !t.isConnected) { me.off(); return; } const q = F ? F.rect(t) : t.getBoundingClientRect(); el.style.left = q.left + "px"; el.style.top = q.top + "px"; el.style.width = q.width + "px"; el.style.height = q.height + "px"; raf = requestAnimationFrame(place); };
       const me = { el, end() { if (dead) return; dead = true; cancelAnimationFrame(raf); el.remove(); if (o.done) o.done(); }, off: () => { if (this.now === me) this.close(); else me.end(); } };
       const on = () => { const n = o.next && o.next(); if (n) this.open(n); else { el.blur(); me.off(); } };
       el.addEventListener("input", () => {
         const t = el.value.replace(/\D/g, "").slice(0, 2); if (t !== el.value) el.value = t; if (!t) return;
-        const v = o.type(t); el.style.borderColor = v === null ? "var(--dead,#AE3434)" : "var(--accent,#965A0B)"; el.setAttribute("aria-invalid", String(v === null)); if (v === null) return;
+        const v = o.type(t); el.style.borderColor = v === null ? "var(--dead,#AE3434)" : "var(--accent,#965A0B)"; el.setAttribute("aria-invalid", String(v === null)); if (v === null) { o.set(was); return; } // 25 hours is refused as a whole: not the 2 that was typed on the way
         o.set(v); if (t.length === 2) { if (o.next) setTimeout(() => { if (!dead) on(); }, 60); else el.select(); }
       });
       el.addEventListener("keydown", e => { if (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey && o.next)) { e.preventDefault(); on(); } else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); o.step(e.key === "ArrowUp" ? 1 : -1); setTimeout(() => { el.value = String(o.get()).padStart(2, "0"); el.select(); }, 30); } else if (e.key === "Escape") { e.stopPropagation(); me.off(); } });

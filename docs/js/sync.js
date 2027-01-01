@@ -7,11 +7,15 @@
 
   const SYNCED_KINDS = ["protocol", "plate", "dataset", "run", "note", "counter", "equation", "cellcount", "bloodcount", "mix", "recipe", "culture", "curve", "ladder", "daylist", "calevent", "calconfig", "boardmeta", "assay", "reagent", "freezer"];
 
+  // one list or setting per account: a second copy of these would only confuse
+  const NO_COPY = ["daylist", "boardmeta", "calconfig"];
+  const bare = o => { const c = Object.assign({}, o); ["id", "kind", "updatedAt", "edited", "nodesAt", "createdAt"].forEach(k => delete c[k]); return JSON.stringify(Object.keys(c).sort().map(k => [k, c[k]])); };
   /**
    * host: {
    *   items(): {id: item}            current local items
    *   apply(changes)                 [{id, item}] to upsert, [{id, deleted: true}] to remove; called with all remote winners
    *   storage: {get(key), set(key, value)}   small persistent state (cursor, dirty set, tombstones)
+   *   copy(item), kept(n)            optional: a copy of an item under a new id, and word that n items were changed on two devices
    * }
    * backend: { pull(cursor) -> {rows, cursor}, push(rows) -> void }
    */
@@ -21,6 +25,8 @@
       set dirty(v) { host.storage.set("syncDirty", [...v]); },
       get tombs() { return host.storage.get("syncTombs") || {}; },
       set tombs(v) { host.storage.set("syncTombs", v); },
+      get base() { return host.storage.get("syncBase") || {}; }, // the date of the version both sides last agreed on, by item
+      set base(v) { host.storage.set("syncBase", v); },
       get cursor() { return host.storage.get("syncCursor") || null; },
       set cursor(v) { host.storage.set("syncCursor", v); }
     };
@@ -30,25 +36,33 @@
     function markDeleted(id, kind) { const t = S.tombs; t[id] = { at: Date.now(), kind }; S.tombs = t; markDirty(id); }
     /** Everything local becomes dirty (first sign-in on a device: merge local data into the account). */
     function markAllDirty() { const d = S.dirty; Object.values(host.items()).forEach(i => { if (i && SYNCED_KINDS.includes(i.kind)) d.add(i.id); }); S.dirty = d; }
-    function reset() { S.dirty = new Set(); S.tombs = {}; S.cursor = null; }
+    function reset() { S.dirty = new Set(); S.tombs = {}; S.cursor = null; S.base = {}; }
 
     async function syncOnce(o) {
       // 1. Pull everything newer than our cursor and keep the remote version wherever it is newer.
-      const before = host.items(), t0 = S.tombs;
+      const before = host.items(), t0 = S.tombs, d0 = S.dirty, base = S.base;
+      if (!Object.keys(base).length && S.cursor) Object.values(before).forEach(i => { if (i && i.updatedAt && !d0.has(i.id)) base[i.id] = i.updatedAt; }); // first time: what is not waiting to be sent is agreed
+      // changed here and over there since the two last agreed
+      const both = (id, m, at) => !!m && !!host.copy && base[id] != null && d0.has(id) && m.updatedAt !== base[id] && at !== base[id] && at !== m.updatedAt && !NO_COPY.includes(m.kind);
       // Backends that fetch item bodies separately (Drive) only download what this device lacks.
-      const wants = (id, at) => { const m = before[id], t = t0[id]; return !m && !t ? true : at > Math.max(m ? m.updatedAt || 0 : 0, t ? t.at : 0); };
+      const wants = (id, at) => { const m = before[id], t = t0[id]; return !m && !t ? true : at > Math.max(m ? m.updatedAt || 0 : 0, t ? t.at : 0) || both(id, m, at); };
       const { rows, cursor, lost } = await backend.pull(S.cursor, wants, o);
       const local = host.items(), tombs = S.tombs, dirty = S.dirty, changes = [];
       (lost || []).forEach(id => { if (local[id]) dirty.add(id); }); // its file was removed by hand: put it back
+      const spare = [];
       for (const r of rows) {
         const mine = local[r.id], tomb = tombs[r.id];
+        if (!r.deleted && r.data && both(r.id, mine, r.updated_at) && bare(r.data) !== bare(mine)) spare.push(r.updated_at > mine.updatedAt ? mine : Object.assign({}, r.data, { kind: r.kind })); // the one that loses is kept beside the other
         const myTime = Math.max(mine ? mine.updatedAt || 0 : 0, tomb ? tomb.at : 0);
         if (r.updated_at > myTime || (r.updated_at === myTime && !dirty.has(r.id))) {
           if (r.deleted) { if (mine) changes.push({ id: r.id, deleted: true }); }
           else if (r.data) changes.push({ id: r.id, item: Object.assign({}, r.data, { id: r.id, kind: r.kind, updatedAt: r.updated_at }) });
           dirty.delete(r.id); delete tombs[r.id];
         }
+        if (r.deleted) delete base[r.id]; else base[r.id] = r.updated_at;
       }
+      spare.forEach(i => { const c = host.copy(i); changes.push({ id: c.id, item: c }); dirty.add(c.id); });
+      if (spare.length && host.kept) host.kept(spare.length); S.base = base;
       if (changes.length) host.apply(changes);
       S.tombs = tombs; S.dirty = dirty;
       if (cursor) S.cursor = cursor;
@@ -63,8 +77,8 @@
       if (out.length) {
         for (let i = 0; i < out.length; i += 200) await backend.push(out.slice(i, i + 200), o);
         const d = S.dirty, t = S.tombs;
-        out.forEach(r => { d.delete(r.id); delete t[r.id]; });
-        S.dirty = d; S.tombs = t;
+        const b = S.base; out.forEach(r => { d.delete(r.id); delete t[r.id]; if (r.deleted) delete b[r.id]; else b[r.id] = r.updated_at; });
+        S.dirty = d; S.tombs = t; S.base = b;
       }
       return { pulled: changes.length, pushed: out.length };
     }
@@ -90,5 +104,5 @@
     return c;
   }
 
-  root.BenchSync = { createEngine, SYNCED_KINDS };
+  root.BenchSync = { createEngine, SYNCED_KINDS, NO_COPY };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -59,7 +59,7 @@ h.pad("30")
 h.click("Done")
 T = h.text()
 print(T[T.find("Unknown bands") : T.find("Unknown bands") + 200])
-h.check("unknown at 30 matches numpy 407", "407 bp" in T[T.find("Unknown bands") : T.find("Unknown bands") + 200], "")
+h.check("unknown on a ladder band has its size", "500 bp" in T[T.find("Unknown bands") : T.find("Unknown bands") + 200], "")
 h.shot("sized")
 # expected: log-linear through (10,1350),(30,500),(50,100)
 import numpy as np

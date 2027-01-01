@@ -96,6 +96,7 @@
     if (name === "Ptable") s = s.replace(/border:2px solid #16201C;background:#E4E6E5/g, "border:2px solid #16201C;background:" + chosen(dark));
     s = s.replace(RX.track, `$1box-shadow:0 0 0 2px ${INK};background:#FFFFFF`).replace(RX.rec, `$1background:${PALE}$2color:${INK}$3`);
     s = fitted(lines(s).replace(RX.button, t => press(t, name)), (window.BSFit ? BSFit.w() : innerWidth) < 600);
+    if (window.BSLook) s = BSLook.tag(s); // which thing is a card, a button, a field: js/look.js paints them
     const c = now(dark);
     if (dark) { // quieter outlines, and buttons in the liquid's own colour with dark text
       s = s.replace(/background:#C8323C([^"]*?)color:#FFFFFF/g, "background:rgb(150,54,58)$1color:rgb(255,255,255)"); // reset and delete stay red, not pink

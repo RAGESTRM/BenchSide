@@ -121,9 +121,10 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <button class="press" aria-label="Answer settings" onClick="{{openSettings}}" style="width:48px;height:48px;border:0;border-radius:14px;background:transparent;display:grid;place-items:center;color:#25603B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
         </div>
         <div style="display:flex;align-items:baseline;gap:8px;overflow:hidden">
-          <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:40px;line-height:1.15;animation:{{resAnim}} 240ms cubic-bezier(.2,1.2,.4,1) backwards">{{resVal}}</span>
+          <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:{{resSize}}px;line-height:1.15;white-space:nowrap;animation:{{resAnim}} 240ms cubic-bezier(.2,1.2,.4,1) backwards">{{resVal}}</span>
           <button class="press" aria-label="{{resUnitLabel}}" onClick="{{openResUnit}}" style="height:44px;padding:0 12px;border-radius:12px;border:1.5px solid #9CCBA9;background:#FFFFFF;font:inherit;font-size:17px;font-weight:600;color:#25603B;display:flex;align-items:center;gap:3px">{{resUnit}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
+        <sc-if value="{{hasLiq}}" hint-placeholder-val="{{false}}"><div style="margin:8px 8px 0 0;background:#FBF3E3;border:2px solid #C98A2E;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;color:#6E4208">{{liqText}}</div></sc-if>
         <div style="display:grid;grid-template-rows:{{calcRows}};transition:grid-template-rows 320ms cubic-bezier(.3,1,.4,1)">
           <div style="overflow:hidden"><div style="padding-top:8px;font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.45;color:#25603B">{{calcLine}}</div></div>
         </div>
@@ -169,7 +170,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <div role="group" aria-label="Number pad" style="position:absolute;left:0;right:0;bottom:0;z-index:60;background:#FFFFFF;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(22,32,28,.18);padding:12px 14px 20px;animation:keyUp 300ms cubic-bezier(.2,1,.3,1) backwards">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <button class="press" aria-label="Times ten to the power" onClick="{{kExp}}" style="height:52px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:17px;font-weight:700">×10ˣ</button>
-        <div style="flex:1;min-width:0;text-align:center;line-height:1.2;overflow:hidden"><div style="font-size:14px;color:#5A6862">{{focusLabel}}</div><div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;color:#25603B;white-space:nowrap">= {{resVal}} {{resUnit}}</div></div>
+        <div style="flex:1;min-width:0;text-align:center;line-height:1.2;overflow:hidden"><div style="font-size:16px;font-weight:600;color:#16201C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{focusLabel}}</div><div style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;color:#25603B;white-space:nowrap">= {{resVal}} {{resUnit}}</div></div>
         <button class="press" onClick="{{closeKeypad}}" style="height:52px;padding:0 18px;border-radius:14px;font-size:17px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-weight:600;display:flex;gap:6px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Done</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
@@ -205,14 +206,18 @@ a{color:#965A0B}a:hover{color:#6E4208}
       </div>
       <div class="noscroll" style="flex:1;overflow:auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:8px">
         <sc-if value="{{showPresetBtn}}" hint-placeholder-val="{{false}}">
+          <input aria-label="Name of the preset" value="{{presetName}}" onChange="{{onPresetName}}" placeholder="Name, such as My GFP construct" autocomplete="off" style="flex:0 0 auto;height:52px;box-sizing:border-box;border:1.5px solid #B9BDBB;border-radius:16px;padding:0 16px;font:inherit;font-size:16px;color:#16201C;background:#FFFFFF">
           <button class="press" onClick="{{savePreset}}" style="height:56px;border-radius:16px;border:2px dashed #965A0B;background:#FBF6EC;font:inherit;font-size:16px;font-weight:600;color:#6E4208;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) backwards">+ Save current molar mass ({{curMW}} g/mol) as a preset</button>
         </sc-if>
         <sc-for list="{{lib}}" as="it" hint-placeholder-count="6">
-          <button class="press" onClick="{{it.pick}}" style="flex:0 0 auto;min-height:68px;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;text-align:left;color:#16201C;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) {{it.delay}}ms backwards">
+          <div style="flex:0 0 auto;display:flex;gap:8px">
+          <button class="press" onClick="{{it.pick}}" style="flex:1;min-width:0;min-height:68px;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;text-align:left;color:#16201C;animation:{{listAnim}} 320ms cubic-bezier(.2,.9,.3,1) {{it.delay}}ms backwards">
             <span style="flex:0 0 14px;height:14px;border-radius:50%;background:{{it.hue}}"></span>
             <span style="flex:1;min-width:0;line-height:1.25"><span style="display:block;font-weight:700;font-size:17px">{{it.name}}</span><span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;color:#5A6862">{{it.formula}}</span></span>
             <span style="font-family:'Figtree',sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;white-space:nowrap">{{it.mw}}<span style="font-size:13px;color:#5A6862"> g/mol</span></span>
           </button>
+          <sc-if value="{{it.own}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="{{it.delAria}}" onClick="{{it.del}}" style="flex:0 0 52px;border-radius:16px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#B0272F"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></sc-if>
+          </div>
         </sc-for>
         <sc-if value="{{libEmpty}}" hint-placeholder-val="{{false}}">
           <div style="text-align:center;color:#5A6862;font-size:14px;padding:28px 12px;line-height:1.5">{{libEmptyText}}</div>
@@ -229,7 +234,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <div style="flex:1;font-family:'Figtree',sans-serif;font-weight:700;font-size:22px">Molarity guide</div>
         <button class="press" aria-label="Close guide" onClick="{{closeAll}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #B9BDBB;background:#FFFFFF;display:grid;place-items:center;color:#16201C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <p style="margin:0 16px 12px;padding:14px 16px;border-radius:16px;background:#E6F2E9;font-size:16px;line-height:1.5;color:#1F4D30">Work out the mass to weigh, the molarity you'll get, or the volume to make up, from any of the other values.</p>
+      <p style="margin:0 16px 12px;padding:14px 16px;border-radius:16px;background:#E6F2E9;font-size:16px;line-height:1.5;color:#1F4D30">Work out the mass to weigh, the molarity you'll get, or the volume to make up, from the other values in the formula.</p>
       <div class="noscroll" style="flex:1;overflow:auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:8px">
         <sc-for list="{{faq}}" as="q" hint-placeholder-count="4">
           <div style="border:2px solid #16201C;border-radius:16px;background:#FFFFFF">
@@ -283,6 +288,8 @@ const HUE = {}; CATS.forEach(c => { HUE[c[0]] = c[2]; });
 const fmtFormula = f => f.replace(/([A-Za-z\)])(\d+)/g, (m, a, d) => a + d.split('').map(x => SUB[+x]).join(''));
 const showNum = s => { const i = s.indexOf('e'); if (i < 0) return s === '' ? ' ' : s; const ex = s.slice(i + 1); return s.slice(0, i) + '×10' + (ex ? ex.split('').map(c => SUP[c] || c).join('') : 'ˣ'); };
 const clean = x => parseFloat(x.toPrecision(6)).toString();
+const keep = x => parseFloat(x.toPrecision(12)).toString(); // an answer carried on as an input keeps its figures
+const tidy = (s, kept) => (s && s === kept ? parseFloat(Number(s).toPrecision(8)).toString() : s); // only a carried-on answer is shortened on the screen, never what was typed
 const DEFAULTS = { m:'4.383', M:'150', MW:'58.44', V:'500', n:'75', c:'8.766' };
 const DEF_UNITS = { m:'g', M:'mM', MW:'g/mol', V:'mL', n:'mmol', c:'mg/mL' };
 const NAV = [
@@ -303,7 +310,7 @@ class Component extends DCLogic {
       sheet: st === 'library' ? 'library' : st === 'guide' ? 'guide' : null,
       cat: st === 'library' ? 'buffers' : 'recent', query: '', listGen: 0,
       recent: ['Sodium chloride','Tris base','EDTA (free acid)','Glucose','Sodium hydroxide'], presets: [],
-      dp: 3, showCalc: true, faqOpen: st === 'guide' ? 0 : -1,
+      kept: {}, dp: 3, showCalc: true, faqOpen: st === 'guide' ? 0 : -1,
       flash: null, flashGen: 0, toast: null
     };
     this.lastX = {};
@@ -321,42 +328,51 @@ class Component extends DCLogic {
   fmt(x) {
     if (!isFinite(x) || x <= 0) return '—';
     const dp = this.state.dp, ax = Math.abs(x);
-    if (ax >= 1e6 || ax < Math.pow(10, -dp)) { const parts = x.toExponential(Math.max(dp - 1, 1)).split('e'); return parts[0] + '×10' + String(+parts[1]).split('').map(c => SUP[c] || c).join(''); }
-    return x.toFixed(dp);
+    if (ax >= 1e6 || ax < Math.pow(10, -dp)) { const parts = x.toExponential(Math.max(dp, 1)).split('e'); return parts[0] + '×10' + String(+parts[1]).split('').map(c => SUP[c] || c).join(''); }
+    // never fewer than 4 figures that count (0.1005 g, not 0.100 g), unless fewer were asked for in the settings
+    return x.toFixed(Math.max(dp, Math.min(4, dp + 1) - 1 - Math.floor(Math.log10(ax) + 1e-12)));
   }
   title(mode, unk) { const v = VARS[unk]; return 'Solving for ' + v[0] + ' (' + v[1] + ')'; }
   setMode(i) {
     const s = this.state; if (i === s.seg) return;
-    const mode = MODES[i].id;
-    this.setState({ mode, seg: i, segPrev: s.seg, gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, s.unknown[s.mode]), focus: null, pop: null });
+    const mode = MODES[i].id, unk = s.unknown[s.mode], x = this.solve(s.mode, unk), vals = Object.assign({}, s.vals);
+    if (isFinite(x) && x > 0) vals[unk] = keep(x); // the next tab starts from the answer, not from an old number
+    this.setState({ vals, kept: Object.assign({}, s.kept, { [unk]: vals[unk] }), mode, seg: i, segPrev: s.seg, gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, s.unknown[s.mode]), focus: null, pop: null });
   }
   setUnknown(k) {
     const s = this.state, cur = s.unknown[s.mode]; if (k === cur || !F[s.mode][k]) return; // a letter that belongs to another formula
     const x = this.solve(s.mode, cur), vals = Object.assign({}, s.vals);
-    if (isFinite(x) && x > 0) vals[cur] = clean(x);
-    this.setState({ vals, unknown: Object.assign({}, s.unknown, { [s.mode]: k }), gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, cur), focus: null, pop: null });
+    vals[cur] = isFinite(x) && x > 0 ? keep(x) : ''; // no answer: nothing to carry on
+    this.setState({ vals, kept: Object.assign({}, s.kept, { [cur]: vals[cur] }), unknown: Object.assign({}, s.unknown, { [s.mode]: k }), gen: s.gen + 1, resGen: s.resGen + 1, prevTitle: this.title(s.mode, cur), focus: null, pop: null });
   }
-  setVal(k, v) { this.setState({ vals: Object.assign({}, this.state.vals, { [k]: v }), resGen: this.state.resGen + 1 }); }
+  setVal(k, v) { this.setState({ mwName: k === 'MW' ? '' : this.state.mwName, vals: Object.assign({}, this.state.vals, { [k]: v }), resGen: this.state.resGen + 1 }); }
   step(k, dir) {
     const v = Number(this.state.vals[k]) || 0;
     const mag = v > 0 ? Math.pow(10, Math.floor(Math.log10(v)) - 1) : 1;
     const nv = Math.max(mag, v + dir * mag);
-    this.setVal(k, clean(nv)); this.setState({ fresh: true });
+    this.setVal(k, keep(nv)); this.setState({ fresh: true });
   }
   key(ch) {
     const s = this.state, k = s.focus; if (!k) return;
     let v = s.fresh && ch !== '⌫' && ch !== 'exp' ? '' : s.vals[k];
     if (ch === '⌫') v = s.fresh ? '' : v.slice(0, -1);
-    else if (ch === 'exp') { if (!v.includes('e')) v = (v || '1') + 'e'; else if (v.endsWith('e')) v += '-'; }
+    else if (ch === 'exp') v = v.includes('e') ? v.replace(/e.*$/, '') : (v || '1') + 'e';
+    else if (ch === '±') { if (v.includes('e')) v = v.includes('e-') ? v.replace('e-', 'e') : v.replace('e', 'e-'); }
     else if (ch === '.') { if (!v.includes('.') && !v.includes('e')) v = (v || '0') + '.'; }
-    else v = v === '0' ? ch : v + ch;
+    else { const i = v.indexOf('e'), part = i < 0 ? v.replace('.', '') : v.slice(i + 1).replace('-', ''); if (part.length >= (i < 0 ? 12 : 2)) { this.say(i < 0 ? '12 figures at most' : 'Two figures at most in the power of ten'); return; } v = v === '0' ? ch : v + ch; }
     this.setState({ fresh: false }); this.setVal(k, v);
   }
+  // a computer keyboard does what the pad's keys do
+  typed(k) {
+    if (!this.state.focus) return false; const has = (this.state.vals[this.state.focus] || '').includes('e');
+    if (/^[0-9]$/.test(k)) this.key(k); else if (k === '.' || k === ',') this.key('.'); else if (k === 'Backspace' || k === 'Delete') this.key('⌫'); else if (k === '-' && has) this.key('±'); else if (/^e$/i.test(k)) { if (!has) this.key('exp'); } else if (k === 'Enter') this.closePad(); else return false; return true;
+  }
+  closePad() { const s = this.state, k = s.focus, v = s.vals[k] || '', t = v.replace(/e-?$/, '').replace(/\.$/, ''); if (t !== v) this.setVal(k, t); this.setState({ focus: null }); } // 5×10 with no power typed is 5
   pickLib(item) {
     const s = this.state, mwBase = item[2];
     const recent = [item[0]].concat(s.recent.filter(n => n !== item[0])).slice(0, 8);
-    this.setState({ vals: Object.assign({}, s.vals, { MW: clean(mwBase / this.factor('MW', s.units.MW)) }), recent, sheet: null, flash: 'MW', flashGen: s.flashGen + 1, resGen: s.resGen + 1 });
-    this.say(item[0] + ' · ' + item[2] + ' g/mol');
+    this.setState({ vals: Object.assign({}, s.vals, { MW: keep(mwBase / this.factor('MW', s.units.MW)) }), recent, mwName: item[0], sheet: null, flash: 'MW', flashGen: s.flashGen + 1, resGen: s.resGen + 1 });
+    this.say(item[0] + ', ' + tidy(keep(item[2]), keep(item[2])) + ' g/mol');
   }
   renderVals() {
     const s = this.state, mode = F[s.mode] ? s.mode : 'mass', unk = F[mode][s.unknown[mode]] ? s.unknown[mode] : Object.keys(F[mode])[0];
@@ -383,10 +399,10 @@ class Component extends DCLogic {
       const focused = s.focus === k, flashing = s.flash === k;
       return {
         label: VARS[k][0], sym: VARS[k][1], unit: s.units[k], lib: k === 'MW', focused,
-        display: showNum(s.vals[k]), sel: focused && s.fresh ? '#F5E6CC' : 'transparent',
+        display: showNum(focused && !s.fresh ? s.vals[k] : tidy(s.vals[k], s.kept[k])), sel: focused && s.fresh ? '#F5E6CC' : 'transparent',
         border: focused ? '#965A0B' : '#B9BDBB', bw: focused ? '2.5px' : '1.5px', bg: focused ? '#FFFDF8' : '#FFFFFF',
         anim, delay: i * 45, flash: flashing ? (s.flashGen % 2 ? 'flashB' : 'flashA') : 'none',
-        decLabel: 'Decrease ' + VARS[k][0], incLabel: 'Increase ' + VARS[k][0], editLabel: VARS[k][0] + ', ' + s.vals[k] + ' ' + s.units[k] + '. Edit', unitLabel: 'Unit, ' + s.units[k],
+        decLabel: 'Decrease ' + VARS[k][0], incLabel: 'Increase ' + VARS[k][0], editLabel: VARS[k][0] + ', ' + tidy(s.vals[k], s.kept[k]) + ' ' + s.units[k] + '. Edit', unitLabel: 'Unit, ' + s.units[k],
         dec: () => this.step(k, -1), inc: () => this.step(k, 1),
         focus: () => this.setState({ focus: k, fresh: true, pop: null }),
         openUnit: () => this.setState({ pop: s.pop === 'unit:' + k ? null : 'unit:' + k, focus: null }),
@@ -395,24 +411,26 @@ class Component extends DCLogic {
       };
     });
     const res = this.solve(mode, unk), resVal = this.fmt(res);
-    const calcParts = ids.slice(2).map(id => VARS[id] ? showNum(s.vals[id]) + ' ' + s.units[id] : TOK[id][0]);
-    const calcLine = VARS[unk][1] + ' = ' + calcParts.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')') + ' = ' + resVal + ' ' + s.units[unk];
+    const libMW = s.mwName && (LIB.find(q => q[0] === REAG.now(s.mwName)) || [])[2], liq = unk === 'm' && libMW && Math.abs(Number(s.vals.MW) * this.factor('MW', s.units.MW) / libMW - 1) < 1e-4 && res > 0 ? REAG.liquidText(s.mwName, res * this.factor('m', s.units.m)) : '';
+    const calcParts = ids.slice(2).map(id => VARS[id] ? showNum(tidy(s.vals[id], s.kept[id])) + ' ' + s.units[id] : TOK[id][0]);
+    const calcLine = VARS[unk][1] + ' = ' + calcParts.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')') + ' = ' + resVal + ' ' + s.units[unk] + (unk === 'm' && res > 0 ? '. Dissolve it in less, then fill up to ' + showNum(tidy(s.vals.V, s.kept.V)) + ' ' + s.units.V + '.' : '');
     const segW = 350 / 3, navW = 354 / 5;
     const segRight = s.seg > s.segPrev, navRight = s.nav > s.navPrev;
     const query = s.query.trim().toLowerCase();
     let list;
     if (query) list = REAG.find(query, null, s.presets);
-    else if (s.cat === 'recent') list = s.recent.map(n => LIB.find(it => it[0] === n) || s.presets.find(it => it[0] === n)).filter(Boolean);
+    else if (s.cat === 'recent') list = [...new Set(s.recent.map(REAG.now))].map(n => LIB.find(it => it[0] === n) || s.presets.find(it => it[0] === n)).filter(Boolean);
     else if (s.cat === 'presets') list = s.presets;
     else list = LIB.filter(it => it[3] === s.cat);
     const curMWg = Number(s.vals.MW) * this.factor('MW', s.units.MW);
     const listAnim = s.listGen % 2 ? 'rowInB' : 'rowInA';
     const tools = [['Molarity','#3E9B5C','calc-molarity'],['Dilution','#2F7FB0','calc-dilution'],['Serial dilution','#8C5BB5','calc-serial'],['Master mix','#C1532C','calc-mix'],['Buffers & media','#C99A1E','calc-buffer'],['Unit converter','#3A9C9A','calc-convert'],['Timer','#6B7280','timer']];
     const FAQ = [
-      ['How do I solve for a different value?', 'Tap any letter in the formula. It moves to the left of the equals sign and its field becomes the answer; the value it had stays as an input elsewhere.'],
-      ['Where do the molar masses come from?', 'The library lists common lab reagents with their formula weights. Check the bottle: hydrates such as MgCl₂·6H₂O weigh more than the anhydrous salt, and proteins vary by construct.'],
-      ['How are units handled?', 'Each field keeps its own unit. Change one from its chip and the answer updates; change the answer’s unit and it converts in place.'],
-      ['Can I see the working?', 'Open the settings on the answer and turn on Show calculation. Decimal places are set there too.']
+      ['How do I solve for a different value?', 'Tap any letter in the formula. It moves to the left of the equals sign and becomes the answer. The answer you had becomes an ordinary input, with its number and unit.'],
+      ['What does the mass stand for?', 'Pure, dry powder of exactly the molar mass shown. If the label gives a purity, divide by it: for 95 % weigh the mass ÷ 0.95. Dissolve the powder in about 80 % of the volume and then fill up to the mark: the volume here is that of the finished solution, not of the water you add.'],
+      ['Where do the molar masses come from?', 'The library lists common lab reagents with the form in the name, such as anhydrous, dihydrate or sodium salt. Use the row that matches your bottle: MgCl₂·6H₂O weighs more than twice as much as MgCl₂. Proteins vary by construct. If the label shows another number, type that one.'],
+      ['How are units handled?', 'Each field keeps its own unit. Tap the unit beside a number to choose another: the number stays and the answer changes. Tap the unit beside the answer and the answer is converted.'],
+      ['Can I see the working?', 'Open the settings on the answer and turn on Show calculation. Decimal places are set there too. Small answers keep four figures, and very small or large ones are written with a power of ten.']
     ];
     return {
       openSwitch: () => this.setState({ pop: s.pop === 'switch' ? null : 'switch', focus: null }),
@@ -422,21 +440,23 @@ class Component extends DCLogic {
       menu: [
         ['Ask BenchSide','M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', () => { this.setState({ pop: null }); if (window.BSApp) BSApp.go('ask'); else this.say('Opens the assistant with this tool'); }],
         ['Tool guide','M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z', () => this.setState({ pop: null, sheet: 'guide', faqOpen: 0 })],
-        ['Copy answer','M9 9h10v12H9zM5 15V3h10', () => { this.setState({ pop: null }); this.say('Copied ' + resVal + ' ' + s.units[unk]); }],
-        ['Reset values','M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', () => { this.setState({ pop: null, vals: Object.assign({}, DEFAULTS), units: Object.assign({}, DEF_UNITS), resGen: s.resGen + 1 }); this.say('Values reset'); }],
-        ['Remove from quick tab','M6 6l12 12M18 6L6 18', () => { this.setState({ pop: null }); this.say('Removed from the quick tab'); }]
-      ].map((m, i) => ({ label: m[0], icon: m[1], pick: m[2], color: i === 4 ? '#AE3434' : '#16201C' })),
+        ['Copy answer','M9 9h10v12H9zM5 15V3h10', () => { this.setState({ pop: null }); if (!(res > 0 && res < Infinity)) { this.say('There is no answer to copy yet.'); return; } const t = resVal + ' ' + s.units[unk], no = () => this.say('Could not copy. Select the answer and copy it by hand.'); try { navigator.clipboard.writeText(t).then(() => this.say('Copied ' + t), no); } catch (e) { no(); } }],
+        ['Reset this tool','M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', () => { this.setState({ pop: null, mwName: '', vals: Object.assign({}, DEFAULTS), units: Object.assign({}, DEF_UNITS), unknown: { mass: 'm', molarity: 'M', conc: 'c' }, kept: {}, dp: 3, showCalc: true, resGen: s.resGen + 1 }); this.say('Everything here is reset'); }],
+        ['Pin to taskbar','M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z', () => { this.setState({ pop: null }); if (window.BSApp && BSApp.setQuick) BSApp.setQuick('calc-molarity'); this.say('Molarity is pinned to the taskbar'); }]
+      ].map((m, i) => ({ label: m[0], icon: m[1], pick: m[2], color: '#16201C' })),
       modes: MODES.map((m, i) => ({ name: m.name, on: i === s.seg, color: i === s.seg ? '#16201C' : '#5A6862', pick: () => this.setMode(i) })),
       segL: (4 + s.seg * segW).toFixed(1), segR: (4 + (2 - s.seg) * segW).toFixed(1), segDL: segRight ? 80 : 0, segDR: segRight ? 0 : 80,
       tokens,
       title: this.title(mode, unk), prevTitle: s.prevTitle,
       titleIn: s.gen % 2 ? 'rollInB' : 'rollInA', titleOut: s.gen === 0 ? 'none' : (s.gen % 2 ? 'rollOutB' : 'rollOutA'),
       rows, rowsH: rows.length * 96,
-      resLabel: VARS[unk][2], resVal, resUnit: s.units[unk], resUnitLabel: 'Answer unit, ' + s.units[unk],
+      resLabel: VARS[unk][2], resVal, resSize: resVal.length > 13 ? 22 : resVal.length > 10 ? 28 : resVal.length > 8 ? 33 : 40, resUnit: s.units[unk], resUnitLabel: 'Answer unit, ' + s.units[unk],
       resAnim: s.resGen % 2 ? 'tickB' : 'tickA',
       openResUnit: () => this.setState({ pop: s.pop === 'unit:res' ? null : 'unit:res', focus: null }),
       resUnitOpen: s.pop === 'unit:res',
-      resUnits: UNITS[unk].map(r => ({ label: r[0], on: r[0] === s.units[unk], bg: r[0] === s.units[unk] ? '#EEF6F0' : '#FFFFFF', pick: () => this.setState({ units: Object.assign({}, s.units, { [unk]: r[0] }), pop: null, resGen: s.resGen + 1 }) })),
+      resUnits: UNITS[unk].map(r => ({ label: r[0], on: r[0] === s.units[unk], bg: r[0] === s.units[unk] ? '#EEF6F0' : '#FFFFFF', pick: () => { const old = Number(s.vals[unk]) * this.factor(unk, s.units[unk]) / this.factor(unk, r[0]); // number and unit change together
+        this.setState({ vals: Object.assign({}, s.vals, old > 0 && isFinite(old) ? { [unk]: keep(old) } : {}), units: Object.assign({}, s.units, { [unk]: r[0] }), pop: null, resGen: s.resGen + 1 }); } })),
+      liqText: liq, hasLiq: !!liq,
       calcRows: s.showCalc ? '1fr' : '0fr', calcLine,
       openSettings: () => this.setState({ pop: s.pop === 'settings' ? null : 'settings', focus: null }), settingsOpen: s.pop === 'settings',
       dp: s.dp, dpDown: () => this.setState({ dp: Math.max(0, s.dp - 1), resGen: s.resGen + 1 }), dpUp: () => this.setState({ dp: Math.min(8, s.dp + 1), resGen: s.resGen + 1 }),
@@ -444,15 +464,18 @@ class Component extends DCLogic {
       nav: NAV.map((n, i) => ({ label: n[0], icon: n[1], cur: i === s.nav ? 'page' : 'false', color: i === s.nav ? '#16201C' : '#5A6862', pick: () => { if (i !== s.nav) this.setState({ nav: i, navPrev: s.nav }); } })),
       navL: (6 + s.nav * navW).toFixed(1), navR: (6 + (4 - s.nav) * navW).toFixed(1), navDL: navRight ? 80 : 0, navDR: navRight ? 0 : 80,
       scrim: !!s.pop, sheetScrim: !!s.sheet, closeAll: () => this.setState({ pop: null, sheet: null }),
-      keypad: !!s.focus, focusLabel: s.focus ? VARS[s.focus][0] + ' (' + s.units[s.focus] + ')' : '', closeKeypad: () => this.setState({ focus: null }),
+      keypad: !!s.focus, focusLabel: s.focus ? VARS[s.focus][0] + ': ' + (s.vals[s.focus] ? showNum(s.fresh ? tidy(s.vals[s.focus], s.kept[s.focus]) : s.vals[s.focus]) : '–') + ' ' + s.units[s.focus] : '', closeKeypad: () => this.closePad(),
       kExp: () => this.key('exp'),
-      keys: ['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(l => ({ label: l, aria: l === '⌫' ? 'Delete' : l === '.' ? 'Decimal point' : l, press: () => this.key(l) })),
+      keys: ['1','2','3','4','5','6','7','8','9',s.focus && (s.vals[s.focus] || '').includes('e') ? '±' : '.','0','⌫'].map(l => ({ label: l, aria: l === '⌫' ? 'Delete' : l === '.' ? 'Decimal point' : l === '±' ? 'Negative exponent' : l, press: () => this.key(l) })),
       libOpen: s.sheet === 'library', openLib: () => this.setState({ sheet: 'library', pop: null, focus: null, query: '', listGen: s.listGen + 1 }),
       libQuery: s.query, onQuery: e => this.setState({ query: e.target.value, listGen: s.listGen + 1 }),
       cats: CATS.map(c => { const on = !query && c[0] === s.cat; return { name: c[1], isRecent: c[0] === 'recent', showName: c[0] !== 'recent', on, bg: on ? '#F5E6CC' : '#FFFFFF', border: on ? '#965A0B' : '#D2D9D6', color: on ? '#6E4208' : '#3D4944', pick: () => this.setState({ cat: c[0], query: '', listGen: s.listGen + 1 }) }; }),
-      lib: list.map((it, i) => ({ name: it[0], formula: it[1] ? fmtFormula(it[1]) : 'Custom preset', mw: it[2] >= 1000 ? Math.round(it[2]).toLocaleString('en-US') : it[2].toFixed(it[2] < 10 ? 3 : 2), hue: HUE[it[3]] || '#965A0B', delay: Math.min(i, 8) * 28, pick: () => this.pickLib(it) })),
+      lib: list.map((it, i) => ({ name: it[0], formula: it[1] ? fmtFormula(it[1]) : 'Custom preset', mw: it[2] >= 1000 ? Math.round(it[2]).toLocaleString('en-US') : it[2].toFixed(it[2] < 10 ? 3 : 2), hue: HUE[it[3]] || '#965A0B', delay: Math.min(i, 8) * 28, pick: () => this.pickLib(it), own: it[3] === 'presets', delAria: 'Delete ' + it[0],
+        del: () => { const at = s.presets.indexOf(it), back = st => ({ presets: (st.presets || []).slice(0, at).concat([it], (st.presets || []).slice(at)) }); this.setState({ presets: s.presets.filter(q => q !== it), recent: s.recent.filter(n => n !== it[0]), listGen: s.listGen + 1 }); const A = window.BSApp; if (A && A.undo) A.undo(it[0] + ' deleted', () => A.boardState('Main', back)); else this.say(it[0] + ' deleted'); } })),
+      presetName: s.presetName || '', onPresetName: e => this.setState({ presetName: e.target.value.slice(0, 60) }),
       listAnim, showPresetBtn: !query && s.cat === 'presets', curMW: isFinite(curMWg) ? clean(curMWg) : '—',
-      savePreset: () => { if (!(curMWg > 0)) return; const name = 'My preset ' + (s.presets.length + 1); this.setState({ presets: s.presets.concat([[name, '', curMWg, 'presets']]), listGen: s.listGen + 1 }); this.say('Saved ' + name); },
+      savePreset: () => { if (!(curMWg > 0)) { this.say('Type a molar mass first'); return; } const has = n => LIB.concat(s.presets).some(it => it[0].toLowerCase() === n.toLowerCase()); let name = (s.presetName || '').trim(); if (name && has(name)) { this.say('There is already a “' + name + '”. Choose another name'); return; } if (!name) { let i = s.presets.length + 1; while (has('My preset ' + i)) i++; name = 'My preset ' + i; }
+        this.setState({ presets: s.presets.concat([[name, '', +keep(curMWg), 'presets']]), presetName: '', listGen: s.listGen + 1 }); this.say('Saved ' + name); },
       libEmpty: list.length === 0, libEmptyText: query ? 'Nothing matches “' + s.query + '”. Type the molar mass in the field instead, then save it as a preset.' : s.cat === 'presets' ? 'No presets yet. Save the molar mass you use most, e.g. your own construct.' : 'Nothing here yet.',
       guideOpen: s.sheet === 'guide',
       faq: FAQ.map((q, i) => ({ q: q[0], a: q[1], open: i === s.faqOpen, rot: i === s.faqOpen ? 180 : 0, rows: i === s.faqOpen ? '1fr' : '0fr', toggle: () => this.setState({ faqOpen: i === s.faqOpen ? -1 : i }) })),

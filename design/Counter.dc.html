@@ -148,20 +148,25 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <sc-if value="{{hasLimit}}" hint-placeholder-val="{{false}}">
         <div aria-hidden="true" style="height:10px;border-radius:5px;background:#E4E6E5;border:1.5px solid #16201C;overflow:hidden;flex:0 0 auto;margin-top:-4px"><div style="height:100%;width:{{limitPct}}%;background:{{limitBar}};transition:width 240ms ease"></div></div>
       </sc-if>
-      <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
-        <div role="status" style="background:#E6F2E9;border:2px solid #3E9B5C;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;animation:rise 260ms ease backwards"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C7547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{doneText}}</div>
+      <sc-if value="{{hasLimit}}" hint-placeholder-val="{{false}}">
+        <div role="status" style="flex:0 0 52px;height:52px;box-sizing:border-box;background:{{doneBg}};border:2px solid {{doneLine}};border-radius:16px;padding:0 14px;font-size:14px;line-height:1.25;font-weight:600;color:{{doneInk}};display:flex;gap:8px;align-items:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{doneInk}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="{{doneIcon}}"/></svg><span>{{doneText}}</span></div>
       </sc-if>
       <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;flex:0 0 auto">
         <sc-for list="{{tiles}}" as="t" hint-placeholder-count="3">
-          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" class="tile" style="grid-column:span {{t.span}};position:relative;min-height:{{tileH}}px;border-radius:20px;border:2px solid #16201C;background:{{t.bg}};color:{{ink}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;padding:48px 8px 12px;box-sizing:border-box;-webkit-tap-highlight-color:transparent">
+          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" data-tap="up" class="tile" style="grid-column:span {{t.span}};position:relative;min-height:{{tileH}}px;border-radius:20px;border:2px solid #16201C;background:{{t.bg}};color:{{ink}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;padding:12px 8px;box-sizing:border-box;-webkit-tap-highlight-color:transparent">
             <span aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%);opacity:0;animation:{{t.flash}} 420ms ease-out"></span>
-            <button class="press" aria-label="{{t.minusAria}}" onClick="{{t.minus}}" style="position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:13px;border:2px solid #16201C;background:rgba(255,255,255,.85);display:grid;place-items:center;color:#16201C;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             <span style="font-size:17px;font-weight:700;max-width:92%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;line-height:1.15">{{t.label}}</span>
             <span style="font-size:{{numSz}}px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;animation:{{t.bump}} 240ms ease-out">{{t.n}}</span>
             <sc-if value="{{showPct}}" hint-placeholder-val="{{true}}"><span style="font-size:14px;font-weight:600;color:{{soft}};font-variant-numeric:tabular-nums">{{t.pct}}</span></sc-if>
           </div>
         </sc-for>
       </div>
+      <div role="group" aria-label="Take one off" style="display:flex;gap:10px;flex:0 0 auto;margin-top:8px">
+        <button class="press" aria-label="Correct the one before" onClick="{{corPrev}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="press" aria-label="{{corAria}}" onClick="{{corMinus}}" style="flex:1;min-width:0;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;opacity:{{corOp}}"><span aria-hidden="true" style="flex:0 0 16px;width:16px;height:16px;border-radius:5px;border:1.5px solid #16201C;box-sizing:border-box;background:{{corBg}}"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{corName}}</span><span style="flex:0 0 auto;font-variant-numeric:tabular-nums">−1</span></button>
+        <button class="press" aria-label="Correct the next one" onClick="{{corNext}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+
       <div style="display:flex;gap:10px;flex:0 0 auto">
         <button class="press" aria-label="Reset all counters" onClick="{{askReset}}" style="width:56px;height:56px;border-radius:18px;border:2px solid #16201C;background:#C8323C;display:grid;place-items:center;color:#FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
         <button class="press" aria-label="Undo last tap" onClick="{{undo}}" style="width:56px;height:56px;border-radius:18px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;opacity:{{undoOp}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -175,7 +180,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <div role="dialog" aria-label="Focus mode" style="position:absolute;inset:0;z-index:90;background:#16201C;display:flex;flex-direction:column;animation:focusIn 220ms ease backwards">
       <div style="position:relative;flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:3px;padding:62px 3px 3px">
         <sc-for list="{{tiles}}" as="t" hint-placeholder-count="3">
-          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" style="grid-column:span {{t.span}};position:relative;border-radius:16px;background:{{t.bg}};color:{{ink}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent">
+          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" data-tap="now" style="touch-action:none;grid-column:span {{t.span}};position:relative;border-radius:16px;background:{{t.bg}};color:{{ink}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent">
             <span aria-hidden="true" style="position:absolute;inset:0;background:rgba(255,255,255,.6);opacity:0;animation:{{t.flash}} 420ms ease-out"></span>
             <span style="font-size:19px;font-weight:700;max-width:92%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15">{{t.label}}</span>
             <span style="font-size:{{fNum}}px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;animation:{{t.bump}} 240ms ease-out">{{t.n}}</span>
@@ -332,11 +337,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
   <!-- shared number pad -->
   <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
-    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <button aria-label="Close keypad" onClick="{{padCancel}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
@@ -363,8 +368,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -394,7 +399,7 @@ class Component extends DCLogic {
     super(p);
     const items = APP() ? APP().list('counter') : [];
     this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
-      hist: [], toast: null, last: null, lastGen: 0, draft: [], limOn: false, limTxt: '100', colFor: null, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '',
+      hist: [], toast: null, last: null, cor: null, lastGen: 0, draft: [], limOn: false, limTxt: '100', colFor: null, pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '',
       newName: '', newKind: 'multi', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
   componentWillUnmount() { clearTimeout(this.tt); }
@@ -408,8 +413,10 @@ class Component extends DCLogic {
   go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
   trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' counters moved to trash'); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
-  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null, padTitle: title, expOn: false, expTxt: '' }); }
+  openPad(key, val, title) { hap(8); this.setState(Object.assign({ pad: key, padTitle: title }, window.BSPad.open(val))); }
   padWrite(key, val) { const s = this.state;
+    // counts are whole numbers; above a million million nobody has tapped them, and adding one would change nothing
+    if ((key.startsWith('dn') || key === 'lim') && val != null && (val !== Math.round(val) || val < (key === 'lim' ? 1 : 0) || val > 1e12)) { hap(30); this.say(val > 1e12 ? 'That is too large to count' : key === 'lim' ? 'A whole number, 1 or more' : 'A whole number, 0 or more'); this.setState({ pad: null }); return; }
     if (key.startsWith('dn')) { const i = +key.slice(2), d = s.draft.map(x => Object.assign({}, x)); if (d[i]) d[i].n = Math.max(0, Math.round(val || 0)); this.setState({ draft: d, pad: null }); return; }
     if (key === 'lim') { this.setState({ limTxt: String(Math.max(1, Math.round(val || 100))), pad: null }); return; }
     this.setState({ pad: null }); }
@@ -438,7 +445,7 @@ class Component extends DCLogic {
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
     v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newKind: 'multi', draft: [mkC('Counter 1', 0), mkC('Counter 2', 1)], limOn: false, limTxt: '100', colFor: null }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' counter' : ' counters'), aria: 'Folder ' + f.name + ', ' + n + ' counters', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -475,7 +482,7 @@ class Component extends DCLogic {
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
         { label: 'Edit counters', icon: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6', color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'edit', draft: it.counters.map(c => Object.assign({}, c)), limOn: it.limit > 0, limTxt: String(it.limit || 100), colFor: null, newKind: it.ctype }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
-        { label: 'Share counts', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = sumN(it); const txt = it.name + '\n' + it.counters.map(c => c.label + ': ' + c.n + (it.ctype !== 'normal' && t ? ' (' + (c.n / t * 100).toFixed(1) + '%)' : '')).join('\n') + (it.ctype !== 'normal' ? '\nTotal: ' + t : ''); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, txt); else { try { navigator.clipboard.writeText(txt); } catch (e) {} this.say('Copied'); } } },
+        { label: 'Share counts', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = sumN(it); const txt = it.name + '\n' + it.counters.map(c => c.label + ': ' + c.n + (it.ctype !== 'normal' && t ? ' (' + (c.n / t * 100).toFixed(1) + '%)' : '')).join('\n') + (it.ctype !== 'normal' ? '\nTotal: ' + t : ''); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, txt); else { BenchCore.copyText(txt, m => this.say(m), 'Copied'); } } },
         { label: 'Reset counters', icon: IC.reset, color: '#16201C', go: () => this.ask('Reset all counters?', 'Every counter goes back to 0. Undo brings the numbers back.', 'Reset all', () => { this.edit(m => { const r = {}; m.counters.forEach(c => { r[c.id] = c.n; c.n = 0; }); m.hist = (m.hist || []).concat([{ r }]).slice(-200); }, { last: null, kebab: false }); hap(20); this.say('Counters reset'); }) },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this counter?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
       ] : [
@@ -484,7 +491,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The counters inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The counters inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -504,10 +511,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#EEF3D3' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted counters will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -519,19 +526,7 @@ class Component extends DCLogic {
     // ---------- shared number pad ----------
     v.padOpen = !!s.pad;
     if (s.pad) {
-      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
-      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
-      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
-      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
-      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
-        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
-        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
-      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
-      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
-        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
-        if (val != null) val = +val.toPrecision(12);
-        this.padWrite(s.pad, val); };
+      v.padTitle = s.padTitle; window.BSPad.wire(v, this, '#FBF3E3', hap);
     }
 
     // ---------- counter page ----------
@@ -561,8 +556,10 @@ class Component extends DCLogic {
     v.saveLabel = sh === 'edit' ? 'Save changes' : 'Create counter'; v.saveOp = dr.length ? 1 : .45;
     v.saveDraft = () => {
       const cs = dr.map(d => Object.assign({}, d, { label: (d.label || '').trim() || 'Counter' })), lim = s.limOn ? Math.max(1, Math.round(num(s.limTxt))) : 0;
-      if (sh === 'edit') { this.edit(n => { n.counters = cs; n.limit = lim; }, { sheet: null, colFor: null }); hap(14); this.say('Counters saved'); return; }
-      const b = blank((s.newName || '').trim() || ('Counter ' + (s.items.length + s.trash.length + 1)), s.newKind); b.counters = cs; b.limit = lim; b.folder = s.folder; if (APP()) APP().put(b); hap(14);
+      if (sh === 'edit') { this.edit(n => { // a count typed here is one step for Undo; steps of a counter that is gone go too
+        const was = {}; n.counters.forEach(c => { was[c.id] = c.n; }); const typed = cs.some(c => was[c.id] != null && was[c.id] !== c.n), has = id => cs.some(c => c.id === id);
+        n.hist = (n.hist || []).filter(h => (typeof h === 'string' ? has(h) : h.m ? has(h.m) : true)).concat(typed ? [{ r: was }] : []).slice(-200); n.counters = cs; n.limit = lim; }, { sheet: null, colFor: null }); hap(14); this.say('Counters saved'); return; }
+      const b = blank((s.newName || '').trim() || BenchCore.nextName('Counter', s.items.concat(s.trash)), s.newKind); b.counters = cs; b.limit = lim; b.folder = s.folder; if (APP()) APP().put(b); hap(14);
       this.go('count', { items: [b].concat(s.items), cur: b.id, sheet: null, last: null, colFor: null });
     };
     if (!isCount) { v.focus = false; return v; }
@@ -570,7 +567,8 @@ class Component extends DCLogic {
     const hist = it.hist || [], pfx = s.lastGen % 2 ? 'B' : 'A';
     v.curName = it.name; v.isMulti = isMulti; v.total = total; v.limit = lim; v.hasLimit = lim > 0; v.limitPct = lim ? Math.min(100, total / lim * 100).toFixed(1) : 0; v.limitBar = full ? '#3E9B5C' : '#7F9A1C';
     v.totalAria = 'Total ' + total + (lim ? ' of ' + lim : ''); v.totBump = s.last ? 'bump' + pfx : 'none';
-    v.done = full; v.doneText = lim + ' reached. Undo, or raise the total in Edit counters, to carry on.';
+    v.doneText = full ? lim + ' reached. Undo, or raise the total in Edit counters.' : 'Stops at ' + lim; // the line keeps its place, so the tiles never move
+    v.doneBg = full ? '#E6F2E9' : '#FFFFFF'; v.doneLine = full ? '#3E9B5C' : '#C4CDC9'; v.doneInk = full ? '#2C7547' : '#5A6862'; v.doneIcon = full ? 'M5 12l5 5 9-10' : 'M7 7h10v10H7z';
     v.undoOp = hist.length ? 1 : .4; v.ink = INKC; v.soft = SOFTC;
     const n = cs.length, cols = n === 1 ? 1 : n <= 4 ? 2 : 3, sp = spans(n, cols);
     v.tileH = n === 1 ? 420 : n <= 4 ? 170 : n <= 6 ? 140 : 118; v.numSz = n === 1 ? 120 : n <= 4 ? 56 : 40; v.fNum = n === 1 ? 140 : n <= 4 ? 84 : n <= 6 ? 60 : 46;
@@ -580,15 +578,18 @@ class Component extends DCLogic {
       if (full) { hap(30); this.say('Total reached (' + lim + '). Undo, or raise it in Edit counters'); return; }
       const fills = lim > 0 && total + 1 >= lim;
       hap(fills ? 60 : 8); if (fills) beep();
-      this.edit(m => { const x = m.counters.find(q => q.id === c.id); x.n += 1; m.hist = (m.hist || []).concat([c.id]).slice(-200); }, { last: c.id, lastGen: s.lastGen + 1 });
+      this.edit(m => { const x = m.counters.find(q => q.id === c.id); x.n += 1; m.hist = (m.hist || []).concat([c.id]).slice(-200); }, { last: c.id, cor: c.id, lastGen: s.lastGen + 1 });
       if (fills) this.say(lim + ' reached');
     };
     v.tiles = cs.map((c, i) => { const fresh = s.last === c.id;
       return { label: c.label, n: c.n, pct: pctOf(c), bg: KC(TCOLS[c.col % TCOLS.length][0]), span: sp[i], bump: fresh ? 'bump' + pfx : 'none', flash: fresh ? 'flash' + pfx : 'none',
-        aria: c.label + ', ' + c.n + '. Tap to add one', minusAria: 'Take one off ' + c.label, tap: tap(c),
-        minus: () => { if (!c.n) return; hap(8); this.edit(m => { const x = m.counters.find(q => q.id === c.id); x.n = Math.max(0, x.n - 1); }, { last: null }); } }; });
+        aria: c.label + ', ' + c.n + '. Tap to add one', tap: tap(c) }; });
+    // taking one off: a fixed bar under the tiles, for the tile tapped last or picked with the arrows
+    const ci = Math.max(0, cs.findIndex(c => c.id === s.cor)), cc = cs[ci] || { id: '', label: 'No counter yet', n: 0, col: 0 }, corTo = d => () => { if (!cs.length) return; hap(6); this.setState({ cor: cs[(ci + d + cs.length) % cs.length].id }); };
+    v.corName = cc.label; v.corBg = KC(TCOLS[cc.col % TCOLS.length][0]); v.corOp = cc.n ? 1 : .45; v.corAria = 'Take one off ' + cc.label + ', now ' + cc.n; v.corPrev = corTo(-1); v.corNext = corTo(1);
+    v.corMinus = () => { if (!cc.n) return; hap(8); this.edit(m => { const x = m.counters.find(q => q.id === cc.id); x.n = Math.max(0, x.n - 1); m.hist = (m.hist || []).concat([{ m: cc.id }]).slice(-200); }, { last: null, cor: cc.id }); };
     v.undo = () => { if (!hist.length) return; hap(10); const last = hist[hist.length - 1];
-      this.edit(m => { m.hist = hist.slice(0, -1); if (typeof last === 'string') { const c = m.counters.find(x => x.id === last); if (c) c.n = Math.max(0, c.n - 1); } else if (last && last.r) m.counters.forEach(c => { if (last.r[c.id] != null) c.n = last.r[c.id]; }); }, { last: null }); };
+      this.edit(m => { m.hist = hist.slice(0, -1); if (typeof last === 'string') { const c = m.counters.find(x => x.id === last); if (c) c.n = Math.max(0, c.n - 1); } else if (last && last.m) { const c = m.counters.find(x => x.id === last.m); if (c) c.n += 1; } else if (last && last.r) m.counters.forEach(c => { if (last.r[c.id] != null) c.n = last.r[c.id]; }); }, { last: null }); };
     v.askReset = () => this.ask('Reset all counters?', 'Every counter goes back to 0. Undo brings the numbers back.', 'Reset all', () => { this.edit(m => { const r = {}; m.counters.forEach(c => { r[c.id] = c.n; c.n = 0; }); m.hist = (m.hist || []).concat([{ r }]).slice(-200); }, { last: null }); hap(20); this.say('Counters reset'); });
     v.openFocus = () => { hap(14); this.setState({ focus: true, swipe: 0 }); };
     v.focus = !!s.focus; v.swipe = s.swipe; v.swipeF = (s.swipe / 100).toFixed(3); v.swipeHintOp = 1 - s.swipe / 100;

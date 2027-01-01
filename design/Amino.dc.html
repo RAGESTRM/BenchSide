@@ -148,7 +148,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 
 </div>
@@ -160,8 +160,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -354,7 +354,7 @@ class Component extends DCLogic {
 
   tool(v, s) {
     const sh = s.sheet, q = (s.q || '').trim().toLowerCase(), GW = { nonpolar: 'nonpolar hydrophobic aliphatic', aromatic: 'aromatic hydrophobic', polar: 'polar uncharged', acidic: 'acidic charged negative', basic: 'basic charged positive' };
-    const match = a => !q || (q.length === 1 ? (a[0].toLowerCase() === q || a[2].toLowerCase().startsWith(q)) : [a[0], a[1], a[2], GW[a[3]], KEYW[a[0]] || ''].join(' ').toLowerCase().includes(q));
+    const match = a => !q || (q.length === 1 ? (a[0].toLowerCase() === q || a[2].toLowerCase().startsWith(q)) : (a[1] + ' ' + a[2]).toLowerCase().includes(q) || q.split(/\s+/).every(w => (GW[a[3]] + ' ' + (KEYW[a[0]] || '') + ' ' + a[2].toLowerCase()).split(/\s+/).some(k => k.startsWith(w)))); // whole words from their start: charged is not uncharged
     v.q = s.q; v.hasQ = !!q; v.setQ = e => this.setState({ q: e.target.value }); v.clearQ = () => { hap(8); this.setState({ q: '' }); };
     const kd = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
     const WATER = 18.0153, SUB = '₀₁₂₃₄₅₆₇₈₉', unsub = f => f.replace(/[₀-₉]/g, c => SUB.indexOf(c));

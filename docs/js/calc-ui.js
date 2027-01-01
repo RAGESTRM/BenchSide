@@ -9,7 +9,7 @@
   const NUMFMT = [["auto", "Auto"], ["norm1", "Norm 1"], ["norm2", "Norm 2"], ["fix", "Fix"], ["sci", "Sci"], ["eng", "Eng"]];
   const REGS = [["lin", "a + bx"], ["quad", "a + bx + cx²"], ["log", "a + b·ln x"], ["exp", "a·e^(bx)"], ["ab", "a·b^x"], ["power", "a·x^b"], ["inv", "a + b/x"]];
   const MODES = [
-    ["comp", "Calculate", "Everyday and scientific", "×÷"], ["cmplx", "Complex", "i, r∠θ, conjugate", "i"], ["base", "Base-N", "Bin, oct, dec, hex", "0x"],
+    ["comp", "Calculate", "Everyday and scientific", "×÷"], ["cmplx", "Complex", "CMPLX: i, r∠θ, conjugate", "i"], ["base", "Base-N", "Bin, oct, dec, hex", "0x"],
     ["eqn", "Equation", "Systems, polynomials", "x="], ["stat", "Statistics", "Mean, SD, regression", '<u class="ov">x</u>'], ["table", "Table", "Values of f(x), g(x)", "f(x)"],
     ["@matrix", "Matrix", "MatA to MatF", "[ ]"], ["@vector", "Vector", "VctA to VctF", "→"], ["@conv", "Convert", "Units and molarity", "⇄"]
   ];
@@ -51,7 +51,7 @@
     ["calc", "Calculus", [["∫ f(x) dx", "Definite integral; limits may be ∞", "t:int"], ["d/dx", "Derivative at a point", "t:diff"], ["d²/dx²", "Second derivative at a point", "t:diff2"], ["Σ f(x)", "Sum over whole numbers", "t:sum"], ["Π f(x)", "Product over whole numbers", "t:prod"], ["lim f(x)", "Limit; the point may be ∞", "t:lim"], ["f(x)", "Your own function f", "i:f("], ["g(x)", "Your own function g", "i:g("], ["Define f and g", "Write them once, use them anywhere", "@fdef"]]],
     ["alg", "Algebra", [["solve(eq, x, guess)", "Nearest solution, stored in x", "x:solve(¦,x,0)"], ["solveall(eq, x, guess)", "Every solution found", "x:solveall(¦,x,0)"], ["roots(a, b, c…)", "Polynomial roots, highest power first", "x:roots(¦)"], ["logₐ(x)", "Logarithm to any base", "t:logb"], ["exp(x)", "e to the power x", "i:exp("], ["hypot(a, b)", "√(a² + b²)", "x:hypot(¦,)"], ["Γ(x)", "Gamma function", "i:gamma("]]],
     ["num", "Number", [["factor(n)", "Prime factors", "i:factor("], ["isprime(n)", "1 if n is prime, 0 if not", "i:isprime("], ["nextprime(n)", "Next prime after n", "i:nextprime("], ["gcd(a, b)", "Greatest common divisor", "x:gcd(¦,)"], ["lcm(a, b)", "Least common multiple", "x:lcm(¦,)"], ["a mod b", "Remainder", "i:mod"], ["a ÷R b", "Quotient and remainder", "i:divR"], ["round(x, d)", "Round to d decimal places", "x:round(¦,2)"], ["floor(x)", "Round down", "i:floor("], ["ceil(x)", "Round up", "i:ceil("], ["trunc(x)", "Whole-number part", "i:trunc("], ["frac(x)", "Fractional part", "i:frac("], ["sign(x)", "−1, 0 or 1", "i:sign("], ["min(a, b…)", "Smallest value", "x:min(¦,)"], ["max(a, b…)", "Largest value", "x:max(¦,)"], ["sum(a, b…)", "Add a list", "x:sum(¦,)"], ["mean(a, b…)", "Average of a list", "x:mean(¦,)"], ["median(a, b…)", "Middle of a list", "x:median(¦,)"], ["stdev(a, b…)", "Sample standard deviation", "x:stdev(¦,)"], ["stdevp(a, b…)", "Population standard deviation", "x:stdevp(¦,)"], ["Ran#", "Random number from 0 to 1", "i:rand()"], ["RanInt(a, b)", "Random whole number", "x:RanInt(¦,)"]]],
-    ["dist", "Distributions", [["normpdf(x, μ, σ)", "Normal density", "x:normpdf(¦,0,1)"], ["normcdf(x, μ, σ)", "Normal area left of x", "x:normcdf(¦,0,1)"], ["normrange(a, b, μ, σ)", "Normal area between a and b", "x:normrange(¦,,0,1)"], ["invnorm(p, μ, σ)", "x for a given left area", "x:invnorm(¦,0,1)"], ["binompdf(n, p, k)", "Binomial, exactly k", "x:binompdf(¦,,)"], ["binomcdf(n, p, k)", "Binomial, k or fewer", "x:binomcdf(¦,,)"], ["poissonpdf(mean, k)", "Poisson, exactly k", "x:poissonpdf(¦,)"], ["poissoncdf(mean, k)", "Poisson, k or fewer", "x:poissoncdf(¦,)"], ["tcdf(t, df)", "Student t, area left of t", "x:tcdf(¦,)"], ["tinv(p, df)", "Student t critical value", "x:tinv(¦,)"], ["χ²cdf(x, df)", "Chi-squared area", "x:chi2cdf(¦,)"], ["χ²inv(p, df)", "Chi-squared critical value", "x:chi2inv(¦,)"], ["fcdf(x, d1, d2)", "F distribution area", "x:fcdf(¦,,)"], ["finv(p, d1, d2)", "F critical value", "x:finv(¦,,)"], ["erf(x)", "Error function", "i:erf("], ["erfc(x)", "Complementary error function", "i:erfc("]]],
+    ["dist", "Distributions", [["normpdf(x, μ, σ)", "Normal density", "x:normpdf(¦,0,1)"], ["normcdf(x, μ, σ)", "Normal area left of x. For the area right of x use normrange(x, 1E99)", "x:normcdf(¦,0,1)"], ["normrange(a, b, μ, σ)", "Normal area between a and b", "x:normrange(¦,,0,1)"], ["invnorm(p, μ, σ)", "x for a given left area", "x:invnorm(¦,0,1)"], ["binompdf(n, p, k)", "Binomial, exactly k", "x:binompdf(¦,,)"], ["binomcdf(n, p, k)", "Binomial, k or fewer", "x:binomcdf(¦,,)"], ["poissonpdf(mean, k)", "Poisson, exactly k", "x:poissonpdf(¦,)"], ["poissoncdf(mean, k)", "Poisson, k or fewer", "x:poissoncdf(¦,)"], ["tcdf(t, df)", "Student t, area left of t", "x:tcdf(¦,)"], ["tinv(p, df)", "t with the area p to its left. For two-sided 0.05 use p = 0.975", "x:tinv(¦,)"], ["χ²cdf(x, df)", "Chi-squared, area left of x", "x:chi2cdf(¦,)"], ["χ²inv(p, df)", "x with the area p to its left. For the 5% limit use p = 0.95", "x:chi2inv(¦,)"], ["fcdf(x, d1, d2)", "F distribution, area left of x", "x:fcdf(¦,,)"], ["finv(p, d1, d2)", "x with the area p to its left. For the 5% limit use p = 0.95", "x:finv(¦,,)"], ["erf(x)", "Error function", "i:erf("], ["erfc(x)", "Complementary error function", "i:erfc("]]],
     ["mat", "Matrix · Vector", [["det(M)", "Determinant", "i:det("], ["trn(M)", "Transpose", "i:trn("], ["inv(M)", "Inverse", "i:inv("], ["rref(M)", "Reduced row echelon form", "i:rref("], ["rank(M)", "Rank", "i:rank("], ["trace(M)", "Trace", "i:trace("], ["eigval(M)", "Eigenvalues", "i:eigval("], ["identity(n)", "Identity matrix", "i:identity("], ["dot(u, v)", "Dot product", "x:dot(¦,)"], ["cross(u, v)", "Cross product", "x:cross(¦,)"], ["norm(v)", "Length", "i:norm("], ["unit(v)", "Unit vector", "i:unit("], ["angle(u, v)", "Angle between two vectors", "x:angle(¦,)"], ["MatA … MatF", "See and edit matrices", "@matrix"], ["VctA … VctF", "See and edit vectors", "@vector"]]],
     ["cx", "Complex", [["i", "Imaginary unit", "@i"], ["r∠θ", "Polar form", "i:∠"], ["conj(z)", "Conjugate", "i:conj("], ["arg(z)", "Angle", "i:arg("], ["|z|", "Size", "t:abs"], ["Re(z)", "Real part", "i:Re("], ["Im(z)", "Imaginary part", "i:Im("], ["polar(z)", "Gives r and θ", "i:polar("]]],
     ["const", "Constants", null]
@@ -84,7 +84,7 @@
     let fresh = false, last = null, shift = null, histIdx = -1, draft = null, saveT = 0, prevT = 0, alt = false, over = null, engE = null;
     const mode = () => (S.sci ? S.mode : "comp"), isForm = () => ["eqn", "stat", "table"].includes(mode());
     const q = s => host.querySelector(s), qa = (s, r) => Array.from((r || host).querySelectorAll(s));
-    const applyMode = () => { calc.angle = S.angle; calc.fmt = Object.assign({}, BC.DEFAULT_FMT, S.fmt); calc.complex = mode() === "cmplx"; calc.base = mode() === "base" ? S.base : 10; };
+    const applyMode = () => { calc.angle = S.angle; calc.fmt = Object.assign({}, BC.DEFAULT_FMT, S.fmt); calc.complex = mode() === "cmplx"; calc.base = mode() === "base" ? S.base : 10; calc.baseN = mode() === "base"; };
     const save = () => { clearTimeout(saveT); applyMode(); S.calc = calc.exportState(); S.cur = ed.json(); S.hist = S.hist.slice(0, 200); setPref(STORE, S); if (dock && dock.clientWidth) histSheet(dock); };
     const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
     const lab = (m, on) => `<span class="${on || ""}">${m}</span>`;
@@ -157,11 +157,13 @@
       if (hasHeavy(ed.root)) { rs.className = "rs hint"; rs.textContent = ed.root.n.some(n => n.s === "=") ? "Press = to solve" : "Press = to calculate"; return; }
       prevT = setTimeout(() => { let rec; try { const tx = text().text; rec = calc.peek(tx); if (!rec.ok && !S.sci && /[-+*/(]$/.test(tx)) rec = calc.peek(tx.replace(/[-+*/(]+$/, "")); } catch (e) { rec = null; } if (rec && rec.ok) result(rec, true); else if (q(".rs")) { q(".rs").className = "rs"; q(".rs").innerHTML = ""; } }, 30);
     }
+    /* is the text the whole value, or cut? */
+    const whole = (v, t) => { const s = t.replace(/−/g, "-").replace(/×10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, e) => "e" + [...e].map(c => (c === "⁻" ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))).join("")); if (!C.isQ(v)) return Number(s) === C.toNum(v); const m = /^(-?)(\d+)(?:\.(\d+))?(?:e(-?\d+))?$/.exec(s); if (!m) return true; const f = m[3] || ""; let n = BigInt(m[1] + m[2] + f), d = 1n; const e = +(m[4] || 0) - f.length; if (e >= 0) n *= 10n ** BigInt(e); else d = 10n ** BigInt(-e); return n * v.d === v.n * d; };
     /* the simple calculator always answers in decimals, with the number of places chosen in the gear menu */
     function simpleText(v) {
-      if (!BC.values.isReal(v)) return { t: F(v), cut: false }; const full = calc.format(v, { mode: "auto", out: "dec" }).primary; if (S.dp === null) return { t: full, cut: false };
+      if (!BC.values.isReal(v)) return { t: F(v), cut: false }; const full = calc.format(v, { mode: "auto", out: "dec" }).primary; if (S.dp === null) return { t: full, cut: !whole(v, full) };
       const r = BC.FN.round([v, C.qInt(S.dp)]); if ((C.isZero(r) && !C.isZero(v)) || Math.abs(C.toNum(v)) >= 1e12) return { t: calc.format(v, { mode: "sci", digits: Math.max(1, S.dp + 1) }).primary, cut: true };
-      const t = calc.format(r, { mode: "auto", out: "dec" }).primary; return { t, cut: t !== full };
+      const t = calc.format(r, { mode: "auto", out: "dec" }).primary; return { t, cut: !whole(v, t) };
     }
     function result(rec, live) {
       const rs = q(".rs"); if (!rs) return; last = rec; const d = rec.display; if (live) { alt = false; over = null; engE = null; }
@@ -180,7 +182,7 @@
     }
     function fail(title, msg, at) {
       if (at && at.row) { ed.row = at.row; ed.i = Math.min(at.i, at.row.n.length); }
-      show(true); const rs = q(".rs"); rs.className = "rs err"; rs.innerHTML = `<b>${esc(title)}</b><span>${esc(msg)}</span>`; haptic("tick");
+      show(true); last = null; over = null; const rs = q(".rs"); rs.className = "rs err"; rs.innerHTML = `<b>${esc(title)}</b><span>${esc(msg)}</span>`; haptic("tick");
     }
 
     /* ================= editing ================= */
@@ -218,7 +220,9 @@
     function loadHist(h) {
       const m = h.m || (h.b && h.b !== 10 ? "base" : "comp"); // go back to the mode the calculation was made in
       if (m === "base" ? mode() !== "base" || S.base !== h.b : mode() === "base" || (m === "cmplx" && mode() !== "cmplx")) { if (m === "base") S.base = h.b || 10; if (m !== "comp") S.sci = true; S.mode = m; render(); }
-      fresh = false; if (h.j) ed.load(h.j); else ed.set(BM.fromText(h.e, BC)); }
+      if (h.g && h.g !== S.angle && /sin|cos|tan|sec|csc|cot|arg|angle|Pol|Rec|∠/i.test(h.e || "")) { S.angle = h.g; applyMode(); toast("Angles are in " + ANG[h.g] + " again, as in that calculation."); }
+      fresh = false; // Ans stands for the number it was then, not for today's
+      if (h.n !== undefined && /\bAns\b/.test(h.e)) ed.set(BM.fromText(h.e.replace(/\bAns\b/g, /^[\d.]+$/.test(h.n) ? h.n : "(" + h.n.replace(/^\((.*)\)$/, "$1") + ")"), BC)); else if (h.j) ed.load(h.j); else ed.set(BM.fromText(h.e, BC)); }
     function replay(step) {
       if (!S.hist.length) return; if (histIdx < 0) { if (step < 0) return; draft = fresh ? null : ed.json(); if (fresh && S.hist.length > 1) histIdx = 0; }
       histIdx = Math.min(S.hist.length - 1, histIdx + step); if (histIdx < 0) { ed.load(draft || []); } else loadHist(S.hist[histIdx]); show(); saveSoon();
@@ -237,12 +241,12 @@
       const before = calc.ans, rec = calc.run(src, Object.assign({ autoAns: false }, o));
       if (!rec.ok) {
         if (rec.missing && rec.missing.length && !o.noask) { fresh = false; return valuesSheet(rec.missing, !!(rec.error && rec.error.solveFor), true); }
-        fresh = false; let msg = rec.message; if (/CMPLX mode/.test(msg)) msg = msg.replace(/Switch to CMPLX mode[^.]*\.?|Try CMPLX mode\.?/, "Use Complex mode (SHIFT 2)."); return fail(rec.label, msg, rec.pos !== undefined && rec.pos !== null ? tx.at(rec.pos) : null);
+        fresh = false; let msg = rec.message; if (/Complex mode/.test(msg)) msg = msg.replace(/Switch to Complex mode[^.]*\.?|Try Complex mode\.?/, "Use Complex mode (SHIFT 2)."); return fail(rec.label, msg, rec.pos !== undefined && rec.pos !== null ? tx.at(rec.pos) : null);
       }
       if (rec.solved && o.store && BC.values.isScalar(calc.ans)) calc.vars[rec.variable] = calc.ans;
       const d = rec.display, r = S.sci ? (d.kind === "lst" ? d.cells.map((c, i) => (d.labels ? d.labels[i] + "=" : rec.variable ? rec.variable + sub(i + 1) + "=" : "") + c).join(",  ") : (rec.solved ? rec.variable + " = " : "") + d.primary) : (BC.values.isScalar(rec.value) ? simpleText(rec.value).t : d.primary);
-      const j = ed.json(), top = S.hist[0]; if (!(top && JSON.stringify(top.j) === JSON.stringify(j) && top.r === r)) S.hist.unshift({ j, e: src, r, x: BC.values.isScalar(calc.ans) ? BC.toExpr(calc.ans) : "", b: calc.base, m: mode() });
-      void before; fresh = true; histIdx = -1; alt = false; over = null; engE = null; ed.end(); show(true); result(rec, false); save(); haptic("tick");
+      const j = ed.json(), top = S.hist[0]; if (!(top && JSON.stringify(top.j) === JSON.stringify(j) && top.r === r)) S.hist.unshift({ j, e: src, r, x: BC.values.isScalar(calc.ans) ? BC.toExpr(calc.ans) : "", b: calc.base, m: mode(), g: S.angle, n: /\bAns\b/.test(src) && BC.values.isScalar(before) ? BC.toExpr(before) : undefined });
+      fresh = true; histIdx = -1; alt = false; over = null; engE = null; ed.end(); show(true); result(rec, false); save(); haptic("tick");
     }
     const ready = () => { if (!fresh) doEval(); return fresh && last && last.ok; };
     const swapView = () => { if (last && last.ok) result(last, false); };
@@ -271,7 +275,7 @@
         case "@sd": if (ready() && last.display.secondary) { alt = !alt; over = null; swapView(); } else if (over) { over = null; swapView(); } return;
         case "@mixed": S.fmt.mixed = !S.fmt.mixed; applyMode(); if (ready()) { last.display = calc.format(last.value); over = null; swapView(); } return save();
         case "@fact": if (!ready() || !BC.values.isReal(last.value)) return; { const v = last.value; if (!C.isInt(v) || C.toNum(v) < 2) return toast("Prime factors need a whole number of 2 or more."); try { over = BC.FN.factor([v], calc).s; swapView(); } catch (e) { toast(e.message); } } return;
-        case "@rnd": if (ready() && BC.values.isReal(last.value)) { const t = calc.format(last.value, S.fmt.mode === "auto" ? { mode: "auto", out: "dec" } : { out: "dec" }).primary.replace(/−/g, "-").replace(/×10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, s) => "e" + [...s].map(ch => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(ch)).map(n => (n < 0 ? "-" : n)).join("")); calc.ans = calc.evaluate(t); last = Object.assign({}, last, { value: calc.ans, display: calc.format(calc.ans) }); swapView(); toast("Ans is now the rounded value."); } return;
+        case "@rnd": if (ready() && BC.values.isReal(last.value)) { const t = calc.format(last.value, Object.assign({}, S.fmt, { out: "dec" })).primary.replace(/−/g, "-").replace(/×10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, s) => "e" + [...s].map(ch => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(ch)).map(n => (n < 0 ? "-" : n)).join("")); calc.ans = calc.evaluate(t); last = Object.assign({}, last, { value: calc.ans, display: calc.format(calc.ans) }); swapView(); toast("Ans is now the rounded value."); } return;
         case "@i": if (mode() !== "cmplx") { S.mode = "cmplx"; S.sci = true; render(); toast("Complex mode is on."); } return act("i:i");
         case "@rcl": return varSheet(false); case "@sto": return varSheet(true); case "@fdef": return fdefSheet(); case "@matrix": return storeSheet(true); case "@vector": return storeSheet(false); case "@conv": return convSheet();
         case "@mplus": case "@mminus": if (!ready()) return; try { calc.memOp(c === "@mplus" ? "plus" : "minus"); status(); toast("M = " + F(calc.vars.M)); save(); } catch (e) { toast(e.message); } return;
@@ -281,7 +285,7 @@
     }
     function resultText() { if (!last || !last.ok) return ""; if (!S.sci && BC.values.isScalar(last.value)) return simpleText(last.value).t; const d = last.display; return over || (alt && d.secondary) || d.primary; }
     function copy() { const t = resultText(); if (!t) return toast("Nothing to copy yet."); const done = () => toast("Copied " + t); if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => toast("Copy was blocked by the browser.")); }
-    function paste(t) { if (!t || !t.trim() || isForm()) return; begin(false); ed.add(BM.fromText(t.trim().replace(/,(?=\d{3}(\D|$))/g, "").slice(0, 400), BC)); show(); saveSoon(); }
+    function paste(t) { if (!t || !t.trim() || isForm()) return; const comma = /^[-−+]?\d+,(?!\d{3}$)\d+$/.exec(t.trim()); if (comma) { t = t.trim().replace(",", "."); toast("Read as " + t + ", with a decimal comma."); } begin(false); ed.add(BM.fromText(t.trim().replace(/,(?=\d{3}(\D|$))/g, "").slice(0, 400), BC)); show(); saveSoon(); }
 
     /* ================= overlays ================= */
     function overlay(html, cls) { // small popover or centred card
@@ -304,7 +308,7 @@
     let dock = null; // on a tablet the history stays open beside the keys
     function histSheet(into) {
       const html = `<div class="hh"><h2>${I.clock}History</h2>${S.hist.length ? `<button type="button" class="tr" data-clr aria-label="Clear history">${I.trash}</button>` : ""}</div><div class="hl">${S.hist.map((h, i) => `<div class="hc"><button type="button" class="he" data-e="${i}" aria-label="Edit this calculation"></button><button type="button" class="hr" data-r="${i}" aria-label="Use ${esc(h.r)}"></button></div>`).join("") || '<p class="none">Your calculations appear here.</p>'}</div>`;
-      const sh = into && into.clientWidth ? into : openSheet(html, { label: "History" }); if (sh === into) into.innerHTML = html; sh.classList.add("bcs");
+      const sh = into || openSheet(html, { label: "History" }); if (sh === into) into.innerHTML = html; sh.classList.add("bcs");
       sh.querySelectorAll(".he").forEach(b => { const h = S.hist[+b.dataset.e]; const s = b.appendChild(document.createElement("span")); BM.draw(s, BM.mkRow(h.j ? BM.fromJ(h.j) : BM.fromText(h.e, BC)), [17, 15, 13], null, sh.clientWidth - 70); });
       sh.querySelectorAll(".hr").forEach(b => { const h = S.hist[+b.dataset.r]; b.innerHTML = `<span>${/=/.test(h.r) ? "" : "= "}</span>`; if (/=|[[,]/.test(h.r)) b.append(h.r); else { const s = b.appendChild(document.createElement("span")); BM.draw(s, BM.mkRow(BM.fromResult(h.r)), [21, 18, 15], null, sh.clientWidth - 90); } });
       sh.onclick = e => {
@@ -317,7 +321,7 @@
     function fmtSheet() {
       const draw = () => { const f = S.fmt, d = /fix|sci|eng/.test(f.mode); const seg = (n, items, cur) => `<div class="seg ${items.length > 3 ? "two" : ""}">${items.map(([k, l]) => `<button type="button" data-${n}="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
         return sheetHead("Number format") + `<div class="col"><label>Angle unit</label>${seg("an", ANGLES.map(a => [a, ANG[a]]), S.angle)}<label>Display</label>${seg("nf", NUMFMT, f.mode)}${d ? `<div class="stp"><span>${f.mode === "fix" ? "Decimal places" : f.mode === "sci" ? "Significant digits" : "Significant digits (0 = auto)"}</span><button type="button" data-dg="-1" aria-label="Fewer">−</button><b>${f.digits}</b><button type="button" data-dg="1" aria-label="More">+</button></div>` : ""}
-          <p class="note">${{ auto: "Up to 12 digits. Very large or small numbers use ×10ⁿ.", norm1: "Uses ×10ⁿ below 0.01 and from 10 digits.", norm2: "Uses ×10ⁿ below 10⁻⁹ and from 10 digits.", fix: "Always this many decimal places.", sci: "Always a×10ⁿ.", eng: "a×10ⁿ, with n a multiple of 3." }[f.mode]}</p><label>Answers</label>${seg("out", [["auto", "Exact when possible"], ["dec", "Decimal"]], f.out)}<label>Fractions</label>${seg("mx", [["false", "7/3"], ["true", "2 1/3"]], !!f.mixed)}<label>Complex answers</label>${seg("cx", [["rect", "a + bi"], ["polar", "r∠θ"]], f.cplx)}</div>`; };
+          <p class="note">${{ auto: "Up to 12 digits. Very large or small numbers use ×10ⁿ.", norm1: "Uses ×10ⁿ below 0.01 and from 10¹⁰.", norm2: "Uses ×10ⁿ below 10⁻⁹ and from 10¹⁰.", fix: "Always this many decimal places.", sci: "Always a×10ⁿ.", eng: "a×10ⁿ, with n a multiple of 3." }[f.mode]}</p><label>Answers</label>${seg("out", [["auto", "Exact when possible"], ["dec", "Decimal"]], f.out)}<label>Fractions</label>${seg("mx", [["false", "7/3"], ["true", "2 1/3"]], !!f.mixed)}<label>Complex answers</label>${seg("cx", [["rect", "a + bi"], ["polar", "r∠θ"]], f.cplx)}</div>`; };
       const sh = openSheet(draw(), { label: "Number format" }); sh.classList.add("bcs");
       sh.onclick = e => { const b = e.target.closest("button"), f = S.fmt; if (!b) return; const d = b.dataset; if (d.nf) { f.mode = d.nf; if (f.mode === "fix") f.digits = Math.min(9, f.digits); if (f.mode === "sci") f.digits = Math.max(1, f.digits); } else if (d.dg) f.digits = Math.max(f.mode === "sci" ? 1 : 0, Math.min(f.mode === "fix" ? 9 : 10, (f.digits | 0) + +d.dg)); else if (d.out) f.out = d.out; else if (d.mx) f.mixed = d.mx === "true"; else if (d.cx) f.cplx = d.cx; else if (d.an) S.angle = d.an; else return;
         applyMode(); sh.innerHTML = '<div class="grab" aria-hidden="true"></div>' + draw(); if (last && last.ok && fresh && last.display.kind !== "base" && !d.an) { last.display = calc.format(last.value); swapView(); } else if (d.an) { fresh = false; show(); } status(); save(); haptic("tick"); };
@@ -403,7 +407,7 @@
       let cat = "Volume", a = 1, b = 2; const toNumStr = () => { if (last && last.ok && BC.values.isReal(calc.ans) && !C.isZero(calc.ans)) return plain(calc.ans); return "1"; }; let v = toNumStr(), res = null;
       const sh = sheet("Convert", "", `<div class="tabs">${Object.keys(UNITS).map(k => `<button type="button" data-t="${k}">${k}</button>`).join("")}</div><div class="cv"><div>${cell('data-in="1"', v, "0", "Value")}<select data-u="a" aria-label="From unit"></select></div><button type="button" class="ghost" data-sw aria-label="Swap units">⇅</button><div><output></output><select data-u="b" aria-label="To unit"></select></div></div><button type="button" class="go" data-go>Use answer</button>${padHTML()}`); bindPad(sh); const sel = k => sh.querySelector(`[data-u="${k}"]`);
       const K = s => C.parseDecimal(String(s)), toBase = (x, u) => (cat === "Temperature" ? (u === "°C" ? C.radd(x, K("273.15")) : u === "°F" ? C.rmul(C.radd(x, K("459.67")), C.mkQ(5n, 9n)) : x) : u === "rad" ? C.rmul(x, 180 / Math.PI) : C.rmul(x, K(UNITS[cat].find(t => t[0] === u)[1]))), fromBase = (x, u) => (cat === "Temperature" ? (u === "°C" ? C.rsub(x, K("273.15")) : u === "°F" ? C.rsub(C.rmul(x, C.mkQ(9n, 5n)), K("459.67")) : x) : u === "rad" ? C.rmul(x, Math.PI / 180) : C.rdiv(x, K(UNITS[cat].find(t => t[0] === u)[1])));
-      const calcIt = () => { const o = sh.querySelector("output"); try { const x = evalCell(v || "0", "Value"); if (!BC.values.isReal(x)) throw new Error("Enter a real number."); res = C.snap(fromBase(toBase(x, UNITS[cat][a][0]), UNITS[cat][b][0])); o.textContent = calc.format(res, { mode: "auto", out: "dec" }).primary; o.className = ""; } catch (e) { res = null; o.textContent = "—"; o.className = "no"; } };
+      const calcIt = () => { const o = sh.querySelector("output"); try { const x = evalCell(v || "0", "Value"); if (!BC.values.isReal(x)) throw new Error("Enter a real number."); const k = toBase(x, UNITS[cat][a][0]); if (cat === "Temperature" && C.toNum(k) < 0) { res = null; o.textContent = "Below absolute zero"; o.className = "no"; return; } res = C.snap(fromBase(k, UNITS[cat][b][0])); o.textContent = calc.format(res, { mode: "auto", out: "dec" }).primary; o.className = ""; } catch (e) { res = null; o.textContent = "—"; o.className = "no"; } };
       const paint = () => { sh.querySelectorAll("[data-t]").forEach(t => t.setAttribute("aria-selected", String(t.dataset.t === cat))); ["a", "b"].forEach(k => { sel(k).innerHTML = UNITS[cat].map((u, i) => `<option value="${i}" ${i === (k === "a" ? a : b) ? "selected" : ""}>${u[0]}</option>`).join(""); }); calcIt(); }; paint(); { const f = sh.querySelector(".cell"); f.focus(); f.select(); }
       sh.addEventListener("input", e => { if (e.target.dataset.in) { v = e.target.value; calcIt(); } }); sh.addEventListener("change", e => { if (e.target.dataset.u) { if (e.target.dataset.u === "a") a = +e.target.value; else b = +e.target.value; calcIt(); } });
       sh.addEventListener("click", e => { const t = e.target.closest("[data-t]"); if (t) { cat = t.dataset.t; a = 0; b = 1; paint(); } else if (e.target.closest("[data-sw]")) { [a, b] = [b, a]; paint(); } else if (e.target.closest("[data-go]") && res !== null) { closeSheet(); if (isForm() || mode() === "base") setMode("comp"); begin(false); ed.add(valueNodes(res)); show(); saveSoon(); } });
@@ -443,23 +447,31 @@
         <div class="rowb"><button type="button" class="ghost" data-add>Add row</button><button type="button" class="ghost" data-pst>Paste list</button><button type="button" class="ghost" data-clr>Clear</button></div><button type="button" class="go" data-go>Calculate</button><div class="out"></div>`;
     }
     function bindStat() {
-      const st = S.stat, out = q(".out"), re = () => { render(); save(); };
-      q(".form").oninput = e => { const d = e.target.dataset; if (d.sr) { st.rows[+d.sr][+d.sc] = e.target.value; saveSoon(); } };
-      const fill = t => { const rows = st.two ? t.split(/\r?\n/).map(l => l.trim().split(/[\s,;]+/).filter(Boolean)).filter(l => l.length).map(p => [p[0], p[1] || "", p[2] || ""]) : t.split(/[\s,;]+/).filter(Boolean).map(v => [v, "", ""]); if (!rows.length) return toast("No numbers found."); st.rows = rows.slice(0, 500); re(); };
+      const st = S.stat, out = q(".out"), re = () => { render(); save(); }, drop = () => { if (calc.stat || out.innerHTML) { calc.stat = null; out.innerHTML = ""; } }; // a result never stands beside data it was not worked out from
+      q(".form").oninput = e => { const d = e.target.dataset; if (d.sr) { st.rows[+d.sr][+d.sc] = e.target.value; drop(); saveSoon(); } };
+      const fill = (t, sure) => {
+        const parts = t.trim().split(/[\s;]+/).filter(Boolean);
+        if (!sure && parts.some(p => /,/.test(p)) && parts.every(p => /^[-−+]?\d+(,\d+)?$/.test(p)) && !(parts.length === 1 && st.two)) { // 1,5 can be one number or two
+          const ex = parts.find(p => /,/.test(p)), o = overlay(`<div class="pop" role="dialog" aria-label="What does the comma mean?" style="left:50%;top:38%;transform:translate(-50%,-50%);width:min(320px,86vw);padding:18px;box-sizing:border-box"><b>What does the comma in ${esc(ex)} mean?</b><div style="display:grid;gap:10px;margin-top:12px"><button type="button" class="go" data-k="d">One number, ${esc(ex.replace(",", "."))}</button><button type="button" class="go" data-k="l">Two numbers, ${esc(ex.replace(",", " and "))}</button></div></div>`);
+          o.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; o.close(); fill(b.dataset.k === "d" ? t.replace(/(\d),(\d)/g, "$1.$2") : t, true); }); return;
+        }
+        const lines = t.split(/\r?\n/).map(l => l.trim().split(/[\s,;]+/).filter(Boolean)).filter(l => l.length);
+        if (st.freq && !st.two && lines.some(l => l.length === 2) && lines.every(l => l.length <= 2)) { st.rows = lines.slice(0, 5000).map(l => [l[0], "", l[1] || ""]); calc.stat = null; re(); return toast("Read as x and frequency, row by row."); }
+        const rows = st.two ? t.split(/\r?\n/).map(l => l.trim().split(/[\s,;]+/).filter(Boolean)).filter(l => l.length).map(p => [p[0], p[1] || "", p[2] || ""]) : t.split(/[\s,;]+/).filter(Boolean).map(v => [v, "", ""]); if (!rows.length) return toast("No numbers found."); const many = rows.length; st.rows = rows.slice(0, 5000); calc.stat = null; re(); if (many > 5000) toast("This list has " + many + " lines. Only the first 5000 were taken."); };
       q(".form").addEventListener("paste", e => { const t = (e.clipboardData || { getData: () => "" }).getData("text"); if (/[\s,;]/.test(t.trim())) { e.preventDefault(); fill(t); } });
       q(".form").onclick = e => {
         const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
-        if (d.two !== undefined) { st.two = d.two === "1"; return re(); } if (d.fq !== undefined) { st.freq = !st.freq; return re(); } if (d.rg) { st.reg = d.rg; const g = q(".form").scrollTop; re(); q(".form").scrollTop = g; return; }
+        if (d.two !== undefined) { st.two = d.two === "1"; calc.stat = null; return re(); } if (d.fq !== undefined) { st.freq = !st.freq; calc.stat = null; return re(); } if (d.rg) { st.reg = d.rg; const g = q(".form").scrollTop; re(); q(".form").scrollTop = g; return; }
         if (d.add !== undefined) { st.rows.push(blank()); re(); const l = qa("[data-sr]"); return l[l.length - (st.two ? 2 : 1)].focus(); } if (d.clr !== undefined) { const old = st.rows; st.rows = []; calc.stat = null; re(); return toast("Data cleared.", "Undo", () => { st.rows = old; if (mode() === "stat") re(); }); }
         if (d.pst !== undefined) { const sh = sheet("Paste a list", st.two ? "One x and y pair per line." : "Numbers separated by spaces, commas or lines.", '<textarea rows="7" aria-label="Values"></textarea><button type="button" class="go" data-go>Use these values</button>'); sh.querySelector("textarea").focus(); sh.onclick = x => { if (x.target.closest("[data-go]")) { const t = sh.querySelector("textarea").value; closeSheet(); fill(t); } }; return; }
         if (d.go === undefined) return; const xs = [], ys = [], fs = [];
-        try { st.rows.forEach((r, i) => { const has = [r[0], st.two && r[1]].some(v => v && String(v).trim()); if (!has) return; if (!String(r[0]).trim()) throw new Error("Row " + (i + 1) + " needs an x value."); if (st.two && !String(r[1]).trim()) throw new Error("Row " + (i + 1) + " needs a y value."); xs.push(num(r[0])); if (st.two) ys.push(num(r[1])); if (st.freq) fs.push(num(r[2]) || "1"); }); if (!xs.length) throw new Error("Type at least one value."); calc.setStat(xs, st.two ? ys : null, st.freq ? fs : null, st.reg); save(); paint(); }
-        catch (x) { out.innerHTML = `<div class="ans bad">${esc(x.message)}</div>`; } out.scrollIntoView({ block: "start", behavior: "smooth" });
+        try { st.rows.forEach((r, i) => { const has = [r[0], st.two && r[1]].some(v => v && String(v).trim()); if (!has) { if (st.freq && String(r[2] || "").trim()) throw new Error("Row " + (i + 1) + " has a frequency but no x value."); return; } if (!String(r[0]).trim()) throw new Error("Row " + (i + 1) + " needs an x value."); if (st.two && !String(r[1]).trim()) throw new Error("Row " + (i + 1) + " needs a y value."); xs.push(num(r[0])); if (st.two) ys.push(num(r[1])); if (st.freq) fs.push(num(r[2]) || "1"); }); if (!xs.length) throw new Error("Type at least one value."); calc.setStat(xs, st.two ? ys : null, st.freq ? fs : null, st.reg); save(); paint(); }
+        catch (x) { calc.stat = null; out.innerHTML = `<div class="ans bad">${esc(x.message)}</div>`; } out.scrollIntoView({ block: "start", behavior: "smooth" });
       };
       const paint = () => {
         const v = calc.stat.vars, two = calc.stat.two, rg = calc.stat.reg, g = l => l.filter(([, k]) => v[k] !== undefined).map(([l2, k]) => `<div><em>${l2}</em>${M(calc.format(v[k], { mode: S.fmt.mode, digits: S.fmt.digits, out: "dec" }).primary, 17)}</div>`).join("");
-        out.innerHTML = `<div class="ans sg">${rg ? g([["a", "regA"], ["b", "regB"], ["c", "regC"], ["r", "regR"], ["R²", "regR2"]]) : ""}${g([["Mean of x", "xbar"], ["Sample SD, sx", "sx"], ["Population SD, σx", "sigx"], ["n", "statn"], ["Σx", "sumx"], ["Σx²", "sumx2"], ["Min", "minx"], ["Q₁", "q1"], ["Median", "med"], ["Q₃", "q3"], ["Max", "maxx"]])}${two ? g([["Mean of y", "ybar"], ["Sample SD, sy", "sy"], ["Population SD, σy", "sigy"], ["Σy", "sumy"], ["Σy²", "sumy2"], ["Σxy", "sumxy"]]) : ""}</div>${rg ? `<div class="ans prd"><p>Predict with y = ${esc(REGS.find(r => r[0] === calc.stat.type)[1])}</p><div>${cell('data-px="y"', "", "x", "x value")}<span>gives y =</span><output></output></div><div>${cell('data-px="x"', "", "y", "y value")}<span>gives x =</span><output></output></div></div>` : ""}`; drawMath(out);
-        qa("[data-px]", out).forEach(c => { c.oninput = ev => { ev.stopPropagation(); const o = c.parentNode.querySelector("output"), t = num(c.value); try { o.textContent = t ? calc.format(calc.statPredict(c.dataset.px, t), { out: "dec" }).primary : ""; } catch (x) { o.textContent = x.message; } }; });
+        out.innerHTML = `<div class="ans sg">${rg ? g([["a", "regA"], ["b", "regB"], ["c", "regC"], ["r", "regR"], ["R²", "regR2"]]) : ""}${g([["Mean of x", "xbar"], ["Sample SD, sx", "sx"], ["Population SD, σx", "sigx"], ["n", "statn"], ["Σx", "sumx"], ["Σx²", "sumx2"], ["Min", "minx"], ["Q₁", "q1"], ["Median", "med"], ["Q₃", "q3"], ["Max", "maxx"]])}${two ? g([["Mean of y", "ybar"], ["Sample SD, sy", "sy"], ["Population SD, σy", "sigy"], ["Σy", "sumy"], ["Σy²", "sumy2"], ["Σxy", "sumxy"]]) : ""}</div><p class="note">Q₁ and Q₃ are the medians of the lower and the upper half, without the middle value. Excel and R use other rules, so theirs can differ a little.${rg && /^(exp|ab|power)$/.test(calc.stat.type) ? " r and R² belong to the straight line after taking logarithms." : ""}</p>${rg ? `<div class="ans prd"><p>Predict with y = ${esc(REGS.find(r => r[0] === calc.stat.type)[1])}</p><div>${cell('data-px="y"', "", "x", "x value")}<span>gives y =</span><output></output></div><div>${cell('data-px="x"', "", "y", "y value")}<span>gives x =</span><output></output></div></div>` : ""}`; drawMath(out);
+        qa("[data-px]", out).forEach(c => { c.oninput = ev => { ev.stopPropagation(); const o = c.parentNode.querySelector("output"), t = num(c.value); try { o.textContent = t ? calc.format(calc.statPredict(c.dataset.px, t), { mode: S.fmt.mode, digits: S.fmt.digits, out: "dec" }).primary : ""; } catch (x) { o.textContent = x.message; } }; });
       };
       if (calc.stat && !!calc.stat.two === st.two && (!st.two || calc.stat.type === st.reg)) paint(); else calc.stat = null;
     }
@@ -479,7 +491,7 @@
     /* ================= events ================= */
     host.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b || b.disabled) { const s = e.target.closest(".rs.final,.rs.live"); if (s && last && last.ok) copy(); return; }
-      if (b.dataset.base) { const v = last && last.ok && BC.values.isReal(last.value) ? last.value : null; S.base = +b.dataset.base; fresh = false; ed.clear(); applyMode(); if (v) { const t = BC.base.format(v, S.base).replace(/ /g, ""); ed.add([...t].map(c => BM.leaf(c))); } render(); save(); return; }
+      if (b.dataset.base) { const v = last && last.ok && BC.values.isReal(last.value) ? last.value : null; S.base = +b.dataset.base; fresh = false; ed.clear(); applyMode(); if (v) try { const t = BC.base.format(v, S.base).replace(/ /g, ""); ed.add([...t].map(c => BM.leaf(c))); } catch (x) { toast(x.message); } render(); save(); return; }
       const d = b.dataset; if (!d.a) return; let a = d.a; haptic("tap"); if (shift && a !== "@shift" && a !== "@alpha") { const s = shift === "s" ? d.s : d.l, inKey = b.closest(".kc"); if (inKey) { if (!s) { shift = null; paintShift(); status(); return; } a = s; } shift = null; paintShift(); status(); }
       act(a);
     });
@@ -509,7 +521,7 @@
     root.addEventListener("resize", () => { if (host.isConnected && !isForm()) { show(true); } });
     root.addEventListener("pagehide", save);
     render(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!isForm()) show(true); });
-    return { calc, state: S, editor: ed, guide, act, refresh: render, dock(el) { dock = el; if (el.clientWidth) histSheet(el); } };
+    return { calc, state: S, editor: ed, guide, act, refresh: render, dock(el) { dock = el; histSheet(el); } };
   }
   root.BenchCalcUI = { mount, MODES, CAT, ICON: I };
 })(typeof window !== "undefined" ? window : globalThis);

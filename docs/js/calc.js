@@ -287,15 +287,20 @@
     return s;
   }
   function trimDigits(d) { return d.replace(/0+$/, "") || "0"; }
+  function fixText(t, n) { // round the digits that are shown, half up: 2.675 to two places is 2.68, where toFixed gives 2.67
+    const [a, b = ""] = t.replace(/^[-\u2212]/, "").split("."), d = (b + "0".repeat(n + 1)).slice(0, n + 1); let k = BigInt(a + d.slice(0, n)); if (d[n] >= "5") k += 1n;
+    const z = k.toString().padStart(n + 1, "0"); return n ? z.slice(0, -n) + "." + z.slice(-n) : z;
+  }
   function decFmt(v, f) { // a JS number to display text (no exact forms)
     f = f || {};
     if (v === 0) return f.mode === "fix" ? (0).toFixed(f.digits || 0) : "0";
     const sign = v < 0 ? "-" : "";
     const mode = f.mode || "auto", nd = f.digits;
     if (mode === "fix") {
-      const n = Math.min(9, Math.max(0, nd | 0)); const [dg, ex] = expParts(v, 12);
+      const n = Math.min(9, Math.max(0, nd | 0)); const [dg, ex] = expParts(v, 15);
       if (ex >= 15) return neg(sign + plainFromParts(dg, ex));
-      const r = Math.abs(Number(plainFromParts(dg, ex))).toFixed(n); return neg((Number(r) === 0 ? "" : sign) + r);
+      const r = fixText(plainFromParts(dg, ex), n); if (Number(r) === 0) return decFmt(v, { mode: "sci", digits: n + 1 }); // 0.0004 to three places is not 0.000
+      return neg(sign + r);
     }
     if (mode === "sci") {
       const n = Math.min(10, Math.max(1, nd || 10)); const [dg, ex] = expParts(v, n); const m = dg.length > 1 ? dg[0] + "." + dg.slice(1) : dg;
@@ -337,12 +342,12 @@
   function identify(v) { // an exact-looking form for a float, or null
     if (!isFinite(v) || v === 0) return null;
     const s = v < 0 ? MINUS : "", a = Math.abs(v);
-    const tol = 2e-13;
+    const tol = 4e-15, short = r => Math.abs(r[0]) <= 9999; // only a form that is short and right to the last digits: a long one is a coincidence
     let r = ratApprox(v, 1000, tol);
-    if (r) return r[1] === 1 ? null : { text: s + fracTxt(r[0], r[1]), kind: "frac" };
+    if (r && r[1] === 1) return null; if (r && short(r)) return { text: s + fracTxt(r[0], r[1]), kind: "frac" };
     r = ratApprox(v / Math.PI, 360, tol);
-    if (r) { const [p, q] = r; const co = Math.abs(p) === 1 ? "" : String(Math.abs(p)); return { text: s + (q === 1 ? co + "π" : co + "π/" + q), kind: "pi" }; }
-    r = ratApprox(v * v, 2000, 1e-12);
+    if (r && short(r)) { const [p, q] = r; const co = Math.abs(p) === 1 ? "" : String(Math.abs(p)); return { text: s + (q === 1 ? co + "π" : co + "π/" + q), kind: "pi" }; }
+    r = ratApprox(v * v, 2000, 8e-15);
     if (r && r[0] < 3e6) {
       const [p, q] = r; const [sf, m] = squareFree(p * q); if (m > 1 || sf !== 1) {
         if (m === 1) return null;
@@ -417,7 +422,7 @@
           const txt = s.slice(i, j);
           for (const d of txt) if (parseInt(d, 16) >= base) throw SYN("Digit " + d + " is not valid in base " + base, pos);
           const v = BigInt((base === 16 ? "0x" : base === 8 ? "0o" : "0b") + txt);
-          out.push({ t: "num", v: C.mkQ(v), pos, end: j }); i = j; continue;
+          out.push({ t: "num", v: C.mkQ(v > 0x7FFFFFFFn && v <= 0xFFFFFFFFn ? BigInt.asIntN(32, v) : v), pos, end: j }); i = j; continue; // FFFFFFFF is -1, as it is shown
         }
       }
       if (isDigit(ch) || (ch === "." && isDigit(s[i + 1] || ""))) {
@@ -816,7 +821,21 @@
   }
 
   /* ---------- derivative (Ridders' extrapolation) ---------- */
-  function derivative(f, x0, h0) {
+  // Is there a slope at all? The slopes to the left and to the right are taken at three ever smaller steps. Where the function is smooth their difference shrinks
+  // with the step; at a corner it stays, at a jump or a pole it grows. noise: how exact f itself is.
+  function slopeExists(f, x0, h0, q, noise) { // returns the slope found with the small steps, { v, tol }
+    const no = () => MATH("The function is not differentiable here"); let y; try { y = f(x0); } catch (e) { y = NaN; } if (!isFinite(y)) throw no();
+    const look = h1 => { for (let k = 0; k < 6; k++, h1 /= 10) {
+      const s = []; try { for (const h of [h1, h1 / q, h1 / q / q]) { const r = (f(x0 + h) - y) / h, l = (y - f(x0 - h)) / h; if (!isFinite(r) || !isFinite(l)) throw no(); s.push({ mid: (r + l) / 2, gap: Math.abs(r - l), size: Math.max(Math.abs(r), Math.abs(l)), tol: noise * Math.abs(y) / h + 1e-12 * Math.max(Math.abs(r), Math.abs(l)) }); } } catch (e) { continue; }
+      const [a, b, c] = s;
+      if (s.every(o => o.gap > 4 * o.tol) && b.gap > 0.7 * a.gap && c.gap > 0.7 * b.gap) return null; // a corner or a jump
+      if (s.every(o => o.size > 4 * o.tol) && b.size > 2.2 * a.size && c.size > 2.2 * b.size) return null; // straight up, as the cube root at 0
+      return { v: c.mid, tol: 4 * c.tol + c.gap + Math.abs(c.mid - b.mid) };
+    } return null; };
+    const r = look(h0 * Math.max(1, Math.abs(x0))) || (x0 && Math.abs(x0) < 1 ? look(h0 * Math.abs(x0)) : null); if (!r) throw no(); return r;
+  }
+  function derivative(f, x0, h0, raw) {
+    const near = raw ? null : slopeExists(f, x0, 1e-4, 16, 1e-10);
     const CON = 1.4, CON2 = CON * CON, NTAB = 12, SAFE = 2;
     const attempt = h => {
       const a = Array.from({ length: NTAB }, () => new Array(NTAB).fill(0));
@@ -834,10 +853,16 @@
       return ans;
     };
     let h = h0 || 0.05 * Math.max(1, Math.abs(x0));
-    for (let k = 0; k < 6; k++) { let v; try { v = attempt(h); } catch (e) { v = NaN; } if (isFinite(v)) return v; h /= 10; }
+    for (let k = 0; k < (near ? 9 : 6); k++) { // a first step that is too wide can jump over what the function does close by: the answer has to agree with the small steps
+      let v; try { v = attempt(h); } catch (e) { v = NaN; } if (isFinite(v) && (!near || Math.abs(v - near.v) <= near.tol + 1e-4 * Math.abs(near.v))) return v; h /= 10;
+    }
+    if (near && near.tol <= 1e-4 * Math.abs(near.v)) return near.v;
     throw MATH("The function is not differentiable here");
   }
-  function derivative2(f, x0) { return derivative(x => derivative(f, x, 0.02 * Math.max(1, Math.abs(x))), x0, 0.05 * Math.max(1, Math.abs(x0))); }
+  function derivative2(f, x0) {
+    slopeExists(f, x0, 1e-4, 16, 1e-10); const g = x => derivative(f, x, 0.02 * Math.max(1, Math.abs(x)), true);
+    slopeExists(g, x0, 2e-3, 4, 1e-7); return derivative(g, x0, 0.05 * Math.max(1, Math.abs(x0)), true);
+  }
 
   /* ---------- limits ---------- */
   /* Richardson extrapolation of g(h) as h -> 0 with h halving; returns {v, err} */
@@ -849,8 +874,24 @@
     for (let i = 2; i < levels; i++) { const e = Math.abs(T[i][i] - T[i - 1][i - 1]); if (e < be) { be = e; bv = T[i][i]; } }
     return { v: bv, err: be };
   }
-  function limit(f, a) { const v = limit0(f, a); return Math.abs(v) < 2e-8 ? 0 : v; }
+  function limit(f, a) { // a small limit stays what it is; 0 only where the value is no more than the noise of the calculation
+    const v = limit0(f, a); if (v === 0 || !isFinite(v)) return v; if (Math.abs(v) >= 1e-6) return v;
+    const at = x => { try { const y = f(x); return isFinite(y) ? y : NaN; } catch (e) { return NaN; } }, inf = Math.abs(a) === Infinity, sc = inf ? 1 : Math.max(1, Math.abs(a));
+    const sides = inf ? [Math.sign(a)] : [-1, 1], g = sd => h => at(inf ? sd / h : a + sd * h); let scale = 0, step = 0, good = false;
+    for (const sd of sides) {
+      const y = [3, 4, 5, 6, 7, 8].map(k => g(sd)(Math.pow(10, -k) * (inf ? 1 : sc))).filter(isFinite); if (y.length < 2) continue;
+      scale = Math.max(scale, ...y.map(Math.abs)); step = Math.max(step, Math.abs(y[y.length - 1] - y[y.length - 2]));
+      const r = richardson(g(sd), 0.04 * (inf ? 1 : sc), 7); if (r && Math.abs(r.v - v) <= 0.01 * Math.abs(v) && r.err <= 0.01 * Math.abs(v)) good = true;
+    }
+    return Math.abs(v) < 1e-9 * scale || (!good && Math.abs(v) <= 3 * step) ? 0 : v;
+  }
   function limit0(f, a) {
+    const v = limit1(f, a); if (!isFinite(a) || !isFinite(v)) return v;
+    // where the close steps are only rounding, as in (1 - cos x)/x², the wider ones are asked too
+    const at = x => { try { const y = f(x); return isFinite(y) ? y : NaN; } catch (e) { return NaN; } }, sc = Math.max(1, Math.abs(a)), L = richardson(h => at(a - h), 0.04 * sc, 7), R = richardson(h => at(a + h), 0.04 * sc, 7); if (!L || !R) return v;
+    const m = (L.v + R.v) / 2, t = 1e-7 * Math.abs(m), y = at(a + 1e-3 * sc); return L.err <= t && R.err <= t && Math.abs(L.v - R.v) <= t && Math.abs(y - m) <= 0.02 * Math.abs(m) + 1e-3 * Math.abs(m) && Math.abs(v - m) > 1e-4 * Math.abs(m) ? m : v;
+  }
+  function limit1(f, a) {
     const tryAt = x => { try { const v = f(x); return isFinite(v) ? v : NaN; } catch (e) { return NaN; } };
     if (a === Infinity || a === -Infinity) {
       const vals = []; for (let k = 2; k <= 10; k++) vals.push(tryAt(a > 0 ? Math.pow(10, k) : -Math.pow(10, k)));
@@ -860,7 +901,7 @@
       // Richardson in 1/x: g(h) = f(±1/h)
       const sgn0 = a > 0 ? 1 : -1; const rr = richardson(h => tryAt(sgn0 / h), 0.05, 7);
       let bd = Infinity, bv = NaN; for (let k = 1; k < fin.length; k++) { const d = Math.abs(fin[k] - fin[k - 1]); if (d < bd) { bd = d; bv = fin[k]; } }
-      if (bd > 1e-6 * Math.max(1, Math.abs(bv))) throw MATH("The limit does not exist");
+      if (bd > 1e-6 * Math.max(1, Math.abs(bv))) throw MATH("The limit does not exist"); if (bd === 0) return bv;
       if (rr && isFinite(rr.v) && Math.abs(rr.v - bv) <= 1e-5 * Math.max(1, Math.abs(bv))) return rr.v;
       return bv;
     }
@@ -880,7 +921,10 @@
       if (dl || dr) { if (dl && dl === dr) return dl; throw MATH("The left and right limits differ"); }
       const bl = best(L), br = best(R);
       if (Math.abs(bl.v - br.v) <= tol(bl.v) && bl.d <= tol(bl.v) && br.d <= tol(br.v)) { const lv = refine(-1, bl.v), rv = refine(1, br.v); return Math.abs(lv - rv) < 1e-9 * Math.max(1, Math.abs(lv)) ? (lv + rv) / 2 : (bl.v + br.v) / 2; }
-      throw MATH("The left and right limits differ");
+      // very close to the point the function may be nothing but rounding: the wider steps can still agree
+      const rl = richardson(h => tryAt(a - h), 0.04 * sc, 7), rr = richardson(h => tryAt(a + h), 0.04 * sc, 7), ok = r => r && isFinite(r.v) && r.err <= 1e-6 * Math.max(1, Math.abs(r.v));
+      if (ok(rl) && ok(rr)) { if (Math.abs(rl.v - rr.v) <= 1e-6 * Math.max(1, Math.abs(rl.v))) return (rl.v + rr.v) / 2; throw MATH("The left and right limits differ"); }
+      if (bl.d <= tol(bl.v) && br.d <= tol(br.v)) throw MATH("The left and right limits differ"); throw MATH("The limit could not be found");
     }
     const useL = lOk && !rOk, useR = rOk && !lOk;
     if (useL || useR) {
@@ -919,7 +963,7 @@
     const roots = [];
     const polish = r => { // a root where the curve only touches zero: refine it as the turning point
       const d = 1e-3 * Math.max(1e-2, Math.abs(r)), p = f(r - d), q = f(r + d); if (!isFinite(p) || !isFinite(q) || p === 0 || q === 0 || Math.sign(p) !== Math.sign(q)) return r;
-      try { const g = x => derivative(f, x, d), ga = g(r - d), gb = g(r + d); if (!(ga * gb < 0)) return r; const m = brent(g, r - d, r + d, ga, gb); return isFinite(m) && Math.abs(f(m)) <= Math.max(Math.abs(f(r)), 1e-15 * Math.abs(p) + 1e-14) ? m : r; } catch (e) { return r; }
+      try { const g = x => derivative(f, x, d, true), ga = g(r - d), gb = g(r + d); if (!(ga * gb < 0)) return r; const m = brent(g, r - d, r + d, ga, gb); return isFinite(m) && Math.abs(f(m)) <= Math.max(Math.abs(f(r)), 1e-15 * Math.abs(p) + 1e-14) ? m : r; } catch (e) { return r; }
     };
     const add = r0 => { if (!isFinite(r0)) return; let r = polish(r0); if (f(r) === 0) { const e = 1e-6 * Math.max(1, Math.abs(r)); if (Math.max(Math.abs(f(r - e)), Math.abs(f(r + e))) < 1e-200) return; } if (r !== 0 && Math.abs(r) < 1e-9) { const f0r = f(0); if (Math.abs(f0r) <= Math.abs(f(r))) r = 0; } const fr = f(r); const scale = Math.max(1e-300, ...[f(r + 1e-3), f(r - 1e-3)].map(v => Math.abs(v)).filter(isFinite)); if (Math.abs(fr) > 1e-7 * Math.max(1, scale) && Math.abs(fr) > 1e-9) return; if (!roots.some(q => Math.abs(q - r) <= 2e-7 * Math.max(Math.abs(q), Math.abs(r)))) roots.push(r); };
     const n0 = newton(f, guess); if (!Number.isNaN(n0)) add(n0);
@@ -1102,7 +1146,7 @@
   const CONST_INFO = { NA: ["Avogadro constant", "mol⁻¹"], kB: ["Boltzmann constant", "J/K"], Rgas: ["Gas constant", "J/(mol·K)"], Fcon: ["Faraday constant", "C/mol"], hP: ["Planck constant", "J·s"], hbar: ["Reduced Planck constant", "J·s"], cL: ["Speed of light", "m/s"], qe: ["Elementary charge", "C"], me: ["Electron mass", "kg"], mp: ["Proton mass", "kg"], mn: ["Neutron mass", "kg"], amu: ["Atomic mass unit", "kg"], g0: ["Standard gravity", "m/s²"], Gn: ["Gravitational constant", "m³/(kg·s²)"], mu0: ["Vacuum permeability", "N/A²"], eps0: ["Vacuum permittivity", "F/m"], sigSB: ["Stefan–Boltzmann constant", "W/(m²·K⁴)"], atm: ["Standard atmosphere", "Pa"] };
 
   /* ================= scalar arithmetic with complex support ================= */
-  function needComplex(c) { if (!c.complex) throw MATH("The result is complex. Switch to CMPLX mode to see it."); }
+  function needComplex(c) { if (!c.complex) throw MATH("The result is complex. Switch to Complex mode to see it."); }
   const sAdd = (a, b) => (isCx(a) || isCx(b) ? normC(C.cadd(toC(a), toC(b))) : radd(a, b));
   const sSub = (a, b) => (isCx(a) || isCx(b) ? normC(C.csub(toC(a), toC(b))) : rsub(a, b));
   const sMul = (a, b) => (isCx(a) || isCx(b) ? normC(C.cmul(toC(a), toC(b))) : rmul(a, b));
@@ -1233,7 +1277,7 @@
         if (env.c.pctAdd && (n.op === "+" || n.op === "-") && isPct(n.b) && !isPct(n.a)) return at(n, () => { const a = ev(n.a, env), p = ev(n.b, env); return binop(n.op, a, binop("*", a, p, env), env); }); // 200 + 10% = 220
         return at(n, () => binop(n.op, ev(n.a, env), ev(n.b, env), env));
       case "post": return at(n, () => postop(n, ev(n.a, env), env));
-      case "polar": { const r = ev(n.a, env), th = ev(n.b, env); if (!env.c.complex) throw SYN("Polar form r∠θ needs CMPLX mode", n.pos); const [x, y] = trigPair(th, env.c, r); return normC(new Cx(toNum(x), toNum(y))); }
+      case "polar": { const r = ev(n.a, env), th = ev(n.b, env); if (!env.c.complex) throw SYN("Polar form r∠θ needs Complex mode", n.pos); const [x, y] = trigPair(th, env.c, r); return normC(new Cx(toNum(x), toNum(y))); }
       case "call": return at(n, () => callFn(n, env));
       case "list": return buildList(n, env);
       case "store": { const v = ev(n.a, env); return storeVar(n, v, env); }
@@ -1248,7 +1292,7 @@
   function constVal(name, env, n) {
     switch (name) {
       case "pi": return Math.PI; case "e": return Math.E;
-      case "i": if (!env.c.complex) throw SYN("i is the imaginary unit — switch to CMPLX mode", n.pos); return new Cx(0, 1);
+      case "i": if (!env.c.complex) throw SYN("i is the imaginary unit — switch to Complex mode", n.pos); return new Cx(0, 1);
       case "inf": return Infinity;
     }
     return env.flt ? toNum(physQ[name]) : physQ[name];
@@ -1306,12 +1350,12 @@
       want(a, 1, 1, name); const x = a[0];
       if (isCx(x)) { if (!fc) throw MATH(name + " needs a real number"); return normC(fc(x, c)); }
       real(x, name); const xn = toNum(x);
-      if (dom && !dom(xn)) { if (fc && c.complex) return normC(fc(toC(x), c)); throw MATH(name + " is undefined for " + C.decFmt(xn) + (fc ? ". Try CMPLX mode." : "")); }
+      if (dom && !dom(xn)) { if (fc && c.complex) return normC(fc(toC(x), c)); throw MATH(name + " is undefined for " + C.decFmt(xn) + (fc ? ". Try Complex mode." : "")); }
       return fin(fr(xn, x, c), c);
     };
   }
   const trigFn = kind => (a, c) => { want(a, 1, 1, kind); const x = a[0]; if (isCx(x)) { const z = x; const f = { sin: C.csin, cos: C.ccos, tan: C.ctan }[kind]; if (!f) throw MATH(kind + " does not support complex input"); return normC(f(z)); } real(x, kind); return trigReal(kind, x, c); };
-  const itrig = (name, fr, fc, dom) => (a, c) => { want(a, 1, 1, name); const x = a[0]; if (isCx(x)) return normC(fc(x)); real(x, name); const xn = toNum(x); if (dom && !dom(xn)) { if (c.complex) return normC(fc(toC(x))); throw MATH(name + " is undefined for " + C.decFmt(xn) + ". Try CMPLX mode."); } return fin(fromRad(fr(xn), c), c); };
+  const itrig = (name, fr, fc, dom) => (a, c) => { want(a, 1, 1, name); const x = a[0]; if (isCx(x)) return normC(fc(x)); real(x, name); const xn = toNum(x); if (dom && !dom(xn)) { if (c.complex) return normC(fc(toC(x))); throw MATH(name + " is undefined for " + C.decFmt(xn) + ". Try Complex mode."); } return fin(fromRad(fr(xn), c), c); };
   const hyp = (name, fr, fc, dom) => map1(name, fr, fc, dom);
 
   function roundHalfAway(x, nd) {
@@ -1335,9 +1379,9 @@
     log: (a, c) => { want(a, 1, 2, "log"); if (a.length === 1) return map1("log", x => Math.log10(x), z => { const l = C.clog(z); return new Cx(l.re / Math.LN10, l.im / Math.LN10); }, x => x > 0)(a, c); const x = real(a[0], "log"), b = real(a[1], "log"); if (toNum(x) <= 0 || toNum(b) <= 0 || toNum(b) === 1) throw MATH("log(x, base) needs x > 0, base > 0 and base ≠ 1"); return fin(Math.log(toNum(x)) / Math.log(toNum(b)), c); },
     log2: map1("log2", x => Math.log2(x), z => { const l = C.clog(z); return new Cx(l.re / Math.LN2, l.im / Math.LN2); }, x => x > 0),
     lg: (a, c) => FN.log(a, c),
-    sqrt: (a, c) => { want(a, 1, 1, "√"); const x = a[0]; if (isCx(x)) return normC(C.csqrt(x)); real(x, "√"); const r = rsqrt(x); if (r !== null) return r; if (!c.complex) throw MATH("√ of a negative number is complex. Switch to CMPLX mode."); return normC(C.csqrt(toC(x))); },
+    sqrt: (a, c) => { want(a, 1, 1, "√"); const x = a[0]; if (isCx(x)) return normC(C.csqrt(x)); real(x, "√"); const r = rsqrt(x); if (r !== null) return r; if (!c.complex) throw MATH("√ of a negative number is complex. Switch to Complex mode."); return normC(C.csqrt(toC(x))); },
     cbrt: (a, c) => { want(a, 1, 1, "∛"); const x = real(a[0], "∛"); if (isQ(x)) { const r = C.exactRoot(x, 3); if (r) return r; } return fin(Math.cbrt(toNum(x)), c); },
-    root: (a, c) => { want(a, 2, 2, "root"); const n = real(a[0], "root"), x = real(a[1], "root"); if (isZero(n)) throw MATH("The root index cannot be 0"); const nn = toNum(n); if (Number.isInteger(nn) && isQ(x) && nn > 0) { const r = C.exactRoot(x, nn); if (r) return r; } if (toNum(x) < 0 && !(Number.isInteger(nn) && nn % 2 !== 0)) { if (c.complex) return normC(C.cpow(toC(x), toC(rdiv(ONE, n)))); throw MATH("Even root of a negative number is complex. Switch to CMPLX mode."); } return sPow(x, rdiv(ONE, n), c); },
+    root: (a, c) => { want(a, 2, 2, "root"); const n = real(a[0], "root"), x = real(a[1], "root"); if (isZero(n)) throw MATH("The root index cannot be 0"); const nn = toNum(n); if (Number.isInteger(nn) && isQ(x) && nn > 0) { const r = C.exactRoot(x, nn); if (r) return r; } if (toNum(x) < 0 && !(Number.isInteger(nn) && nn % 2 !== 0)) { if (c.complex) return normC(C.cpow(toC(x), toC(rdiv(ONE, n)))); throw MATH("Even root of a negative number is complex. Switch to Complex mode."); } return sPow(x, rdiv(ONE, n), c); },
     abs: (a, c) => { want(a, 1, 1, "abs"); const x = a[0]; if (isCx(x)) return snap(C.cabs(x)); if (x instanceof Vec) return N.vNorm(x); if (x instanceof Mat) return new Mat(x.a.map(r => r.map(rabs))); return rabs(real(x, "abs")); },
     sign: (a) => { want(a, 1, 1, "sign"); return qInt(sgn(real(a[0], "sign"))); },
     floor: (a) => { want(a, 1, 1, "floor"); const x = real(a[0], "floor"); return isQ(x) ? mkQ(C.floorQ(x)) : snap(Math.floor(x)); },
@@ -1388,13 +1432,14 @@
     norm: (a) => { want(a, 1, 1, "norm"); const x = a[0]; if (x instanceof Vec) return N.vNorm(x); if (x instanceof Mat) { let s = ZERO; x.a.forEach(r => r.forEach(v => { s = radd(s, rmul(v, v)); })); return sqrtR(s); } return FN.abs(a); },
     dot: (a) => { want(a, 2, 2, "dot"); return N.vDot(needVec(a[0], "dot"), needVec(a[1], "dot")); },
     cross: (a) => { want(a, 2, 2, "cross"); return N.vCross(needVec(a[0], "cross"), needVec(a[1], "cross")); },
-    angle: (a, c) => { want(a, 2, 2, "angle"); const u = needVec(a[0], "angle"), v = needVec(a[1], "angle"); const d = toNum(N.vDot(u, v)), m = toNum(N.vNorm(u)) * toNum(N.vNorm(v)); if (m === 0) throw MATH("A zero vector has no angle"); return fin(fromRad(Math.acos(Math.max(-1, Math.min(1, d / m))), c), c); },
+    angle: (a, c) => { want(a, 2, 2, "angle"); const u = needVec(a[0], "angle"), v = needVec(a[1], "angle"); const d = toNum(N.vDot(u, v)), m = toNum(N.vNorm(u)) * toNum(N.vNorm(v)); if (m === 0) throw MATH("A zero vector has no angle"); let th = Math.acos(Math.max(-1, Math.min(1, d / m))); if (Math.abs(d / m) > 0.9) { const nu = toNum(N.vNorm(u)), nv = toNum(N.vNorm(v)), q = sg => Math.hypot(...u.a.map((x, i) => toNum(x) / nu + sg * toNum(v.a[i]) / nv)); th = 2 * Math.atan2(q(-1), q(1)); if (th < 4e-16) th = 0; } // acos loses half the digits near 0° and 180°
+      return fin(fromRad(th, c), c); },
     unit: (a) => { want(a, 1, 1, "unit"); const v = needVec(a[0], "unit"), m = N.vNorm(v); if (isZero(m)) throw MATH("A zero vector has no direction"); return new Vec(v.a.map(x => rdiv(x, m))); },
     roots: (a) => { const co = a.length === 1 && (a[0] instanceof Vec || a[0] instanceof Lst) ? a[0].a : a; co.forEach(v => real(v, "roots")); return new Lst(N.polyRoots(co)); },
     erf: map1("erf", x => C.erf(x)), erfc: map1("erfc", x => C.erfc(x)),
     normpdf: (a) => { want(a, 1, 3, "normpdf"); const mu = a[1] === undefined ? 0 : toNum(a[1]), s = a[2] === undefined ? 1 : toNum(a[2]); if (s <= 0) throw MATH("σ must be positive"); return fin(C.normPdf((toNum(a[0]) - mu) / s) / s); },
     normcdf: (a) => { want(a, 1, 3, "normcdf"); const mu = a[1] === undefined ? 0 : toNum(a[1]), s = a[2] === undefined ? 1 : toNum(a[2]); if (s <= 0) throw MATH("σ must be positive"); return fin(C.normCdf((toNum(a[0]) - mu) / s)); },
-    normrange: (a) => { want(a, 2, 4, "normrange"); const mu = a[2] === undefined ? 0 : toNum(a[2]), s = a[3] === undefined ? 1 : toNum(a[3]); if (s <= 0) throw MATH("σ must be positive"); return fin(C.normCdf((toNum(a[1]) - mu) / s) - C.normCdf((toNum(a[0]) - mu) / s)); },
+    normrange: (a) => { want(a, 2, 4, "normrange"); const mu = a[2] === undefined ? 0 : toNum(a[2]), s = a[3] === undefined ? 1 : toNum(a[3]); if (s <= 0) throw MATH("σ must be positive"); const lo = (toNum(a[0]) - mu) / s, hi = (toNum(a[1]) - mu) / s; return fin(lo > 0 && hi > 0 ? C.normCdf(-lo) - C.normCdf(-hi) : C.normCdf(hi) - C.normCdf(lo)); },
     invnorm: (a) => { want(a, 1, 3, "invnorm"); const mu = a[1] === undefined ? 0 : toNum(a[1]), s = a[2] === undefined ? 1 : toNum(a[2]); if (s <= 0) throw MATH("σ must be positive"); return fin(mu + s * C.normInv(toNum(a[0]))); },
     binompdf: (a) => { want(a, 3, 3, "binompdf"); const n = Number(bigOf(a[0], "binompdf")), p = toNum(a[1]), k = Number(bigOf(a[2], "binompdf")); if (n < 0 || p < 0 || p > 1) throw MATH("n ≥ 0 and 0 ≤ p ≤ 1 required"); return fin(C.binomPdf(n, p, k)); },
     binomcdf: (a) => { want(a, 3, 3, "binomcdf"); const n = Number(bigOf(a[0], "binomcdf")), p = toNum(a[1]), k = Number(bigOf(a[2], "binomcdf")); if (n < 0 || p < 0 || p > 1) throw MATH("n ≥ 0 and 0 ≤ p ≤ 1 required"); return fin(C.binomCdf(n, p, k)); },
@@ -1458,7 +1503,7 @@
     if (co && co.length >= 2) {
       let rs = N.polyRoots(co);
       if (!c.complex) rs = rs.filter(r => !isCx(r));
-      if (!rs.length) throw MATH("No real solution. Switch to CMPLX mode to see complex roots.");
+      if (!rs.length) throw MATH("No real solution. Switch to Complex mode to see complex roots.");
       const dist = r => Math.abs((isCx(r) ? Math.hypot(r.re - guess, r.im) : toNum(r) - guess));
       return { roots: rs.slice().sort((a, b) => dist(a) - dist(b) || 0), exact: true, degree: co.length - 1, coefs: co };
     }
@@ -1538,6 +1583,10 @@
     const sign = q.n < 0n ? C.MINUS : "";
     if (q.d === 1n) {
       const ds = C.absB(q.n).toString();
+      if (f.mode === "fix") { // whole numbers and fractions are rounded from their exact value
+        const k = Math.min(9, Math.max(0, f.digits | 0)), m = 2n * C.absB(q.n) * 10n ** BigInt(k), r = (m / q.d + 1n) / 2n, t = r.toString().padStart(k + 1, "0");
+        if (r > 0n && t.length - k <= 21) return { p: (q.n < 0n ? C.MINUS : "") + (k ? t.slice(0, -k) + "." + t.slice(-k) : t), s: "" };
+      }
       if (f.mode !== "auto" && f.mode !== "norm1" && f.mode !== "norm2") return { p: C.decFmt(toNum(q), f), s: "" };
       if (ds.length <= 15) return { p: sign + ds, s: "" };
       if (isFinite(toNum(q))) return { p: C.decFmt(toNum(q), f), s: ds.length <= 60 ? sign + ds : "" };
@@ -1821,13 +1870,13 @@
   B.base = { format: baseFormat, MIN32, MAX32, all: v => ({ dec: baseFormat(v, 10), hex: baseFormat(v, 16), bin: baseFormat(v, 2), oct: baseFormat(v, 8) }) };
   const origRun = Calc.prototype.run;
   Calc.prototype.run = function (src, opts) {
-    if (this.base === 10) return origRun.call(this, src, opts);
+    if (this.base === 10 && !this.baseN) return origRun.call(this, src, opts); // in Base-N, DEC follows the same 32-bit rule as HEX
     const r = origRun.call(this, src, Object.assign({}, opts, { autoAns: opts && opts.autoAns }));
     if (!r.ok) return r;
     try {
       let v = r.value; if (!isReal(v)) throw MATH("BASE works with whole numbers only");
       if (isQ(v) && v.d !== 1n) v = mkQ(v.n / v.d); else if (typeof v === "number") v = mkQ(BigInt(Math.trunc(v)));
-      if (v.n < MIN32 || v.n > MAX32) throw MATH("Out of range for 32-bit BASE");
+      if (v.n < MIN32 || v.n > MAX32) throw MATH("Out of range for 32-bit BASE (−2147483648 … 2147483647)");
       this.ans = v; r.value = v; r.base = B.base.all(v); r.display = { kind: "base", primary: baseFormat(v, this.base), copy: baseFormat(v, this.base), all: r.base };
       return r;
     } catch (e) { if (e instanceof B.CalcError) return { ok: false, error: e, label: e.label, message: e.message, expr: r.expr }; throw e; }
@@ -1848,7 +1897,7 @@
   Calc.prototype.solvePoly = function (coefs) {
     const co = coefs.map(v => R(typeof v === "string" ? this.evaluate(v) : v)); let i = 0; while (i < co.length && isZero(co[i])) i++;
     const c2 = co.slice(i); if (c2.length < 2) throw ARG("Leading coefficient cannot be 0 (and the degree must be at least 1)"); if (c2.length > 11) throw ARG("Degree up to 10 is supported");
-    let roots = N.polyRoots(c2); if (!this.complex) { const re = roots.filter(r => !isCx(r)); if (!re.length) throw MATH("No real roots. Switch to CMPLX mode to see complex roots."); roots = re; }
+    let roots = N.polyRoots(c2); if (!this.complex) { const re = roots.filter(r => !isCx(r)); if (!re.length) throw MATH("No real roots. Switch to Complex mode to see complex roots."); roots = re; }
     const out = []; roots.forEach(r => { const dup = out.some(o => (isCx(o) || isCx(r) ? Math.hypot(C.toC(o).re - C.toC(r).re, C.toC(o).im - C.toC(r).im) : Math.abs(num(o) - num(r))) <= 1e-9 * Math.max(1, Math.abs(isCx(r) ? C.cabs(r) : num(r)))); if (!dup) out.push(r); });
     const res = { roots: new Lst(out), degree: c2.length - 1 };
     if (c2.length === 3) { const a = c2[0], b = c2[1], c = c2[2]; const vx = rdiv(rneg(b), mul(qInt(2), a)); res.vertex = { x: vx, y: radd(radd(mul(a, mul(vx, vx)), mul(b, vx)), c) }; res.discriminant = rsub(mul(b, b), mul(qInt(4), mul(a, c))); }

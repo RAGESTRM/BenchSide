@@ -319,6 +319,9 @@ h.go("data", 400)
 pg.click("[data-dt=new]")
 pg.set_input_files("#dataFile", d + "/typed.xlsx")
 pg.wait_for_timeout(1200)
+C("a formula without a saved value is asked about", "formula" in pg.inner_text("#dataStatus"), pg.inner_text("#dataStatus"))
+pg.click("#dataStatus button:has-text('Use it as it is')")
+pg.wait_for_timeout(900)
 y = ds()["rows"]
 C(
     "Excel keeps full precision, dates and odd characters",

@@ -70,6 +70,17 @@ const fLong = s => { const d = P(s); return `${DOW[d.getDay()]} ${d.getDate()} $
 const fDT = d => `${DOW3[d.getDay()]} ${d.getDate()} ${MON3[d.getMonth()]},<br>${tm(d)}`;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const todayStr = () => ymd(new Date());
+/* Times over midnight: 22:00 to 1:00 ends on the next day. Moving the start keeps the length. */
+const overnight = F => !!F.timed && F.type !== 'experiment' && dayDiff(F.startDate, F.endDate) === 1 && mins(F.endTime) <= mins(F.startTime);
+function moveEnd(F, v) {
+  const a = mins(F.startTime), b = mins(v); if (F.endDate === F.startDate && b < a) return { endTime: v, endDate: addD(F.startDate, 1) };
+  if (F.endDate === F.startDate && b === a) return moveStart({ ...F, endTime: F.startTime }, F.startTime); // no length: one hour
+  return overnight(F) && b > a ? { endTime: v, endDate: F.startDate } : { endTime: v };
+}
+function moveStart(F, v) {
+  let d = dayDiff(F.startDate, F.endDate) * 1440 + mins(F.endTime) - mins(F.startTime); if (d >= 1440) return { startTime: v }; if (d <= 0) d = 60;
+  const end = mins(v) + d; return { startTime: v, endTime: fromMins(end % 1440), endDate: addD(F.startDate, Math.floor(end / 1440)) };
+}
 const mondayOf = s => { const d = P(s); return addD(s, -((d.getDay() + 6) % 7)); };
 const dayDiff = (a, b) => Math.round((P(b) - P(a)) / 864e5);
 function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -82,13 +93,14 @@ function fmtDur(h) {
   if (m % 60 === 0) return (m / 60) + ' h';
   return Math.floor(m / 60) + ' h ' + (m % 60) + ' m';
 }
+/* A length as people write it: 7.5 min, 1 h 30, 1h30m, 1:30, 2 days, 1 day 4 h; a number alone is hours. null for anything that is not wholly understood. */
 function parseDur(str) {
-  str = String(str).trim().toLowerCase().replace(',', '.');
-  if (!str) return null;
-  const hM = str.match(/(\d+(?:\.\d+)?)\s*h/), mM = str.match(/(\d+)\s*m/);
-  if (hM || mM) return (hM ? parseFloat(hM[1]) : 0) + (mM ? parseInt(mM[1], 10) / 60 : 0);
-  const c = str.match(/^(\d+):(\d{1,2})$/); if (c) return +c[1] + +c[2] / 60;
-  const n = parseFloat(str); return isNaN(n) ? null : n;
+  let r = String(str).trim().toLowerCase().replace(/(\d),(\d)/g, '$1.$2'); if (!r) return null;
+  const c = /^(\d+):([0-5]?\d)$/.exec(r); if (c) return +c[1] + +c[2] / 60; if (/^(\d+(\.\d+)?|\.\d+)$/.test(r)) return +r;
+  const U = { w:168, d:24, h:1, m:1 / 60 }; let h = 0, last = '', m;
+  while ((m = /^(\d+(?:\.\d+)?)\s*(weeks?|wks?|w|days?|d|hours?|hrs?|h|minutes?|mins?|m)(?![a-z])\.?\s*(?:,|and\b|\+)?\s*/.exec(r))) { const u = m[2][0]; if (last && U[u] >= U[last]) return null; h += +m[1] * U[u]; last = u; r = r.slice(m[0].length); }
+  if (last === 'h' && /^[0-5]?\d$/.test(r)) { h += +r / 60; r = ''; }
+  return last && !r ? h : null;
 }
 /* ---------- constants ---------- */
 const PALETTE = ['g1','g2','g3','g4','g5','g6','g7','g8','g10','g11'];
@@ -203,7 +215,8 @@ function sched(it, st = S.settings) {
     }
   }
   const e = out.length ? out[out.length - 1].e : new Date(start.getTime() + 36e5);
-  return { s:start, e, phases:out, dayN: dayDiff(ymd(start), ymd(e)) + 1 };
+  const s0 = out.length ? out[0].s : start; // the first step may be moved into the working day: the block begins with it
+  return { s:s0, e, phases:out, dayN: dayDiff(ymd(s0), ymd(e)) + 1 };
 }
 
 /* ---------- occurrences ---------- */
@@ -229,7 +242,7 @@ function occOf(it, from, to) {
     if (rep === 'monthly') sk.setMonth(s.getMonth() + k); else sk.setDate(s.getDate() + k * step);
     if (sk >= to || (endRep && sk >= endRep)) break;
     if (rep === 'monthly' && sk.getDate() !== s.getDate()) continue;
-    let ek; if (allDay) { ek = new Date(sk); ek.setDate(ek.getDate() + spanDays); } else ek = new Date(sk.getTime() + dur);
+    let ek; if (allDay) { ek = new Date(sk); ek.setDate(ek.getDate() + spanDays); } else ek = new Date(sk.getFullYear(), sk.getMonth(), sk.getDate() + dayDiff(ymd(s), ymd(e)), e.getHours(), e.getMinutes()); // by the clock, also when the clocks change
     if (ek > from && !(it.skip || []).includes(ymd(sk))) out.push({ it, s:sk, e:ek, allDay, rep:true });
   }
   return out;
@@ -436,7 +449,7 @@ function dayBlocks(ds) {
   const occ = allOcc(d0, d1);
   const allDay = occ.filter(o => o.allDay);
   const blocks = [];
-  const clip = (s, e) => [Math.max(0, (Math.max(s, d0) - d0) / 6e4), Math.min(1440, (Math.min(e, d1) - d0) / 6e4)];
+  const onClock = t => t <= d0 ? 0 : t >= d1 ? 1440 : t.getHours() * 60 + t.getMinutes(), clip = (s, e) => [onClock(s), onClock(e)];
   occ.filter(o => !o.allDay).forEach(o => {
     if (o.it.type === 'experiment') {
       o.ph.forEach(ph => { if (ph.e <= d0 || ph.s >= d1) return; const [a, b] = clip(ph.s, ph.e); blocks.push({ o, a, b, kind: ph.kind === 'incub' ? 'incub' : 'solid', label: ph.kind === 'incub' ? (ph.name || 'Incubation') : o.it.title }); });
@@ -586,7 +599,13 @@ function selectDay(ds) {
 
 /* ---------- item actions ---------- */
 function findItem(id) { return S.items.find(i => i.id === id); }
-const put = (it, msg, before) => { H.Store.put(it, true); refresh(); renderMain(); if (msg) H.toast(msg, 'Undo', () => { H.Store.put(before, true); refresh(); renderMain(); }); };
+const put = (it, msg, before) => {
+  const after = copy(it); H.Store.put(it, true); refresh(); renderMain(); if (!msg) return;
+  const me = findItem(it.id), end = me && firstOcc(me), late = end && S.items.find(x => x.after === it.id && (firstOcc(x) || {}).s < end.e);
+  H.toast(late ? `${msg}. \u201c${late.title}\u201d was to follow it and now starts too early` : msg, 'Undo', () => { // takes back this change only: another phone may have changed the rest since
+    const now = findItem(it.id); if (!now) return H.toast('It is no longer in the calendar'); const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    new Set([...Object.keys(before), ...Object.keys(after)]).forEach(k => { if (same(before[k], after[k]) || !same(now[k], after[k])) return; if (before[k] === undefined) delete now[k]; else now[k] = before[k]; });
+    H.Store.put(now, true); refresh(); renderMain(); }); };
 const copy = o => JSON.parse(JSON.stringify(o));
 const firstOcc = it => occOf(it, new Date(-8.64e15), new Date(8.64e15))[0];
 /* the one before: the item it is linked after, else the latest timed one that starts before it (or ends before it) */
@@ -623,7 +642,7 @@ function itemMenu(anchor, id, day) {
     moveTo(it, pr.e); if (it.type !== 'event' && pr.it.type !== 'event' && !S.items.some(x => x.id !== it.id && x.after === pr.it.id)) it.after = pr.it.id;
     ui.sel = it.startDate; put(it, `Starts ${fShort(it.startDate)}, ${ts(it.startTime)}, after \u201c${pr.it.title}\u201d`, before); } });
   if (moves) items.push({ label:'Duplicate', icon:'copy', fn:() => { const d = copy(it); d.id = uid(); d.created = Date.now(); delete d.after; H.Store.put(d, true); refresh(); renderMain(); openEditor(findItem(d.id)); } });
-  if (moves) items.push({ label:'Save as calendar file', icon:'file', fn:() => H.saveIcs(it.title, ymd(o.s), hm(o.s), Math.max(15, Math.round((o.e - o.s) / 6e4)), it.notes) });
+  if (moves) items.push({ label:'Save as calendar file', icon:'file', fn:() => H.saveIcs(it.title, ymd(o.s), hm(o.s), Math.max(15, Math.round((o.e - o.s) / 6e4)), it.notes, it.remind === undefined ? +S.settings.remind : +it.remind) });
   if (isRepeat(it) && day) items.push({ label:'Delete only this day', icon:'trash', danger:true, fn:() => { const before = copy(it); it.skip = (it.skip || []).concat(day); put(it, 'Deleted on ' + fShort(day), before); } });
   items.push({ label: isRepeat(it) ? 'Delete all repeats' : 'Delete', icon:'trash', danger:true, fn:() => {
     const dependents = S.items.filter(i => i.after === id).map(copy), snap = copy(it);
@@ -696,7 +715,7 @@ function openEditor(existing, preset = {}) {
         <div class="r2"><button class="field" data-pick="startDate"><span>${fShort(F.startDate)}</span>${ic('cal', 18, 1.6)}</button><button class="field" data-pick="endDate"><span>${fShort(F.endDate)}</span>${ic('cal', 18, 1.6)}</button></div>
         <div class="trow"><span class="k">${ic('clock', 15, 2)}Time</span><button class="sw" role="switch" aria-checked="${!!F.timed}" id="fTimed" aria-label="Time"><span class="bs-sw" aria-hidden="true"></span></button></div>`;
       if (F.timed) h += `<div class="appear"><div class="r2" style="margin-top:12px"><label class="lbl" style="margin:0 0 8px">Start time</label><label class="lbl" style="margin:0 0 8px">End time</label></div>
-        <div class="r2"><button class="field" data-pick="startTime"><span>${ts(F.startTime)}</span>${ic('clock', 18, 1.6)}</button><button class="field" data-pick="endTime"><span>${ts(F.endTime)}</span>${ic('clock', 18, 1.6)}</button></div></div>`;
+        <div class="r2"><button class="field" data-pick="startTime"><span>${ts(F.startTime)}</span>${ic('clock', 18, 1.6)}</button><button class="field" data-pick="endTime"><span>${ts(F.endTime)}</span>${ic('clock', 18, 1.6)}</button></div><p class="sdesc" id="fNight" style="margin:8px 2px 0" ${overnight(F) ? '' : 'hidden'}>Ends the next day.</p></div>`;
       if (F.type === 'event') {
         const rp = F.repeat !== 'none', rb = `<button class="field" id="fRepeat"><span>${(REPEATS.find(r => r[0] === F.repeat) || REPEATS[0])[1]}</span>${ic('chevD', 20, 2)}</button>`;
         h += rp ? `<div class="r2" style="margin:14px 0 8px"><span class="phead" style="margin:0">${ic('repeat', 15, 2)}Repeat</span><label class="lbl" style="margin:0">End repeat</label></div><div class="r2">${rb}<button class="field" data-pick="repeatEnd"><span>${F.repeatEnd ? fShort(F.repeatEnd) : 'Never'}</span>${ic('cal', 18, 1.6)}</button></div>`
@@ -748,7 +767,7 @@ function openEditor(existing, preset = {}) {
       if (pa.dataset.pa === 'dur' && !pa.querySelector('input')) {
         pa.innerHTML = `<input inputmode="decimal" value="${+(+p.hours).toFixed(2)}" aria-label="Hours">`;
         const inp = pa.querySelector('input'); inp.focus(); inp.select();
-        const done = () => { const v = parseDur(inp.value); if (v && v > 0) p.hours = Math.min(720, v); pa.textContent = fmtDur(p.hours); updEnds(); };
+        const done = () => { const v = parseDur(inp.value); if (v && v > 0) { p.hours = Math.min(720, v); if (v > 720) toast('30 days is the longest a step can be'); } else toast('Type a time such as 90 min, 1 h 30 or 2 days. It is still ' + fmtDur(p.hours)); pa.textContent = fmtDur(p.hours); updEnds(); };
         inp.addEventListener('blur', done, { once:true });
         inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') inp.blur(); });
       }
@@ -779,16 +798,17 @@ function openEditor(existing, preset = {}) {
   function pickField(btn, f) {
     if (f === 'startTime' || f === 'endTime') {
       return openTimeWheel(btn, F[f], v => {
-        if (f === 'startTime' && F.type !== 'experiment') { const d = mins(F.endTime) - mins(F.startTime); F.startTime = v; if (F.startDate === F.endDate) F.endTime = fromMins(mins(v) + (d > 0 ? d : 60)); if (mins(F.endTime) < mins(v) && F.startDate === F.endDate) F.endTime = '23:59'; }
-        else F[f] = v;
+        if (F.type === 'experiment') F[f] = v; else Object.assign(F, f === 'startTime' ? moveStart(F, v) : moveEnd(F, v));
+        const over = body.querySelector('[data-pick="endDate"] span'); if (over) over.textContent = fShort(F.endDate); const nt = body.querySelector('#fNight'); if (nt) nt.hidden = !overnight(F);
         body.querySelectorAll('[data-pick]').forEach(b => { const k = b.dataset.pick; if (k === 'startTime' || k === 'endTime') b.querySelector('span').textContent = ts(F[k]); });
         updEnds();
       });
     }
     const min = f === 'endDate' ? F.startDate : f === 'repeatEnd' ? F.startDate : null;
     openDatePicker(F[f] || F.startDate, { min, allowClear: f === 'repeatEnd', onOk: v => {
-      F[f] = v;
-      if (f === 'startDate') { if (F.endDate < v) F.endDate = v; if (F.repeatEnd && F.repeatEnd < v) F.repeatEnd = v; }
+      const night = overnight(F); F[f] = v;
+      if (f === 'startDate') { if (night) F.endDate = addD(v, 1); if (F.endDate < v) F.endDate = v; if (F.repeatEnd && F.repeatEnd < v) F.repeatEnd = v; }
+      if (F.timed && F.type !== 'experiment' && F.endDate === F.startDate && mins(F.endTime) <= mins(F.startTime)) Object.assign(F, moveEnd(F, F.endTime));
       render();
     } });
   }
@@ -805,7 +825,7 @@ function openEditor(existing, preset = {}) {
     if (it.type !== 'event') { it.repeat = 'none'; it.repeatEnd = null; }
     if (it.type !== 'experiment') {
       if (it.endDate < it.startDate) it.endDate = it.startDate;
-      if (it.timed && it.endDate === it.startDate && mins(it.endTime) <= mins(it.startTime)) it.endTime = fromMins(Math.min(1439, mins(it.startTime) + 60));
+      if (it.timed && it.endDate === it.startDate && mins(it.endTime) <= mins(it.startTime)) Object.assign(it, moveEnd(it, it.endTime));
       delete it.phases;
     } else { it.endDate = it.startDate; it.timed = true; delete it.repeat; delete it.repeatEnd; }
     if (existing) it.id = existing.id; else { it.id = uid(); it.created = Date.now(); }
@@ -941,8 +961,8 @@ function addQuick(opts) {
   const { title, date, time, mins: len, notes } = opts;
   refresh();
   const it = { id:uid(), kind:'calevent', created:Date.now(), type:'event', title:String(title || 'Event').slice(0, 120), notes:notes || '', color:TYPE_COLOR.event, startDate:date, endDate:date,
-    timed:true, startTime:time, endTime:fromMins(Math.min(1439, mins(time) + (len || 60))), repeat:'none', repeatEnd:null };
-  if (mins(time) + (len || 60) > 1439) it.endTime = '23:59';
+    timed:true, startTime:time, endTime:fromMins(mins(time) + (len || 60)), repeat:'none', repeatEnd:null };
+  if (mins(time) + (len || 60) > 1439) it.endDate = addD(it.startDate, 1);
   H.Store.put(it, true); refresh();
   return it;
 }
@@ -979,7 +999,7 @@ const CSS = ":host{all:initial;display:block;text-rendering:geometricPrecision;f
 function ensureLayers() {
   if (LH && document.body.contains(LH)) return;
   LH = document.createElement('div'); LH.id = 'calLayersHost'; LH.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:80';
-  LR = LH.attachShadow({ mode:'open' }); LR.innerHTML = '<style>' + (window.BSSwitch ? BSSwitch.CSS : '') + CSS + '</style>';
+  LR = LH.attachShadow({ mode:'open' }); LR.innerHTML = '<style>' + (window.BSSwitch ? BSSwitch.FEEL + BSSwitch.CSS : '') + CSS + '</style>'; if (window.BSLook) BSLook.dress(LR, 'cal');
   document.body.appendChild(LH);
 }
 function wire() {
@@ -1041,14 +1061,15 @@ function mount(host, helpers, opts = {}) {
   H = helpers; refresh();
   stack.length = 0; hexCache = {};
   if (!host.shadowRoot) host.attachShadow({ mode:'open' });
-  PG = host.shadowRoot; PG.innerHTML = '<style>' + (window.BSSwitch ? BSSwitch.CSS : '') + CSS + '</style>' + SKELETON;
+  PG = host.shadowRoot; PG.innerHTML = '<style>' + (window.BSSwitch ? BSSwitch.FEEL + BSSwitch.CSS : '') + CSS + '</style>' + SKELETON; if (window.BSLook) BSLook.dress(PG, 'cal');
   ensureLayers(); LR.querySelectorAll('.layer').forEach(n => n.remove());
   if (opts.today || !ui.sel) ui.sel = todayStr();
   ui.view = S.view || 'day'; ui.connecting = false; ui.first = null; lastMonthKey = ''; gridScrolledFor = null;
   wire(); renderMain();
-  clearInterval(tickT);
+  clearInterval(tickT); let day = todayStr();
   tickT = setInterval(() => {
     if (!PG || !PG.host.isConnected) { clearInterval(tickT); return; }
+    const t = todayStr(), a = PG.activeElement; if (t !== day && !(a && a.matches('input,textarea'))) { if (ui.sel === day) ui.sel = t; day = t; renderMain(); } // past midnight
     const nl = PG.getElementById('nowline');
     if (nl) { const n = new Date(); nl.style.top = (yOf(n.getHours() * 60 + n.getMinutes()) - 1) + 'px'; }
     if (ui.view === 'day' && PG.querySelector('#strip .today') == null && PG.querySelector(`#strip [data-day="${todayStr()}"]`)) renderMain();
@@ -1075,13 +1096,13 @@ function reminders(days = 30, max = 60) {
     if (it.type === 'experiment') {
       o.ph.forEach((p, i) => { if (p.kind === 'hands' || !i) add('p' + i, +p.s - r * 6e4, `${name}: ${p.name || 'hands-on'}`, when, tm(p.s)); });
       const z = o.ph[o.ph.length - 1]; if (z && z.kind === 'incub') add('end', +z.e, `${name}: ${z.name || 'incubation'} done`, '', tm(z.e));
-    } else if (o.allDay) { const d = new Date(o.s); d.setHours(8, 0, 0, 0); add(ymd(o.s), +d - (r === 1440 ? 864e5 : 0), name, r === 1440 ? 'tomorrow' : 'today', 'All day'); }
+    } else if (o.allDay) { const d = new Date(o.s); d.setHours(8, 0, 0, 0); if (r === 1440) d.setDate(d.getDate() - 1); add(ymd(o.s), +d, name, r === 1440 ? 'tomorrow' : 'today', 'All day'); }
     else add(ymd(o.s), +o.s - r * 6e4, name, when, `${tm(o.s)}${it.notes ? ' · ' + String(it.notes).slice(0, 60) : ''}`);
   });
   return out.sort((a, b) => a.at - b.at).slice(0, max);
 }
 /* a protocol sends itself here: open the planner with it linked and its phases filled in */
 function plan(id) { const p = (H.protocols() || []).find(x => x.id === id); if (!p) return; openEditor(null, { type:'experiment', color:TYPE_COLOR.experiment, title:p.title || 'Untitled', protocol:p.title || 'Untitled', protocolId:p.id, phases:phasesFromProtocol(p) }); }
-window.BenchCal = { init(helpers) { H = helpers; }, mount, eventsOn, summary, addQuick, reminders, plan, version:2, redraw() { if (PG && PG.isConnected) renderMain(); } };
+window.BenchCal = { times:{ overnight, moveEnd, moveStart }, init(helpers) { H = helpers; }, mount, eventsOn, summary, addQuick, reminders, plan, version:2, redraw() { if (PG && PG.isConnected) renderMain(); } };
 
 })();

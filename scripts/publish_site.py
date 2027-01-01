@@ -7,6 +7,7 @@ SITE/download/  the newest APK and latest.json, which the app's update check and
 """
 
 import datetime
+import hashlib
 import json
 import pathlib
 import re
@@ -16,6 +17,25 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+def stamp(app):
+    """Put a stamp of each file's content in its address, so a browser never runs a new page with a script it saved earlier."""
+    page, count = app / "index.html", 0
+
+    def one(m):
+        nonlocal count
+        file = app / m[2]
+        if not file.is_file():
+            return m[0]
+        count += 1
+        return f'{m[1]}{m[2]}?v={hashlib.sha256(file.read_bytes()).hexdigest()[:10]}"'
+
+    text = re.sub(
+        r'(<(?:script|link)\b[^>]*?\b(?:src|href)=")([\w./-]+\.(?:js|css))"', one, page.read_text(encoding="utf-8")
+    )
+    page.write_text(text, encoding="utf-8")
+    return count
+
+
 def main(argv):
     site = pathlib.Path(argv[0]).resolve()
     if not (site / "index.html").exists():
@@ -23,7 +43,8 @@ def main(argv):
     app = site / "app"
     if app.exists():
         shutil.rmtree(app)
-    shutil.copytree(ROOT / "docs", app, ignore=shutil.ignore_patterns("build.json"))
+    shutil.copytree(ROOT / "docs", app, ignore=shutil.ignore_patterns("build.json", "README.md"))
+    print("stamped", stamp(app), "scripts and styles")
     version = json.loads((ROOT / "package.json").read_text())["version"]
     print("app", version, sum(1 for p in app.rglob("*") if p.is_file()), "files")
     if len(argv) < 4:

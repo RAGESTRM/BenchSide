@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
   const OLD = root.BENCHSIDE_OLD_ORIGIN || "https://ragestrm.github.io";
-  const PREFS = ["userName", "avatar", "tint", "theme", "alert", "alertMoved", "timeFmt", "noticeStyle", "noticeHide", "haptics", "pin", "ai", "aiAt", "calcTab", "pSort"];
+  const PREFS = ["userName", "avatar", "tint", "look", "lookMine", "barShape", "barLayout", "theme", "alert", "alertMoved", "timeFmt", "noticeStyle", "noticeHide", "haptics", "pin", "ai", "aiAt", "calcTab", "pSort"];
   let X = null;
   const isOld = () => location.origin === OLD && !root.BENCHSIDE_HOST;
   const css = `.mvd{position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg);color:var(--ink);display:flex}.mvd>div{margin:auto;max-width:460px;padding:32px 22px;display:flex;flex-direction:column;gap:14px}.mvd img{border-radius:18px}.mvd h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.03em}.mvd p{margin:0;font-size:17px;line-height:1.5}.mvd .btn{min-height:54px;justify-content:center;font-size:17px;border:2px solid var(--out);border-radius:18px}.mvd [role=status]{font-weight:600}.mvd .addr{overflow-wrap:anywhere;font-weight:700}`;
@@ -18,7 +18,7 @@
   /** Timers that run or are paused, and alarms that are on. */
   function timers() {
     const b = boards(), t = obj(b[T]) ? b[T] : {}, c = obj(b[P]) && obj(b[P].clocks) ? Object.values(b[P].clocks) : [], l = x => (Array.isArray(x) ? x.filter(obj) : []);
-    return l(t.timers).filter(x => x.endAt > Date.now() || x.left > 0 && x.left < x.total).length + l(t.alarms).filter(x => x.on).length + c.filter(x => obj(x) && (x.run || x.acc > 0)).length;
+    return l(t.timers).filter(x => x.endAt > Date.now() || x.left > 0 && x.left !== x.total).length + l(t.alarms).filter(x => x.on).length + c.filter(x => obj(x) && (x.run || x.acc > 0)).length;
   }
   /** Puts them in place at the new address. Timers join the ones already there; other tools are only filled in if they are untouched. */
   function takeBoards(b) {

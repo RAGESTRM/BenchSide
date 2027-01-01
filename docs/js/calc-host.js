@@ -17,7 +17,7 @@
     layerHost.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:85";
     const sr = layerHost.attachShadow({ mode: "open" });
     sr.innerHTML = `<style>${root.BENCH_CALC_CSS || ""}</style><div class="lyr" id="lyr"></div><div id="toastHost"></div>`;
-    document.body.appendChild(layerHost); hosts.add(layerHost); syncTheme();
+    if (window.BSLook) BSLook.dress(sr, "calc"); document.body.appendChild(layerHost); hosts.add(layerHost); syncTheme();
     lyr = sr.getElementById("lyr"); toastBox = sr.getElementById("toastHost");
     if (!bound) {
       bound = true;
@@ -43,6 +43,8 @@
     ensureLayer();
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     toastBox.innerHTML = `<div class="toast" role="status"><div class="grow">${esc(msg)}</div><button type="button" id="toastBtn">${esc(action || "OK")}</button></div>`;
+    // the keys stay free: a message about a key just tapped stands over the top bar, never over the keys someone is typing on
+    toastBox.classList.toggle("up", !(lyr && lyr.querySelector(".sheetbg")));
     toastBox.querySelector("#toastBtn").onclick = () => { toastBox.innerHTML = ""; if (fn) fn(); };
     clearTimeout(toastT); toastT = setTimeout(() => { toastBox.innerHTML = ""; }, fn ? 7000 : 2600);
   }
@@ -56,6 +58,7 @@
     slot.innerHTML = ""; const host = document.createElement("div"); host.id = "calcShell"; host.className = "calcshell"; slot.appendChild(host);
     const sr = host.attachShadow({ mode: "open" });
     sr.innerHTML = `<style>${root.BENCH_CALC_CSS || ""}</style><style>.sci .keys{--rh:var(--fit-rh)!important}.sci:not(.m-base) .screen{flex:1 1 var(--fit-scr);min-height:var(--fit-scr)}.dock{display:none}@media (min-width:760px){.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch;padding:0 16px}.dock{display:block;position:relative;min-width:0;overflow:auto;max-height:calc(100vh - 110px);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:12px;box-sizing:border-box}}</style><div class="row"><div class="bcw"><div id="calcHost"></div></div><aside class="dock" id="dock" aria-label="History"></aside></div>`;
+    if (window.BSLook) BSLook.dress(sr, "calc");
     hosts.add(host); syncTheme(); ensureLayer();
     const fit = () => { // fill the space between the app's header and bottom bar, as the v2 page does
       if (!host.isConnected) return; const top = BSFit.rect(host).top + scrollY, bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 64;

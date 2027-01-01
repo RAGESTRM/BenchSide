@@ -274,7 +274,8 @@ a{color:#965A0B}a:hover{color:#6E4208}
               <sc-if value="{{f.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5A6862;line-height:1.45">{{f.hint}}</span></sc-if>
             </div>
           </sc-for>
-                <span style="font-size:13px;color:#5A6862">Viable cells per mL, straight from your cell count.</span>
+                <span style="font-size:13px;color:#5A6862">Viable cells per mL of the suspension itself: your count after the dilution factor (trypan blue 1:1 is ×2).</span>
+                <sc-if value="{{countOld}}" hint-placeholder-val="{{false}}"><span role="status" style="font-size:14px;font-weight:700;color:#8A5A00;line-height:1.45">{{countOld}}</span></sc-if>
               </div>
             </sc-if>
 
@@ -348,13 +349,14 @@ a{color:#965A0B}a:hover{color:#6E4208}
             <sc-if value="{{sp.is3}}" hint-placeholder-val="{{false}}">
               <div class="col" style="padding:12px;display:flex;flex-direction:column;gap:9px;animation:rise 200ms ease backwards">
                 <sc-if value="{{noPip}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;color:#5A6862;line-height:1.45">Finish steps 1 and 2 to see what to pipette.</span></sc-if>
+                <sc-if value="{{pipWarn}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:15px;font-weight:700;color:#8A1F28;line-height:1.45">{{pipWarn}}</span></sc-if>
                 <sc-for list="{{pip}}" as="pp" hint-placeholder-count="2">
                   <button class="press" onClick="{{pp.toggle}}" aria-pressed="{{pp.done}}" style="min-height:58px;border-radius:14px;border:2px solid #16201C;background:{{pp.bg}};font:inherit;color:#16201C;display:flex;align-items:flex-start;gap:10px;padding:10px;text-align:left">
                     <span style="flex:0 0 26px;height:26px;border-radius:8px;border:2px solid {{pp.border}};background:{{pp.box}};display:grid;place-items:center;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{pp.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
                     <span style="flex:1;min-width:0;text-decoration:{{pp.strike}}"><span style="display:block;font-size:15px;font-weight:700">{{pp.title}}</span><span style="display:block;font-size:14px;line-height:1.45;color:#3D4944">{{pp.text}}</span></span>
                   </button>
                 </sc-for>
-                <sc-if value="{{hasPip}}" hint-placeholder-val="{{true}}"><span style="font-size:14px;font-weight:700;color:{{pipTotalInk}}">{{pipTotal}}</span></sc-if>
+                <sc-if value="{{hasPip}}" hint-placeholder-val="{{true}}"><span style="font-size:14px;font-weight:700;color:{{pipTotalInk}}">{{pipTotal}}</span><span style="font-size:13px;color:#5A6862;line-height:1.45">{{pipNote}}</span></sc-if>
               </div>
             </sc-if>
           </section>
@@ -458,6 +460,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
                         <button class="press" onClick="{{pg.lock}}" style="min-height:48px;border-radius:14px;border:2px solid #16201C;background:#965A0B;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF">Done editing</button>
                       </sc-if>
                     </sc-if>
+                    <sc-if value="{{pg.canDrop}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{pg.drop}}" style="align-self:flex-start;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #C8323C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#C8323C">{{pg.dropLabel}}</button></sc-if>
                     <sc-if value="{{pg.readOnly}}" hint-placeholder-val="{{false}}">
                       <div style="display:flex;align-items:center;justify-content:space-between;min-height:36px"><span style="font-size:15px;font-weight:600;color:#5A6862">Seeding date</span><span style="font-size:15px;font-weight:700">{{pg.dateText}}</span></div>
                       <sc-for list="{{pg.fields}}" as="pf" hint-placeholder-count="4">
@@ -614,11 +617,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
   <!-- shared number pad -->
   <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
-    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <button aria-label="Close keypad" onClick="{{padCancel}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
@@ -646,8 +649,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Culture','M9 3h6M10 3v6l-4 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2l-4-8V3M8 15h8'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -669,17 +672,21 @@ const LINES = [
 const VESSELS = [
   ['w96', '96-well', 0.32, 0.2, 'well'], ['w48', '48-well', 0.95, 0.4, 'well'], ['w24', '24-well', 1.9, 1, 'well'], ['w12', '12-well', 3.8, 2, 'well'], ['w6', '6-well', 9.6, 2, 'well'],
   ['d35', '35 mm dish', 8, 2, 'dish'], ['d60', '60 mm dish', 21, 5, 'dish'], ['d100', '100 mm dish', 55, 10, 'dish'], ['d150', '150 mm dish', 145, 20, 'dish'],
-  ['t25', 'T25 flask', 25, 5, 'flask'], ['t75', 'T75 flask', 75, 15, 'flask'], ['t175', 'T175 flask', 175, 30, 'flask'], ['other', 'Other', 10, 3, 'vessel']
+  ['t25', 'T25 flask', 25, 5, 'flask'], ['t75', 'T75 flask', 75, 15, 'flask'], ['t175', 'T175 flask', 175, 30, 'flask'], ['other', 'Other', null, null, 'vessel']
 ];
 const VES = id => { const v = VESSELS.find(x => x[0] === id) || VESSELS[9]; return { id: v[0], label: v[1], area: v[2], vol: v[3], word: v[4] }; };
 // final concentration modes: how each vessel's share of cells is set
 const MODES = [['split', 'split 1:N'], ['perml', 'cells/mL'], ['perves', 'cells/vessel'], ['percm', 'cells/cm²'], ['pct', '% confluent']];
 const CTABS = ['Overview', 'Profile', 'Seeding', 'Timer', 'Passages'];
 const sci = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x)));
-  if (e >= -1 && e < 4) return String(+x.toFixed(e < 1 ? 2 : e < 2 ? 1 : 0)); const m = x / Math.pow(10, e); return (+m.toFixed(d == null ? 1 : d)) + '×10' + sup(e); };
-const mL = x => x == null || !isFinite(x) ? '—' : (Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2)) + ' mL';
+  if (e >= -1 && e < 4) return String(+x.toFixed(e < 1 ? 2 : e < 2 ? 1 : 0)); let m = +(x / Math.pow(10, e)).toFixed(d == null ? 2 : d), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); };
+const EPS = 1e-9; // what is equal on paper is equal here: 7 flasks of 1/7 use exactly all
+const P_ = n => n == null ? 'P not set' : 'P' + n;
+// arrows change the second figure: 1.2×10⁶ to 1.3×10⁶. Down from a round number it is the next smaller figure, so that up brings it back
+const stepSig = (x, dir) => { if (!(x > 0)) return x; const e = Math.floor(Math.log10(dir < 0 ? x * (1 - 1e-12) : x * (1 + 1e-12))) - 1; return +(x + dir * Math.pow(10, e)).toPrecision(12); };
+const mL = x => x == null || !isFinite(x) ? '—' : x !== 0 && Math.abs(x) < .9995 ? +(x * 1000).toPrecision(3) + ' µL' : (Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2)) + ' mL';
 const dur = h => { if (!(h >= 0) || !isFinite(h)) return '—'; const m = Math.round(h * 60), d = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60;
-  return [d ? d + ' d' : '', hh ? hh + ' h' : '', (!d && mm) || (!d && !hh) ? mm + ' min' : ''].filter(Boolean).join(' '); };
+  return [d ? d + ' d' : '', hh ? hh + ' h' : '', (d < 7 && mm) || (!d && !hh) ? mm + ' min' : ''].filter(Boolean).join(' '); };
 const durS = ms => { const t = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
   return [d ? d + ' d' : '', d || h ? h + ' h' : '', m + ' min', d ? '' : s + ' s'].filter(Boolean).join(' '); };
 const dayWord = ts => { const a = new Date(ts), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const k = Math.round((a - b) / 864e5);
@@ -688,29 +695,34 @@ const hm = ts => { const d = new Date(ts); if (typeof window !== 'undefined' && 
 const dmy = iso => { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear(); };
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const isoAdd = (iso, days) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-// logistic growth in % of confluence (or of maximum density): hours to go from c0 to c1
-const hoursTo = (c0, c1, td) => { if (!(td > 0) || !(c0 > 0) || !(c1 > c0) || c1 >= 100) return null; const r = Math.LN2 / td; return Math.log((c1 * (100 - c0)) / (c0 * (100 - c1))) / r; };
-const confAt = (c0, td, h) => { const r = Math.LN2 / td; return 100 / (1 + ((100 - c0) / c0) * Math.exp(-r * h)); };
+// exponential growth, t = Td × log2(end ÷ start), up to 100%: the same sum for the growth preview and the timer, and one you can check by hand
+const hoursTo = (c0, c1, td) => { if (!(td > 0) || !(c0 > 0) || !(c1 > c0) || c1 > 100) return null; return td * Math.log2(c1 / c0); };
+const durH = h => h >= 24 ? dur(Math.round(h)) : dur(h); // a forecast for days ahead is not good to the minute
+const confAt = (c0, td, h) => Math.min(100, c0 * Math.pow(2, h / td));
 const mkVessel = (ves, n, mode, val) => ({ id: nid('v'), ves, n, mode, val, vol: null, area: null, open: true });
-const mkPassage = (n, date, from) => ({ id: nid('ps'), n, date, medium: from ? from.medium : '', anti: from ? from.anti : '', incub: from ? from.incub : '', notes: from ? from.notes : '', locked: false, editing: false, open: true });
+const mkPassage = (n, date, from) => ({ id: nid('ps'), n, date, medium: from ? from.medium : '', anti: from ? from.anti : '', incub: from ? from.incub : '', notes: from ? from.notes : '', locked: false, editing: false, open: true, at: Date.now() });
 const blank = (name, lineId) => { const L = LINES.find(x => x.id === lineId) || LINES[0];
-  return { id: nid('cc'), kind: 'culture', name, folder: null, line: L.id, type: L.type, td: L.td, dens: L.dens, maxP: 20, startP: 1, seedPct: 20, desc: '',
+  return { id: nid('cc'), kind: 'culture', name, folder: null, line: L.id, type: L.type, td: L.td, dens: L.dens, filled: { td: L.td, dens: L.dens }, maxP: 20, startP: null, seedPct: 20, desc: '',
     seed: { conc: null, vol: null, vessels: [mkVessel('t25', 1, 'split', 4)], ticks: {} }, tStart: 30, tTarget: 90, timers: [], passages: [], edited: Date.now() }; };
 const example = () => { const c = blank('HEK293', 'custom'); c.td = 28; c.dens = 1.3e5; c.maxP = 30; c.startP = 12; c.desc = 'Mycoplasma-tested clean. Keep below passage 30.';
-  const t = todayIso(), p1 = mkPassage(12, isoAdd(t, -4)); Object.assign(p1, { medium: 'DMEM + 10% FBS', anti: 'Pen/Strep', incub: '37 °C, 5% CO₂', notes: 'Thawed from the P11 stock vial.', locked: true, open: false });
+  const t = todayIso(), p1 = mkPassage(12, isoAdd(t, -4)); Object.assign(p1, { medium: 'DMEM + 10% FBS', anti: 'Pen/Strep', incub: '37 °C, 5% CO₂', notes: 'Thawed from the P12 stock vial.', locked: true, open: false });
   const p2 = mkPassage(13, t, p1); p2.notes = 'Split 1:6 when confluence reaches target.';
   c.passages = [p1, p2]; c.seed = { conc: 1.2e6, vol: 6, vessels: [mkVessel('t25', 4, 'pct', 20), mkVessel('w6', 1, 'perves', 3e5)], ticks: {} }; return c; };
+// Adherent cells are counted per cm², suspension cells per mL: each type keeps its own density and its own way to set the cells
+const setType = (n, type) => { if (n.type === type) return;
+  n.densBy = Object.assign({}, n.densBy, { [n.type]: n.dens }); n.dens = n.densBy[type] == null ? null : n.densBy[type]; n.type = type;
+  n.seed.vessels.forEach(v => { if (type === 'suspension' && v.mode === 'percm') { v.aside = { mode: v.mode, val: v.val }; v.mode = 'perml'; v.val = null; } else if (type === 'adherent' && v.aside) { if (v.val == null) { v.mode = v.aside.mode; v.val = v.aside.val; } delete v.aside; } }); };
 // what each vessel row needs, from the cells you have
 const calcVessel = (c, v, conc) => {
   const V = VES(v.ves), vol = v.vol || V.vol, area = v.area || V.area, n = v.n || 1, val = v.val;
   const full = c.type === 'adherent' ? (c.dens || 0) * area : (c.dens || 0) * vol;
   let per = null;
-  if (val != null && val > 0) per = v.mode === 'split' ? null : v.mode === 'perml' ? val * vol : v.mode === 'perves' ? val : v.mode === 'percm' ? val * area : full ? val / 100 * full : null;
+  if (val != null && val > 0) per = v.mode === 'split' ? null : v.mode === 'perml' ? val * vol : v.mode === 'perves' ? val : v.mode === 'percm' ? (c.type === 'adherent' ? val * area : null) : full ? val / 100 * full : null;
   return { V, vol, area, n, full, per, perCalc: per };
 };
 const GUIDE = [
   ['What should I record for each cell line?', 'Culture type, doubling time, how dense it gets at 100%, how many passages you use it for, and the passage of the vial you started from. Put media, antibiotics, incubator settings and anything a colleague needs to carry on in Details.'],
-  ['How should I use the split timer?', 'On the Timer tab, slide Start to how confluent the cells are now and Target to when you want to split. BenchSide works out the time from the doubling time and counts it down. Or pick a date and time to be reminded.'],
+  ['How should I use the split timer?', 'On the Timer tab, slide Now to how full the cells are and Target to when you want to split. BenchSide works out the time from the doubling time and counts it down. Or pick a date and time to be reminded.'],
   ['How does seeding work?', 'Enter the cell concentration from your count and the volume you have. Add each kind of vessel you are seeding and choose how full each should be: a 1:N split, cells per mL, per vessel, per cm² or % confluent. BenchSide tells you how much cell suspension and medium go in each, and whether you have enough cells.'],
   ['Why is passage history important?', 'It keeps the story of the culture across days and people: when it was split, in what medium, and how many passages old it is. The passage number turns amber once you reach your limit, so you know to thaw a fresh vial.'],
   ['Do I get reminders automatically?', 'Only for timers you start. In the app a running split timer or reminder notifies you when it is due, even with BenchSide closed.']
@@ -721,7 +733,7 @@ const cultReport = c => {
   const sum = [['Culture type', c.type === 'suspension' ? 'Suspension' : 'Adherent'], ['Doubling time', c.td ? c.td + ' h' : '—'],
     [c.type === 'suspension' ? 'Cells/mL at maximum' : 'Cells/cm² at 100%', c.dens ? sci(c.dens) : '—'],
     ['Passages used up to', c.maxP != null ? 'P' + c.maxP : '—'], ['Started from', c.startP != null ? 'P' + c.startP : '—']];
-  const rows = pas.map(p => ['P' + p.n, p.date || '', p.medium || '', p.anti || '', p.incub || '', p.notes || '']);
+  const rows = pas.map(p => [P_(p.n), p.date || '', p.medium || '', p.anti || '', p.incub || '', p.notes || '']);
   const tms = (c.timers || []).filter(t => t.endAt > now).map(t => [t.name || 'Split', new Date(t.endAt).toLocaleString()]);
   const text = [c.name, c.desc || ''].concat(sum.map(r => r[0] + ': ' + r[1]), rows.length ? ['', 'Passages'] : [], rows.map(r => r.filter(Boolean).join(' · ')),
     tms.length ? ['', 'Split timers'] : [], tms.map(r => r.join(': '))).filter((x, i) => i < 2 ? x : true).join('\n').trim();
@@ -744,14 +756,14 @@ class Component extends DCLogic {
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
   save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
-  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); if (this.ticks && this.ticks.id === it.id) window.BSTick.stamp((n.seed || {}).ticks, this.ticks.now); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
     if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
-  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
-  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' cell lines moved to trash'); }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false, tName: '' }, extra || {})); }
+  trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => { if (APP().notifyAt) (g.timers || []).forEach(t => { try { APP().notifyAt(g.id + '-' + t.id, '', 0); APP().notifyAt(t.id, '', 0); } catch (e) { /* none */ } }); if (APP().remove) APP().remove(g.id); }); /* reminders set by versions before 2.14 */ this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' cell lines moved to trash'); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
-  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null, padTitle: title, expOn: false, expTxt: '' }); }
+  openPad(key, val, title) { hap(8); this.setState(Object.assign({ pad: key, padTitle: title }, window.BSPad.open(val))); }
   componentDidMount() {
     // split timers count down every second; one that comes due buzzes and says so once
     this.boardKey = 'culture'; this.fired = {};
@@ -768,16 +780,22 @@ class Component extends DCLogic {
   padWrite(key, val) {
     const close = { pad: null };
     if (['td', 'dens', 'maxP', 'startP'].includes(key)) {
+      if (val != null && (key === 'maxP' || key === 'startP') && (val !== Math.round(val) || val < 0)) { hap(20); this.say('A passage is a whole number'); return; }
       if (val != null && (key === 'maxP' || key === 'startP')) val = Math.max(key === 'startP' ? 0 : 1, Math.round(val));
-      if (val != null && val <= 0 && (key === 'td' || key === 'dens')) val = null;
-      this.edit(n => { n[key] = val; }, close); return; }
-    if (key === 'conc' || key === 'vol') { this.edit(n => { n.seed[key] = val != null && val > 0 ? val : null; }, close); return; }
+      if (val != null && val <= 0 && (key === 'td' || key === 'dens')) { hap(20); this.say('It must be more than 0. Nothing was changed.'); this.setState(close); return; }
+      this.edit(n => { n[key] = val; if (key === 'startP' && val != null) n.passages.slice().sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1).forEach((p, i) => { if (p.n == null) p.n = val + i; }); }, close); return; } // passages from before 2.14 without a number get theirs
+    if (key === 'conc' || key === 'vol') { if (val != null && !(val > 0)) { hap(20); this.say('It must be more than 0. Nothing was changed.'); this.setState(close); return; } this.edit(n => { n.seed[key] = val; n.seed.at = Date.now(); }, close); return; }
     const m = key.match(/^(vn|vv|va|vx):(.+)$/);
+    if (m && val != null) { const vs = ((this.item() || {}).seed || { vessels: [] }).vessels.find(x => x.id === m[2]) || {}, no = t => { hap(20); this.say(t); };
+      if (m[1] === 'vn' && (val !== Math.round(val) || val < 1)) { no('Whole ' + VES(vs.ves).word + 's only, 1 or more'); return; }
+      if (m[1] !== 'vn' && !(val > 0)) { no('It must be more than 0'); return; }
+      if (m[1] === 'vx' && vs.mode === 'split' && val < 1) { no('A split is 1:1 or more'); return; }
+      if (m[1] === 'vx' && vs.mode === 'pct' && val > 100) { no('100% is full: type 100 or less'); return; } }
     if (m) { this.edit(n => { const v = n.seed.vessels.find(x => x.id === m[2]); if (!v) return;
       if (m[1] === 'vn') v.n = Math.max(1, Math.round(val || 1));
       if (m[1] === 'vv') v.vol = val > 0 ? val : null;
       if (m[1] === 'va') v.area = val > 0 ? val : null;
-      if (m[1] === 'vx') v.val = val > 0 ? (v.mode === 'split' ? Math.max(1, Math.round(val)) : v.mode === 'pct' ? Math.min(100, val) : val) : null; }, close); return; }
+      if (m[1] === 'vx') v.val = val > 0 ? (val) : null; }, close); return; }
     this.setState(close);
   }
   renderVals() {
@@ -805,7 +823,7 @@ class Component extends DCLogic {
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
     v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newLine: 'custom' }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' cell line' : ' cell lines'), aria: 'Folder ' + f.name + ', ' + n + ' cell lines', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -814,7 +832,7 @@ class Component extends DCLogic {
     v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
     v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], ps = x.passages || [], top = ps.reduce((a, p) => Math.max(a, p.n), -1), pn = top >= 0 ? top : x.startP;
-      return { name: x.name, sub: 'P' + pn + ' · ' + (x.type === 'adherent' ? 'Adherent' : 'Suspension'), delay: Math.min(k, 8) * 40,
+      return { name: (x.name || '').trim() || 'Cell line without a name', sub: (pn == null ? 'Passage not set' : 'P' + pn) + ' · ' + (x.type === 'adherent' ? 'Adherent' : 'Suspension'), delay: Math.min(k, 8) * 40,
         dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 92 : 74, cap: KC(x.type === 'adherent' ? '#E2574C' : '#F08A7E'),
         bg: on ? '#FCE8E2' : '#FFFFFF', border: on ? '#C9502F' : '#16201C',
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
@@ -830,7 +848,7 @@ class Component extends DCLogic {
       const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
       menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
       if (x) menu = [
-        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('cc'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('cc'); d.name = x.name + ' (copy)'; if (d.seed) d.seed.ticks = {}; d.timers = []; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
         { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
         { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this cell line?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
@@ -840,7 +858,7 @@ class Component extends DCLogic {
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
-        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('cc'); d.name = it.name + ' (copy)'; d.timers = []; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('cc'); d.name = it.name + ' (copy)'; if (d.seed) d.seed.ticks = {}; d.timers = []; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false, cur: d.id, gen: s.gen + 1, dir: 1 }); hap(14); this.say('This is the copy. The original is unchanged.'); } },
       ].concat(APP() && APP().exportPDF ? [
         { label: 'Export as PDF', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9 14l3 3 3-3', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().exportPDF(cultReport(it)); } },
         { label: 'Share', icon: 'M12 15V3M7 8l5-5 5 5M5 13v7h14v-7', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().shareText(it.name, cultReport(it).text); } }
@@ -852,7 +870,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The cell lines inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The cell lines inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -872,10 +890,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#FCE8E2' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted cell lines will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -887,24 +905,11 @@ class Component extends DCLogic {
     // ---------- shared number pad ----------
     v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
     if (s.pad) {
-      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
-      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
-      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
-      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
-      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
-      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
-        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
-        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
-      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
-      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
-        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
-        if (val != null) val = +val.toPrecision(12);
-        this.padWrite(s.pad, val); };
+      v.padTitle = s.padTitle; window.BSPad.wire(v, this, '#FBF3E3', hap);
     }
 
     // ---------- new cell line ----------
-    v.newPh = 'Cell line ' + (s.items.length + s.trash.length + 1);
+    v.newPh = BenchCore.nextName('Cell line', s.items.concat(s.trash));
     v.newLines = LINES.map(L => { const on = s.newLine === L.id; return { name: L.name, sub: L.id === 'custom' ? 'Fill in your own' : (L.type === 'adherent' ? 'Adherent' : 'Suspension') + ' · ' + L.td + ' h', on, bg: on ? '#FCE8E2' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', pick: () => { hap(8); this.setState({ newLine: L.id }); } }; });
     v.createNew = () => { const L = LINES.find(x => x.id === s.newLine) || LINES[0], c = blank(s.newName.trim() || (L.id === 'custom' ? v.newPh : L.name), L.id); c.folder = s.folder;
       if (APP()) APP().put(c); hap(14); this.go('count', { items: [c].concat(s.items), cur: c.id, sheet: null, ctab: 1, seedOpen: 1 }); };
@@ -912,31 +917,34 @@ class Component extends DCLogic {
 
     // ---------- cell line page ----------
     const c = it, now = Date.now(), adh = c.type === 'adherent', tab = s.ctab || 0, ACC = '#C9502F', SOFT = '#F6D2C6', TINT = '#FCE8E2';
-    v.curName = c.name; v.accent = ACC; v.accentSoft = SOFT; v.accentSoftBg = TINT;
+    v.curName = (c.name || '').trim() || 'Cell line without a name'; v.accent = ACC; v.accentSoft = SOFT; v.accentSoftBg = TINT;
+    // the vial's passage was entered (or corrected) after passages were recorded: offer once to number them from it
+    const askNumbers = () => { const low = c.passages.reduce((a, p) => Math.min(a, p.n), Infinity), by = c.startP - low, hi = c.passages.reduce((a, p) => Math.max(a, p.n), 0);
+      if (c.startP == null || !isFinite(low) || !by || c.startKept === c.startP) return; this.edit(n => { n.startKept = n.startP; });
+      this.ask('Number your passages from P' + c.startP + '?', 'You recorded P' + low + (hi > low ? ' to P' + hi : '') + ', but the vial you started from is P' + c.startP + '. They would become P' + c.startP + (hi > low ? ' to P' + (hi + by) : '') + '.', 'Renumber', () => { hap(14); this.edit(n => { n.passages.forEach(p => { p.n += by; }); }); this.say('Passages renumbered'); }, false); };
     v.ctabs = CTABS.map((t, i) => ({ label: t, on: i === tab, bg: i === tab ? TINT : 'transparent', line: i === tab ? '#16201C' : 'transparent', ink: i === tab ? '#16201C' : '#5A6862',
-      pick: e => { if (i === tab) return; hap(8); this.toTop(e); this.setState({ ctab: i }); } }));
+      pick: e => { if (i === tab) return; hap(8); this.toTop(e); this.setState({ ctab: i }); if (tab === 1) askNumbers(); } }));
     v.isOv = tab === 0; v.isPro = tab === 1; v.isSeed = tab === 2; v.isTim = tab === 3; v.isPas = tab === 4;
     const setF = (k, val) => this.edit(n => { n[k] = val; });
-    const r2 = x => +x.toPrecision(2);
-    // one ‹ value › row; key is what padWrite understands
+        // one ‹ value › row; key is what padWrite understands
     const fld = (key, label, val, unit, step, min, hint, show) => ({ label, unit: val == null ? '' : unit, hasHint: !!hint, hint,
       show: val == null ? 'Tap to enter' : (show ? show(val) : String(val)), ink: val == null ? '#9AA4A0' : '#16201C', aria: label + ', ' + (val == null ? 'empty' : val + ' ' + unit) + '. Edit',
       edit: () => this.openPad(key, val, label), decAria: 'Less ' + label.toLowerCase(), incAria: 'More ' + label.toLowerCase(),
-      dec: () => { hap(6); this.padWrite(key, val == null ? min : val >= 1000 ? r2(val / 1.1) : Math.max(min, +(val - step).toFixed(2))); },
-      inc: () => { hap(6); this.padWrite(key, val == null ? Math.max(min, step) : val >= 1000 ? r2(val * 1.1) : +(val + step).toFixed(2)); } });
+      dec: () => { if (val != null && val <= min) { hap(20); return; } hap(6); this.padWrite(key, val == null ? min : val >= 1000 ? stepSig(val, -1) : Math.max(min, +(val - step).toPrecision(12))); },
+      inc: () => { hap(6); this.padWrite(key, val == null ? Math.max(min, step) : val >= 1000 ? stepSig(val, 1) : +(val + step).toPrecision(12)); } });
 
     // ---------- overview ----------
     const pas = c.passages.slice().sort((a, b) => b.n - a.n), latest = pas[0] || null;
-    const runs = c.timers.filter(t => t.endAt > now).sort((a, b) => a.endAt - b.endAt), nextT = runs[0];
-    const pN = latest ? latest.n : c.startP, atLimit = !!latest && c.maxP != null && latest.n >= c.maxP;
+    const splits = c.timers.filter(t => t.kind === 'split').sort((a, b) => a.endAt - b.endAt), nextT = splits[0], late = !!nextT && nextT.endAt <= now; // only split timers, the ones that are due first
+    const pN = latest ? latest.n : c.startP, atLimit = pN != null && c.maxP != null && pN >= c.maxP;
     v.flaskTop = 76; v.flaskH = 22; v.flaskFill = KC('#F06E5C'); v.flaskDeep = KC('#E55248'); v.flaskAria = c.name + ', ' + (adh ? 'adherent' : 'suspension') + ' culture';
     const goTab = i => e => { hap(8); this.toTop(e); this.setState({ ctab: i }); };
     v.tiles = [
       { label: 'Culture type', value: adh ? 'Adherent' : 'Suspension', sub: 'Profile', go: goTab(1) },
       { label: 'Doubling time', value: c.td ? c.td + ' h' : '—', sub: c.td ? 'Profile' : 'Not set yet', go: goTab(1) },
-      { label: 'Passage number', value: 'P' + pN, sub: atLimit ? 'Limit P' + c.maxP + ': thaw a fresh vial' : pas.length ? pas.length + (pas.length === 1 ? ' passage recorded' : ' passages recorded') : 'No passages recorded', go: goTab(4), warn: atLimit },
+      { label: 'Passage number', value: pN == null ? '—' : 'P' + pN, sub: atLimit ? 'Limit P' + c.maxP + (latest ? ': thaw a fresh vial' : ' is already reached') : pas.length ? pas.length + (pas.length === 1 ? ' passage recorded' : ' passages recorded') : 'No passages recorded', go: goTab(4), warn: atLimit },
       { label: 'Last seeding', value: latest ? dmy(latest.date) : '—', sub: latest ? dayWord(new Date(latest.date + 'T12:00:00').getTime()) : 'No passages yet', go: goTab(4) },
-      { label: 'Next split', value: nextT ? dur((nextT.endAt - now) / 3.6e6) : 'None set', sub: nextT ? dayWord(nextT.endAt) + ' at ' + hm(nextT.endAt) : 'Set one on the Timer tab', go: goTab(3) },
+      { label: 'Next split', value: late ? 'Time to split' : nextT ? dur((nextT.endAt - now) / 3.6e6) : 'None set', sub: nextT ? (late ? 'Since ' + dayWord(nextT.endAt).toLowerCase() : dayWord(nextT.endAt)) + ' at ' + hm(nextT.endAt) : 'Set one on the Timer tab', go: goTab(3), warn: late },
       { label: adh ? 'Cells at 100% confluency' : 'Maximum density', value: sci(c.dens), sub: adh ? 'cells/cm²' : 'cells/mL', go: goTab(1) }
     ].map(t => Object.assign(t, { bg: t.warn ? '#FBF3E3' : '#FFFFFF', subInk: t.warn ? '#8A5A00' : '#5A6862', aria: t.label + ': ' + t.value + '. ' + t.sub }));
     v.detailsText = c.desc || 'Nothing yet. Tap to add notes on media, storage and handling.'; v.detailsInk = c.desc ? '#16201C' : '#5A6862';
@@ -944,14 +952,14 @@ class Component extends DCLogic {
 
     // ---------- profile ----------
     v.types = [['adherent', 'Adherent'], ['suspension', 'Suspension']].map(t => { const on = c.type === t[0];
-      return { label: t[1], on, bg: on ? TINT : 'transparent', line: on ? '#16201C' : 'transparent', ink: on ? '#16201C' : '#5A6862', pick: () => { if (on) return; hap(8); setF('type', t[0]); } }; });
+      return { label: t[1], on, bg: on ? TINT : 'transparent', line: on ? '#16201C' : 'transparent', ink: on ? '#16201C' : '#5A6862', pick: () => { if (on) return; hap(8); const L0 = LINES.find(x => x.id === c.line); this.edit(n => { setType(n, t[0]); if (L0 && L0.id !== 'custom' && L0.type !== t[0]) n.line = 'custom'; }); const has = c.densBy && c.densBy[t[0]] != null; this.say(has ? 'Density is ' + (t[0] === 'adherent' ? 'per cm²' : 'per mL') + ' again' : t[0] === 'adherent' ? 'Density is now per cm². Enter yours' : 'Density is now per mL. Enter your maximum'); } }; });
     const L = LINES.find(x => x.id === c.line) || LINES[0];
     v.lineName = L.name; v.openLines = () => { hap(8); this.setState({ sheet: 'lines' }); };
     v.setName = e => this.edit(n => { n.name = e.target.value; });
     v.proFields = [
       fld('td', 'Doubling time (h)', c.td, 'h', 1, 1),
-      fld('dens', adh ? 'Cell density at 100% confluency' : 'Maximum density', c.dens, adh ? 'cells/cm²' : 'cells/mL', 1, 1, '', sci),
-      fld('maxP', 'Maximum passages', c.maxP, '', 1, 1, 'How many passages you use this line for before thawing a fresh vial. Cells drift at high passage numbers. The passage number on the Overview turns amber once you reach it.'),
+      fld('dens', adh ? 'Cell density at 100% confluency' : 'Maximum density', c.dens, adh ? 'cells/cm²' : 'cells/mL', 1, 1, !(c.dens > 0) ? '' : adh && c.dens > 1e6 ? 'High for cells per cm². Is this still the value per mL?' : !adh && c.dens < 2e5 ? 'Low for cells per mL. Is this still the value per cm²?' : '', sci),
+      fld('maxP', 'Maximum passages', c.maxP, '', 1, 1, 'How many passages you use this line for before thawing a fresh vial. Cells drift at high passage numbers. The passage number on the Overview turns amber once you reach it.' + (c.startP != null && c.maxP != null && c.startP >= c.maxP ? ' Your line starts at P' + c.startP + ', so this limit is already reached.' : '')),
       fld('startP', 'Starting passage', c.startP, '', 1, 0, 'The passage of the vial you started from, e.g. 25 for cells thawed at P25. New passages count up from here.')
     ];
     v.desc = c.desc; v.setDesc = e => this.edit(n => { n.desc = e.target.value; });
@@ -971,19 +979,23 @@ class Component extends DCLogic {
       v.splitY = Y(tgt); v.splitTy = Y(tgt) - 5;
       v.hasSplitX = tS != null; if (tS != null) { v.splitX = X(tS); const right = v.splitX > 250; v.splitTx = right ? v.splitX - 6 : v.splitX + 6; v.splitAnchor = right ? 'end' : 'start'; v.splitLabel = (tS / 24).toFixed(1) + ' d'; }
       v.chartAria = (adh ? 'Confluence' : 'Density') + ' over ' + D + ' days, from ' + c0 + '% to the ' + tgt + '% split point in ' + (tS != null ? dur(tS) : 'more than the chart shows');
-      v.growthCaption = (adh ? 'Confluence over time.' : 'Cell density over time, levelling off at the maximum density.') + ' The red line is your split point at ' + tgt + '% (set on the Timer tab)' + (tS != null ? ', about ' + dur(tS) + ' after seeding.' : '.');
+      v.growthCaption = (adh ? 'Confluence over time' : 'Cell density over time') + ', doubling every ' + c.td + ' h. Real cells slow down as they fill up, so look at them from about 70%.' + ' The red line is your split point at ' + tgt + '% (set on the Timer tab)' + (tS != null ? ', about ' + durH(tS) + ' after seeding. Cells often need up to a day to attach and start growing: add that.' : '.');
     }
 
     // ---------- seeding ----------
     const sd = c.seed, conc = sd.conc, vol = sd.vol, total = conc && vol ? conc * vol : null, open = s.seedOpen;
     const rows = sd.vessels.map(vv => { const k = calcVessel(c, vv, conc), Ves = k.V, per = vv.mode === 'split' ? (total && vv.val > 0 ? total / vv.val : null) : k.per;
-      const cvPer = per != null && conc ? per / conc : null, cv = cvPer != null ? cvPer * k.n : null, tv = k.n * k.vol, med = cv != null ? tv - cv : null;
+      const cvPer = per != null && conc ? per / conc : null, cv = cvPer != null ? cvPer * k.n : null, tv = k.n * k.vol, med = cv == null ? null : Math.abs(tv - cv) <= tv * EPS ? 0 : tv - cv;
       const conf = per != null && k.full ? per / k.full * 100 : null;
       let err = '';
-      if (vv.mode === 'pct' && !k.full) err = adh ? 'Set the cell density at 100% confluency on the Profile tab first.' : 'Set the maximum density on the Profile tab first.';
-      else if (cvPer != null && cvPer > k.vol) err = 'Each ' + Ves.word + ' would need ' + mL(cvPer) + ' of cell suspension, more than its ' + mL(k.vol) + '. Concentrate the cells or seed fewer.';
+      if (!(k.vol > 0)) err = 'Type the volume of this ' + Ves.word + '.';
+      else if (adh && !(k.area > 0) && (vv.mode === 'pct' || vv.mode === 'percm')) err = 'Type the growth area of this ' + Ves.word + '.';
+      else if (vv.mode === 'pct' && !k.full) err = adh ? 'Set the cell density at 100% confluency on the Profile tab first.' : 'Set the maximum density on the Profile tab first.';
+      else if (vv.mode === 'percm' && !adh) err = 'Suspension cells do not grow on the surface. Choose another way to set the cells.';
+      else if (cvPer != null && cvPer > k.vol * (1 + EPS)) err = 'Each ' + Ves.word + ' would need ' + mL(cvPer) + ' of cell suspension, more than its ' + mL(k.vol) + '. Concentrate the cells or seed fewer.';
       return { vv, k, Ves, per, cvPer, cv, tv, med, conf, err }; });
-    const used = rows.reduce((a, r) => a + (r.cv || 0), 0), okRows = rows.filter(r => r.cv != null && !r.err);
+    const used = rows.reduce((a, r) => a + (r.cv || 0), 0), okRows = rows.filter(r => r.cv != null && !r.err), short = vol > 0 && used > vol * (1 + EPS), rest = vol > 0 && Math.abs(vol - used) <= vol * EPS ? 0 : (vol || 0) - used;
+    const shortTxt = short ? 'You need ' + mL(used) + ' of cells but have ' + mL(vol) + (mL(used) === mL(vol) ? ' (' + mL(-rest) + ' short)' : '') + '. Seed fewer vessels or fewer cells per vessel' + (rows.some(r => r.vv.mode === 'split') ? ', or use a larger N' : '') + '.' : '';
     const stepDefs = [
       [1, 'Your cells', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0', total ? sci(total) + ' cells in total' : 'Not filled in yet'],
       [2, 'Split into', 'M6 3v5a6 6 0 0 0 12 0V3M12 14v7M9 18l3 3 3-3', rows.map(r => r.Ves.label + ' × ' + r.k.n).join(', ') || 'Nothing yet'],
@@ -995,15 +1007,16 @@ class Component extends DCLogic {
         toggle: () => { hap(8); this.setState({ seedOpen: op ? 0 : d[0] }); }, next: () => { hap(8); this.setState({ seedOpen: d[0] + 1 }); } }; });
     v.seedFields = [fld('conc', 'Cell concentration (cells/mL)', conc, 'cells/mL', 1, 1, '', sci), fld('vol', 'Volume you have (mL)', vol, 'mL', 0.5, 0.1)];
     v.needCells = !total; v.hasUse = !!total && used > 0;
-    if (v.hasUse) { const over = used > vol;
-      v.useW = Math.min(100, used / vol * 100); v.useA = mL(used); v.useB = over ? '' : mL(vol - used) + ' left'; v.useBg = over ? '#F5C9CC' : SOFT;
-      v.useText = over ? 'You need ' + mL(used) + ' but have ' + mL(vol) + '. Seed fewer vessels or use a lower concentration.' : 'Uses ' + mL(used) + ' of ' + mL(vol) + ' · ' + mL(vol - used) + ' left';
+    if (v.hasUse) { const over = short;
+      v.useW = Math.min(100, used / vol * 100); v.useA = mL(used); v.useB = over ? '' : rest === 0 ? 'all used' : mL(rest) + ' left'; v.useBg = over ? '#F5C9CC' : SOFT;
+      v.useText = over ? shortTxt : 'Uses ' + mL(used) + ' of ' + mL(vol) + (rest === 0 ? ', all of it' : ' · ' + mL(rest) + ' left');
+      const out = rows.filter(r => r.err && r.cv == null).length; if (out) v.useText += ' ' + out + (out === 1 ? ' vessel type is' : ' vessel types are') + ' not counted here: see step 2.';
       v.useInk = over ? '#C8323C' : '#3D4944'; v.useFw = over ? 700 : 500; }
     const word = r => r.Ves.word;
     v.vessels = rows.map(r => { const vv = r.vv, md = vv.mode, w = word(r), id = vv.id;
-      const hint = { split: 'Each ' + w + ' gets 1/' + (vv.val || 'N') + ' of all the cells you harvested.', perml: 'Cells per mL of medium in each ' + w + '.', perves: 'Cells in each ' + w + '.', percm: 'Cells per cm² of growth area.', pct: 'How full each ' + w + ' is when you seed it, from your 100% density.' }[md];
+      const hint = { split: 'Each ' + w + ' gets 1/' + (vv.val || 'N') + ' of all the cells you harvested.' + (adh ? ' That is a 1:' + (vv.val || 'N') + ' split when the new ' + w + ' has the size of the old one.' : r.cv != null && !r.err && r.cv > 0 ? ' Here that is a 1:' + +(r.tv / r.cv).toPrecision(3) + ' dilution.' : ''), perml: 'Cells per mL of the final volume in each ' + w + '.', perves: 'Cells in each ' + w + '.', percm: 'Cells per cm² of growth area.', pct: 'How full each ' + w + ' is when you seed it, from your 100% density.' }[md];
       const stepV = dir => { const x = vv.val; let nx;
-        if (md === 'split') nx = Math.max(1, (x || 1) + dir); else if (md === 'pct') nx = Math.min(100, Math.max(1, (x || 0) + dir * 5)); else nx = x ? r2(dir > 0 ? x * 1.1 : x / 1.1) : 1e5;
+        if (md === 'split') nx = Math.max(1, (x || 1) + dir); else if (md === 'pct') nx = Math.min(100, Math.max(1, (x || 0) + dir * 5)); else nx = x ? stepSig(x, dir) : 1e5; if (x && dir < 0 && nx >= x) { hap(20); return; }
         hap(6); this.padWrite('vx:' + id, nx); };
       return { title: r.Ves.label + ' × ' + r.k.n, open: vv.open !== false, rot: vv.open !== false ? 180 : 0, foldAria: (vv.open !== false ? 'Close ' : 'Open ') + r.Ves.label,
         toggle: () => { hap(6); this.edit(n => { const x = n.seed.vessels.find(y => y.id === id); x.open = !(x.open !== false); }); },
@@ -1012,8 +1025,8 @@ class Component extends DCLogic {
         n: r.k.n, nAria: r.k.n + ' ' + w + 's. Edit', editN: () => this.openPad('vn:' + id, r.k.n, 'How many ' + w + 's'),
         dec: () => { if (r.k.n <= 1) { hap(20); this.say('At least 1'); return; } hap(6); this.padWrite('vn:' + id, r.k.n - 1); }, inc: () => { hap(6); this.padWrite('vn:' + id, r.k.n + 1); },
         decOp: r.k.n > 1 ? 1 : .35, decAria: 'One fewer ' + w, incAria: 'One more ' + w,
-        volLabel: mL(r.k.vol) + ' / ' + w, areaLabel: r.k.area + ' cm² / ' + w, volAria: 'Volume per ' + w + ', ' + mL(r.k.vol) + '. Edit', areaAria: 'Growth area per ' + w + ', ' + r.k.area + ' square centimetres. Edit',
-        editVol: () => this.openPad('vv:' + id, r.k.vol, 'Medium per ' + w + ' (mL)'), editArea: () => this.openPad('va:' + id, r.k.area, 'Growth area per ' + w + ' (cm²)'),
+        volLabel: (r.k.vol == null ? 'volume?' : mL(r.k.vol)) + ' / ' + w, areaLabel: (r.k.area == null ? 'area?' : r.k.area + ' cm²') + ' / ' + w, volAria: 'Volume per ' + w + ', ' + mL(r.k.vol) + '. Edit', areaAria: 'Growth area per ' + w + ', ' + r.k.area + ' square centimetres. Edit',
+        editVol: () => this.openPad('vv:' + id, r.k.vol, 'Final volume per ' + w + ', cells and medium (mL)'), editArea: () => this.openPad('va:' + id, r.k.area, 'Growth area per ' + w + ' (cm²)'),
         modeTitle: md === 'split' ? 'Final concentration (1:N)' : 'Final concentration', modeLabel: (MODES.find(m => m[0] === md) || MODES[0])[1].replace('vessel', w),
         pickMode: () => { hap(8); this.setState({ sheet: 'mode', sheetFor: id }); },
         valShow: vv.val == null ? 'Tap to enter' : md === 'split' ? '1:' + vv.val : md === 'pct' ? vv.val + '%' : sci(vv.val), valInk: vv.val == null ? '#9AA4A0' : '#16201C',
@@ -1022,17 +1035,23 @@ class Component extends DCLogic {
         hint, hintInk: '#5A6862', hasErr: !!r.err, err: r.err,
         hasOut: r.cv != null && !r.err, cellsVol: mL(r.cv), medVol: mL(r.med), medInk: r.med != null && r.med < 0 ? '#C8323C' : '#16201C',
         line: r.per != null ? sci(r.per) + ' cells/' + w + ' · ' + r.k.n + ' × ' + mL(r.k.vol) + ' = ' + mL(r.tv) : '',
-        hasConf: r.conf != null, confW: Math.min(100, r.conf || 0), confBg: r.conf > 100 || r.conf < 5 ? '#D9A12B' : '#3E9B5C', confInk: r.conf > 100 || r.conf < 5 ? '#8A5A00' : '#2C7547',
-        confLabel: r.conf == null ? '' : '≈ ' + (r.conf >= 10 ? Math.round(r.conf) : r.conf.toFixed(1)) + '% ' + (adh ? 'confluent' : 'of max density') };
+        hasConf: r.conf != null, confW: Math.min(100, r.conf || 0), confBg: r.conf > 100 || (adh && r.conf < 5) ? '#D9A12B' : '#3E9B5C', confInk: r.conf > 100 || (adh && r.conf < 5) ? '#8A5A00' : '#2C7547',
+        confLabel: r.conf == null ? '' : (r.conf > 0 && r.conf < .1 ? '< 0.1' : '≈ ' + (r.conf >= 10 ? Math.round(r.conf) : r.conf.toFixed(1))) + '% ' + (adh ? 'confluent' : 'of max density') };
     });
     v.addVessel = () => { hap(10); this.edit(n => { n.seed.vessels.forEach(x => { x.open = false; }); n.seed.vessels.push(mkVessel('t75', 1, 'split', 3)); }); };
-    v.pip = okRows.map(r => { const d = !!sd.ticks[r.vv.id], w = word(r);
+    const nowOf = {}; okRows.forEach(r => { nowOf[r.vv.id] = { a: r.cv, k: [r.vv.ves || r.Ves.label, r.k.n, r.k.vol, +(r.per || 0).toPrecision(9)].join('|'), t: mL(r.cv) + ' cells' }; }); this.ticks = { id: c.id, now: nowOf };
+    v.pip = okRows.map(r => { const T = window.BSTick, tk = sd.ticks[r.vv.id], nw = nowOf[r.vv.id], d = T.on(tk, nw), was = T.was(tk, nw), w = word(r);
       return { title: r.Ves.label + ' × ' + r.k.n, done: d, bg: d ? '#F2F2F0' : '#FFFFFF', box: d ? ACC : '#FFFFFF', border: d ? '#8E3219' : '#16201C', op: d ? 1 : 0, strike: d ? 'line-through' : 'none',
-        text: r.k.n > 1 ? 'Mix ' + mL(r.cv) + ' cells + ' + mL(r.med) + ' medium (' + mL(r.tv) + ' total). Then add ' + mL(r.k.vol) + ' per ' + w + ' · ' + sci(r.per) + ' cells/' + w + '.'
-          : 'Add ' + mL(r.cv) + ' cells + ' + mL(r.med) + ' medium (' + mL(r.tv) + ') · ' + sci(r.per) + ' cells.',
-        toggle: () => { hap(d ? 8 : 12); this.edit(n => { n.seed.ticks[r.vv.id] = !d; }); } }; });
+        text: (was ? was + '. ' : '') + (r.k.n > 1 ? 'Mix ' + mL(r.cv) + ' cells + ' + mL(r.med) + ' medium (' + mL(r.tv) + ' total). Then add ' + mL(r.k.vol) + ' per ' + w + ' · ' + sci(r.per) + ' cells/' + w + '.'
+          : 'Add ' + mL(r.cv) + ' cells + ' + mL(r.med) + ' medium (' + mL(r.tv) + ') · ' + sci(r.per) + ' cells.') + (r.cv > 0 && r.cv < 1e-3 * (1 - EPS) ? ' ▲ Under 1 µL of cells, too little to pipette exactly: dilute the suspension first.' : ''),
+        toggle: () => { hap(d ? 8 : 12); this.edit(n => { n.seed.ticks = T.flip(n.seed.ticks, r.vv.id, nw); }); } }; });
     v.hasPip = okRows.length > 0; v.noPip = !okRows.length;
-    v.pipTotal = 'Total: ' + mL(okRows.reduce((a, r) => a + r.cv, 0)) + ' of your ' + mL(vol) + ' cell suspension'; v.pipTotalInk = used > (vol || 0) ? '#C8323C' : '#16201C';
+    const left = rows.filter(r => !okRows.includes(r)), names = left.map(r => r.Ves.label + ' × ' + r.k.n).join(', ');
+    v.pipTotal = 'Total of the list above: ' + mL(okRows.reduce((a, r) => a + r.cv, 0)) + (vol ? ' of your ' + mL(vol) + ' cell suspension' : ' of cell suspension. Type the volume you have to see if it is enough.'); v.pipTotalInk = short ? '#C8323C' : '#16201C';
+    v.pipWarn = [shortTxt, left.length && (okRows.length || rows.some(r => r.err)) ? 'Not in this list: ' + names + '. ' + (left.some(r => r.err) ? 'See step 2.' : 'Its amount is missing.') : ''].filter(Boolean).join(' ');
+    v.pipNote = okRows.some(r => r.k.n > 1) ? 'Exact amounts, no spare: make 5 to 10% more so that the last ' + (okRows.find(r => r.k.n > 1).Ves.word) + ' does not run short.' : '';
+    // a count belongs to the cells it was made on
+    v.countOld = total && latest && latest.at && (!sd.at || sd.at < latest.at) ? 'This count is from before P' + latest.n + ' was started' + (sd.at ? ' (' + dayWord(sd.at).toLowerCase() + ')' : '') + '. Count again.' : '';
 
     // ---------- timer ----------
     const tm = s.tMode || 'calc', t0 = c.tStart || 30, t1 = c.tTarget || 90;
@@ -1041,45 +1060,46 @@ class Component extends DCLogic {
     v.tStart = t0; v.tTarget = t1; v.tStartPos = t0; v.tSpanPos = Math.max(0, t1 - t0);
     v.setTStart = e => { const x = Math.max(1, Math.min(+e.target.value, t1 - 1)); if (x !== t0) this.edit(n => { n.tStart = x; }); };
     v.setTTarget = e => { const x = Math.min(100, Math.max(+e.target.value, t0 + 1)); if (x !== t1) this.edit(n => { n.tTarget = x; }); };
-    v.timerIntro = v.isCalc ? 'Slide Now to how confluent the cells are, and Target to when you want to split. BenchSide counts down to it.' : 'Pick when you want to be reminded to split.';
+    v.timerIntro = v.isCalc ? 'Slide Now to how ' + (adh ? 'confluent the cells are' : 'full the culture is, in % of the maximum density') + ', and Target to when you want to split. BenchSide counts down to it.' : 'Pick when you want to be reminded to split.';
     v.tdFields = [fld('td', 'Doubling time (Td)', c.td, 'h', 1, 1)];
-    const tH = c.td > 0 ? c.td * Math.log2(t1 / t0) : null;
+    const tH = hoursTo(t0, t1, c.td);
     v.tUntil = tH == null ? 'Enter Td' : dur(tH);
     v.tName = s.tName; v.setTName = e => this.setState({ tName: e.target.value });
     v.remindAt = s.remindAt; v.setRemindAt = e => this.setState({ remindAt: e.target.value });
     const remTs = s.remindAt ? new Date(s.remindAt).getTime() : NaN;
     v.startLabel = v.isCalc ? 'Start splitting timer' : 'Set reminder'; v.startIcon = v.isCalc ? 'M8 5l11 7-11 7z' : 'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8zM10 20h4';
     v.startOp = (v.isCalc ? tH != null : remTs > now) ? 1 : .45;
-    v.startTimer = () => {
+    v.startTimer = () => { const now = Date.now(); // the clock at the tap, not at the last drawing
       if (v.isCalc && tH == null) { hap(20); this.say('Enter the doubling time first'); return; }
       if (v.isDate && !(remTs > now)) { hap(20); this.say('Pick a time in the future'); return; }
-      const t = v.isCalc ? { id: nid('tm'), kind: 'split', name: s.tName.trim() || 'Splitting timer', start: now, endAt: now + tH * 3.6e6, c0: t0, target: t1 }
+      const t = v.isCalc ? { id: nid('tm'), kind: 'split', name: s.tName.trim() || 'Splitting timer', start: now, endAt: now + tH * 3.6e6, c0: t0, target: t1, td: c.td }
         : { id: nid('tm'), kind: 'reminder', name: s.tName.trim() || 'Reminder', start: now, endAt: remTs };
       hap(14); this.edit(n => { n.timers.push(t); }, { tName: '', fresh: t.id });
-      if (APP() && APP().notifyAt) { try { APP().notifyAt(t.id, c.name + ': ' + t.name, t.endAt); } catch (er) { /* no notifications */ } }
       this.say(t.kind === 'split' ? 'Splitting timer started' : 'Reminder set'); };
     v.runTimers = c.timers.slice().sort((a, b) => a.endAt - b.endAt).map(t => { const due = now >= t.endAt;
-      const cur = t.kind === 'split' && c.td ? Math.min(100, Math.round(t.c0 * Math.pow(2, (now - t.start) / 3.6e6 / c.td))) : null;
+      const tTd = t.td || (t.target > t.c0 && t.c0 > 0 ? (t.endAt - t.start) / 3.6e6 / Math.log2(t.target / t.c0) : null), cur = t.kind === 'split' && tTd > 0 ? Math.round(confAt(t.c0, tTd, (now - t.start) / 3.6e6)) : null; // the doubling time it was started with
       return { name: t.name, left: due ? 'Due now' : durS(t.endAt - now), ink: due ? '#C8323C' : '#16201C', bg: due ? '#F3E3A6' : '#FFFFFF', anim: t.id === s.fresh ? 'rise 320ms cubic-bezier(.2,1,.3,1) backwards' : 'none',
-        sub: (due ? 'Time to split · ' : dayWord(t.endAt) + ' at ' + hm(t.endAt)) + (cur != null ? ' · now ≈ ' + cur + '%' : ''),
+        sub: (due ? (t.kind === 'split' ? 'Time to split' : 'It was for ' + dayWord(t.endAt).toLowerCase() + ' at ' + hm(t.endAt)) : dayWord(t.endAt) + ' at ' + hm(t.endAt)) + (cur == null ? '' : due ? ' · past ' + t.target + '%' : ' · now ≈ ' + cur + '%'),
         icon: t.kind === 'split' ? 'M12 8v5l3 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z' : 'M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8zM10 20h4',
         delIcon: due ? 'M5 12.5l4.5 4.5L19 7' : 'M6 6l12 12M18 6L6 18', delAria: (due ? 'Done with ' : 'Cancel ') + t.name,
-        del: () => { const go = () => { hap(14); this.edit(n => { n.timers = n.timers.filter(x => x.id !== t.id); }); if (APP() && APP().notifyAt) { try { APP().notifyAt(t.id, '', 0); } catch (er) { /* none */ } } this.say(due ? 'Done' : 'Timer cancelled'); };
+        del: () => { const go = () => { hap(14); this.edit(n => { n.timers = n.timers.filter(x => x.id !== t.id); }); if (APP() && APP().notifyAt) { try { APP().notifyAt(c.id + '-' + t.id, '', 0); if (!s.items.some(q => q.id !== c.id && (q.timers || []).some(z => z.id === t.id))) APP().notifyAt(t.id, '', 0); } catch (er) { /* none */ } } this.say(due ? 'Done' : 'Timer cancelled'); };
           if (due) go(); else this.ask('Cancel this timer?', '“' + t.name + '” is removed and its reminder cancelled.', 'Remove timer', go); } }; });
 
     // ---------- passages ----------
-    v.hasPassages = pas.length > 0; v.noPassages = !pas.length; v.firstP = 'P' + c.startP;
+    v.hasPassages = pas.length > 0; v.noPassages = !pas.length; v.firstP = c.startP == null ? 'the passage of your vial' : 'P' + c.startP;
     v.addPassageLabel = pas.length ? 'Passage' : 'First passage';
     v.addPassage = () => {
+      if (latest && latest.n == null) { this.openPad('startP', null, 'Passage of the vial you started from'); return; }
+      if (!latest && c.startP == null) { this.openPad('startP', null, 'Passage of the vial you started from'); return; }
       if (!latest) { hap(14); this.edit(n => { n.passages.push(mkPassage(n.startP, todayIso())); }); this.say('P' + c.startP + ' recorded'); return; }
       this.ask('Is this passage complete?', 'Check that the medium, antibiotic, incubation and notes for P' + latest.n + ' are right. They stay saved, and P' + (latest.n + 1) + ' starts as a copy so you only change what is different.', 'Create next passage',
-        () => { hap(14); this.edit(n => { n.passages.forEach(p => { p.locked = true; p.editing = false; p.open = false; }); const from = n.passages.find(p => p.id === latest.id); n.passages.push(mkPassage(latest.n + 1, todayIso(), from)); }); this.say('P' + (latest.n + 1) + ' started'); }, false); };
+        () => { hap(14); this.edit(n => { n.passages.forEach(p => { p.locked = true; p.editing = false; p.open = false; }); const from = n.passages.find(p => p.id === latest.id); n.passages.push(mkPassage(latest.n + 1, todayIso(), from)); n.seed.ticks = {}; }); this.say('P' + (latest.n + 1) + ' started'); }, false); };
     const anyOpen = pas.some(p => p.open);
     v.foldAllAria = anyOpen ? 'Collapse all passages' : 'Expand all passages'; v.foldAllIcon = anyOpen ? 'M7 4l5 5 5-5M7 20l5-5 5 5' : 'M7 9l5-5 5 5M7 15l5 5 5-5';
     v.foldAll = () => { hap(8); this.edit(n => { n.passages.forEach(p => { p.open = !anyOpen; }); }); };
     const pEdit = (id, f) => this.edit(n => { f(n.passages.find(p => p.id === id)); });
     v.passages = pas.map((p, i) => { const cur = i === 0, canEdit = !p.locked || p.editing;
-      return { label: 'P' + p.n, when: dmy(p.date) + (cur ? ' · current' : ''), line: cur ? '#16201C' : '#C4CDC9', bg: cur ? '#FFFFFF' : '#F7F8F7', dot: cur ? ACC : '#FFFFFF',
+      const before = pas[i + 1]; return { label: P_(p.n), when: dmy(p.date) + (cur ? ' · current' : '') + (before && before.date && p.date && p.date < before.date ? ' · ▲ earlier than ' + P_(before.n) : ''), line: cur ? '#16201C' : '#C4CDC9', bg: cur ? '#FFFFFF' : '#F7F8F7', dot: cur ? ACC : '#FFFFFF',
         open: !!p.open, rot: p.open ? 180 : 0, toggle: () => { hap(6); pEdit(p.id, x => { x.open = !x.open; }); },
         canEdit, readOnly: !canEdit, editingPast: p.locked && p.editing,
         date: p.date, dateText: dmy(p.date), dateAria: 'Seeding date of P' + p.n, setDate: e => { const d = e.target.value; if (d) pEdit(p.id, x => { x.date = d; }); },
@@ -1087,23 +1107,26 @@ class Component extends DCLogic {
           set: e => { const val = e.target.value; pEdit(p.id, x => { x[f[0]] = val; }); } })),
         notes: p.notes, notesShow: p.notes || '—', notesAria: 'Notes, P' + p.n, notesRows: Math.max(2, Math.ceil((p.notes || '').length / 33)),
         setNotes: e => { const val = e.target.value; pEdit(p.id, x => { x.notes = val; }); },
-        unlock: () => { hap(10); pEdit(p.id, x => { x.editing = true; }); }, lock: () => { hap(14); pEdit(p.id, x => { x.editing = false; }); this.say('P' + p.n + ' saved'); } }; });
+        unlock: () => { hap(10); pEdit(p.id, x => { x.editing = true; }); }, canDrop: cur, drop: () => this.ask('Remove P' + p.n + '?', 'The newest passage and its notes are removed.' + (pas[1] ? ' P' + pas[1].n + ' is the current one again.' : ''), 'Remove', () => { hap(20); this.edit(n => { n.passages = n.passages.filter(x => x.id !== p.id); const q = pas[1] && n.passages.find(x => x.id === pas[1].id); if (q) { q.locked = false; q.editing = false; q.open = true; } }); this.say('P' + p.n + ' removed'); }), dropLabel: 'Remove P' + p.n, lock: () => { hap(14); pEdit(p.id, x => { x.editing = false; }); this.say('P' + p.n + ' saved'); } }; });
 
     // ---------- sheets on this page ----------
     v.isLinesSheet = sh === 'lines';
     v.lines = LINES.map(Lx => { const on = c.line === Lx.id;
       return { name: Lx.name, sub: Lx.id === 'custom' ? 'Your own values' : (Lx.type === 'adherent' ? 'Adherent' : 'Suspension') + ' · ' + Lx.td + ' h', on, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
-        pick: () => { hap(10); this.edit(n => { n.line = Lx.id; if (Lx.id !== 'custom') { n.type = Lx.type; n.td = Lx.td; n.dens = Lx.dens; } }, { sheet: null }); this.say(Lx.id === 'custom' ? 'Custom values' : Lx.name + ' values filled in'); } }; });
+        pick: () => { hap(10); const take = () => { this.edit(n => { n.line = Lx.id; if (Lx.id !== 'custom') { setType(n, Lx.type); n.densBy = {}; n.td = Lx.td; n.dens = Lx.dens; n.filled = { td: Lx.td, dens: Lx.dens }; } }, { sheet: null }); this.say(Lx.id === 'custom' ? 'Your own values' : Lx.name + ' values filled in'); };
+          const same = (a, b) => (a == null && b == null) || a === b, F = c.filled || L, own = (c.td != null && !same(c.td, F.td)) || (c.dens != null && !same(c.dens, F.dens)), isIt = Lx.type === c.type && same(c.td, Lx.td) && same(c.dens, Lx.dens);
+          if (Lx.id === 'custom' || !own || isIt) { take(); return; }
+          this.setState({ sheet: null }); this.ask('Replace your own values?', 'You have ' + [c.td != null ? c.td + ' h doubling time' : '', c.dens != null ? sci(c.dens) + (adh ? ' cells/cm²' : ' cells/mL') : ''].filter(Boolean).join(' and ') + '. ' + Lx.name + ' would make it ' + Lx.td + ' h and ' + sci(Lx.dens) + (Lx.type === 'adherent' ? ' cells/cm²' : ' cells/mL') + '.', 'Use ' + Lx.name, take, false); } }; });
     const fv = s.sheetFor ? sd.vessels.find(x => x.id === s.sheetFor) : null;
     v.isVesSheet = sh === 'ves';
     v.vesOpts = VESSELS.map(x => { const on = fv && fv.ves === x[0];
       return { label: x[1], sub: x[0] === 'other' ? 'Set your own' : x[2] + ' cm² · ' + x[3] + ' mL', on, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
-        pick: () => { hap(10); this.edit(n => { const y = n.seed.vessels.find(z => z.id === s.sheetFor); if (y) { y.ves = x[0]; y.vol = null; y.area = null; } }, { sheet: null }); } }; });
+        pick: () => { hap(10); if (on) { this.setState({ sheet: null }); return; } this.edit(n => { const y = n.seed.vessels.find(z => z.id === s.sheetFor); if (y) { y.own = Object.assign({}, y.own, { [y.ves]: [y.vol, y.area] }); const o = y.own[x[0]] || [null, null]; y.ves = x[0]; y.vol = o[0]; y.area = o[1]; } }, { sheet: null }); } }; }); // your own volume and area stay with their vessel
     v.isModeSheet = sh === 'mode';
     const MSUB = { split: 'Each vessel gets 1/N of all your cells', perml: 'A set density in the medium', perves: 'A set number of cells per vessel', percm: 'A set number per cm² of surface', pct: 'How full it is at seeding' };
-    v.modeOpts = MODES.map(m => { const on = fv && fv.mode === m[0];
-      return { label: m[1], sub: MSUB[m[0]], on, dot: on ? 1 : 0, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
-        pick: () => { hap(10); this.edit(n => { const y = n.seed.vessels.find(z => z.id === s.sheetFor); if (y && y.mode !== m[0]) { y.mode = m[0]; y.val = { split: 4, perml: 2e5, perves: 1e6, percm: 4e4, pct: 20 }[m[0]]; } }, { sheet: null }); } }; });
+    v.modeOpts = MODES.filter(m => adh || m[0] !== 'percm' || (fv && fv.mode === 'percm')).map(m => { const on = fv && fv.mode === m[0];
+      return { label: !adh && m[0] === 'pct' ? '% of max density' : m[1], sub: MSUB[m[0]], on, dot: on ? 1 : 0, bg: on ? TINT : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9',
+        pick: () => { hap(10); this.edit(n => { const y = n.seed.vessels.find(z => z.id === s.sheetFor); if (y && y.mode !== m[0]) { y.vals = Object.assign({}, y.vals, { [y.mode]: y.val }); y.mode = m[0]; y.val = y.vals[m[0]] != null ? y.vals[m[0]] : { split: 4, perml: 2e5, perves: 1e6, percm: 4e4, pct: 20 }[m[0]]; } }, { sheet: null }); } }; });
     return v;
 
   }

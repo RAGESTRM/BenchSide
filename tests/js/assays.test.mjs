@@ -44,12 +44,12 @@ test("qPCR: missing wells, bad replicates and wrong choices are said", () => {
   const w = (s, g, t, ct) => ({ sample: s, group: g, target: t, ct }), rows = [w("a", "c", "X", 25), w("a", "c", "R", 18), w("b", "t", "X", "Undetermined"), w("b", "t", "R", 18), w("d", "t", "X", 23), w("d", "t", "X", 25), w("d", "t", "R", 18)];
   const r = A.qpcr({ rows, refs: "R", control: "c" }); assert.match(r.warn.join(" "), /1 well has no Ct/); assert.match(r.warn.join(" "), /spread by 1\.41/); assert.match(r.warn.join(" "), /fewer than 3 samples/);
   const t = r.results.find(x => x.group === "t"); assert.equal(t.n, 1); close(t.fold, 2); assert.ok(Number.isNaN(t.p));
-  assert.throws(() => A.qpcr({ rows, refs: "ACTB" }), /No wells for the reference gene ACTB/); assert.throws(() => A.qpcr({ rows, refs: "R", eff: { X: 95 } }), /between 1 and 2/); assert.throws(() => A.qpcr({ rows: [w("a", "c", "R", 1), w("a", "t", "R", 1)], refs: "R" }), /two groups/);
+  assert.throws(() => A.qpcr({ rows, refs: "ACTB" }), /No wells for the reference gene ACTB/); assert.throws(() => A.qpcr({ rows, refs: "R", eff: { X: 95 } }), /above 1 and not more than 2\.2/); assert.throws(() => A.qpcr({ rows: [w("a", "c", "R", 1), w("a", "t", "R", 1)], refs: "R" }), /two groups/);
   const e = A.qpcrEfficiency([1, 10, 100, 1000], [30, 26.678, 23.356, 20.034]); close(e.percent, 100, 1e-3); assert.ok(e.ok);
 });
 test("growth: finds a known rate, lag and doubling time", () => {
   const t = Array.from({ length: 41 }, (_, i) => i * 0.25), od = t.map(x => 0.04 + (x < 2 ? 0.02 : Math.min(0.9, 0.02 * Math.exp(1.386294 * (x - 2))))), g = A.growth(t, od, { blank: 0.04 });
-  close(g.mu, 1.386294, 1e-5); close(g.td, 0.5, 1e-5); close(g.lag, 2, 1e-5); close(g.top, 0.9); assert.match(g.warn.join(), /stop being linear/);
+  close(g.mu, 1.386294, 1e-5); close(g.td, 0.5, 1e-5); close(g.lag, 2, 1e-5); close(g.top, 0.9); assert.match(g.warn.join(), /often too low/);
   assert.throws(() => A.growth([0, 1, 2, 3], [.5, .4, .3, .2]), /do not rise/); assert.throws(() => A.growth([0, 1], [.1, .2]), /at least 3/);
   const d = A.doubling(1e5, 8e5, 72); close(d.doublings, 3); close(d.td, 24); assert.throws(() => A.doubling(5, 4, 1), /not higher/);
 });
@@ -69,4 +69,9 @@ test("plate reader: 24 and 384 wells, and a gap stays a gap", () => {
   let r = A.plateReader(h(24) + "\n" + g(16, 24)); assert.equal(r.plates[0].wells, 384); assert.equal(r.plates[0].values[383], 384);
   r = A.plateReader(h(6) + "\n" + g(4, 6)); assert.equal(r.plates[0].wells, 24);
   r = A.plateReader(h(12) + "\nA\t" + Array(12).fill("0.5").join("\t") + "\nB\t0.1\t\t0.3" + "\t".repeat(9) + "\nC" + "\t".repeat(12) + "\nD\t" + Array(12).fill("0.9").join("\t")); assert.equal(r.plates[0].values[12], 0.1); assert.equal(r.plates[0].values[13], null); assert.equal(r.plates[0].values[24], null); assert.equal(r.plates[0].values[36], 0.9);
+});
+test("growth: a noisy plate reader does not make cultures look faster", () => {
+  let sd = 3; const R = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648, G = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185 * R());
+  for (const [every, rel, add] of [[1 / 6, .02, .002], [1 / 12, .02, .002], [1 / 12, .05, .004]]) { const err = [], lag = []; for (let k = 0; k < 120; k++) { const T = [], Y = []; for (let t = 0; t <= 10; t += every) { const e = .008 * Math.exp(Math.LN2 / .5 * Math.max(0, t - 1)); T.push(t); Y.push(1.2 * e / (1.2 + e) * (1 + rel * G()) + add * G() + .1); } const g = A.growth(T, Y, { blank: .1 }); err.push(g.td / .5 - 1); if (Number.isFinite(g.lag)) lag.push(g.lag); }
+    const mid = q => q.sort((a, b) => a - b)[q.length >> 1]; assert.ok(Math.abs(mid(err)) < .06, "median error " + mid(err)); assert.ok(err[6] > -.16 && err[113] < .16, "spread " + err[6] + " to " + err[113]); assert.ok(Math.abs(mid(lag) - 1) < .15, "lag " + mid(lag)); }
 });

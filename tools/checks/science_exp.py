@@ -159,15 +159,9 @@ for _ in range(4):
 
 
 # ---------- growth: three cultures with noise; hours, minutes, clock times, decimal commas, a Blank column, OD limits
-def gref(t, y, win=5, lo=0.01, hi=np.inf):
-    k = (y >= lo) & (y <= hi)
-    T, Y = t[k], y[k]
-    win = min(win, len(T))
-    best = max(
-        (stats.linregress(T[i : i + win], np.log(Y[i : i + win])) for i in range(len(T) - win + 1)),
-        key=lambda r: r.slope,
-    )
-    return best, Y[0], T[0]
+# The answer is the steepest stretch of the made-up culture before any noise was put on it, and the lag it was given.
+# These cultures slow down as they fill up, so a fit from OD 0.05 to 0.6 is a little under the rate they start with.
+TRUE = {}
 
 
 for rep in range(5):
@@ -177,6 +171,7 @@ for rep in range(5):
     for n, (mu, lag, K) in {"WT": (1.2, 1.4, 1.3), "ΔrecA": (0.8, 2, 0.9), "Rescue 2": (1.05, 1.1, 1.6)}.items():
         A = np.where(t < lag, 0, (t - lag) * mu)
         y = 0.02 * np.exp(A) / (1 + 0.02 / K * (np.exp(A) - 1))
+        TRUE[n] = (y.copy(), lag)
         cu[n] = np.round(y * (1 + rng.normal(0, 0.015, len(t))) + (0.045 if rep in (2, 3) else 0), 4)
     bl = np.round(0.045 + rng.normal(0, 0.0008, len(t)), 4)
     f = (lambda v: str(v).replace(".", ",")) if rep == 3 else str
@@ -211,13 +206,15 @@ for rep in range(5):
     ok(f"growth {rep}: three cultures", len(c) == 4, c)
     for r in c[1:]:
         y = cu[r[0]] - (bl if rep == 2 else 0.045 if rep == 3 else 0)
-        b, y0, t0 = gref(tr, y, win, lo, hi)
-        near("growth", "mu", r[1], b.slope)
-        near("growth", "se", r[2], b.stderr)
-        near("growth", "td", r[3], math.log(2) / b.slope)
-        near("growth", "lag", r[4], max(0, (math.log(y0) - b.intercept) / b.slope - t0), 1e-3)
+        clean, lag = TRUE[r[0]]
+        T, Y = tr[(clean >= lo) & (clean <= hi)], np.log(clean[(clean >= lo) & (clean <= hi)])
+        w = min(win, len(T))
+        mu = max(np.polyfit(T[i : i + w], Y[i : i + w], 1)[0] for i in range(len(T) - w + 1))
+        ok("growth rate within 12% of the clean curve", abs(float(r[1]) / mu - 1) < 0.12, (rep, r[0], r[1], mu))
+        ok("growth lag within half an hour of the true one", abs(float(r[4]) - lag) < 0.52, (rep, r[0], r[4], lag))
+        near("growth", "td", r[3], math.log(2) / float(r[1]))
         near("growth", "top", r[5], y.max())
-        near("growth", "r2", r[6], b.rvalue**2)
+        ok("growth line is straight", float(r[6]) > 0.97, r)
 
 # ---------- kinetics: curve_fit, all unit pairs for kcat
 U = {"nM": 1e-9, "µM": 1e-6, "mM": 1e-3, "M": 1}

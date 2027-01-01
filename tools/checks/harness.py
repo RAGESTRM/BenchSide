@@ -22,6 +22,10 @@ class H:
         self.ctx.add_init_script(
             "try{if(!sessionStorage.__w){localStorage.setItem('benchside.welcomed','true')}}catch(e){}"
         ) if not os.environ.get("WELCOME") else None
+        if os.environ.get("BS_BAR"):  # wave or pill
+            self.ctx.add_init_script("try{localStorage.setItem('benchside.barShape',JSON.stringify('%s'))}catch(e){}" % os.environ["BS_BAR"])
+        if os.environ.get("BS_LOOK"):  # run any check while the app wears another look
+            self.ctx.add_init_script("try{localStorage.setItem('benchside.look',JSON.stringify('%s'))}catch(e){}" % os.environ["BS_LOOK"])
         self.pg = self.ctx.new_page()
         self.errs = []
         self.shots = shots

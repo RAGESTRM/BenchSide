@@ -32,7 +32,7 @@ def check(name, ok, note=""):
 def wave(f):
     s = (DOCS / f).read_text(encoding="utf8")
     i = s.index('<div class="wave" aria-hidden="true">')
-    return re.findall(r' d="([^"]+)"', s[i : s.index("</svg></div>", s.index('class="wave side"', i))])
+    return re.findall(r' d="([^"]+)"', s[i : s.index("</svg></span></div>", s.index('class="wave side"', i))])
 
 
 check(
@@ -108,14 +108,14 @@ with sync_playwright() as pw:
     )
     check(
         "the bar rests in the background",
-        p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationPlayState") == "paused",
+        p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave .wv')).animationPlayState") == "paused",
     )
     p.evaluate(
         "Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"
     )
     check(
         "and moves again after",
-        p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationPlayState") == "running",
+        p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave .wv')).animationPlayState") == "running",
     )
     p.context.close()
 
@@ -124,9 +124,56 @@ with sync_playwright() as pw:
     check(
         "without animations: a still picture, then the app",
         p.evaluate(GONE)
-        and p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave svg')).animationName") == "none",
+        and p.evaluate("getComputedStyle(document.querySelector('nav.tabs .wave .wv')).animationName") == "none",
     )
     p.context.close()
+
+    # a first visit: the same run, into the liquid of the login page, and from there into the bar
+    WLAND = LAND.replace("n=document.querySelector('nav.tabs')", "n=BSWelcome.liquid().node")
+    PATH = """()=>{const s=document.getElementById('splash'),an=s.getAnimations({subtree:true}).filter(a=>!a.animationName);an.forEach(a=>a.pause());
+      const c=s.querySelector('.coat'),o=[0,.3,.6,.9].map(t=>{an.forEach(a=>{a.currentTime=1000*t});const q=c.getBoundingClientRect();return [Math.round(q.left),Math.round(q.top)]});an.forEach(a=>a.play());return o}"""
+    for name, w, h, way in (
+        ("phone", 390, 844, "down"),
+        ("small phone", 360, 640, "down"),
+        ("tablet upright", 820, 1180, "down"),
+        ("tablet on its side", 1280, 800, "side"),
+        ("phone on its side", 844, 390, "side"),
+    ):
+        for dark in (False, True):
+            t = f"first visit, {name}{', dark' if dark else ''}"
+            p = page(w, h, welcomed=False, prefs={"theme": "dark"} if dark else None)
+            p.wait_for_selector("#splash.leaving", timeout=6000)
+            q = p.evaluate(PATH)
+            xs, ys = [a[0] for a in q], [a[1] for a in q]
+            ok = (
+                ys == sorted(ys) and ys[-1] > ys[0] + 100 and max(xs) == min(xs)
+                if way == "down"
+                else xs == sorted(xs, reverse=True) and xs[-1] < xs[0] - 100 and max(ys) == min(ys)
+            )
+            check(f"{t}: runs {way}", ok, q)
+            at = p.evaluate(WLAND)
+            check(
+                f"{t}: lands in the login page's liquid",
+                at and at["gap"] < 1 and at["light"] > 0.99 and at["wave"] < 1.5,
+                at,
+            )
+            p.wait_for_timeout(3000)
+            check(
+                f"{t}: every word is there",
+                p.evaluate(GONE)
+                and p.evaluate(
+                    "[...document.querySelectorAll('#welcome .wh>*,#welcome .wbox>*')].every(e=>+getComputedStyle(e).opacity>.5)"
+                ),
+            )
+            p.click("#welcome [data-w=skip]")
+            p.wait_for_timeout(900)
+            check(
+                f"{t}: then the app",
+                p.evaluate("!document.getElementById('welcome')&&!document.querySelector('nav.tabs').inert")
+                and not p.errs,
+                p.errs,
+            )
+            p.context.close()
 
     p = page(390, 844, welcomed=False)
     p.wait_for_timeout(4300)

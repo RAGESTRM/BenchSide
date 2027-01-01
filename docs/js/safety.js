@@ -52,17 +52,30 @@
   const flush = () => { clearTimeout(timer); timer = 0; if (!waiting) return Promise.resolve(true); const w = waiting; waiting = null; return tx("readwrite", s => s.put({ at: w.at, json: JSON.stringify(w.items) }, "items")).then(() => true, e => { note("vault", e); db = null; return false; }); };
   const vault = {
     save(items, at) { waiting = { items, at }; if (!timer) timer = setTimeout(flush, 1500); },
-    flush, load: () => tx("readonly", s => s.get("items")).catch(() => null)
+    flush, load: () => tx("readonly", s => s.get("items")).catch(() => null),
+    // other things too big for the small store: one value per name (the plate photo of the Colony counter)
+    put: (k, v) => tx("readwrite", s => v == null ? s.delete(k) : s.put(v, k)).then(() => true, e => { note(k, e); db = null; return false; }), get: k => tx("readonly", s => s.get(k)).catch(() => null)
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
   window.addEventListener("pagehide", flush);
 
+  /* ---- a full phone ----
+     Items have their second copy, but timers, presets and lists that only a tool holds do not. Some room is set aside for them at the start;
+     when the storage is full it is given up, so that they can still be saved. From then on large items go to the second copy only. */
+  const ROOM = "benchside.room", SIZE = 120000; let tight = false, told = false;
+  try { if ((localStorage.getItem(ROOM) || "").length !== SIZE) localStorage.setItem(ROOM, "-".repeat(SIZE)); } catch (e) { tight = true; }
+  function keep(key, text) {
+    try { localStorage.setItem(key, text); return true; } catch (e) { /* full, or off */ }
+    let ok = false; try { localStorage.removeItem(ROOM); tight = true; localStorage.setItem(key, text); ok = true; } catch (e) { note("storage", e); }
+    if (!told) { told = true; setTimeout(() => { if (window.toast) window.toast(ok ? "This phone is almost out of space for BenchSide. Save a backup in Settings and delete what you no longer need." : "This phone has no space left for BenchSide: the last change could not be saved. Save a backup in Settings, then free some space."); }, 50); }
+    return ok;
+  }
   /* ---- the card ---- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function card(host, o) {
     const w = document.createElement("div"); w.className = "bs-oops"; w.setAttribute("role", "alert");
     w.innerHTML = `<div class="oops"><svg viewBox="0 0 96 96" width="96" height="96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M38 12h20M42 12v24L22 74a7 7 0 0 0 6 10h40a7 7 0 0 0 6-10L54 36V12" /><path d="M31 60h34" /><path d="M47 60l-5 8 9 4-5 9" stroke="#C1532C"/></svg>
-      <h2>This screen had a spill</h2><p>Your data is safe. ${esc(o.text || "Try again, or start this screen fresh.")}</p>
+      <h2>This screen had a spill</h2><p>${esc(o.text || "Try again, or start this screen fresh.")}</p>
       <div class="oopsb"><button type="button" class="btn primary" data-o="retry">Try again</button>${o.reset ? '<button type="button" class="btn" data-o="reset">Start it fresh</button>' : ""}<button type="button" class="btn" data-o="home">Home</button></div></div>`;
     w.onclick = e => { const b = e.target.closest("[data-o]"); if (!b) return; const f = o[b.dataset.o]; w.remove(); if (f) f(); };
     host.appendChild(w); return w;
@@ -132,5 +145,5 @@
     curve: { name: "Curve", model: "linear", sig: 4, xLabel: "", yLabel: "", customExpr: "", customParams: {}, notes: "", pts: [], samples: [] },
     dataset: { name: "Untitled table", columns: ["A"], rows: [] }, reagent: { name: "Reagent" }, freezer: { name: "Box" }
   };
-  window.BSSafe = { fix, note, log: read, card, vault };
+  window.BSSafe = { fix, note, log: read, card, vault, keep, tight: () => tight };
 })();

@@ -3,6 +3,7 @@
    A board renders into its own shadow root, so the app's older styles cannot change it and its styles stay inside. */
 (function () {
   "use strict";
+  const mk2 = (label, html) => { const x = document.createElement("button"); x.type = "button"; x.className = "press"; x.setAttribute("aria-label", label); x.title = label; x.innerHTML = html; x.style.cssText = "position:absolute;right:6px;top:6px;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid var(--out);background:var(--amb);color:#16201C;display:grid;place-items:center"; x.firstChild.style.cssText = "width:23px;height:23px"; return x; };
   const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ESC[c]);
@@ -130,11 +131,12 @@
       this.root = el.shadowRoot || el.attachShadow({ mode: "open" });
       const def = defs[name];
       this.root.innerHTML = `<style></style><div class="dc-root"></div>`;
-      this.style = this.root.querySelector("style"); this.css0 = def.css; this.theme();
+      this.style = this.root.querySelector("style"); this.css0 = def.css; this.theme(); if (window.BSLook) BSLook.dress(this.root, "board");
       this.box = this.root.querySelector(".dc-root");
       const C = def.make(DCLogic);
       this.c = new C(props || {});
       this.c.__host = this;
+      this.still = !!(props && props.still); // a picture of the page for the swipe: it saves nothing, starts nothing and leaves the bar alone
       this.persist = (props && props.persist) || null; this.key = props && props.storeKey; this.onRender = (props && props.onRender) || null;
       if (this.persist && this.key) { try { const saved = JSON.parse(localStorage.getItem(this.key) || "null"); if (saved) this.persist.forEach(k => { if (k in saved) this.c.state[k] = saved[k]; }); } catch (e) { /* keep the board's defaults */ } }
       this.handlers = [];
@@ -169,8 +171,21 @@
         const b = e.target.closest ? e.target.closest(".wopt[aria-selected=true]") : null, w = b && b.closest("[data-wheel]"); if (!w || !window.BSWheel || !this.typeWheel(w.getAttribute("data-wheel"))) return;
         e.stopImmediatePropagation(); BSWheel.open(this.typeWheel(w.getAttribute("data-wheel")));
       });
-      this.box.addEventListener("click", e => fire("click", e));
+      /* Counting tiles (data-tap): a browser makes no click of two fingers that overlap, or of a finger that slides a little. So every finger counts by
+         itself when it lifts; one that scrolled the page does not (the browser takes it away with pointercancel). data-tap="now": where nothing scrolls. */
+      const down = new Map(); let counted = 0;
+      const tile = e => (e.pointerType === "touch" && e.target.closest ? e.target.closest("[data-tap=up],[data-tap=now]") : null);
+      this.box.addEventListener("pointerdown", e => { const t = tile(e); if (!t) return; if (t.dataset.tap === "now") { counted = performance.now(); fire("click", e); } else down.set(e.pointerId, { t, x: e.clientX, y: e.clientY, s: this.box.scrollTop }); });
+      this.box.addEventListener("pointerup", e => { const d = down.get(e.pointerId); if (!d) return; down.delete(e.pointerId); if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 32 || !d.t.isConnected) return; counted = performance.now(); fire("click", { target: d.t, type: "click" }); });
+      this.box.addEventListener("pointercancel", e => down.delete(e.pointerId));
+      this.box.addEventListener("click", e => { if (e.detail > 0 && performance.now() - counted < 700 && e.target.closest && e.target.closest("[data-tap=up],[data-tap=now]")) return; fire("click", e); });
+      // Backspace in front of the first letter: the screen may join the line with the one above
+      const back = e => { const t = e.target, id = t && t.getAttribute && t.getAttribute("data-bk"); if (!id || !this.c.joinUp || (e.type === "keydown" ? e.key !== "Backspace" : e.inputType !== "deleteContentBackward") || t.selectionStart || t.selectionEnd) return; this.flush(); if (this.c.joinUp(id)) { e.preventDefault(); this.flush(); } };
+      this.box.addEventListener("keydown", back); this.box.addEventListener("beforeinput", back);
+      this.box.addEventListener("keydown", e => { if ((e.key !== "Enter" && e.key !== " ") || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const b = e.target; if (!b || !b.getAttribute || b.getAttribute("role") !== "button" || /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(b.tagName)) return; e.preventDefault(); b.click(); });
       this.box.addEventListener("click", e => { const s = e.target.closest ? e.target.closest("[data-swbtn]") : null; if (s && window.BSApp && BSApp.swap) BSApp.swap(s); });
+      // by mark, never by a handler on the button itself: a redraw may turn that very button into another one
+      this.box.addEventListener("click", e => { const n = e.target.closest ? e.target.closest("[data-prof],[data-askb]") : null; if (!n || !window.BSApp || !BSApp.profile) return; if (n.hasAttribute("data-prof")) BSApp.profile(n); else BSApp.go("ask"); });
       this.box.addEventListener("input", e => fire("change", e));
       this.box.addEventListener("paste", e => fire("paste", e));
       /* "Swipe to exit": the knob has to be dragged across. A tap at the far end does nothing, and letting go early springs it back. */
@@ -187,7 +202,7 @@
       this.box.addEventListener("pointerup", release); this.box.addEventListener("pointercancel", release);
       this.box.addEventListener("change", e => { if (e.target.localName === "select") fire("change", e); });
       this.render();
-      if (this.c.componentDidMount) { try { this.c.componentDidMount(); } catch (e) { console.error(e); if (window.BSSafe) BSSafe.note(this.name, e); } }
+      if (this.c.componentDidMount && !this.still) { try { this.c.componentDidMount(); } catch (e) { console.error(e); if (window.BSSafe) BSSafe.note(this.name, e); } }
     }
     /* What js/kit.js (BSWheel) needs to type into one wheel. Lengths of time carry over: 90 minutes becomes 1 h 30. A 12-hour wheel takes 14 as 2 PM. */
     typeWheel(key) {
@@ -209,11 +224,12 @@
         next: i < nums.length - 1 ? () => this.typeWheel(nums[i + 1]) : null
       };
     }
-    theme() { this.dark = isDark(); this.css = window.BSSkin ? BSSkin.css(this.css0, this.dark) : this.css0; this.style.textContent = BASE_CSS + (this.dark ? ":host{color-scheme:dark}" + toDark(this.css) : this.css); }
+    theme() { this.dark = isDark(); this.css = window.BSSkin ? BSSkin.css(this.css0, this.dark) : this.css0; this.style.textContent = BASE_CSS + (this.dark ? ":host{color-scheme:dark}" + toDark(this.css) : this.css) + LAST_CSS; }
     schedule() { if (this.pending || this.dead) return; this.pending = true; requestAnimationFrame(() => { if (this.pending) this.render(); }); }
     flush() { if (this.pending) this.render(); }
-    /* A board that cannot draw first goes back to its own list (an item or a sheet it was showing may be the cause). If that
-       fails too, it shows a card with a way out. Saved items are never touched. */
+    /* A board that cannot draw is opened again with everything it had kept (only sheets and menus are gone), then on its own list, then
+       without the one part that cannot be drawn. If that fails too, it shows a card with a way out. What was stored is copied first
+       (key + ".bak"), because a drawn screen is stored again. Saved items are never touched. */
     render() {
       this.pending = false;
       if (this.dead) return;
@@ -222,15 +238,41 @@
       catch (e) {
         console.error(e); if (window.BSSafe) BSSafe.note(this.name, e); this.fails = (this.fails || 0) + 1;
         const fresh = () => Object.assign({}, new (defs[this.name].make(DCLogic))(this.c.props).state);
-        if (this.fails === 1) { try { const st = this.c.state, f = fresh(); ["folders", "trash", "view", "sort", "timers", "alarms"].forEach(k => { if (k in f && st[k] != null) f[k] = st[k]; }); this.c.state = f; this.draw(); this.fails = 0; return; } catch (e2) { /* the card */ } }
+        if (this.fails === 1 && this.rescue(fresh)) { this.fails = 0; return; }
         if (!window.BSSafe) throw e;
         this.oops = BSSafe.card(this.el.parentNode || document.body, {
-          text: "Try again, or start this screen fresh. Starting fresh keeps your saved items.",
+          text: "Try again, or start this screen fresh. Starting fresh clears what you typed here and keeps your saved items, lists and timers.",
           retry: () => { this.oops = null; this.fails = 1; this.render(); },
-          reset: () => { this.oops = null; try { localStorage.removeItem(this.key); } catch (e3) { /* off */ } this.fails = 1; this.c.state = fresh(); this.render(); },
+          reset: () => { this.oops = null; const f = fresh(); this.keepCopy(); this.c.state = Object.assign(f, kept(this.c.state, f, (this.persist || []).filter(k => LISTS.includes(k)))); this.fails = 0; this.render(); },
           home: () => { location.hash = "home"; }
         });
       }
+    }
+    keepCopy() { // a second crash must not replace a good copy, so one is kept for a week
+      if (!this.key || this.still) return false;
+      try { const k = this.key + ".bak", at = Number(localStorage.getItem(k + "At")) || 0, text = localStorage.getItem(this.key); if (localStorage.getItem(k) && Date.now() - at < 6048e5) return true; if (!text) return false; localStorage.setItem(k, text); localStorage.setItem(k + "At", String(Date.now())); return true; } catch (e) { return false; }
+    }
+    rescue(fresh) {
+      const was = this.c.state, all = this.persist || [], copy = this.keepCopy(), say = t => { if (!this.still && window.toast) setTimeout(() => window.toast(t), 50); };
+      const go = keys => { try { const f = fresh(); this.c.state = Object.assign(f, kept(was, f, keys)); this.draw(); return true; } catch (e) { return false; } };
+      if (go(all)) { say("This screen had a problem and was opened again."); return true; }
+      const home = all.filter(k => !PLACE.includes(k)); if (go(home)) { say("This screen had a problem. You are back on its first page, and your saved work is here."); return true; }
+      const lost = copy ? "Something here could not be opened and was set back. A copy of it is kept on this device." : "Something here could not be opened and was set back.";
+      for (const k of home) { // one part is the cause: of a list, only the entries that cannot be drawn go
+        if (!go(home.filter(x => x !== k))) continue; const list = was[k];
+        if (Array.isArray(list) && list.length && list.length <= 200) { const rest = home.filter(x => x !== k), one = v => { try { const f = fresh(); this.c.state = Object.assign(f, kept(was, f, rest), { [k]: v }); this.draw(); return true; } catch (e) { return false; } }, good = list.filter(x => x != null && one([x])); if (!one(good)) go(rest); }
+        say(lost); return true;
+      }
+      let left = home.slice(); // several are: the lists go last
+      for (const k of home.filter(x => !LISTS.includes(x)).concat(home.filter(x => LISTS.includes(x)))) { left = left.filter(x => x !== k); if (go(left)) { say(lost); return true; } }
+      // or one saved item is damaged: it is left out (it stays in the store and in every backup), the others open
+      const items = (() => { try { return fresh().items; } catch (e) { return null; } })();
+      if (Array.isArray(items) && items.length) for (const keys of [home, []]) {
+        const show = list => { try { const f = fresh(); this.c.state = Object.assign(f, kept(was, f, keys), { items: list }); this.draw(); return true; } catch (e) { return false; } }; if (!show([])) continue;
+        const pick = l => (show(l) ? l : l.length < 2 ? [] : pick(l.slice(0, l.length >> 1)).concat(pick(l.slice(l.length >> 1)))), good = pick(items), bad = items.filter(x => !good.includes(x)); if (!bad.length || !show(good)) continue;
+        say((bad.length === 1 ? `“${String((bad[0] && bad[0].name) || "One item")}” is damaged and is left out here. It is` : `${bad.length} items are damaged and are left out here. They are`) + " still in your backups."); return true;
+      }
+      this.c.state = was; return false;
     }
     draw() {
       const W = this.el.clientWidth || 390, wide = !!window.BSWide && W >= BSWide.TWO, plan = wide && (BSWide.PLANS[this.name] || [])[0];
@@ -251,12 +293,13 @@
       if (window.BSTubi) BSTubi.board(page, this.name, this.vals, this.el.clientWidth || 390);
       if (wide) this.widen(page, paint, W);
       this.handlers = ctx.handlers;
-      morph(this.box, page);
-      if (window.BSApp && BSApp.tide && (this.name === "Protocols" || this.name === "Nav")) { // main pages: full bar on the list, low once a protocol is open
+      const was = this.still || (window.BSMotion && BSMotion.reduced()) ? null : this.box.querySelector("[role=dialog]"), bye = was && !page.querySelector("[role=dialog]") ? parting(this, was) : null;
+      morph(this.box, page); if (bye) bye();
+      if (!this.still && window.BSApp && BSApp.tide && (this.name === "Protocols" || this.name === "Nav")) { // main pages: full bar on the list, low once a protocol is open
         BSApp.tide(this.name === "Protocols" && !!this.box.querySelector("[aria-label^='Back']"));
         if (!this.tideOn) { this.tideOn = true; this.box.addEventListener("scroll", e => { const m = e.target; if (m.scrollHeight > m.clientHeight + 40 && m.clientHeight > innerHeight * 0.4) BSApp.scrolled(m.scrollTop); }, { capture: true, passive: true }); }
       }
-      document.body.classList.toggle("poured", !!this.box.querySelector(".bs-dock")); // the page brings its own liquid: the bar's wave would cut through it
+      if (!this.still) document.body.classList.toggle("poured", !!this.box.querySelector(".bs-dock")); // the page brings its own liquid: the bar's wave would cut through it
       if (window.BSArt) BSArt.fill(this.box);
       if (wide) this.settle();
       /* tool boards get a quick-change button beside the menu button (the app header does this on every other tool page) */
@@ -270,15 +313,25 @@
           more.parentNode.insertBefore(b, more);
         }
       }
-      const af = this.box.querySelector("[data-af=start],[data-af=end]");
-      if (af && this.root.activeElement !== af) { try { af.focus(); const n = af.value ? af.value.length : 0, p = af.getAttribute("data-af") === "start" ? 0 : n; af.setSelectionRange(p, p); } catch (e) { /* not focusable */ } }
-      if (this.persist && this.key) {
+      /* Taskbar layout with Ask AI in the middle: the two main pages drawn as boards show the profile picture, and need no star of their own */
+      if ((this.name === "Protocols" || this.name === "Nav") && window.BSApp && BSApp.askMid && BSApp.askMid() && !this.box.querySelector("[data-prof]")) {
+        const h1 = this.box.querySelector("header h1"), head = h1 && h1.closest("header"), W2 = head ? head.clientWidth || W : W;
+        if (head && !head.querySelector("button[aria-label^='Back']")) {
+          const star = head.querySelector("button[aria-label='Ask the assistant']"); if (star) star.style.display = "none";
+          const p = document.createElement("button"); p.type = "button"; p.className = "press"; p.setAttribute("data-prof", ""); p.setAttribute("aria-label", p.title = "Your profile and settings"); p.innerHTML = BSApp.profileHTML();
+          p.style.cssText = "flex:0 0 48px;width:48px;height:48px;padding:0;display:grid;place-items:center;border:2px solid var(--out);color:var(--ink);font:inherit;font-size:20px;font-weight:700;border-radius:50%;background:var(--chosen);position:relative;overflow:hidden"; p.querySelectorAll("img").forEach(i => { i.style.cssText += ";width:100%;height:100%;object-fit:cover"; });
+          head.appendChild(p); if (W2 < 350) h1.style.fontSize = "34px";
+        }
+      }
+      const af = this.box.querySelector('[data-af]:not([data-af=""])');
+      if (af && this.root.activeElement !== af) { try { af.focus(); const n = af.value ? af.value.length : 0, a = af.getAttribute("data-af"), p = a === "start" ? 0 : a === "end" ? n : Math.min(n, +a || 0); af.setSelectionRange(p, p); } catch (e) { /* not focusable */ } }
+      if (this.persist && this.key && !this.still) {
         const pick = {}; this.persist.forEach(k => { pick[k] = this.c.state[k]; });
         const js = JSON.stringify(pick);
-        if (js !== this.saved) { this.saved = js; try { localStorage.setItem(this.key, js); } catch (e) { /* storage full or off */ } }
+        if (js !== this.saved && (window.BSSafe && BSSafe.keep ? BSSafe.keep(this.key, js) : (localStorage.setItem(this.key, js), true))) this.saved = js;
       }
       if (this.onRender) { try { this.onRender(this.c.state); } catch (e) { console.warn("board hook", e); } }
-      this.layers();
+      if (!this.still) this.layers();
       if (window.BenchFlask) { try { window.BenchFlask.paint(this.root); } catch (e) { console.warn("flask", e); } } // moving media in the cell culture flask
     }
     /* The back gesture (BSBack in js/kit.js). What is open on this screen, outermost first: an item or folder, then Focus mode, then sheets,
@@ -337,22 +390,55 @@
         menu.style.top = Math.max(12, Math.min(R.height - hgt - 12, at.bottom - R.top + 8)) + "px";
       }
     }
-    destroy() { this.dead = true; (this.lay || []).splice(0).forEach(done => done()); if (this.ro) this.ro.disconnect(); if (this.oops) this.oops.remove(); if (this.c.componentWillUnmount) { try { this.c.componentWillUnmount(); } catch (e) { console.warn(e); } } }
+    destroy() { this.dead = true; (this.lay || []).splice(0).forEach(done => done()); if (this.ro) this.ro.disconnect(); if (this.oops) this.oops.remove(); if (this.c.componentWillUnmount && !this.still) { try { this.c.componentWillUnmount(); } catch (e) { console.warn(e); } } }
+  }
+
+  /* What a crash may keep: LISTS are the user's own, PLACE is only where they were. */
+  const LISTS = ["folders", "trash", "saved", "presets", "rotors", "timers", "alarms", "laps"], PLACE = ["screen", "cur", "folder", "pmode"];
+  const kindOf = v => (v === null || v === undefined ? "none" : Array.isArray(v) ? "list" : typeof v === "number" && v !== v ? "nan" : typeof v);
+  // the kept values of the same kind as in a fresh screen, objects part by part
+  function kept(st, fresh, keys) {
+    const fit = (v, f, d) => {
+      const a = kindOf(v), b = kindOf(f); if (a === "nan" || (b !== "none" && a !== b)) return f;
+      if (a === "list") return v.some(x => x == null) && !(f || []).some(x => x == null) ? v.filter(x => x != null) : v;
+      if (a === "object" && b === "object" && d < 3) { const o = Object.assign({}, v); for (const k in f) o[k] = fit(v[k], f[k], d + 1); return o; }
+      return v;
+    }, out = {};
+    keys.forEach(k => { if (k in fresh && st[k] !== undefined) out[k] = fit(st[k], fresh[k], 0); });
+    return out;
   }
 
   const BASE_CSS = (window.BSSwitch ? BSSwitch.CSS : "") + "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
     ".dc-root{position:absolute;inset:0}.dc-root>*{width:100% !important;height:100% !important}button{font-family:inherit}" +
     // the page is notebook paper, and so is the bar on top of it (--paper is in index.html); headings take the font picked for them
-    ".dc-root>div,.dc-root>div>header,.bs-side,.bs-side>header,[aria-label='Focus mode'],[aria-label='Pipetting mode']{background:var(--paper) var(--bg)!important}.dc-root>div>header,.bs-side>header{border-bottom-color:transparent!important}.bs-split{background-origin:content-box!important}" +
+    ".dc-root>div,.dc-root>div>header,.bs-side,.bs-side>header,[aria-label='Focus mode']:not(button),[aria-label='Pipetting mode']:not(button){background:var(--paper) var(--bg)!important}.dc-root>div>header,.bs-side>header{border-bottom-color:transparent!important}.bs-split{background-origin:content-box!important}" +
     "h1,h2,h3{font-family:var(--f-head,inherit)!important}" +
     "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +
     // very narrow phones: the value matters more than its arrows (tap the value to type it)
-    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root>:not(.bs-rail) [style*='bottom:84px'],.dc-root>:not(.bs-rail) [style*='bottom:100px']{bottom:calc(var(--pool,84px) + 18px)!important}.dc-root>:not(.bs-rail) .bs-dock{bottom:calc(var(--pool,84px) - 2px)!important;transition:bottom 360ms cubic-bezier(.3,1.15,.45,1)}.bs-rail .bs-dock{bottom:0!important}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
+    "@media (max-width:349px){button[aria-label^='Decrease '],button[aria-label^='Increase '],button[aria-label^='Lower '],button[aria-label^='Raise ']{display:none!important}}" + (window.BSWide ? BSWide.CSS : "") + ".dc-root>:not(.bs-rail) [style*='bottom:84px'],.dc-root>:not(.bs-rail) [style*='bottom:100px']{bottom:calc(var(--pool,84px) + 18px)!important}.dc-root>:not(.bs-rail) .bs-dock{bottom:calc(var(--pool,84px) - 2px)!important;transition:bottom 360ms cubic-bezier(.3,1.15,.45,1)}.bs-rail .bs-dock{bottom:0!important}.dc-root>:not(.bs-rail) .bs-dock{box-shadow:0 45px 0 var(--dock-under,transparent),0 90px 0 var(--dock-under,transparent)}.bs-side [aria-current=true]{box-shadow:0 0 0 3px #C98A2E;border-radius:20px}";
+
+  // after the screen's own styles: how things move (js/kit.js), sheets that come up without a hop, sliders that answer the finger
+  const LAST_CSS = (window.BSSwitch ? BSSwitch.FEEL : "") + "@keyframes sheetUp{from{transform:translateY(100%)}}[role=dialog]{animation-timing-function:cubic-bezier(.16,1,.3,1)!important}" +
+    ".rng input[type=range]::-webkit-slider-thumb{transition:transform .28s cubic-bezier(.32,1.7,.5,1)}.rng input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}" +
+    ".bs-gone{position:absolute;inset:0;z-index:95;overflow:hidden;pointer-events:none}.bs-gone,.bs-gone *{animation:none!important}@media (prefers-reduced-motion:reduce){.bs-gone{display:none}}";
+  /* A sheet, menu or full-screen view that this redraw takes away: a picture of it slides or fades off, on top of the screen that is already there. */
+  function parting(host, dlg) {
+    const F = window.BSFit, box = F.rect(host.el), q = F.rect(dlg), veil = dlg.previousElementSibling, W = box.width, H = box.height; if (!q.width || !dlg.animate) return null;
+    const layer = document.createElement("div"); layer.className = "bs-gone"; layer.inert = true; layer.setAttribute("aria-hidden", "true");
+    const pic = (n, r) => { const c = n.cloneNode(true); [c, ...c.querySelectorAll("*")].forEach(x => ["role", "aria-label", "id", "aria-modal"].forEach(a => x.removeAttribute(a))); c.style.cssText += `;position:absolute;left:${r.left - box.left}px;top:${r.top - box.top}px;right:auto;bottom:auto;width:${r.width}px;height:${r.height}px;max-height:none;max-width:none;margin:0;transform:none;box-sizing:border-box`; layer.appendChild(c); return c; };
+    const v = veil && veil.localName === "button" && /^Close/.test(veil.getAttribute("aria-label") || "") ? pic(veil, F.rect(veil)) : null, d = pic(dlg, q), tops = [dlg, ...dlg.querySelectorAll("*")].map(n => n.scrollTop);
+    const full = q.width > W - 4 && q.height > H - 4, low = !full && Math.abs(q.bottom - box.bottom) < 6;
+    return () => {
+      host.root.appendChild(layer); [d, ...d.querySelectorAll("*")].forEach((n, i) => { if (tops[i]) n.scrollTop = tops[i]; });
+      const o = { duration: low ? 210 : 140, easing: low ? "cubic-bezier(.4,0,.9,.5)" : "ease-in", fill: "both" }; if (v) v.animate([{ opacity: 1 }, { opacity: 0 }], o);
+      d.animate(low ? [{ transform: "none" }, { transform: "translateY(102%)" }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: full ? "none" : "scale(.95)" }], o); setTimeout(() => layer.remove(), o.duration + 20);
+    };
+  }
 
   let current = null;
   new MutationObserver(() => { if (current) { current.theme(); current.render(); } window.dispatchEvent(new Event("bs-theme")); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-tint"] });
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-tint", "data-look"] });
   if (window.BSWide) BSWide.onRail(() => { if (current) current.schedule(); });
   window.BSBoards = {
     register(name, def) { defs[name] = def; },
@@ -360,12 +446,18 @@
     make: name => defs[name].make(DCLogic), // a board's own functions, for the report
     mount(el, name, props) {
       this.unmount();
-      el.querySelectorAll(".bs-board").forEach(n => n.remove());
+      el.querySelectorAll(":scope>.bs-board").forEach(n => n.remove());
       const box = document.createElement("div");
       box.className = "bs-board";
       el.insertBefore(box, el.firstChild);
       current = new Host(box, name, props);
       return current.c;
+    },
+    /* The page as it would open now, drawn once beside the current one. Returns its box; done() clears it away. */
+    still(el, name, props) {
+      const box = document.createElement("div"); box.className = "bs-board"; el.appendChild(box); let h = null;
+      try { h = new Host(box, name, Object.assign({}, props, { still: true })); } catch (e) { box.remove(); throw e; }
+      return { box, done() { h.persist = null; h.destroy(); box.remove(); } };
     },
     unmount() { if (current) { current.destroy(); current = null; } },
     current() { return current ? current.c : null; },

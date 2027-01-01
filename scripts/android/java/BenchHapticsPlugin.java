@@ -17,6 +17,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *   tap  -> EFFECT_CLICK        (normal press, gentle)
  *   tick -> EFFECT_TICK         (repeats while a stepper is held, very light)
  *   long -> EFFECT_HEAVY_CLICK  (long press, sharp)
+ *   on, off -> one crisp click as a switch goes over, softer for "off" (Android 11 and newer; else EFFECT_CLICK)
  * Phones older than Android 10 fall back to a short one-shot vibration.
  */
 @CapacitorPlugin(name = "BenchHaptics")
@@ -43,7 +44,13 @@ public class BenchHapticsPlugin extends Plugin {
         try {
             Vibrator v = vibrator();
             if (v != null && v.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                boolean flip = "on".equals(kind) || "off".equals(kind);
+                if (flip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                        && v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+                    v.vibrate(VibrationEffect.startComposition()
+                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, "on".equals(kind) ? 0.7f : 0.45f)
+                        .compose());
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     int effect = "long".equals(kind) ? VibrationEffect.EFFECT_HEAVY_CLICK
                         : "tick".equals(kind) ? VibrationEffect.EFFECT_TICK
                         : VibrationEffect.EFFECT_CLICK;

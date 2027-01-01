@@ -31,11 +31,11 @@
     const u = auto ? autoUnit(v, unit, dim) : unit, n = convert(v, unit, u, dim);
     return { v: n, unit: u, text: fmt(n) + " " + u + (dim === 2 ? "²" : "") };
   }
-  // The chevrons on the length field go one step down or up, in a round amount for the size of the number.
+  // The chevrons on the length field change the last digit that is shown: 102.9 to 103, 1.05 to 1.04.
   function step(v, dir, fine) {
     if (!(v > 0)) return dir > 0 ? 1 : v;
-    const e = Math.floor(Math.log10(v * (dir < 0 ? 1 - 1e-9 : 1 + 1e-9))), s = Math.pow(10, fine ? e - 2 : e >= 1 ? e - 1 : e), n = +(Math.round(v / s) * s + dir * s).toPrecision(10);
-    return n > 0 ? n : v;
+    const d = Number(v.toPrecision(6)), t = String(d), m = /e(-?\d+)$/.exec(t), f = (t.split("e")[0].split(".")[1] || "").length - (m ? +m[1] : 0), s = Math.pow(10, -f), n = +(d + dir * s).toPrecision(10);
+    return n > 0 ? n : +(d + dir * s / 10).toPrecision(10); // under the last step: one place finer
   }
 
   /* ---------- number pad ---------- */
@@ -77,7 +77,10 @@
     while (o.length > 3 && Math.hypot(o[0][0] - o[o.length - 1][0], o[0][1] - o[o.length - 1][1]) < gap) o.pop();
     if (o.length > 500) return smooth(o, gap * 1.5);
     const n = o.length; if (n < 8) return o.map(q => q.slice());
-    return o.map((q, i) => { const a = o[(i + n - 1) % n], b = o[(i + 1) % n]; return [+((a[0] + 2 * q[0] + b[0]) / 4).toFixed(2), +((a[1] + 2 * q[1] + b[1]) / 4).toFixed(2)]; });
+    // a corner is kept: the direction is read a few points away on either side, so that a trembling finger is not taken for one
+    const far = (i, d) => { let k = i; for (let j = 0; j < Math.min(6, n >> 2); j++) { k = (k + d + n) % n; if (Math.hypot(o[k][0] - o[i][0], o[k][1] - o[i][1]) >= gap * 5) break; } return o[k]; };
+    const corner = i => { const q = o[i], a = far(i, -1), b = far(i, 1), t = Math.atan2(b[1] - q[1], b[0] - q[0]) - Math.atan2(q[1] - a[1], q[0] - a[0]); return Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) > 0.7; };
+    return o.map((q, i) => { if (corner(i)) return q.slice(); const a = o[(i + n - 1) % n], b = o[(i + 1) % n]; return [+((a[0] + 2 * q[0] + b[0]) / 4).toFixed(2), +((a[1] + 2 * q[1] + b[1]) / 4).toFixed(2)]; });
   }
   const segDist = (x, y, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, t = L ? clamp(((x - x1) * dx + (y - y1) * dy) / L, 0, 1) : 0; return Math.hypot(x - x1 - t * dx, y - y1 - t * dy); };
 
@@ -102,12 +105,16 @@
   const setPixelSize = (p, v) => { Object.assign(p.scale, { upp: v, src: "pixel" }); return rescale(p.scale); };
   const moveRef = (p, line) => { p.scale.line = line; return rescale(p.scale); };
   // Before the scale is set this picks the unit. Afterwards it converts the shown values, and nothing moves.
+  // the unit was wrong from the start: the number stays and the scale follows
+  function fixUnit(p, u) { const s = p.scale, n = s.length, k = s.upp; s.unit = u; if (s.mode === "draw" && n) setLength(p, n); else if (k) setPixelSize(p, k); return s; }
   function setUnit(p, u) { const s = p.scale; if (s.set) { if (s.length) s.length = +convert(s.length, s.unit, u).toPrecision(12); if (s.upp) s.upp = convert(s.upp, s.unit, u); } s.unit = u; return s; }
   function refWarnings(p) { const d = dist(p.scale.line), w = []; if (p.scale.mode !== "draw" || !p.image) return w; if (d < 20) w.push("close"); else if (d < Math.max(p.image.w, p.image.h) * 0.1) w.push("short"); return w; }
-  // About one pixel at each end of a line, and the same again for the reference line, which grows with the length.
+  // How exactly an end can be placed: one pixel of the photo, or one point of the screen when that covers more of the photo (sa, sb: photo pixels per
+  // screen point when the end was put there). The same again for the reference line, which grows with the length.
+  const endSize = l => Math.hypot(Math.max(1, l.sa || 1), Math.max(1, l.sb || 1));
   function uncertainty(p, s) {
-    const u = p.scale.upp || 0, ends = Math.SQRT2 * u, len = s && s.kind === "line" ? dist(s) * u : null, rel = p.scale.src === "draw" ? Math.SQRT2 / Math.max(1, dist(p.scale.line)) : 0;
-    return { pixel: u, ends, rel, scale: len == null ? null : len * rel, total: len == null ? null : Math.hypot(ends, len * rel) };
+    const u = p.scale.upp || 0, ends = (s ? endSize(s) : Math.SQRT2) * u, len = s && s.kind === "line" ? dist(s) * u : null, rel = p.scale.src === "draw" ? endSize(p.scale.line) / Math.max(1, dist(p.scale.line)) : 0;
+    return { pixel: u, coarse: Math.max(1, (s && s.sa) || 1, (s && s.sb) || 1), ends, rel, scale: len == null ? null : len * rel, total: len == null ? null : Math.hypot(ends, len * rel) };
   }
 
   /* ---------- shapes ---------- */
@@ -129,7 +136,7 @@
     const v = values(p, s), L = n => reading(n, p.scale.unit, 1, p.auto).text, A = n => reading(n, p.scale.unit, 2, p.auto).text;
     return { length: v.length != null && L(v.length), width: v.width != null && L(v.width), height: v.height != null && L(v.height), area: v.area != null && A(v.area), perimeter: v.perimeter != null && L(v.perimeter), share: v.share != null && fmt(v.share * 100) + " % of image" };
   }
-  function rowText(p, s) { const t = texts(p, s); return s.kind === "line" ? t.length : s.kind === "free" ? t.area + " · " + t.perimeter : s.kind === "colour" ? t.share + " · " + t.area : (t.width.split(" ").pop() === t.height.split(" ").pop() ? t.width.split(" ").slice(0, -1).join(" ") : t.width) + " × " + t.height + " · " + t.area; }
+  function rowText(p, s) { const t = texts(p, s); return s.kind === "line" ? t.length : s.kind === "free" ? t.area + " · " + t.perimeter : s.kind === "colour" ? (s.total && !s.n ? "none of it in the photo as cropped" : t.share + " · " + t.area) : (t.width.split(" ").pop() === t.height.split(" ").pop() ? t.width.split(" ").slice(0, -1).join(" ") : t.width) + " × " + t.height + " · " + t.area; }
   function moveShape(s, dx, dy) { if (s.kind === "line") { s.x1 += dx; s.x2 += dx; s.y1 += dy; s.y2 += dy; } else if (s.kind === "free") s.pts = s.pts.map(q => [q[0] + dx, q[1] + dy]); else if (s.kind !== "colour") { s.x += dx; s.y += dy; } return s; }
   // Line handles sit just past the ends, so a finger does not hide the point being measured. (x, y) is the point, (hx, hy) the handle.
   function lineHandles(l, k) { const d = dist(l) || 1, ux = dist(l) ? (l.x2 - l.x1) / d : 1, uy = dist(l) ? (l.y2 - l.y1) / d : 0, o = 19 * k; return [{ id: "a", x: l.x1, y: l.y1, hx: l.x1 - ux * o, hy: l.y1 - uy * o }, { id: "b", x: l.x2, y: l.y2, hx: l.x2 + ux * o, hy: l.y2 + uy * o }]; }
@@ -251,8 +258,9 @@
     const p = newProject(S(raw.name, "Measurement")), s = raw.scale, l = s.line || {}, b = raw.bar || {}, o = raw.out || {}, rgb = v => [0, 1, 2].map(i => Math.round(N(A(v)[i], 0, 0, 255))), R = r => r && typeof r === "object" ? { x: N(r.x, 0, 0), y: N(r.y, 0, 0), w: N(r.w, 1, 1), h: N(r.h, 1, 1) } : null;
     p.id = S(raw.id, p.id, 60); p.created = N(raw.created, p.created, 0, 1e14); p.edited = N(raw.edited, p.edited, 0, 1e14); p.folder = S(raw.folder, null, 60); p.trashed = P(raw.trashed); p.tool = O(raw.tool, ["scale", "measure", "crop", "cut", "edit"]);
     if (raw.image && raw.image.w > 0 && raw.image.h > 0) p.image = { key: S(raw.image.key, "", 60), w: N(raw.image.w, 1, 1), h: N(raw.image.h, 1, 1), name: S(raw.image.name, "") };
-    p.scale = { set: !!s.set, mode: O(s.mode, ["draw", "pixel"]), line: { x1: N(l.x1, 0), y1: N(l.y1, 0), x2: N(l.x2, 1), y2: N(l.y2, 0) }, length: P(s.length), unit: O(s.unit, ["cm"].concat(U)), upp: P(s.upp), src: O(s.src, ["draw", "pixel"]) }; if (!p.scale.upp) p.scale.set = false;
-    p.shapes = raw.shapes.slice(0, 500).filter(q => q && KINDS[q.kind]).map(q => { const n = newShape(q.kind); n.name = S(q.name, "", 40); if (q.fresh) n.fresh = true; if (q.kind === "free") n.pts = A(q.pts).filter(Array.isArray).slice(0, 2000).map(t => [N(t[0], 0), N(t[1], 0)]); else if (q.kind === "colour") Object.assign(n, { x: N(q.x, 0), y: N(q.y, 0), rgb: rgb(q.rgb), tol: N(q.tol, 20, 0, 100), joined: !!q.joined, n: N(q.n, 0, 0, 1e9), total: N(q.total, 0, 0, 1e9) }); else (q.kind === "line" ? ["x1", "y1", "x2", "y2"] : ["x", "y", "w", "h"]).forEach(k => { n[k] = N(q[k], 0); }); return n; }).filter(q => q.kind !== "free" || q.pts.length > 2);
+    const ends = o => { const r = {}; ["sa", "sb"].forEach(k => { if (P(o[k])) r[k] = N(o[k], 1, 0, 1e4); }); return r; };
+    p.scale = { set: !!s.set, mode: O(s.mode, ["draw", "pixel"]), line: { x1: N(l.x1, 0), y1: N(l.y1, 0), x2: N(l.x2, 1), y2: N(l.y2, 0), ...ends(l) }, length: P(s.length), unit: O(s.unit, ["cm"].concat(U)), upp: P(s.upp), src: O(s.src, ["draw", "pixel"]) }; if (!p.scale.upp) p.scale.set = false;
+    p.shapes = raw.shapes.slice(0, 500).filter(q => q && KINDS[q.kind]).map(q => { const n = newShape(q.kind); n.name = S(q.name, "", 40); if (q.fresh) n.fresh = true; if (q.kind === "free") n.pts = A(q.pts).filter(Array.isArray).slice(0, 2000).map(t => [N(t[0], 0), N(t[1], 0)]); else if (q.kind === "colour") Object.assign(n, { x: N(q.x, 0), y: N(q.y, 0), rgb: rgb(q.rgb), tol: N(q.tol, 20, 0, 100), joined: !!q.joined, n: N(q.n, 0, 0, 1e9), total: N(q.total, 0, 0, 1e9) }); else (q.kind === "line" ? ["x1", "y1", "x2", "y2"] : ["x", "y", "w", "h"]).forEach(k => { n[k] = N(q[k], 0); }); if (q.kind === "line") Object.assign(n, ends(q)); return n; }).filter(q => q.kind !== "free" || q.pts.length > 2);
     p.side = O(raw.side, ["tl", "br"]); p.show = raw.show !== false; p.names = !!raw.names; p.auto = !!raw.auto; p.color = /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : GREY; p.crop = R(raw.crop);
     p.cuts = A(raw.cuts).slice(0, 60).filter(Boolean).map(c => ({ x: N(c.x, 0), y: N(c.y, 0), rgb: rgb(c.rgb), tol: N(c.tol, 20, 0, 100), joined: c.joined !== false, feather: N(c.feather, 0, 0, 10), within: R(c.within) }));
     p.bar = { on: b.on !== false, length: P(b.length) || 1, unit: O(b.unit, ["cm"].concat(U)), corner: O(b.corner, ["br", "bl", "tr", "tl"]) }; p.out = { scale: O(o.scale, [1, 2]), labels: o.labels !== false, bar: o.bar !== false, white: !!o.white };
@@ -298,7 +306,7 @@
     t("numbers show three figures without trailing zeros", () => fmt(10.62) === "10.6" && fmt(69.04) === "69" && fmt(0.8304) === "0.83" && fmt(558.7) === "559" && fmt(0.0000123) === "1.23 × 10⁻⁵" && fmt(9999999) === "1 × 10⁷" && fmt(1234) === "1230" && reading(200, "cm", 2).text === "200 cm²");
     t("auto units: 0.0003 m reads 0.3 mm, 10.6 cm is left alone", () => reading(0.0003, "m", 1, true).text === "0.3 mm" && reading(10.6, "cm", 1, true).text === "10.6 cm" && reading(1500, "mm", 1, true).text === "1.5 m" && reading(0.0003, "m", 1, false).unit === "m");
     t("number pad, exponent key included", () => { const type = (...k) => k.reduce(padKey, { m: "", e: null, fresh: true }); const a = type("3", "exp", "neg", "6"); return near(padValue(a), 3e-6) && padText(a) === "3 × 10⁻⁶" && padValue(type("0", ".", "5")) === 0.5 && padValue(type("1", ".", ".", "2")) === 1.2 && padValue(type()) === null && padValue(type("4", "2", "back")) === 4 && padKey(padFrom(12), "7").m === "7" && near(padValue(padFrom(3.2e-9)), 3.2e-9); });
-    t("steps are round and reversible", () => step(3, 1) === 4 && step(3, -1) === 2 && step(1, -1) === 0.9 && step(0.9, 1) === 1 && step(25, 1) === 26 && step(10, -1) === 9 && step(null, 1) === 1 && step(0.5, 1) === 0.6);
+    t("steps are round and reversible", () => step(3, 1) === 4 && step(3, -1) === 2 && step(1, -1) === 0.9 && step(0.9, 1) === 1 && step(25, 1) === 26 && step(10, -1) === 9 && step(null, 1) === 1 && step(0.5, 1) === 0.6 && step(102.9, -1) === 102.8 && step(1.05, -1) === 1.04 && step(25.4, 1) === 25.5);
     t("a short or tiny reference is flagged", () => { const p = P(1000, 800); moveRef(p, { x1: 0, y1: 0, x2: 60, y2: 0 }); const a = refWarnings(p)[0]; moveRef(p, { x1: 0, y1: 0, x2: 12, y2: 0 }); const b = refWarnings(p)[0]; moveRef(p, { x1: 0, y1: 0, x2: 300, y2: 0 }); return a === "short" && b === "close" && !refWarnings(p).length; });
     t("uncertainty is about one pixel at each end, plus the reference", () => { const p = P(); moveRef(p, { x1: 0, y1: 0, x2: 109, y2: 0 }); setLength(p, 3); const s = newShape("line", { x1: 0, y1: 0, x2: 400, y2: 0 }), u = uncertainty(p, s); return near(u.ends, Math.SQRT2 * 3 / 109) && u.scale > u.ends && u.total > u.scale; });
     t("the table has one line per shape and guards formulas", () => { const p = P(1000, 800, 0.05); p.shapes = [newShape("rect", { x: 0, y: 0, w: 400, h: 200, name: "=A1,x" }), newShape("line", { x1: 0, y1: 0, x2: 100, y2: 0 })]; const c = csv(p).split("\r\n"); return c.length === 4 && c[1] === '"\'=A1,x",rectangle,,20,10,200,60,cm,' && c[2] === "Line 2,line,5,,,,,cm,"; });
@@ -308,7 +316,7 @@
     return out;
   }
 
-  global.MeasureEngine = { UNITS, KINDS, GREY, TEXT, clamp, copy, uid, sup, convert, fmt, autoUnit, reading, step, padKey, padValue, padText, padFrom, dist, polyArea, polyPerimeter, centroid, crosses, smooth, insidePoly, newProject, placePhoto, visible, calibrate, setLength, setPixelSize, setUnit, moveRef, refWarnings, uncertainty,
+  global.MeasureEngine = { UNITS, KINDS, GREY, TEXT, clamp, copy, uid, sup, convert, fmt, autoUnit, reading, step, padKey, padValue, padText, padFrom, dist, polyArea, polyPerimeter, centroid, crosses, smooth, insidePoly, newProject, placePhoto, visible, calibrate, setLength, setPixelSize, setUnit, fixUnit, moveRef, refWarnings, uncertainty,
     newShape, defaultShape, bounds, values, texts, rowText, moveShape, lineHandles, handles, cornerRect, hit, resizeRect, rectHandles, applyCrop, labOf, toLab, select, feather, opposite, exportUnit, barGeometry, scene, exportSize, csv, clean, history, selfTest };
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -496,7 +504,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       return close;
     }
     /* ---------- tool guide: the same card and questions as every other BenchSide tool ---------- */
-    const LEAD = "Set the scale once from something you know the length of, then measure anything lying flat beside it.", GUIDE = [["What is this tool for?", "Measuring things in a photo: lengths, areas and colour regions, in real units, with a scale bar for the figure. Seedlings, colonies, wounds, gels and micrographs all work."], ["How do I take a good photo?", "Lay a ruler, or anything whose size you know, flat beside the object. Hold the phone straight above it, not at an angle, and fill the frame."], ["How do I set the scale?", "Drag the two ends of the line onto marks a known distance apart, then type that distance. Use the longest stretch you can. For microscope images, type the pixel size instead."], ["What can I measure?", "A line, a rectangle, an ellipse, an outline you draw with a finger, or every pixel of one colour. Drag the round handles to fit a shape, and drag its middle to move it."], ["What does “not placed yet” mean?", "The shape is still where it first appeared. It is left out of the saved picture and the copied table until you move it, so a made-up number cannot slip into your results."], ["How exact is it?", "Tap How exact is this? under a line. It counts about one pixel at each end, plus the same for the reference line. Tilt and lens distortion are not corrected, so things at another height than the ruler read wrong."], ["What does colour region do?", "It selects every pixel close to the colour you tap. Tolerance sets how close, and Connected only keeps the patch you tapped. Even lighting matters more than anything else here."], ["How do I get my numbers out?", "Copy results puts a table on the clipboard, with six figures, for a spreadsheet. Export image saves the picture with the measurements and scale bar."]];
+    const LEAD = "Set the scale once from something you know the length of, then measure anything lying flat beside it.", GUIDE = [["What is this tool for?", "Measuring things in a photo: lengths, areas and colour regions, in real units, with a scale bar for the figure. Seedlings, colonies, wounds, gels and micrographs all work."], ["How do I take a good photo?", "Lay a ruler, or anything whose size you know, flat beside the object. Hold the phone straight above it, not at an angle, and fill the frame."], ["How do I set the scale?", "Drag the two ends of the line onto marks a known distance apart, then type that distance. Use the longest stretch you can. For microscope images, type the pixel size instead."], ["What can I measure?", "A line, a rectangle, an ellipse, an outline you draw with a finger, or every pixel of one colour. Drag the round handles to fit a shape, and drag its middle to move it."], ["What does “not placed yet” mean?", "The shape is still where it first appeared. It is left out of the saved picture and the copied table until you move it, so a made-up number cannot slip into your results."], ["How exact is it?", "Tap How exact is this? under a line. It counts about one pixel at each end, plus the same for the reference line. Tilt and lens distortion are not corrected, so things at another height than the ruler read wrong."], ["What does colour region do?", "It selects every pixel close to the colour you tap. Tolerance sets how close, and Connected only keeps the patch you tapped. Its percentage is of the photo as it is cropped now, removed background included, so a new crop changes it. Even lighting matters more than anything else here."], ["How do I get my numbers out?", "Copy results puts a table on the clipboard, with six figures, for a spreadsheet. Export image saves the picture with the measurements and scale bar."]];
     function guide() {
       const h = window.BenchHost; if (h && h.guide) return h.guide("photo-measure", LEAD, GUIDE);
       sheet("Photo Measure guide", s => {
@@ -522,7 +530,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       mi(c, "sort", "Sort: " + (SORT.find(s => s[0] === prefs.sort) || SORT[0])[1], () => menu(a, c2 => SORT.map(s => { const b = mi(c2, "check", s[1], () => { prefs.sort = s[0]; savePrefs(); }); if (prefs.sort !== s[0]) b.firstChild.style.visibility = "hidden"; return b; }))),
       prefs.view === "grid" ? mi(c, "list", "List view", () => { prefs.view = "list"; savePrefs(); }) : mi(c, "grid", "Grid view", () => { prefs.view = "grid"; savePrefs(); }),
       folder ? mi(c, "pencil", "Rename folder", () => folderEdit(folders.find(f => f.id === folder))) : null, folder ? mi(c, "trash", "Delete folder", () => folderDelete(folders.find(f => f.id === folder)), true) : null,
-      !folder && window.BenchHost && window.BenchHost.quickAccess ? mi(c, "star", prefs.quick ? "Remove from bottom bar" : "Put in bottom bar", async () => { const on = !prefs.quick; if (await host("quickAccess")("photo-measure", on) === false) return; prefs.quick = on; savePrefs(); }) : null]);
+      !folder && window.BenchHost && window.BenchHost.quickAccess ? mi(c, "star", prefs.quick ? "Remove from taskbar" : "Put in taskbar", async () => { const on = !prefs.quick; if (await host("quickAccess")("photo-measure", on) === false) return; prefs.quick = on; savePrefs(); }) : null]);
 
     /* ---------- home: projects, folders and trash ---------- */
     let folder = null, picked = null, folders = [], turn = 0, warned = false; // folder: the one that is open, or null. picked: ids while selecting.
@@ -573,9 +581,9 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       mi(c, "pencil", "Rename", async () => { const n = await ask({ title: "Rename project", input: q.name, ok: "Save" }); if (n) { q.name = n; q.edited = Date.now(); await put(q); home(); } }),
       mi(c, "copy", "Duplicate", () => duplicate([q.id])), mi(c, "select", "Select", () => { picked = new Set([q.id]); home(); }), mi(c, "moveto", "Move to…", () => moveSheet([q.id])), mi(c, "trash", "Delete", () => toTrash([q.id]), true)]);
     function pickBar() {
-      const bar = app.querySelector(".pm-picked"); if (!bar || !picked) return; const n = picked.size, ids = () => Array.from(picked), done = () => { picked = null; home(); }, b = (text, fn, cls) => el("button", { class: "pm-btn " + (cls || ""), disabled: !n, onclick: fn }, text);
+      const bar = app.querySelector(".pm-picked"); if (!bar || !picked) return; const n = picked.size, ids = () => Array.from(picked || []), done = () => { picked = null; home(); }, b = (text, fn, cls) => el("button", { class: "pm-btn " + (cls || ""), disabled: !n, onclick: fn }, text);
       const stopper = b("Cancel", done); stopper.disabled = false;
-      bar.replaceChildren(el("span", { role: "status" }, n ? n + " selected" : "Tap projects to select"), el("div", null, stopper, b("Duplicate", async () => { await duplicate(ids(), true); done(); }), b("Move", () => moveSheet(ids(), () => { picked = null; })), b("Delete", async () => { const l = ids(); picked = null; await toTrash(l); }, "danger")));
+      bar.replaceChildren(el("span", { role: "status" }, n ? n + " selected" : "Tap projects to select"), el("div", null, stopper, b("Duplicate", async () => { const l = ids(); picked = null; if (!l.length) return; await duplicate(l, true); home(); }), b("Move", () => { const l = ids(); if (l.length) moveSheet(l, () => { picked = null; }); }), b("Delete", async () => { const l = ids(); picked = null; if (l.length) await toTrash(l); }, "danger")));
     }
     const each = async (ids, f) => { for (const id of ids) { const q = E.clean(await store().get(K.p + id)); if (q) await f(q); } };
     async function duplicate(ids, quiet) { await each(ids, async q => { const t = await store().get(K.t + q.id); q.id = E.uid("d"); q.name = q.name.slice(0, 73) + " (copy)"; q.created = q.edited = Date.now(); await put(q); if (t) await store().set(K.t + q.id, t); }); if (!quiet) home(); }
@@ -826,13 +834,17 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     }
     const unitPick = (label, cur, set) => el("button", { class: "pm-btn pm-unit", "aria-label": label + ": " + cur, "aria-haspopup": "menu", onclick: e => { closePad(); const at = e.currentTarget.isConnected ? e.currentTarget : body.querySelector(".pm-unit"); menu(at, c => UNIT.map(u => { const b = mi(c, "check", u, () => { set(u); changed(); render(); }); if (u !== cur) b.firstChild.style.visibility = "hidden"; return b; })); } }, cur, ic("down", 18));
 
+    // 10 cm to mm can mean "it was 10 mm all along" or "show me 100 mm": only the person knows
+    const newUnit = u => { const s = p.scale, from = s.unit, n = s.mode === "draw" ? s.length : s.upp; if (u === from || !s.set || !n) { E.setUnit(p, u); return; }
+      sheet("Change the unit", (b, close) => { const go = f => () => { close(); f(p, u); buzz(8); changed(); render(); }, f = v => E.fmt(v, 6);
+        b.append(el("button", { class: "pm-btn main wide", onclick: go(E.fixUnit) }, `The unit was wrong: it is ${f(n)} ${u}`), el("button", { class: "pm-btn wide", onclick: go(E.setUnit) }, `Convert: ${f(n)} ${from} is ${f(E.convert(n, from, u))} ${u}`), el("p", { class: "pm-hint" }, "The first one changes the scale and every measurement. The second one only changes how they are written.")); }); };
     /* ---------- controls ---------- */
     function slider(o) {
       const range = el("input", { type: "range", min: o.min, max: o.max, step: 1, "aria-label": o.label }), val = el("output", { class: "pm-val" }), show = v => { range.value = v; range.style.setProperty("--p", (v - o.min) / (o.max - o.min) * 100 + "%"); val.textContent = v + o.unit; };
       range.oninput = () => { o.set(+range.value); show(+range.value); redraw(); }; range.onchange = () => { if (o.done) o.done(); }; show(o.get());
       return el("div", { class: "pm-sl" }, el("span", { class: "lab" }, o.label), range, val);
     }
-    const sw = (label, on, set) => { const b = el("button", { class: "pm-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); buzz(5); set(v); } }, el("span", { class: "bs-sw", "aria-hidden": "true" })); return b; };
+    const sw = (label, on, set) => { const b = el("button", { class: "pm-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); set(v); } }, el("span", { class: "bs-sw", "aria-hidden": "true" })); return b; };
     const toggle = (label, on, set, sub) => el("div", { class: "pm-row" }, el("span", { class: "lab" }, el("span", null, label, sub ? el("small", null, sub) : null)), el("span", { class: "sp" }), sw(label, on, set));
     const seg = (label, list, cur, set, cls) => { const box = el("div", { class: "pm-seg " + (cls || ""), role: "group", "aria-label": label }, list.map(o => el("button", { "aria-label": o[2] || o[1], "aria-pressed": String(o[0] === cur), onclick: e => { Array.from(box.children).forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); set(o[0]); } }, o[1]))); return box; };
     const small = d => { const t = document.createElement("template"); t.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return t.content.firstChild; };
@@ -865,8 +877,8 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
         const s = p.scale, draw = s.mode === "draw", warn = E.refWarnings(p)[0];
         return { title: "Set the scale", text: draw ? "Drag the ends onto a length you know." : "Type how big one pixel is.", body: [
           seg("How to set the scale", [["draw", "Draw length"], ["pixel", "Pixel size"]], s.mode, v => { closePad(); s.mode = v; changed(); render(); }, "wide"),
-          draw ? [el("div", null, el("span", { class: "pm-cap" }, "Known length"), el("div", { class: "pm-line" }, lengthField(), unitPick("Unit", s.unit, u => E.setUnit(p, u)))), warn ? note("warn", warn === "close" ? "The two ends are very close together. Zoom in, or use a longer reference." : "A short reference amplifies errors. Use the longest one you can.", true) : null]
-            : [el("div", null, el("span", { class: "pm-cap" }, "1 pixel ="), el("div", { class: "pm-line" }, number({ id: "upp", label: "Size of one pixel", hint: "Size of one pixel", get: () => s.upp, set: v => E.setPixelSize(p, v), empty: true, sig: 10 }), unitPick("Unit", s.unit, u => E.setUnit(p, u)))), note("info", `This is for the photo at its own size, ${p.image.w} × ${p.image.h} px. A copy that was resized has a different pixel size.`)],
+          draw ? [el("div", null, el("span", { class: "pm-cap" }, "Known length"), el("div", { class: "pm-line" }, lengthField(), unitPick("Unit", s.unit, newUnit))), warn ? note("warn", warn === "close" ? "The two ends are very close together. Zoom in, or use a longer reference." : "A short reference amplifies errors. Use the longest one you can.", true) : null]
+            : [el("div", null, el("span", { class: "pm-cap" }, "1 pixel ="), el("div", { class: "pm-line" }, number({ id: "upp", label: "Size of one pixel", hint: "Size of one pixel", get: () => s.upp, set: v => E.setPixelSize(p, v), empty: true, sig: 10 }), unitPick("Unit", s.unit, newUnit))), note("info", `This is for the photo at its own size, ${p.image.w} × ${p.image.h} px. A copy that was resized has a different pixel size.`)],
           pad ? null : el("button", { class: "pm-btn main wide", disabled: !s.upp || warn === "close" && s.src === "draw", onclick: finish }, "Continue", ic("next", 18))] };
       },
       scale() {
@@ -926,7 +938,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     function remove(id) { const i = p.shapes.findIndex(s => s.id === id); p.shapes.splice(i, 1); if (active === id) { const n = p.shapes[Math.min(i, p.shapes.length - 1)]; active = n ? n.id : null; if (n) { kind = n.kind; armed = false; if (kind === "colour") lab().then(redraw); } else armed = kind === "free" || kind === "colour"; } buzz(); changed(); render(); }
     function exact(a, s) {
       const u = E.uncertainty(p, s), r = v => E.fmt(v, 2) + " " + p.scale.unit;
-      menu(a, () => [el("div", { class: "pm-help", style: "max-width:286px" }, el("div", null, el("b", null, "One pixel is " + E.fmt(u.pixel) + " " + p.scale.unit)), el("div", null, el("b", null, "This line: ± " + r(u.total)), el("span", null, `Placing its ends gives ± ${r(u.ends)}.` + (u.scale ? ` The reference line adds ± ${r(u.scale)}.` : ""))), el("div", null, el("span", null, "This counts one pixel at each end and nothing else. It is true only for a flat object in the same plane as the ruler, photographed straight on.")))], true);
+      menu(a, () => [el("div", { class: "pm-help", style: "max-width:286px" }, el("div", null, el("b", null, "One pixel is " + E.fmt(u.pixel) + " " + p.scale.unit)), el("div", null, el("b", null, "This line: at least ± " + r(u.total)), el("span", null, `Placing its ends gives ± ${r(u.ends)}${u.coarse > 1.5 ? `: at the zoom you used, one point of the screen covers ${E.fmt(u.coarse, 2)} pixels of the photo. Zoom in and place them again to do better` : ""}.` + (u.scale ? ` The reference line adds ± ${r(u.scale)}.` : ""))), el("div", null, el("span", null, "This counts how finely the ends can be placed and nothing else. A finger is less exact than that. It is true only for a flat object in the same plane as the ruler, photographed straight on.")))], true);
     }
     async function copyResults() {
       const t = E.csv(p); buzz(); try { if (!navigator.clipboard) throw 0; await navigator.clipboard.writeText(t); toast("Copied. Paste it into a spreadsheet."); }
@@ -1024,11 +1036,12 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     const within = (x, y) => { const v = area(); return { x: E.clamp(x, v.x, v.x + v.w), y: E.clamp(y, v.y, v.y + v.h) }; };
     const track = (h, q, set) => { buzz(6); grab = { id: h.id }; return { move: (m, dx, dy) => { const t = within(h.x + dx, h.y + dy); set(t); Object.assign(grab, { x: t.x, y: t.y, fx: m.sx, fy: m.sy }); } }; };
     const dropColour = (q, f) => { const s = img.sel, v = E.visible(p); if (q.x < v.x || q.y < v.y || q.x >= v.x + v.w || q.y >= v.y + v.h) return toast("Tap inside the photo."); const i = E.clamp(Math.floor(q.y * s.q), 0, s.h - 1) * s.w + E.clamp(Math.floor(q.x * s.q), 0, s.w - 1); if (s.alpha && s.alpha[i] < 128) return toast("There is nothing left at that spot."); f([s.data[i * 4], s.data[i * 4 + 1], s.data[i * 4 + 2]]); };
+    const point = () => +(1 / view.k).toPrecision(3); // photo pixels under one point of the screen now
     const START = {
       set(q) {
         if (p.scale.mode !== "draw") return pan(); const l0 = Object.assign({}, p.scale.line), h = nearest(E.lineHandles(l0, 1 / view.k), q, 27);
-        if (h) return track(h, q, t => E.moveRef(p, h.id === "a" ? { x1: t.x, y1: t.y, x2: l0.x2, y2: l0.y2 } : { x1: l0.x1, y1: l0.y1, x2: t.x, y2: t.y }));
-        if (E.hit({ kind: "line", ...l0 }, q.x, q.y, 14 / view.k) != null) return { move: (m, dx, dy) => { const v = area(), b = E.bounds({ kind: "line", ...l0 }), x = E.clamp(dx, v.x - b.x, v.x + v.w - b.x - b.w), y = E.clamp(dy, v.y - b.y, v.y + v.h - b.y - b.h); E.moveRef(p, { x1: l0.x1 + x, y1: l0.y1 + y, x2: l0.x2 + x, y2: l0.y2 + y }); } };
+        if (h) return track(h, q, t => E.moveRef(p, h.id === "a" ? { ...l0, x1: t.x, y1: t.y, sa: point() } : { ...l0, x2: t.x, y2: t.y, sb: point() }));
+        if (E.hit({ kind: "line", ...l0 }, q.x, q.y, 14 / view.k) != null) return { move: (m, dx, dy) => { const v = area(), b = E.bounds({ kind: "line", ...l0 }), x = E.clamp(dx, v.x - b.x, v.x + v.w - b.x - b.w), y = E.clamp(dy, v.y - b.y, v.y + v.h - b.y - b.h); E.moveRef(p, { x1: l0.x1 + x, y1: l0.y1 + y, x2: l0.x2 + x, y2: l0.y2 + y, sa: point(), sb: point() }); } };
         return pan();
       },
       scale: () => pan(),
@@ -1037,8 +1050,8 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
         if (kind === "colour") return pan({ tap: () => tapColour(q) });
         if (kind === "free" && armed) return { move: m => { const t = within(m.x, m.y); if (!stroke) { const f = within(q.x, q.y); stroke = [[f.x, f.y]]; } stroke.push([t.x, t.y]); }, end: endStroke, tap: () => { const s = under(q); if (s) pickShape(s.id); } };
         const h = a && nearest(E.handles(a, 1 / view.k), q, 27), s0 = a && E.copy(a);
-        if (h) return track(h, q, t => { delete a.fresh; if (a.kind === "line") Object.assign(a, h.id === "a" ? { x1: t.x, y1: t.y } : { x2: t.x, y2: t.y }); else Object.assign(a, E.cornerRect(s0, h.id, t.x, t.y)); live(a); });
-        if (a && a.kind !== "colour" && E.hit(a, q.x, q.y, 14 / view.k) != null) return { move: (m, dx, dy) => { const v = area(), b = E.bounds(s0), n = E.copy(s0); E.moveShape(n, E.clamp(dx, v.x - b.x - b.w / 2, v.x + v.w - b.x - b.w / 2), E.clamp(dy, v.y - b.y - b.h / 2, v.y + v.h - b.y - b.h / 2)); delete n.fresh; Object.assign(a, n); delete a.fresh; }, tap: () => { const s = under(q, a); if (s) pickShape(s.id); } };
+        if (h) return track(h, q, t => { delete a.fresh; if (a.kind === "line") Object.assign(a, h.id === "a" ? { x1: t.x, y1: t.y, sa: point() } : { x2: t.x, y2: t.y, sb: point() }); else Object.assign(a, E.cornerRect(s0, h.id, t.x, t.y)); live(a); });
+        if (a && a.kind !== "colour" && E.hit(a, q.x, q.y, 14 / view.k) != null) return { move: (m, dx, dy) => { const v = area(), b = E.bounds(s0), n = E.copy(s0); E.moveShape(n, E.clamp(dx, v.x - b.x - b.w / 2, v.x + v.w - b.x - b.w / 2), E.clamp(dy, v.y - b.y - b.h / 2, v.y + v.h - b.y - b.h / 2)); delete n.fresh; if (n.kind === "line") n.sa = n.sb = point(); Object.assign(a, n); delete a.fresh; }, tap: () => { const s = under(q, a); if (s) pickShape(s.id); } };
         return pan({ tap: () => { const s = under(q); if (s) pickShape(s.id); else return true; } });
       },
       crop(q) {
@@ -1095,7 +1108,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
     /* ---------- export ---------- */
     function exportSheet() {
       closePad(); sheet("Export image", (s, close) => {
-        const info = el("p", { class: "pm-hint" }), size = () => { const z = E.exportSize(p, p.out.scale); info.textContent = `${z.w} × ${z.h} pixels${z.capped ? ", the largest this tool makes safely on a phone" : p.out.scale === 1 ? ", the photo’s own size" : ""}.`; }, keep = (k, v) => { p.out[k] = v; size(); save(); }; size();
+        const info = el("p", { class: "pm-hint" }), size = () => { const z = E.exportSize(p, p.out.scale); info.textContent = `${z.w} × ${z.h} pixels${z.capped ? (z.w < 1.1 * E.exportSize(p, 1).w ? ", hardly more than 1×: the photo is already about the largest this tool makes safely on a phone" : ", the largest this tool makes safely on a phone") : p.out.scale === 1 ? ", the photo’s own size" : ""}.`; }, keep = (k, v) => { p.out[k] = v; size(); save(); }; size();
         s.append(el("div", { class: "pm-row" }, el("span", { class: "lab" }, "Size"), el("span", { class: "sp" }), seg("Size", [[1, "1×"], [2, "2×"]], p.out.scale, v => keep("scale", v))), info,
           ...[p.show && p.shapes.some(q => q.kind !== "colour") ? toggle("Include labels", p.out.labels, v => keep("labels", v)) : null, p.bar.on ? toggle("Include scale bar", p.out.bar, v => keep("bar", v)) : null, p.cuts.length || img.sel.own ? el("div", { class: "pm-row" }, el("span", { class: "lab" }, "Page"), el("span", { class: "sp" }), seg("Page", [[false, "Transparent"], [true, "White"]], p.out.white, v => keep("white", v))) : null].filter(Boolean),
           ...(p.show && p.shapes.some(q => q.fresh) ? [note("info", some(p.shapes.filter(q => q.fresh).length, "shape has", "shapes have") + " not been placed yet and will be left out.")] : []),
@@ -1158,7 +1171,6 @@ window.BENCH_MEASURE_CSS = `
 #measureRoot .pm-head h1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #measureRoot .pm-ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:2px solid var(--edge);background:var(--surface)}
 #measureRoot .pm-ib.soft{border-color:transparent;background:none}
-#measureRoot .pm-ib:active,#measureRoot .pm-btn:active{transform:translateY(1px)}
 #measureRoot .pm-ib.red,#measureRoot .pm-red{color:var(--dead)}
 
 /* buttons */
@@ -1228,6 +1240,7 @@ window.BENCH_MEASURE_CSS = `
 #measureRoot input[type=range]::-moz-range-track{height:8px;border-radius:9px;border:2px solid var(--edge);background:linear-gradient(90deg,var(--step) var(--p,50%),var(--surface-2) var(--p,50%))}
 #measureRoot input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:28px;margin-top:-11px;border-radius:8px;border:2px solid var(--edge);background:var(--surface)}
 #measureRoot input[type=range]::-moz-range-thumb{width:16px;height:24px;border-radius:8px;border:2px solid var(--edge);background:var(--surface)}
+#measureRoot input[type=range]::-webkit-slider-thumb{transition:transform .28s cubic-bezier(.32,1.7,.5,1)}#measureRoot input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}#measureRoot input[type=range]:active::-moz-range-thumb{transform:scale(1.18)}
 #measureRoot input[type=range]:focus-visible{outline-offset:-6px;border-radius:12px}
 #measureRoot .pm-val{width:100%;height:44px;border:0;background:none;text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0 2px;user-select:text;-webkit-user-select:text}
 #measureRoot .pm-val:focus,#measureRoot .pm-in:focus{outline:2px solid var(--step);outline-offset:-2px;border-radius:10px}
@@ -1436,9 +1449,8 @@ window.BENCH_MEASURE_CSS = `
 #measureRoot{--line:#C4CDC9;--edge2:#B9BDBB;--dead:#C8323C;--hue:var(--g14);--ease:cubic-bezier(.2,1,.3,1);--tint:color-mix(in srgb,var(--hue) 15%,#FFFFFF);--deep:color-mix(in srgb,var(--hue) 60%,var(--ink));--on:color-mix(in srgb,var(--step) 24%,var(--surface));--scrim:rgba(22,32,28,.28);--tb:100px}
 :root[data-theme="dark"] #measureRoot,#measureRoot[data-theme="dark"],#measureRoot.pm-dark{--line:#3A3F3D;--edge2:#4A4F4D;--dead:#EF7B7B;--edge:#DADDDB;--tint:color-mix(in srgb,var(--hue) 26%,#101010);--deep:color-mix(in srgb,var(--hue) 45%,#FFFFFF);--on:color-mix(in srgb,var(--step) 34%,#141414);--scrim:rgba(0,0,0,.55)}
 #measureRoot{font-weight:500}
-#measureRoot button{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease}
-#measureRoot button:not(:disabled):active{transform:scale(.96);transition:transform 80ms ease-out}
-#measureRoot .pm-foot button:active,#measureRoot .pm-pad .keys button:active{transform:scale(.94)}
+#measureRoot button{transition:scale 340ms cubic-bezier(.32,1.55,.5,1),transform 220ms cubic-bezier(.32,1.55,.5,1),background-color 180ms ease,color 180ms ease,border-color 180ms ease}
+#measureRoot button:not(:disabled):active{scale:var(--sq,.96);transition:scale 90ms ease-out}
 
 /* header */
 #measureRoot .pm-head{flex:none;box-sizing:border-box;min-height:calc(76px + var(--top));padding:var(--top) 10px 0;gap:6px;background:var(--tint);border-bottom:2px solid var(--hue);border-radius:0 0 24px 24px}
@@ -1565,7 +1577,7 @@ window.BENCH_MEASURE_CSS = `
 @keyframes pm-rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes pm-pop{from{opacity:0;transform:scale(.85)}}
 @keyframes pm-dlg{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
-@keyframes pm-sheet{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes pm-sheet{0%{transform:translateY(100%)}100%{transform:none}}
 @keyframes pm-toast{from{opacity:0;transform:translate(-50%,16px)}}
 @media (prefers-reduced-motion:reduce){
 #measureRoot *,#measureRoot *::before,#measureRoot *::after{animation:none!important;transition:none!important}

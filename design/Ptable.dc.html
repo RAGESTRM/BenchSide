@@ -108,6 +108,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="border-radius:14px;border:1.5px solid #16201C;background:#FFFFFF;overflow:hidden">
             <sc-for list="{{comp}}" as="c" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-top:1.5px solid #E4E6E5"><span style="flex:0 0 34px;font-size:17px;font-weight:700">{{c.sym}}</span><span style="flex:1;min-width:0;font-size:14.5px;color:#3D4944">{{c.calc}}</span><span style="flex:0 0 auto;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">{{c.pct}}</span></div></sc-for>
           </div>
+          <sc-if value="{{hasMassNote}}" hint-placeholder-val="{{false}}"><span role="note" style="font-size:14px;font-weight:600;color:#16201C">{{massNote}}</span></sc-if>
           <sc-if value="{{hasRad}}" hint-placeholder-val="{{false}}"><span style="font-size:13.5px;color:#3D4944">This formula has an element with no standard atomic weight. Its mass number was used.</span></sc-if>
           <div style="display:flex;gap:10px"><button class="press" onClick="{{copyMass}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy result</button><sc-if value="{{canMolarity}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{toMolarity}}" style="flex:1;height:52px;border-radius:14px;border:2px solid #16201C;background:#16201C;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF">Use in Molarity</button></sc-if></div>
         </div>
@@ -189,7 +190,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 
 </div>
@@ -201,8 +202,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -239,34 +240,12 @@ const posOf = e => {
   return { col: e.group, row: e.period + 1 };
 };
 const tstr = k => { if (k == null) return null; const c = k - 273.15; const f = x => String(Math.abs(x) >= 1000 ? Math.round(x) : +x.toFixed(1)); return f(k) + ' K · ' + f(c).replace('-', '−') + ' °C'; };
-// formula -> molar mass. Accepts brackets, hydrate dots (· • * .), and a trailing charge, which is ignored.
-function formulaMass(src) {
-  const s = String(src || '').replace(/\s+/g, '').replace(/[⁺⁻][0-9]*$|[0-9]*[+-]$/, '').replace(/[₀-₉]/g, d => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(d)));
-  if (!s) throw new Error('Type a formula, for example NaCl or CuSO4*5H2O.');
-  const parts = s.split(/[·•*.]/); let total = 0; const counts = {};
-  for (const part of parts) {
-    const m = /^(\d+(?:\.\d+)?)?(.+)$/.exec(part); if (!m) throw new Error('Could not read “' + part + '”.');
-    const mult = m[1] ? Number(m[1]) : 1, body = m[2]; let i = 0;
-    const num = () => { const nm = /^\d+(?:\.\d+)?/.exec(body.slice(i)); if (!nm) return 1; i += nm[0].length; return Number(nm[0]); };
-    const group = () => {
-      const c = {};
-      while (i < body.length) {
-        const ch = body[i];
-        if (ch === '(' || ch === '[') { i++; const inner = group(); const close = body[i]; if (close !== ')' && close !== ']') throw new Error('A bracket is not closed.'); i++; const n = num(); for (const k in inner) c[k] = (c[k] || 0) + inner[k] * n; }
-        else if (ch === ')' || ch === ']') return c;
-        else { const em = /^[A-Z][a-z]?/.exec(body.slice(i)); if (!em || !BYSYM[em[0]]) throw new Error('No element starts at “' + body.slice(i, i + 3) + '”. Element symbols need a capital letter first.'); i += em[0].length; const n = num(); c[em[0]] = (c[em[0]] || 0) + n; }
-      }
-      return c;
-    };
-    const c = group(); if (i < body.length) throw new Error('Unexpected “' + body[i] + '”.');
-    for (const k in c) { counts[k] = (counts[k] || 0) + c[k] * mult; total += BYSYM[k].mass * c[k] * mult; }
-  }
-  return { mass: total, counts };
-}
+// formula -> molar mass: the reader in core.js, the same one the assistant uses
+const formulaMass = src => BenchCore.formulaMass(src);
 const GUIDE = [
   ['What is this tool for?', 'A pocket periodic table for the bench. Look up an element, compare groups, or type a formula and get its molar mass for a buffer or a stock solution.'],
   ['How do I use the table?', 'Swipe sideways to see every group. Tap a tile to open its details. A category chip fades every other element, and the search box does the same. Search by name, symbol, category or atomic number. A number matches only that atomic number.'],
-  ['How does the molar mass tab work?', 'Type a formula such as NaCl, Ca(OH)2 or C4H11NO3. For a hydrate, put * or a dot between the parts: CuSO4*5H2O. Element symbols need a capital first letter. A charge at the end is ignored. “Use in Molarity” sends the result to the Molarity calculator as MW.'],
+  ['How does the molar mass tab work?', 'Type a formula such as NaCl, Ca(OH)2 or C4H11NO3. For a hydrate, put * or a dot between the parts: CuSO4*5H2O. Element symbols need a capital first letter. A space before the water works too. A charge does not change the mass: NH4+, SO4 2- and Ca2+ all work, and the tool shows how it read them. If something can be read two ways, it asks. “Use in Molarity” sends the result to the Molarity calculator as MW.'],
   ['What do the square brackets mean?', 'Elements with no stable isotope have no standard atomic weight. The number in brackets is the mass number of a long-lived isotope. Molar masses that include one of these are only as good as that isotope choice.'],
   ['Where do the values come from?', 'Atomic weights follow the IUPAC abridged standard values. Melting points, boiling points and Pauling electronegativities are common handbook values (for example the CRC Handbook). Handbooks disagree on the boiling points of some metals, such as nickel and yttrium, by up to about 400 K, so check one before you quote them. Values for rutherfordium, nihonium and moscovium are predictions.'],
   ['Why are some values blank?', 'Noble gases mostly have no electronegativity, and most superheavy elements have never had a melting or boiling point measured.']
@@ -330,12 +309,12 @@ class Component extends DCLogic {
     v.ccats = REAG.cats.filter(c => c[0] !== 'proteins' && c[0] !== 'elements').map(c => { const on = !cq && ccat === c[0]; return { name: c[1], on, bg: on ? '#BFE2EC' : '#FFFFFF', line: on ? '#16201C' : '#C4CDC9', go: () => { hap(8); this.setState({ ccat: c[0], cq: '' }); } }; });
     v.crows = REAG.find(cq, cq ? null : ccat).filter(c => c[1][0] !== '≈' && c[3] !== 'elements').slice(0, 80).map(c => ({ name: c[0], f: REAG.pretty(c[1]), mw: REAG.show(c[2]), bg: fm && fm === c[1] ? '#DDF1F6' : '#FFFFFF', aria: c[0] + ', ' + c[2].toFixed(2) + ' grams per mole. Tap to see what it is made of.', go: e => { hap(8); const m = e && e.target && e.target.closest('main'); this.setState({ formula: c[1] }); setTimeout(() => { if (m) m.scrollTo({ top: 0, behavior: 'smooth' }); }, 30); } }));
     v.cnone = !v.crows.length;
-    v.massErr = err; v.massOk = !!res; v.pBg = '#DDF1F6'; v.pInk = '#14566A';
+    v.massErr = err; v.massOk = !!res; v.massNote = res ? res.note : ''; v.hasMassNote = !!v.massNote; v.pBg = '#DDF1F6'; v.pInk = '#14566A';
     v.massVal = res ? res.mass.toFixed(3) : ''; v.hasRad = !!res && Object.keys(res.counts).some(k => BYSYM[k].rad);
     v.comp = res ? Object.keys(res.counts).map(k => { const n = res.counts[k], m = BYSYM[k].mass * n; return { sym: k, calc: String(+n.toFixed(3)) + ' × ' + (BYSYM[k].rad ? '[' + BYSYM[k].mass + ']' : BYSYM[k].mass) + ' = ' + (+m.toFixed(3)), pct: (m / res.mass * 100).toFixed(1) + '%' }; }) : [];
     v.canMolarity = canMol && !!res;
-    v.copyMass = () => { if (!res) return; hap(10); this.clip(fm + ': ' + res.mass.toFixed(3) + ' g/mol', 'Result copied'); };
-    v.toMolarity = () => { if (!res) return; hap(14); A.sendMolarity(+res.mass.toFixed(3)); };
+    v.copyMass = () => { if (!res) return; hap(10); this.clip(fm + ': ' + res.mass.toFixed(3) + ' g/mol' + (res.note ? '\n' + res.note : ''), 'Result copied'); };
+    v.toMolarity = () => { if (!res) return; hap(14); A.sendMolarity(+res.mass.toFixed(4)); };
     // element sheet
     Object.assign(v, { isElSheet: sh === 'el', elBg: '#FFFFFF', elZ: '', elSym: '', elName: '', elSub: '', elNote: '', elFacts: [], canMolarityEl: false, copyEl: () => {}, elToMolarity: () => {} });
     const e = sh === 'el' ? EL.find(x => x.z === s.el) : null;

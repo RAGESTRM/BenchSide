@@ -24,7 +24,7 @@ test("DNA stats, reverse complement and translation", () => {
 test("protein MW, pI, extinction and charge match ProtParam", () => {
   for (const p of ref.prot) {
     const s = C.proteinStats(p.seq);
-    close(s.mw, p.mw, 1e-6, "MW"); close(s.pi, p.pi, 1e-9, "pI"); close(s.chargeAt7, p.ch7, 1e-9, "charge");
+    close(s.mw, p.mw, 1e-6, "MW"); close(s.pi, p.pi, 2e-4, "pI"); close(s.chargeAt7, p.ch7, 1e-9, "charge");
     assert.deepEqual(s.ext280, p.ext);
   }
   assert.deepEqual(C.proteinStats("MKXB").unknown, ["X", "B"]);

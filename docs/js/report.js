@@ -38,7 +38,9 @@
   const tableOf = x => ({ columns: (x.cells || []).slice(0, x.c), rows: Array.from({ length: Math.max(0, (x.r || 0) - 1) }, (_, i) => (x.cells || []).slice((i + 1) * x.c, (i + 2) * x.c)) });
   function linkText(x) { const id = x.itemId || x.lid || x.ref || "", nm = (id && X.linkName(id)) || x.item || "", info = id ? X.linkInfo(id) : ""; return `Uses: ${[X.toolName(x.tool), nm].filter(Boolean).join(", ")}${info ? ` (${info.replace(/ · /g, ", ")})` : ""}`; }
 
-  const clock = t => BSTime.clock(t);
+  const clock = t => BSTime.clock(t), dayOf = t => new Date(t).toDateString();
+  // a run that goes on past midnight shows the date with the times of the other day
+  const clockFrom = (t, t0) => clock(t) + (t0 && dayOf(t) !== dayOf(t0) ? ", " + new Date(t).toLocaleDateString([], { day: "numeric", month: "short" }) : "");
   const filled = t => t && t.rows && t.rows.some(r => r.some(c => String(c == null ? "" : c).trim()));
   function run(w, r) {
     const sm = r.summary || { steps: [], timers: [] }, st = X.runStats(r);
@@ -46,7 +48,7 @@
     w.text(`${st.stepsDone} of ${pl(st.steps, "step")} done${st.todos ? `, ${st.todosDone} of ${pl(st.todos, "to-do")} ticked` : ""}`, { gap: 6 });
     w.text("What was different this time", { bold: true, gap: 2 }); w.text(r.notes || "Nothing noted."); w.space(2);
     if (sm.samples > 1 || (r.sampleNames || []).length) { const names = (r.sampleNames || []).length ? r.sampleNames : Array.from({ length: sm.samples }, (_, i) => "Sample " + (i + 1)); w.text("Samples", { bold: true, gap: 2 }); w.table(["No.", "Name"], names.map((n, i) => [String(i + 1), n]), [0.12, 0.88]); }
-    if (st.timers.length) { w.text("Timers", { bold: true, gap: 3, keep: 60 }); w.table(["Timer", "Started", "Ended", "Time"], st.timers.map(t => [t.label, t.startedAt ? clock(t.startedAt) : "", t.endedAt ? clock(t.endedAt) : t.watch ? "" : "not finished", t.ms ? X.fmtDur(t.ms) : ""]), [0.46, 0.18, 0.18, 0.18]); }
+    if (st.timers.length) { w.text("Timers", { bold: true, gap: 3, keep: 60 }); w.table(["Timer", "Started", "Ended", "Time"], st.timers.map(t => [t.label, t.startedAt ? clockFrom(t.startedAt, r.startedAt) : "", t.endedAt ? clockFrom(t.endedAt, r.startedAt) : t.watch ? "" : "not finished", t.ms ? X.fmtDur(t.ms) : ""]), [0.46, 0.18, 0.18, 0.18]); }
     if (st.skipped.length) { w.text("Left unticked", { bold: true, gap: 2, keep: 30 }); st.skipped.forEach(d => w.text(`Step ${d.step}: ${d.text}`, { gap: 1 })); w.space(4); }
     sm.steps.forEach(s => {
       const ts = (s.tables || (s.table ? [s.table] : [])).filter(filled), sp = s.samples || []; if (!ts.length && !sp.length) return;

@@ -20,7 +20,7 @@
     el.classList.add(cls);
   }
 
-  /* The screen that just arrived moves in; its blocks follow one after the other. The class goes away afterwards, so a later
+  /* For browsers without View Transitions (js/swipe.js, slide): the screen that just arrived moves in a little. The class goes away afterwards, so a later
      redraw of the same screen (a tick, a timer) never plays it again. */
   let pageT = 0;
   function page(dir) {
@@ -29,8 +29,20 @@
     const board = document.body.classList.contains("board"), el = board ? document.querySelector("#bsScreen > .bs-board, #bsScreen > .bs-lab") : document.getElementById("main");
     if (!el) return;
     document.querySelectorAll(".pg-push,.pg-pop,.pg-fade").forEach(x => x.classList.remove(...all));
-    void el.offsetWidth; el.classList.add(cls, "pg-in");
+    void el.offsetWidth; el.classList.add(cls);
     clearTimeout(pageT); pageT = setTimeout(() => el.classList.remove(...all), 900);
+  }
+
+  /* Something that closes goes the way it came instead of vanishing. For the app it is gone at once: no name, no clicks, not read out. */
+  function leave(el) {
+    if (!el || !el.isConnected) return; if (reduced() || !el.animate || document.hidden) { el.remove(); return; }
+    const card = el.matches(".sheetbg,.swbg") ? el.firstElementChild : el, up = el.matches(".sheetbg"), tr = getComputedStyle(card).transform, base = tr === "none" ? "" : tr;
+    [el, ...el.querySelectorAll("[id],[role],[aria-label]")].forEach(n => ["id", "role", "aria-label", "aria-modal"].forEach(a => n.removeAttribute(a)));
+    el.inert = true; el.setAttribute("aria-hidden", "true"); el.style.pointerEvents = "none"; el.classList.add("bye");
+    const o = { duration: up ? 210 : 130, easing: up ? "cubic-bezier(.4,0,.9,.5)" : "ease-in", fill: "both" };
+    if (el !== card) el.animate([{ backgroundColor: getComputedStyle(el).backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], o);
+    const a = card.animate(up ? [{ transform: "translateY(0)" }, { transform: "translateY(102%)" }] : [{ transform: base || "none", opacity: 1 }, { transform: `${base} ${el.matches(".toast") ? "translateY(12px)" : "scale(.95)"}`, opacity: 0 }], o);
+    const gone = () => el.remove(); a.onfinish = gone; setTimeout(gone, o.duration + 120);
   }
 
   /* Stretchy pill. A .seg holds buttons; the selected one has aria-pressed or aria-selected="true".
@@ -55,15 +67,9 @@
     if (!from || reduced() || (from.l === to.l && from.t === to.t && from.w === to.w)) {
       pill.style.transition = "none"; set(to);
     } else {
-      // animate left/right edges separately so the pill stretches toward the target
-      // phase 1: the leading edge reaches out to the target (the pill stretches over both);
-      // phase 2: the trailing edge catches up with a little spring
-      pill.style.transition = "none"; set(from); void pill.offsetWidth;
-      const stretch = { l: Math.min(from.l, to.l), t: Math.min(from.t, to.t), w: Math.max(from.l + from.w, to.l + to.w) - Math.min(from.l, to.l), h: Math.max(from.t + from.h, to.t + to.h) - Math.min(from.t, to.t) };
-      pill.style.transition = "left 150ms ease-out,top 150ms ease-out,width 150ms ease-out,height 150ms ease-out";
-      set(stretch);
-      clearTimeout(pill._t);
-      pill._t = setTimeout(() => { if (pill.isConnected) { pill.style.transition = "left 300ms cubic-bezier(.3,1.35,.5,1),top 300ms cubic-bezier(.3,1.35,.5,1),width 300ms cubic-bezier(.3,1.35,.5,1),height 300ms cubic-bezier(.3,1.35,.5,1)"; set(to); } }, 110);
+      // it glides over in one go; only its place moves, so the phone's graphics chip does the work
+      pill.style.transition = "none"; set(to); const o = { duration: 320, easing: "cubic-bezier(.3,1.35,.45,1)" }, k = [{ transform: `translate3d(${from.l - to.l}px,${from.t - to.t}px,0)` }, { transform: "none" }];
+      if (from.w !== to.w || from.h !== to.h) { Object.assign(k[0], { width: from.w + "px", height: from.h + "px" }); Object.assign(k[1], { width: to.w + "px", height: to.h + "px" }); } pill.animate(k, o);
     }
     if (key) lastPos[key] = to;
   }
@@ -106,7 +112,7 @@
     const top = below ? r.bottom + 8 : r.top - 8 - mh;
     menu.style.left = left + "px"; menu.style.top = Math.max(12, top) + "px";
     menu.style.transformOrigin = `${r.left + r.width / 2 - left}px ${below ? "0" : "100%"}`;
-    const close = () => { scrim.remove(); menu.remove(); document.removeEventListener("keydown", onKey); if (closeOpen === close) closeOpen = null; try { anchor.focus({ preventScroll: true }); } catch (e) {} };
+    const close = () => { leave(scrim); leave(menu); document.removeEventListener("keydown", onKey); if (closeOpen === close) closeOpen = null; try { anchor.focus({ preventScroll: true }); } catch (e) {} };
     const onKey = e => { if (e.key === "Escape") close(); };
     scrim.addEventListener("click", close);
     document.addEventListener("keydown", onKey);
@@ -133,7 +139,7 @@
     const left = Math.max(12, Math.min(vw - mw - 12, r.right - mw));
     panel.style.left = left + "px"; panel.style.top = Math.max(12, below ? r.bottom + 8 : r.top - 8 - mh) + "px";
     panel.style.transformOrigin = `${r.left + r.width / 2 - left}px ${below ? "0" : "100%"}`;
-    const close = () => { scrim.remove(); panel.remove(); document.removeEventListener("keydown", onKey); if (closeOpen === close) closeOpen = null; };
+    const close = () => { leave(scrim); leave(panel); document.removeEventListener("keydown", onKey); if (closeOpen === close) closeOpen = null; };
     const onKey = e => { if (e.key === "Escape") close(); };
     scrim.addEventListener("click", close); document.addEventListener("keydown", onKey);
     panel.addEventListener("click", e => onClick && onClick(e, close));
@@ -153,5 +159,5 @@
     }
   }
 
-  window.BSMotion = { reduced, replay, page, seg, popMenu, popPanel, burst, closeMenu: () => closeOpen && closeOpen() };
+  window.BSMotion = { reduced, leave, replay, page, seg, popMenu, popPanel, burst, closeMenu: () => closeOpen && closeOpen() };
 })();

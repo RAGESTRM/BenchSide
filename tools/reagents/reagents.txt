@@ -27,34 +27,37 @@ buffers|Sodium cacodylate trihydrate|C2H6AsNaO2·3H2O|214.03
 buffers|Borax (sodium tetraborate decahydrate)|Na2B4O7·10H2O|381.37
 salts|Sodium chloride|NaCl|58.44
 salts|Potassium chloride|KCl|74.55
-salts|Magnesium chloride|MgCl2|95.21
+salts|Magnesium chloride (anhydrous)|MgCl2|95.21
 salts|Magnesium chloride hexahydrate|MgCl2·6H2O|203.30
-salts|Calcium chloride|CaCl2|110.98
+salts|Calcium chloride (anhydrous)|CaCl2|110.98
 salts|Calcium chloride dihydrate|CaCl2·2H2O|147.01
-salts|Magnesium sulfate|MgSO4|120.37
+salts|Magnesium sulfate (anhydrous)|MgSO4|120.37
 salts|Magnesium sulfate heptahydrate|MgSO4·7H2O|246.47
-salts|Disodium phosphate|Na2HPO4|141.96
+salts|Disodium phosphate (anhydrous)|Na2HPO4|141.96
 salts|Disodium phosphate dihydrate|Na2HPO4·2H2O|177.99
 salts|Disodium phosphate heptahydrate|Na2HPO4·7H2O|268.07
 salts|Disodium phosphate dodecahydrate|Na2HPO4·12H2O|358.14
-salts|Monosodium phosphate|NaH2PO4|119.98
+salts|Monosodium phosphate (anhydrous)|NaH2PO4|119.98
 salts|Monosodium phosphate monohydrate|NaH2PO4·H2O|137.99
 salts|Monosodium phosphate dihydrate|NaH2PO4·2H2O|156.01
 salts|Monopotassium phosphate|KH2PO4|136.09
-salts|Dipotassium phosphate|K2HPO4|174.18
+salts|Dipotassium phosphate (anhydrous)|K2HPO4|174.18
+salts|Dipotassium phosphate trihydrate|K2HPO4·3H2O|228.22
 salts|Trisodium phosphate dodecahydrate|Na3PO4·12H2O|380.12
 salts|Sodium bicarbonate|NaHCO3|84.01
-salts|Sodium carbonate|Na2CO3|105.99
+salts|Sodium carbonate (anhydrous)|Na2CO3|105.99
+salts|Sodium carbonate decahydrate|Na2CO3·10H2O|286.14
 salts|Potassium carbonate|K2CO3|138.21
 salts|Ammonium sulfate|(NH4)2SO4|132.14
 salts|Ammonium chloride|NH4Cl|53.49
 salts|Ammonium bicarbonate|NH4HCO3|79.06
 salts|Ammonium acetate|C2H7NO2|77.08
-salts|Sodium acetate|C2H3NaO2|82.03
+salts|Sodium acetate (anhydrous)|C2H3NaO2|82.03
 salts|Sodium acetate trihydrate|C2H3NaO2·3H2O|136.08
 salts|Potassium acetate|C2H3KO2|98.14
 salts|Sodium formate|CHNaO2|68.01
-salts|Sodium sulfate|Na2SO4|142.04
+salts|Sodium sulfate (anhydrous)|Na2SO4|142.04
+salts|Sodium sulfate decahydrate|Na2SO4·10H2O|322.19
 salts|Potassium sulfate|K2SO4|174.26
 salts|Sodium nitrate|NaNO3|84.99
 salts|Potassium nitrate|KNO3|101.10
@@ -89,7 +92,8 @@ salts|Potassium ferricyanide|K3Fe(CN)6|329.24
 salts|Potassium ferrocyanide trihydrate|K4Fe(CN)6·3H2O|422.39
 salts|Sodium thiosulfate pentahydrate|Na2S2O3·5H2O|248.18
 salts|Sodium pyrophosphate decahydrate|Na4P2O7·10H2O|446.06
-salts|Sodium selenite|Na2SeO3|172.94
+salts|Sodium selenite (anhydrous)|Na2SeO3|172.94
+salts|Sodium selenite pentahydrate|Na2SeO3·5H2O|263.01
 salts|Sodium thiocyanate|NaSCN|81.07
 salts|Gold(III) chloride trihydrate (HAuCl4)|HAuCl4·3H2O|393.83
 salts|Sodium borohydride|NaBH4|37.83
@@ -106,18 +110,19 @@ acids|Acetic acid|C2H4O2|60.05
 acids|Formic acid|CH2O2|46.03
 acids|Trifluoroacetic acid (TFA)|C2HF3O2|114.02
 acids|Trichloroacetic acid (TCA)|C2HCl3O2|163.38
-acids|Citric acid|C6H8O7|192.12
+acids|Citric acid (anhydrous)|C6H8O7|192.12
 acids|Citric acid monohydrate|C6H8O7·H2O|210.14
 acids|Boric acid|H3BO3|61.83
 acids|Ascorbic acid (vitamin C)|C6H8O6|176.12
 acids|Lactic acid|C3H6O3|90.08
-acids|Oxalic acid|C2H2O4|90.03
+acids|Oxalic acid (anhydrous)|C2H2O4|90.03
+acids|Oxalic acid dihydrate|C2H2O4·2H2O|126.07
 acids|Succinic acid|C4H6O4|118.09
 acids|Malic acid|C4H6O5|134.09
 acids|Tartaric acid|C4H6O6|150.09
 acids|Benzoic acid|C7H6O2|122.12
 acids|Triethylamine|C6H15N|101.19
-sugars|Glucose|C6H12O6|180.16
+sugars|Glucose (anhydrous)|C6H12O6|180.16
 sugars|Glucose monohydrate|C6H12O6·H2O|198.17
 sugars|Fructose|C6H12O6|180.16
 sugars|Galactose|C6H12O6|180.16
@@ -146,18 +151,19 @@ amino|Serine|C3H7NO3|105.09
 amino|Proline|C5H9NO2|115.13
 amino|Valine|C5H11NO2|117.15
 amino|Threonine|C4H9NO3|119.12
-amino|Cysteine|C3H7NO2S|121.16
+amino|Cysteine (free base)|C3H7NO2S|121.16
 amino|Leucine|C6H13NO2|131.17
 amino|Isoleucine|C6H13NO2|131.17
-amino|Asparagine|C4H8N2O3|132.12
+amino|Asparagine (anhydrous)|C4H8N2O3|132.12
+amino|Asparagine monohydrate|C4H8N2O3·H2O|150.13
 amino|Aspartic acid|C4H7NO4|133.10
 amino|Glutamine|C5H10N2O3|146.15
-amino|Lysine|C6H14N2O2|146.19
+amino|Lysine (free base)|C6H14N2O2|146.19
 amino|Glutamic acid|C5H9NO4|147.13
 amino|Methionine|C5H11NO2S|149.21
-amino|Histidine|C6H9N3O2|155.15
+amino|Histidine (free base)|C6H9N3O2|155.15
 amino|Phenylalanine|C9H11NO2|165.19
-amino|Arginine|C6H14N4O2|174.20
+amino|Arginine (free base)|C6H14N4O2|174.20
 amino|Tyrosine|C9H11NO3|181.19
 amino|Tryptophan|C11H12N2O2|204.23
 amino|Arginine hydrochloride|C6H14N4O2·HCl|210.66
@@ -171,18 +177,20 @@ amino|Glutathione, oxidised (GSSG)|C20H32N6O12S2|612.63
 amino|Hydroxyproline|C5H9NO3|131.13
 amino|Taurine|C2H7NO3S|125.15
 amino|GABA|C4H9NO2|103.12
-amino|Creatine|C4H9N3O2|131.13
-amino|Betaine|C5H11NO2|117.15
+amino|Creatine (anhydrous)|C4H9N3O2|131.13
+amino|Creatine monohydrate|C4H9N3O2·H2O|149.15
+amino|Betaine (anhydrous)|C5H11NO2|117.15
+amino|Betaine monohydrate|C5H11NO2·H2O|135.16
 amino|L-DOPA|C9H11NO4|197.19
 amino|Citrulline|C6H13N3O3|175.19
 proteins|Lysozyme (hen egg white)|-|14307
 proteins|Bovine serum albumin (BSA)|-|66430
 proteins|Insulin (human)|-|5808
-proteins|Ovalbumin|-|42700
+proteins|Ovalbumin (with its sugar)|-|44300
 proteins|Cytochrome c (horse)|-|12360
 proteins|Ribonuclease A (bovine)|-|13680
 proteins|Alpha-lactalbumin (bovine)|-|14180
-proteins|Myoglobin (horse)|-|16950
+proteins|Myoglobin (horse, with heme)|-|17570
 proteins|Beta-lactoglobulin (bovine)|-|18400
 proteins|Trypsin (bovine)|-|23300
 proteins|Chymotrypsin (bovine)|-|25200
@@ -197,16 +205,18 @@ proteins|Transferrin (human)|-|79600
 proteins|Taq DNA polymerase|-|94000
 proteins|IgG|-|150000
 proteins|Fibrinogen (human)|-|340000
-proteins|Ferritin (horse spleen)|-|440000
+proteins|Ferritin (horse spleen, shell without iron)|-|477000
 proteins|Thyroglobulin (bovine)|-|669000
 antibiotics|Ampicillin sodium|C16H18N3NaO4S|371.39
-antibiotics|Ampicillin (free acid)|C16H19N3O4S|349.40
+antibiotics|Ampicillin (free acid, anhydrous)|C16H19N3O4S|349.40
+antibiotics|Ampicillin trihydrate (free acid)|C16H19N3O4S·3H2O|403.45
 antibiotics|Carbenicillin disodium|C17H16N2Na2O6S|422.36
 antibiotics|Kanamycin sulfate|C18H36N4O11·H2SO4|582.58
 antibiotics|Chloramphenicol|C11H12Cl2N2O5|323.13
 antibiotics|Tetracycline HCl|C22H24N2O8·HCl|480.90
 antibiotics|Doxycycline monohydrate|C22H24N2O8·H2O|462.45
-antibiotics|Streptomycin sulfate|(C21H39N7O12)2·3H2SO4|1457.38
+antibiotics|Streptomycin sulfate, per 2 streptomycin|(C21H39N7O12)2·3H2SO4|1457.38
+antibiotics|Streptomycin sulfate, per streptomycin|C21H39N7O12·1.5H2SO4|728.69
 antibiotics|Spectinomycin 2HCl pentahydrate|C14H24N2O7·2HCl·5H2O|495.35
 antibiotics|Hygromycin B|C20H37N3O13|527.52
 antibiotics|G418 disulfate (Geneticin)|C20H40N4O10·2H2SO4|692.71
@@ -217,8 +227,8 @@ antibiotics|Penicillin G potassium|C16H17KN2O4S|372.48
 antibiotics|Rifampicin|C43H58N4O12|822.94
 antibiotics|Erythromycin|C37H67NO13|733.93
 antibiotics|Vancomycin HCl|C66H75Cl2N9O24·HCl|1485.71
-antibiotics|Ciprofloxacin|C17H18FN3O3|331.34
-antibiotics|Nalidixic acid|C12H12N2O3|232.24
+antibiotics|Ciprofloxacin (free base)|C17H18FN3O3|331.34
+antibiotics|Nalidixic acid (free acid)|C12H12N2O3|232.24
 antibiotics|Trimethoprim|C14H18N4O3|290.32
 antibiotics|Sulfamethoxazole|C10H11N3O3S|253.28
 antibiotics|Cefotaxime sodium|C16H16N5NaO7S2|477.45
@@ -244,27 +254,29 @@ molbio|AEBSF HCl|C8H10FNO2S·HCl|239.69
 molbio|Benzamidine HCl|C7H8N2·HCl|156.61
 molbio|Iodoacetamide|C2H4INO|184.96
 molbio|N-Ethylmaleimide (NEM)|C6H7NO2|125.13
-molbio|Spermidine|C7H19N3|145.25
+molbio|Spermidine (free base)|C7H19N3|145.25
 molbio|Spermidine 3HCl|C7H19N3·3HCl|254.63
-molbio|Spermine|C10H26N4|202.34
+molbio|Spermine (free base)|C10H26N4|202.34
+molbio|Spermine 4HCl|C10H26N4·4HCl|348.18
 molbio|EDC hydrochloride|C8H17N3·HCl|191.70
 molbio|NHS (N-hydroxysuccinimide)|C4H5NO3|115.09
 molbio|DEPC|C6H10O5|162.14
 molbio|Glutaraldehyde|C5H8O2|100.12
 molbio|Formaldehyde|CH2O|30.03
 molbio|Hydrogen peroxide|H2O2|34.01
-molbio|TMB|C16H20N2|240.35
+molbio|TMB (free base)|C16H20N2|240.35
+molbio|TMB dihydrochloride|C16H20N2·2HCl|313.27
 molbio|ABTS diammonium|C18H24N6O6S4|548.68
 molbio|DAB tetrahydrochloride|C12H14N4·4HCl|360.11
 molbio|NBT chloride|C40H30Cl2N10O6|817.64
 molbio|BCIP toluidine salt|C8H6BrClNO4P·C7H9N|433.63
-molbio|Luminol|C8H7N3O2|177.16
+molbio|Luminol (free acid)|C8H7N3O2|177.16
 molbio|Ninhydrin|C9H6O4|178.14
 molbio|DPPH|C18H12N5O6|394.32
 molbio|Genipin|C11H14O5|226.23
 detergents|SDS|C12H25NaO4S|288.38
 detergents|CHAPS|C32H58N2O7S|614.88
-detergents|Sodium deoxycholate|C24H39NaO4|414.55
+detergents|Sodium deoxycholate (anhydrous)|C24H39NaO4|414.55
 detergents|Sodium cholate|C24H39NaO5|430.55
 detergents|n-Dodecyl maltoside (DDM)|C24H46O11|510.62
 detergents|n-Octyl glucoside (OG)|C14H28O6|292.37
@@ -272,33 +284,43 @@ detergents|LDAO|C14H31NO|229.40
 detergents|N-Lauroylsarcosine sodium|C15H28NNaO3|293.38
 detergents|CTAB|C19H42BrN|364.45
 detergents|Digitonin|C56H92O29|1229.31
-detergents|Triton X-100 (average)|-|647
+detergents|Triton X-100 (average)|-|625
 detergents|Tween 20 (average)|-|1228
 detergents|Tween 80 (average)|-|1310
 nucleotides|ATP disodium|C10H14N5Na2O13P3|551.14
-nucleotides|ADP|C10H15N5O10P2|427.20
-nucleotides|AMP|C10H14N5O7P|347.22
-nucleotides|cAMP|C10H12N5O6P|329.21
-nucleotides|GTP|C10H16N5O14P3|523.18
-nucleotides|CTP|C9H16N3O14P3|483.16
-nucleotides|UTP|C9H15N2O15P3|484.14
-nucleotides|dATP|C10H16N5O12P3|491.18
-nucleotides|dCTP|C9H16N3O13P3|467.16
-nucleotides|dGTP|C10H16N5O13P3|507.18
-nucleotides|dTTP|C10H17N2O14P3|482.17
+nucleotides|ADP (free acid)|C10H15N5O10P2|427.20
+nucleotides|AMP (free acid, anhydrous)|C10H14N5O7P|347.22
+nucleotides|AMP monohydrate (free acid)|C10H14N5O7P·H2O|365.24
+nucleotides|cAMP (free acid)|C10H12N5O6P|329.21
+nucleotides|GTP (free acid)|C10H16N5O14P3|523.18
+nucleotides|CTP (free acid)|C9H16N3O14P3|483.16
+nucleotides|CTP disodium|C9H14N3Na2O14P3|527.12
+nucleotides|UTP (free acid)|C9H15N2O15P3|484.14
+nucleotides|UTP trisodium|C9H12N2Na3O15P3|550.09
+nucleotides|dATP (free acid)|C10H16N5O12P3|491.18
+nucleotides|dATP disodium|C10H14N5Na2O12P3|535.15
+nucleotides|dCTP (free acid)|C9H16N3O13P3|467.16
+nucleotides|dCTP disodium|C9H14N3Na2O13P3|511.12
+nucleotides|dGTP (free acid)|C10H16N5O13P3|507.18
+nucleotides|dGTP trisodium|C10H13N5Na3O13P3|573.13
+nucleotides|dTTP (free acid)|C10H17N2O14P3|482.17
+nucleotides|dTTP sodium|C10H16N2NaO14P3|504.15
 nucleotides|NAD+|C21H27N7O14P2|663.43
 nucleotides|NADH disodium|C21H27N7Na2O14P2|709.40
 nucleotides|NADPH tetrasodium|C21H26N7Na4O17P3|833.35
 nucleotides|FAD disodium|C27H31N9Na2O15P2|829.51
-nucleotides|Coenzyme A|C21H36N7O16P3S|767.53
-nucleotides|Acetyl-CoA|C23H38N7O17P3S|809.57
+nucleotides|Coenzyme A (free acid)|C21H36N7O16P3S|767.53
+nucleotides|Coenzyme A trilithium|C21H33Li3N7O16P3S|785.33
+nucleotides|Acetyl-CoA (free acid)|C23H38N7O17P3S|809.57
+nucleotides|Acetyl-CoA trisodium|C23H35N7Na3O17P3S|875.52
 vitamins|Thiamine HCl (B1)|C12H17ClN4OS·HCl|337.27
 vitamins|Riboflavin (B2)|C17H20N4O6|376.36
 vitamins|Nicotinamide (B3)|C6H6N2O|122.12
-vitamins|Calcium pantothenate (B5)|C18H32CaN2O10|476.53
+vitamins|Calcium pantothenate (B5), per 2 pantothenate|C18H32CaN2O10|476.53
+vitamins|Calcium pantothenate (B5), per pantothenate|C9H16Ca0.5NO5|238.27
 vitamins|Pyridoxine HCl (B6)|C8H11NO3·HCl|205.64
 vitamins|Biotin (B7)|C10H16N2O3S|244.31
-vitamins|Folic acid (B9)|C19H19N7O6|441.40
+vitamins|Folic acid (B9, anhydrous)|C19H19N7O6|441.40
 vitamins|Cyanocobalamin (B12)|C63H88CoN14O14P|1355.37
 vitamins|Choline chloride|C5H14ClNO|139.62
 vitamins|Retinoic acid|C20H28O2|300.44
@@ -307,24 +329,29 @@ vitamins|Cholesterol|C27H46O|386.65
 vitamins|Hemin|C34H32ClFeN4O4|651.94
 dyes|Coomassie Brilliant Blue R-250|C45H44N3NaO7S2|825.97
 dyes|Coomassie Brilliant Blue G-250|C47H48N3NaO7S2|854.02
-dyes|Bromophenol blue|C19H10Br4O5S|669.96
+dyes|Bromophenol blue (free acid)|C19H10Br4O5S|669.96
+dyes|Bromophenol blue sodium|C19H9Br4NaO5S|691.94
 dyes|Xylene cyanol FF|C25H27N2NaO6S2|538.61
 dyes|Ethidium bromide|C21H20BrN3|394.31
 dyes|Propidium iodide|C27H34I2N4|668.39
 dyes|DAPI dihydrochloride|C16H15N5·2HCl|350.25
-dyes|Hoechst 33342 3HCl|C27H28N6O·3HCl|561.93
+dyes|Hoechst 33342 3HCl (anhydrous)|C27H28N6O·3HCl|561.93
+dyes|Hoechst 33342 3HCl trihydrate|C27H28N6O·3HCl·3H2O|615.98
 dyes|Thioflavin T|C17H19ClN2S|318.86
 dyes|Congo red|C32H22N6Na2O6S2|696.66
-dyes|ANS (1,8-ANS)|C16H13NO3S|299.34
+dyes|ANS (1,8-ANS, free acid)|C16H13NO3S|299.34
+dyes|ANS ammonium salt|C16H16N2O3S|316.38
 dyes|MTT|C18H16BrN5S|414.32
 dyes|Resazurin sodium|C12H6NNaO4|251.17
 dyes|Trypan blue|C34H24N6Na4O14S4|960.80
+dyes|Iodine (I₂, for Gram and Lugol)|I2|253.81
 dyes|Crystal violet|C25H30ClN3|407.98
-dyes|Methylene blue|C16H18ClN3S|319.85
+dyes|Methylene blue (anhydrous)|C16H18ClN3S|319.85
+dyes|Methylene blue trihydrate|C16H18ClN3S·3H2O|373.90
 dyes|Safranin O|C20H19ClN4|350.84
-dyes|Phenol red|C19H14O5S|354.38
+dyes|Phenol red (free acid)|C19H14O5S|354.38
 dyes|Eosin Y disodium|C20H6Br4Na2O5|691.85
-dyes|Fluorescein|C20H12O5|332.31
+dyes|Fluorescein (free acid)|C20H12O5|332.31
 dyes|FITC|C21H11NO5S|389.38
 dyes|Rhodamine B|C28H31ClN2O3|479.01
 drugs|Dexamethasone|C22H29FO5|392.46
@@ -384,18 +411,18 @@ solvents|Toluene|C7H8|92.14
 solvents|Phenol|C6H6O|94.11
 solvents|Formamide|CH3NO|45.04
 solvents|HFIP|C3H2F6O|168.04
-elements|Hydrogen|H|1.008
+elements|Hydrogen (single atom)|H|1.008
 elements|Lithium|Li|6.94
 elements|Boron|B|10.81
 elements|Carbon|C|12.011
-elements|Nitrogen|N|14.007
-elements|Oxygen|O|15.999
-elements|Fluorine|F|18.998
+elements|Nitrogen (single atom)|N|14.007
+elements|Oxygen (single atom)|O|15.999
+elements|Fluorine (single atom)|F|18.998
 elements|Sodium|Na|22.990
 elements|Magnesium|Mg|24.305
 elements|Phosphorus|P|30.974
 elements|Sulfur|S|32.06
-elements|Chlorine|Cl|35.45
+elements|Chlorine (single atom)|Cl|35.45
 elements|Potassium|K|39.098
 elements|Calcium|Ca|40.078
 elements|Manganese|Mn|54.938
@@ -406,5 +433,5 @@ elements|Copper|Cu|63.546
 elements|Zinc|Zn|65.38
 elements|Selenium|Se|78.971
 elements|Silver|Ag|107.868
-elements|Iodine|I|126.904
+elements|Iodine (single atom)|I|126.904
 elements|Gold|Au|196.967

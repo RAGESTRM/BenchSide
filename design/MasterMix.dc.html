@@ -184,6 +184,9 @@ a{color:#965A0B}a:hover{color:#6E4208}
                 <button class="press" aria-label="{{rvAria}}" onClick="{{editRv}}" style="flex:1;min-width:0;height:52px;border-radius:16px;border:2px solid {{rvLine}};background:{{rvBg}};font:inherit;font-size:18px;font-weight:600;color:#16201C;text-align:center;font-variant-numeric:tabular-nums">{{rvText}}</button>
                 <button class="press" aria-label="Reaction volume unit, {{rvUnit}}. Change" onClick="{{pickRvUnit}}" style="flex:0 0 76px;height:52px;border-radius:16px;border:2px solid #16201C;background:#F7F8F7;font:inherit;font-size:15px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:3px">{{rvUnit}}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
               </div></label>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#5A6862">Template per tube, added separately (µL)</span>
+              <button class="press" aria-label="{{tmAria}}" onClick="{{editTm}}" style="height:52px;border-radius:16px;border:2px solid {{tmLine}};background:{{tmBg}};font:inherit;font-size:18px;font-weight:600;color:#16201C;text-align:center;font-variant-numeric:tabular-nums">{{tmText}}</button>
+            </div>
             <button class="press" role="switch" aria-checked="{{water}}" onClick="{{toggleWater}}" style="min-height:52px;border-radius:16px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;display:flex;align-items:center;gap:10px;padding:8px 14px;color:#16201C">
               <span style="flex:1;text-align:left"><span style="display:block;font-size:15px;font-weight:600">Fill remainder with solvent</span><span style="font-size:13px;color:#5A6862">Top each reaction up to the full volume</span></span>
               <span class="bs-sw" aria-hidden="true"></span>
@@ -215,12 +218,12 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="display:flex;gap:8px">
             <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600;color:#3D4944">Vol. per reaction</span>
               <div style="display:flex;gap:5px">
-                <button class="press" aria-label="{{g.perAria}}" onClick="{{g.editPer}}" style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid {{g.perLine}};background:{{g.perBg}};font:inherit;font-size:17px;font-weight:600;color:{{g.perInk}};text-align:center;font-variant-numeric:tabular-nums">{{g.perText}}</button>
+                <button class="press" aria-label="{{g.perAria}}" onClick="{{g.editPer}}" style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid {{g.perLine}};background:{{g.perBg}};font:inherit;font-size:{{g.perFs}}px;font-weight:600;color:{{g.perInk}};text-align:center;font-variant-numeric:tabular-nums">{{g.perText}}</button>
                 <button class="press" aria-label="{{g.perUnitAria}}" onClick="{{g.pickPerUnit}}" style="flex:0 0 58px;height:48px;border-radius:14px;border:2px solid #16201C;background:rgba(255,255,255,.75);font:inherit;font-size:14px;font-weight:600;color:#16201C">{{g.perUnit}}</button>
               </div></label>
             <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600;color:#3D4944">Stock conc.</span>
               <div style="display:flex;gap:5px">
-                <button class="press" aria-label="{{g.stockAria}}" onClick="{{g.editStock}}" style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid {{g.stLine}};background:{{g.stBg}};font:inherit;font-size:17px;font-weight:600;color:{{g.stInk}};text-align:center;font-variant-numeric:tabular-nums">{{g.stockText}}</button>
+                <button class="press" aria-label="{{g.stockAria}}" onClick="{{g.editStock}}" style="flex:1;min-width:0;height:48px;border-radius:14px;border:2px solid {{g.stLine}};background:{{g.stBg}};font:inherit;font-size:{{g.stFs}}px;font-weight:600;color:{{g.stInk}};text-align:center;font-variant-numeric:tabular-nums">{{g.stockText}}</button>
                 <button class="press" aria-label="{{g.stUnitAria}}" onClick="{{g.pickStUnit}}" style="flex:0 0 58px;height:48px;border-radius:14px;border:2px solid #16201C;background:rgba(255,255,255,.75);font:inherit;font-size:14px;font-weight:600;color:#16201C">{{g.stUnit}}</button>
               </div></label>
           </div>
@@ -245,6 +248,9 @@ a{color:#965A0B}a:hover{color:#6E4208}
               <div style="font-size:14px;font-weight:600;color:#5A6862;margin-bottom:8px">Decimal places</div>
               <div style="display:flex;align-items:center;justify-content:space-between"><button class="press" aria-label="Fewer decimal places" onClick="{{decDown}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:22px;font-weight:600;color:#16201C">−</button><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{dec}}</span><button class="press" aria-label="More decimal places" onClick="{{decUp}}" style="width:48px;height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font-size:22px;font-weight:600;color:#16201C">+</button></div>
             </div>
+          </sc-if>
+          <sc-if value="{{askScale}}" hint-placeholder-val="{{false}}">
+            <div role="alert" style="background:#FFF4E0;border:2px solid #965A0B;border-radius:14px;padding:12px;font-size:14px;line-height:1.4;color:#6B3F06;display:flex;flex-direction:column;gap:10px"><span>{{scaleText}}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="press" onClick="{{scaleGo}}" style="flex:1 1 auto;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:#16201C;font:inherit;font-size:15px;font-weight:700;color:#FFFFFF">{{scaleBtn}}</button><button class="press" onClick="{{scaleKeep}}" style="flex:1 1 auto;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Leave them</button></div></div>
           </sc-if>
           <sc-if value="{{warn}}" hint-placeholder-val="{{false}}">
             <div style="background:#FBF3E3;border:2px solid #C98A2E;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;color:#6E4208">{{warn}}</div>
@@ -409,11 +415,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
   <!-- shared number pad -->
   <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
-    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <button aria-label="Close keypad" onClick="{{padCancel}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
@@ -441,8 +447,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.max(2, Math.min(d, 3))), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(1, d - 1) : a >= 1 ? Math.max(2, d) : Math.min(6, Math.max(2, d) + Math.max(0, -e)); return String(BenchCore.roundTo(x, dd)); }; // never fewer than three figures: 12.5 µL is not 13 µL. // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z', copy: 'M8 8h12v12H8zM4 16V4h12' };
 const TUBE_COLS = [['Green','#9ACD79'],['Amber','#C99A1E'],['Violet','#8C5BB5'],['Blue','#2F7FB0'],['Rose','#C2415A'],['Coral','#C9502F'],['Teal','#1F7A6B'],['Grey','#6B7280']];
@@ -455,24 +461,28 @@ const SU = ['×', 'U/µL', 'mM', 'µM', 'nM', 'M', 'mg/mL', 'µg/mL', 'ng/µL', 
 let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
 const PRESETS = {
-  taq: { label: 'Taq PCR', sub: '20 µL · buffer, dNTPs, primers, Taq', col: '#F6EED8', cap: '#C99A1E', rxVol: 20, rows: [['10× buffer', 2, 10, '×', 0], ['dNTPs', 0.4, 10, 'mM', 1], ['Fwd primer', 1, 10, 'µM', 2], ['Rev primer', 1, 10, 'µM', 3], ['Taq polymerase', 0.1, 5, 'U/µL', 4]] },
-  q5: { label: 'Q5 high-fidelity', sub: '50 µL · Q5 buffer, dNTPs, primers, Q5', col: '#EFE8F6', cap: '#8C5BB5', rxVol: 50, rows: [['5× Q5 buffer', 10, 5, '×', 2], ['dNTPs', 1, 10, 'mM', 1], ['Fwd primer', 2.5, 10, 'µM', 3], ['Rev primer', 2.5, 10, 'µM', 4], ['Q5 polymerase', 0.5, 2, 'U/µL', 0]] },
-  qpcr: { label: 'qPCR SYBR Green', sub: '20 µL · 2× mix and primers', col: '#E5F1E9', cap: '#3E9B5C', rxVol: 20, rows: [['2× SYBR master mix', 10, 2, '×', 1], ['Fwd primer', 0.8, 10, 'µM', 3], ['Rev primer', 0.8, 10, 'µM', 4]] },
-  colony: { label: 'Colony PCR', sub: '20 µL · 2× Taq mix and primers', col: '#E2EEF6', cap: '#2F7FB0', rxVol: 20, rows: [['2× Taq master mix', 10, 2, '×', 3], ['Fwd primer', 1, 10, 'µM', 5], ['Rev primer', 1, 10, 'µM', 2]] },
+  taq: { label: 'Taq PCR', sub: '20 µL · buffer with Mg²⁺, dNTPs, primers, Taq', col: '#F6EED8', cap: '#C99A1E', tmpl: 1, rxVol: 20, rows: [['10× buffer (with Mg²⁺)', 2, 10, '×', 0], ['dNTPs (10 mM each)', 0.4, 10, 'mM', 1], ['Fwd primer', 1, 10, 'µM', 2], ['Rev primer', 1, 10, 'µM', 3], ['Taq polymerase', 0.1, 5, 'U/µL', 4]] },
+  q5: { label: 'Q5 high-fidelity', sub: '50 µL · Q5 buffer, dNTPs, primers, Q5', col: '#EFE8F6', cap: '#8C5BB5', tmpl: 1, rxVol: 50, rows: [['5× Q5 buffer (with Mg²⁺)', 10, 5, '×', 2], ['dNTPs (10 mM each)', 1, 10, 'mM', 1], ['Fwd primer', 2.5, 10, 'µM', 3], ['Rev primer', 2.5, 10, 'µM', 4], ['Q5 polymerase', 0.5, 2, 'U/µL', 0]] },
+  qpcr: { label: 'qPCR SYBR Green', sub: '20 µL · 2× mix and primers', col: '#E5F1E9', cap: '#3E9B5C', tmpl: 2, rxVol: 20, rows: [['2× SYBR master mix', 10, 2, '×', 1], ['Fwd primer', 0.8, 10, 'µM', 3], ['Rev primer', 0.8, 10, 'µM', 4]] },
+  colony: { label: 'Colony PCR', sub: '20 µL · 2× Taq mix, primers, 1 µL of colony in water', desc: 'Template: 1 µL of a colony stirred into about 20 µL of water. If you touch the colony straight into the tube instead, set the template to 0.', col: '#E2EEF6', cap: '#2F7FB0', tmpl: 1, rxVol: 20, rows: [['2× Taq master mix', 10, 2, '×', 3], ['Fwd primer', 1, 10, 'µM', 5], ['Rev primer', 1, 10, 'µM', 2]] },
   custom: { label: 'Custom', sub: 'Start with an empty reagent list', col: '#ECEDEF', cap: '#6B7280', rxVol: 20, rows: [] }
 };
 const mkRows = key => (PRESETS[key] || PRESETS.custom).rows.map(r => ({ id: nid('g'), name: r[0], per: r[1], perU: 'µL', stock: r[2], stockU: r[3], col: r[4], note: '' }));
-const blank = (name, key) => ({ id: nid('m'), kind: 'mix', name, folder: null, preset: key, desc: '', rx: 10, ov: 10, ovMode: '% extra', rxVol: (PRESETS[key] || PRESETS.custom).rxVol, rxVolU: 'µL', water: true, solvent: 'Nuclease-free water', rows: mkRows(key), done: {}, dec: 2, edited: Date.now() });
-const example = () => { const m = blank('Example PCR mix', 'taq'); m.desc = 'Standard 20 µL Taq reactions. Template is added to each tube separately, not to the mix.'; m.rx = 10; return m; };
+const blank = (name, key) => ({ id: nid('m'), kind: 'mix', name, folder: null, preset: key, desc: (PRESETS[key] || PRESETS.custom).desc || '', rx: 10, ov: 10, ovMode: '% extra', tmpl: (PRESETS[key] || PRESETS.custom).tmpl || 0, rxVol: (PRESETS[key] || PRESETS.custom).rxVol, rxVolU: 'µL', water: true, solvent: 'Nuclease-free water', rows: mkRows(key), done: {}, dec: 2, edited: Date.now() });
+const example = () => { const m = blank('Example PCR mix', 'taq'); m.desc = 'Standard 20 µL Taq reactions. 1 µL of template goes into each tube separately; the water leaves room for it.'; m.rx = 10; return m; };
 const GUIDE = [
-  ['What is this tool for?', 'Scaling a reaction mix for many tubes at once: set the reaction count and volume, load a preset or build your own reagent list, add overage, and copy a pipetting table for the bench.'],
-  ['How should I use projects?', 'Keep one project per assay or enzyme mix. Rename it by tapping the title, and use folders to group projects by experiment.'],
-  ['What does overage do?', 'Pipetting loses a little at every step, so a mix made for exactly n reactions runs short. Overage makes extra: “% extra” adds a percentage, “+ reactions” makes whole spare reactions. The pipetting table shows the effective number of reactions.'],
-  ['What is the final concentration column?', 'Stock concentration × volume per reaction ÷ total reaction volume. It tells you what each reagent ends up at in the tube, so you can check a preset against your protocol. Leave the stock blank if you do not need it.']
+  ['What is this tool for?', 'One mix for many tubes. Set how many reactions you run and how big each one is, load a preset or type your own reagents with their volume per reaction, and work down the pipetting table. Check a preset against the leaflet of your enzyme first.'],
+  ['How should I use projects?', 'Keep one mix per assay or enzyme, and change only the number of reactions. Tap the title to rename it and to choose the colour of its tube. Folders group mixes by experiment.'],
+  ['What does overage do?', 'Pipetting loses a little at every step, so a mix for exactly 10 reactions runs short at the tenth. “% extra” adds a percentage, “+ reactions” adds whole spare reactions. The results show how many reactions the mix is really made for, as Effective reactions. Overage is not added to the template, which goes into each tube by itself.'],
+  ['Where does the template go?', 'Type how much you add to each tube. The water leaves room for it, so every reagent ends up at the right strength in the full volume. Put the mix in the tubes first (reaction volume minus template), then the template. Without the water switch, the table leaves the missing volume to you and says how much it is.'],
+  ['What is the final concentration?', 'Stock concentration × volume per reaction ÷ full reaction volume, template included. Use it to check a mix against your protocol. Leave the stock empty if you do not need it.'],
+  ['What do the ticks do?', 'Tick a reagent when it is in the tube. If you change a number later and its volume changes, the tick goes away and the table says what the volume was.']
 ];
 
 // liquid and cap colours stay true in dark mode (the app's dark mode recolours hex values only)
 const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
+// the reaction became another size: remember which size the volumes per reaction were written for, until she scales or keeps them
+const sizeFrom = (n, from) => { const a = n.sizeFor || from, to = (n.rxVol || 0) * VU[n.rxVolU || 'µL']; if (a > 0 && to > 0 && Math.abs(to / a - 1) > 1e-9 && n.rows.some(r => r.per > 0)) n.sizeFor = a; else delete n.sizeFor; };
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -485,17 +495,17 @@ class Component extends DCLogic {
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   item() { return this.state.items.find(i => i.id === this.state.cur) || null; }
   save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
-  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
+  edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); if (this.ticks && this.ticks.id === it.id) window.BSTick.stamp(n.done, this.ticks.now); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
-    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
-  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+    if (o.create) { const e = blank(o.create), q = o.data; if (q && q.wells > 0 && q.ul > 0) { e.rx = q.wells; e.rxVol = q.ul >= 1000 ? +(q.ul / 1000).toPrecision(12) : q.ul; e.rxVolU = q.ul >= 1000 ? 'mL' : 'µL'; e.tmpl = 0; e.desc = 'For ' + q.wells + (q.wells === 1 ? ' well' : ' wells') + ' of a plate map, ' + e.rxVol + ' ' + e.rxVolU + ' each. Spare is added here.'; } if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); if (q || q === null) this.say(q ? 'Wells and volume taken from the plate' : 'Only the name came along: the amounts differ'); } }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false, gear: false, pad: null }, extra || {})); }
   trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' mixes moved to trash'); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
-  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null, padTitle: title, expOn: false, expTxt: '' }); }
+  openPad(key, val, title) { hap(8); this.setState(Object.assign({ pad: key, padTitle: title }, window.BSPad.open(val))); }
   padWrite(key, val) {
     const s = this.state;
-    if (key === 'rx' || key === 'ov' || key === 'rxVol') { this.edit(n => { n[key] = val == null ? 0 : val; }, { pad: null }); return; }
+    if (key === 'rx' || key === 'ov' || key === 'rxVol' || key === 'tmpl') { this.edit(n => { const a = (n.rxVol || 0) * VU[n.rxVolU || 'µL']; n[key] = val == null ? 0 : val; if (key === 'rxVol') sizeFrom(n, a); }, { pad: null }); return; }
     if (key.startsWith('per')) { const id = key.slice(3); this.edit(n => { n.rows.find(r => r.id === id).per = val; }, { pad: null }); return; }
     if (key.startsWith('stock')) { const id = key.slice(5); this.edit(n => { n.rows.find(r => r.id === id).stock = val; }, { pad: null }); return; }
     this.setState({ pad: null });
@@ -525,7 +535,7 @@ class Component extends DCLogic {
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
     v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newPreset: 'taq' }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' mix' : ' mixes'), aria: 'Folder ' + f.name + ', ' + n + ' mixes', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -553,7 +563,7 @@ class Component extends DCLogic {
       const x = s.items.find(i => i.id === s.menuFor), idx = list.findIndex(i => i.id === s.menuFor);
       menuTop = Math.min(560, 150 + (grid ? Math.floor(idx / 2) * 190 : idx * 100) + (v.hasFolders ? 110 : 0));
       if (x) menu = [
-        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('m'); d.name = x.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(x)); d.id = nid('m'); d.name = x.name + ' (copy)'; d.done = {}; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), menuFor: null }); hap(14); this.say('Duplicated'); } },
         { label: 'Select', icon: IC.sel, color: '#16201C', go: () => this.setState({ selecting: true, sel: { [x.id]: true }, menuFor: null }) },
         { label: 'Move to…', icon: IC.move, color: '#16201C', go: () => this.setState({ sheet: 'move', moveIds: [x.id], menuFor: null }) },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this mix?', '“' + x.name + '” goes to the trash. You can restore it from there.', 'Delete', () => this.trashIds([x.id])) }
@@ -563,7 +573,7 @@ class Component extends DCLogic {
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name, renameTube: it.tube || '' }) },
-        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('m'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('m'); d.name = it.name + ' (copy)'; d.done = {}; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false, cur: d.id, gen: s.gen + 1, dir: 1 }); hap(14); this.say('This is the copy. The original is unchanged.'); } },
         { label: 'Clear ticks', icon: IC.reset, color: '#16201C', go: () => { this.edit(n => { n.done = {}; }, { kebab: false }); hap(14); this.say('Pipetting ticks cleared'); } },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this mix?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
       ] : [
@@ -572,7 +582,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The mixes inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The mixes inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -592,10 +602,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#F6EED8' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted mixes will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -607,20 +617,7 @@ class Component extends DCLogic {
     // ---------- shared number pad ----------
     v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
     if (s.pad) {
-      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
-      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
-      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
-      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
-      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
-      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
-        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
-        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
-      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
-      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
-        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
-        if (val != null) val = +val.toPrecision(12);
-        this.padWrite(s.pad, val); };
+      v.padTitle = s.padTitle; window.BSPad.wire(v, this, '#FBF3E3', hap);
     }
 
     // ---------- unit sheet (shared) ----------
@@ -629,7 +626,7 @@ class Component extends DCLogic {
       const uf = s.unitFor;
       const cur = uf.rid ? (((it || {}).rows || []).find(r => r.id === uf.rid) || {})[uf.field] : (it || {})[uf.field];
       const btn = u => ({ label: u, on: u === cur, bg: u === cur ? '#F6EED8' : '#FFFFFF', line: u === cur ? '#16201C' : '#C4CDC9',
-        pick: () => { hap(8); this.edit(n => { if (uf.rid) { const r = n.rows.find(x => x.id === uf.rid); r[uf.field] = u; } else n[uf.field] = u; }, { sheet: null }); } });
+        pick: () => { hap(8); this.edit(n => { if (uf.rid) { const r = n.rows.find(x => x.id === uf.rid); r[uf.field] = u; } else { const a = (n.rxVol || 0) * VU[n.rxVolU || 'µL']; n[uf.field] = u; if (uf.field === 'rxVolU') sizeFrom(n, a); } }, { sheet: null }); } });
       v.unitGroups = uf.kind === 'vol' ? [{ name: 'Volume', cols: 3, units: Object.keys(VU).map(btn) }]
         : [{ name: 'Fold and activity', cols: 3, units: ['×', 'U/µL', '%'].map(btn) }, { name: 'Molar', cols: 4, units: ['M', 'mM', 'µM', 'nM'].map(btn) }, { name: 'Mass per volume', cols: 3, units: ['mg/mL', 'µg/mL', 'ng/µL'].map(btn) }];
       v.unitNote = uf.kind === 'vol' ? '' : 'The final concentration is worked out in whatever unit you pick here.';
@@ -646,7 +643,7 @@ class Component extends DCLogic {
     const effRx = it.ovMode === '% extra' ? (it.rx || 0) * (1 + (it.ov || 0) / 100) : (it.rx || 0) + (it.ov || 0);
     const perUL = r => (r.per == null ? 0 : r.per) * VU[r.perU || 'µL'];
     const usedUL = rows.reduce((a, r) => a + perUL(r), 0);
-    const leftUL = rxVolUL - usedUL;
+    const tmUL = it.tmpl || 0, left0 = rxVolUL - usedUL - tmUL, leftUL = Math.abs(left0) < 1e-9 * Math.max(1, rxVolUL) ? 0 : left0, noRx = !(effRx > 0), noVol = !(rxVolUL > 0), blankRows = rows.filter(r => r.per == null); // the water leaves room for the template
     v.curName = it.name;
     v.desc = it.desc; v.descOpen = s.descOpen; v.descRot = s.descOpen ? 180 : 0;
     v.descLabel = it.desc ? it.desc.slice(0, 44) + (it.desc.length > 44 ? '…' : '') : 'Description';
@@ -656,16 +653,18 @@ class Component extends DCLogic {
     const fillFrac = Math.max(.08, Math.min(1, rxVolUL ? Math.min(1, usedUL / rxVolUL) * .78 + .12 : .4));
     const H = 118, lh = Math.round(H * fillFrac);
     v.tubeLevel = +fillFrac.toFixed(3); v.liqY = 164 - lh; v.fill = KC((PRESETS[it.preset] || PRESETS.custom).col); v.cap = KC(it.tube || (PRESETS[it.preset] || PRESETS.custom).cap);
-    v.tubeAria = 'Tube holding ' + fmt(effRx * rxVolUL / 1000, dec) + ' mL of mix';
+    { const ul = effRx * (usedUL + (it.water && leftUL > 0 ? leftUL : 0)); v.tubeAria = 'Tube holding ' + (ul >= 1000 ? fmt(ul / 1000, dec) + ' mL' : fmt(ul, dec) + ' µL') + ' of mix'; }
     // setup
     v.setupBg = '#F6EED8'; v.setupOpen = s.setupOpen; v.setupRot = s.setupOpen ? 180 : 0; v.toggleSetup = () => this.setState({ setupOpen: !s.setupOpen });
     v.setupSummary = s.setupOpen ? '' : it.rx + ' × ' + fmt(it.rxVol, dec) + ' ' + it.rxVolU + ' · +' + it.ov + (it.ovMode === '% extra' ? '%' : ' rx');
     const padCell = (key, val, title) => ({ text: val == null ? '—' : String(val), line: s.pad === key ? '#16201C' : '#C4CDC9', bg: s.pad === key ? '#FBF6EC' : '#FFFFFF',
       open: () => this.openPad(key, val, title) });
-    const c1 = padCell('rx', it.rx, 'Number of reactions'); v.rxText = s.pad === 'rx' ? (s.padTxt || '0') : c1.text; v.rxLine = c1.line; v.rxBg = c1.bg; v.editRx = c1.open; v.rxAria = 'Number of reactions, ' + it.rx + '. Edit';
-    const c2 = padCell('ov', it.ov, 'Overage (' + it.ovMode + ')'); v.ovText = s.pad === 'ov' ? (s.padTxt || '0') : c2.text; v.ovLine = c2.line; v.ovBg = c2.bg; v.editOv = c2.open; v.ovAria = 'Overage, ' + it.ov + ' ' + it.ovMode + '. Edit';
-    const c3 = padCell('rxVol', it.rxVol, 'Total volume per reaction'); v.rvText = s.pad === 'rxVol' ? (s.padTxt || '0') : c3.text; v.rvLine = c3.line; v.rvBg = c3.bg; v.editRv = c3.open; v.rvAria = 'Total volume per reaction, ' + it.rxVol + ' ' + it.rxVolU + '. Edit';
-    v.ovMode = it.ovMode; v.toggleOvMode = () => { hap(8); this.edit(n => { n.ovMode = n.ovMode === '% extra' ? '+ reactions' : '% extra'; n.ov = n.ovMode === '% extra' ? 10 : 1; }); };
+    const c1 = padCell('rx', it.rx, 'Number of reactions'); v.rxText = s.pad === 'rx' ? window.BSPad.show(s) : c1.text; v.rxLine = c1.line; v.rxBg = c1.bg; v.editRx = c1.open; v.rxAria = 'Number of reactions, ' + it.rx + '. Edit';
+    const c2 = padCell('ov', it.ov, 'Overage (' + it.ovMode + ')'); v.ovText = s.pad === 'ov' ? window.BSPad.show(s) : c2.text; v.ovLine = c2.line; v.ovBg = c2.bg; v.editOv = c2.open; v.ovAria = 'Overage, ' + it.ov + ' ' + it.ovMode + '. Edit';
+    const c3 = padCell('rxVol', it.rxVol, 'Total volume per reaction'); v.rvText = s.pad === 'rxVol' ? window.BSPad.show(s) : c3.text; v.rvLine = c3.line; v.rvBg = c3.bg; v.editRv = c3.open; v.rvAria = 'Total volume per reaction, ' + it.rxVol + ' ' + it.rxVolU + '. Edit';
+    const c4 = padCell('tmpl', it.tmpl || 0, 'Template per tube (µL)'); v.tmText = s.pad === 'tmpl' ? window.BSPad.show(s) : c4.text; v.tmLine = c4.line; v.tmBg = c4.bg; v.editTm = c4.open; v.tmAria = 'Template per tube, ' + (it.tmpl || 0) + ' µL. Edit';
+    // each overage style keeps its own number
+    v.ovMode = it.ovMode; v.toggleOvMode = () => { hap(8); this.edit(n => { const was = n.ov, back = n.ovAlt; n.ovMode = n.ovMode === '% extra' ? '+ reactions' : '% extra'; n.ov = back != null ? back : n.ovMode === '% extra' ? 10 : 1; n.ovAlt = was; }); };
     v.whyOver = () => this.say('Overage makes a little extra mix to cover pipetting losses');
     v.rvUnit = it.rxVolU; v.pickRvUnit = () => { hap(8); this.setState({ sheet: 'unit', unitFor: { field: 'rxVolU', kind: 'vol' } }); };
     v.water = it.water; v.wBg = it.water ? '#C99A1E' : '#E4E6E5'; v.wX = it.water ? 25 : 3;
@@ -683,13 +682,14 @@ class Component extends DCLogic {
         delAria: 'Remove ' + (r.name || 'reagent'), del: () => this.ask('Remove this reagent?', '“' + (r.name || 'Reagent') + '” comes out of the mix.', 'Remove', () => { hap(12); this.edit(n => { n.rows = n.rows.filter(q => q.id !== r.id); }); }),
         rename: e => this.edit(n => { n.rows.find(q => q.id === r.id).name = e.target.value; }),
         setNote: e => this.edit(n => { n.rows.find(q => q.id === r.id).note = e.target.value; }),
-        perText: s.pad === pk ? (s.padTxt || '0') : (r.per == null ? '—' : String(r.per)), perInk: r.per == null ? '#8A958F' : '#16201C',
+        perFs: String(r.per).length > 8 ? 13 : String(r.per).length > 6 ? 15 : 17, stFs: String(r.stock).length > 8 ? 13 : String(r.stock).length > 6 ? 15 : 17,
+        perText: s.pad === pk ? window.BSPad.show(s) : (r.per == null ? '—' : String(r.per)), perInk: r.per == null ? '#8A958F' : '#16201C',
         perLine: s.pad === pk ? '#16201C' : '#C4CDC9', perBg: s.pad === pk ? '#FBF6EC' : 'rgba(255,255,255,.75)',
         perAria: 'Volume per reaction for ' + (r.name || 'reagent') + ', ' + (r.per == null ? 'empty' : r.per + ' ' + r.perU) + '. Edit',
         editPer: () => this.openPad(pk, r.per, 'Volume per reaction · ' + (r.name || 'reagent')),
         perUnit: r.perU, perUnitAria: 'Volume unit for ' + (r.name || 'reagent') + ', ' + r.perU + '. Change',
         pickPerUnit: () => { hap(8); this.setState({ sheet: 'unit', unitFor: { rid: r.id, field: 'perU', kind: 'vol' } }); },
-        stockText: s.pad === sk ? (s.padTxt || '0') : (r.stock == null ? '—' : String(r.stock)), stInk: r.stock == null ? '#8A958F' : '#16201C',
+        stockText: s.pad === sk ? window.BSPad.show(s) : (r.stock == null ? '—' : String(r.stock)), stInk: r.stock == null ? '#8A958F' : '#16201C',
         stLine: s.pad === sk ? '#16201C' : '#C4CDC9', stBg: s.pad === sk ? '#FBF6EC' : 'rgba(255,255,255,.75)',
         stockAria: 'Stock concentration for ' + (r.name || 'reagent') + ', ' + (r.stock == null ? 'empty' : r.stock + ' ' + r.stockU) + '. Edit',
         editStock: () => this.openPad(sk, r.stock, 'Stock concentration · ' + (r.name || 'reagent')),
@@ -702,21 +702,34 @@ class Component extends DCLogic {
     v.hasRows = rows.length > 0; v.noRows = rows.length === 0;
     const totalUL = rows.reduce((a, r) => a + perUL(r) * effRx, 0) + (it.water && leftUL > 0 ? leftUL * effRx : 0);
     const volTxt = ul => ul >= 1000 ? fmt(ul / 1000, dec) + ' mL' : fmt(ul, dec) + ' µL';
-    v.totalMix = volTxt(totalUL); v.effRx = (+effRx.toFixed(1)).toString(); v.perRx = fmt(it.rxVol, dec) + ' ' + it.rxVolU;
+    v.totalMix = volTxt(totalUL); v.effRx = (+effRx.toFixed(2)).toString(); const mixUL = usedUL + (it.water && leftUL > 0 ? leftUL : 0); v.perRx = tmUL ? volTxt(mixUL) + ' mix + ' + volTxt(tmUL) + ' template' : volTxt(mixUL);
     v.dec = dec; v.gearOpen = s.gear; v.toggleGear = () => this.setState({ gear: !s.gear });
     v.decDown = () => this.edit(n => { n.dec = Math.max(0, n.dec - 1); }); v.decUp = () => this.edit(n => { n.dec = Math.min(4, n.dec + 1); });
-    v.warn = leftUL < -1e-9 ? 'The reagents already come to ' + volTxt(usedUL) + ', more than the ' + volTxt(rxVolUL) + ' reaction. Raise the reaction volume or cut a reagent.'
-      : (it.water && leftUL > 0 ? '' : (!it.water && leftUL > 0 ? volTxt(leftUL) + ' per reaction is left for template or solvent you add yourself.' : ''));
-    v.tableSub = fmt(it.rx, 0) + ' reactions · ' + (it.ovMode === '% extra' ? '+' + it.ov + '% overage' : '+' + it.ov + ' spare') ;
+    const small = ul => ul > 0 && ul < 1 - 1e-9, tip = ' · ▲ under 1 µL, too little to pipette exactly';
+    const warns = [noRx ? 'Type the number of reactions: without it every total is 0.' : '', noVol ? 'Type the total volume per reaction.' : '',
+      leftUL < 0 && !noVol ? 'The reagents' + (tmUL ? ' and the template' : '') + ' come to ' + volTxt(-leftUL) + ' more than the ' + volTxt(rxVolUL) + ' reaction. Raise the reaction volume or cut a reagent.' : '',
+      blankRows.length ? (blankRows.length === 1 ? 'The volume of ' + (blankRows[0].name || 'one reagent') + ' is missing' : 'The volumes of ' + blankRows.length + ' reagents are missing') + ', so the ' + (it.water ? 'water and the ' : '') + 'total cannot be right yet.' : '',
+      small(tmUL) ? 'The template is under 1 µL per tube, too little to pipette exactly. Dilute it and add more.' : '', small(mixUL) ? 'Each tube gets under 1 µL of mix, too little to pipette exactly.' : ''].filter(Boolean);
+    v.warn = warns.concat(!it.water && leftUL > 0 && !noVol ? [volTxt(leftUL) + ' per reaction is left for ' + (tmUL ? '' : 'template or ') + 'solvent you add yourself.'] : []).join(' ');
+    v.askScale = !!(it.sizeFor > 0 && rxVolUL > 0); v.scaleText = v.askScale ? 'The volumes per reaction are still the ones for ' + volTxt(it.sizeFor) + '. Your reaction is now ' + volTxt(rxVolUL) + '.' : ''; v.scaleBtn = v.askScale ? 'Scale them to ' + volTxt(rxVolUL) : '';
+    v.scaleGo = () => { hap(12); const k = rxVolUL / it.sizeFor; this.edit(n => { n.rows.forEach(r => { if (r.per != null) r.per = +(r.per * k).toPrecision(6); }); if (n.tmpl) n.tmpl = +(n.tmpl * k).toPrecision(6); delete n.sizeFor; }); this.say('Volumes scaled' + (tmUL ? ', the template too' : '')); };
+    v.scaleKeep = () => { hap(8); this.edit(n => { delete n.sizeFor; }); };
+    v.tableSub = (it.rx || 0) + (it.rx === 1 ? ' reaction · ' : ' reactions · ') + (it.ovMode === '% extra' ? '+' + it.ov + '% overage' : '+' + it.ov + ' spare') ;
     const tableRows = rows.map(r => ({ id: r.id, name: r.name || 'Reagent', ul: perUL(r) * effRx,
-      sub: (r.stock != null ? 'Stock ' + fmt(r.stock, dec) + ' ' + r.stockU + ' · ' : '') + 'Per reaction ' + (r.per == null ? '—' : fmt(r.per, dec) + ' ' + r.perU) + (r.note ? ' · ' + r.note : '') }))
-      .concat(it.water && leftUL > 0 ? [{ id: 'solv', name: it.solvent || 'Solvent', ul: leftUL * effRx, sub: 'Fills each reaction up to ' + fmt(it.rxVol, dec) + ' ' + it.rxVolU + ' · Per reaction ' + volTxt(leftUL) }] : []);
-    v.table = tableRows.map(t => { const on = !!it.done[t.id];
-      return { name: t.name, sub: t.sub, vol: volTxt(t.ul), on, boxBg: on ? '#3E9B5C' : '#FFFFFF', tickOp: on ? 1 : 0, strike: on ? 'line-through' : 'none', op: on ? .55 : 1,
-        tick: () => { hap(8); this.edit(n => { n.done = Object.assign({}, n.done); if (n.done[t.id]) delete n.done[t.id]; else n.done[t.id] = true; }); } }; });
+      sub: (r.stock != null ? 'Stock ' + fmt(r.stock, dec) + ' ' + r.stockU + ' · ' : '') + 'Per reaction ' + (r.per == null ? '—' : fmt(r.per, dec) + ' ' + r.perU) + (r.note ? ' · ' + r.note : '') + (small(perUL(r) * effRx) ? tip + ', dilute the stock' : '') }))
+      .concat(it.water && leftUL > 0 ? [{ id: 'solv', name: it.solvent || 'Solvent', ul: leftUL * effRx, sub: 'Fills each reaction up to ' + fmt(it.rxVol, dec) + ' ' + it.rxVolU + (tmUL ? ' with ' + volTxt(tmUL) + ' template' : '') + ' · Per reaction ' + volTxt(leftUL) + (small(leftUL * effRx) ? tip : '') }] : []);
+    const nowOf = {}; tableRows.forEach(t => { const r = rows.find(q => q.id === t.id); nowOf[t.id] = { a: t.ul, k: r ? [r.stock, r.stockU].join('|') : 'solv', t: volTxt(t.ul), bad: r && r.per == null }; }); this.ticks = { id: it.id, now: nowOf };
+    v.table = tableRows.map(t => { const on = window.BSTick.on(it.done[t.id], nowOf[t.id]), was = window.BSTick.was(it.done[t.id], nowOf[t.id]);
+      return { name: t.name, sub: (was ? was + ' · ' : '') + t.sub, vol: nowOf[t.id].bad ? 'volume missing' : volTxt(t.ul), on, boxBg: on ? '#3E9B5C' : '#FFFFFF', tickOp: on ? 1 : 0, strike: on ? 'line-through' : 'none', op: on ? .55 : 1,
+        tick: () => { if (nowOf[t.id].bad) { hap(20); this.say('Type its volume first'); return; } hap(8); this.edit(n => { n.done = window.BSTick.flip(n.done, t.id, nowOf[t.id]); }); } }; });
     v.copyTable = () => { hap(10);
-      const txt = ['Reagent\tPer reaction\tTotal (' + fmt(effRx, 0) + ' rx)'].concat(tableRows.map(t => t.name + '\t' + t.sub.replace(/.*Per reaction /, '') + '\t' + volTxt(t.ul))).concat(['Total\t' + fmt(it.rxVol, dec) + ' ' + it.rxVolU + '\t' + volTxt(totalUL)]).join('\n');
-      try { navigator.clipboard.writeText(txt); } catch (e) {} this.say('Copied — paste into a sheet or notes'); };
+      // one cell each: no tabs or line breaks inside, and a name that starts with = or + is not taken for a formula by a spreadsheet
+      const cell = t => { const x = String(t == null ? '' : t).replace(/[\t\r\n]+/g, ' ').trim(); return /^[=+\-@]/.test(x) ? '’' + x : x; };
+      const rowOf = a => a.map(cell).join('\t'), head = [it.name, (it.rx || 0) + ' reactions of ' + volTxt(rxVolUL) + ', ' + (it.ovMode === '% extra' ? it.ov + ' % extra' : it.ov + ' spare') + ': made for ' + (+effRx.toFixed(2)) + ' reactions'];
+      const body = tableRows.map(t => { const r = rows.find(q => q.id === t.id), ri = rows.indexOf(r); return rowOf([t.name, r && r.stock != null ? r.stock + ' ' + r.stockU : '', r ? (r.per == null ? 'volume missing' : fmt(r.per, dec) + ' ' + r.perU) : volTxt(leftUL), nowOf[t.id].bad ? 'volume missing' : volTxt(t.ul), r ? v.reagents[ri].final.replace('—', '') : '', [r && r.note, small(t.ul) ? 'under 1 µL, too little to pipette exactly' : ''].filter(Boolean).join('; ')]); });
+      const txt = warns.map(w => 'CHECK: ' + w).concat(head.map(cell)).concat([rowOf(['Reagent', 'Stock', 'Per reaction', 'Total for ' + (+effRx.toFixed(2)), 'Final', 'Note'])]).concat(body)
+        .concat([rowOf(['Mix per tube', '', volTxt(mixUL), volTxt(totalUL), '', ''])]).concat(tmUL ? [rowOf(['Template, added to each tube', '', volTxt(tmUL), '', '', ''])] : []).join('\n');
+      const no = () => this.say('Could not copy'); try { navigator.clipboard.writeText(txt).then(() => this.say(warns.length ? 'Copied, with a warning in the first line' : 'Copied — paste into a sheet or notes'), no); } catch (e) { no(); } };
     return v;
 
   }

@@ -10,7 +10,7 @@ from fake_drive import FakeDrive
 
 S = "/home/claude/work/acct_"
 src = open("/home/claude/benchside/tools/checks/welcome_tap.py").read()
-STUB = src[src.index('STUB=r"""') + 9 : src.index('"""\nsys.path')]
+STUB = src.split('STUB = r"""', 1)[1].split('"""', 1)[0]
 STUB = STUB.replace(
     "signOut:async()=>set(null)",
     "signOut:async o=>{ (window.__so=window.__so||[]).push(o&&o.scope); if(o&&o.scope==='global'&&localStorage.__off) return {error:new Error('Failed to fetch')}; set(null); return {error:null} }",

@@ -316,7 +316,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
   <sc-if value="{{banner}}" hint-placeholder-val="{{false}}">
     <div role="alert" style="position:absolute;top:86px;left:14px;right:14px;z-index:96;background:#FFFFFF;border:2px solid #16201C;border-radius:22px;box-shadow:0 14px 34px rgba(22,32,28,.25);padding:10px 10px 10px 12px;display:flex;align-items:center;gap:12px;animation:bannerIn 300ms cubic-bezier(.2,1.2,.4,1) backwards">
@@ -350,6 +350,7 @@ const flipAP = (was, now, ap) => ((was === 12 && now >= 6 && now < 12) || (now =
 const soonest = (h12, m) => { const n = Date.now(); return nextRing(h24(h12, 'AM'), m, n) < nextRing(h24(h12, 'PM'), m, n) ? 'AM' : 'PM'; };
 const h24 = (h12, ap) => (h12 % 12) + (ap === 'PM' ? 12 : 0);
 const nextRing = (h, m, from) => { const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m); if (d.getTime() <= from) d.setDate(d.getDate() + 1); return d.getTime(); };
+const adrift = a => { if (!a.on || a.snoozed || !(a.ringAt > Date.now())) return false; const d = new Date(a.ringAt); return (d.getHours() !== a.h || d.getMinutes() !== a.m) && nextRing(a.h, a.m, Date.now()) !== a.ringAt; };
 let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
 const mkTimer = (name, sec, col) => ({ id: nid('t'), name, col, total: sec * 1000, left: sec * 1000, endAt: 0 });
@@ -363,6 +364,8 @@ const GUIDE = [
 ];
 // one sound for the whole app: js/kit.js (BSAlert)
 const AL = () => (typeof window !== 'undefined' && window.BSAlert) || null;
+// how long ago a timer ended: what is overdue must be told by how much
+const agoOf = ms => { const m = Math.floor(Math.max(0, ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') + ' ago' : Math.floor(m / 1440) + (m < 2880 ? ' day ago' : ' days ago'); };
 const SOUNDS = () => (AL() ? AL().list().map(x => [x.id, x.name, x.sub]) : [['beeps', 'Beeps', '']]);
 const WH = 38;
 // self: the component; key: unique on the canvas (e.g. 'tim-h'); vals: the options; cur: the value now; set(v): store a new value
@@ -414,9 +417,11 @@ class Component extends DCLogic {
   startRing(kind) { if (AL() && !(APP() && APP().phoneRings && APP().phoneRings())) AL().ring(kind); }
   stopRing() { if (AL()) AL().stopRing(); }
   tick() {
+    // an alarm is a time on the clock: after a change of time zone it is worked out again, a snoozed one counts minutes and stays
+    if (this.state.alarms.some(a => adrift(a))) this.setState({ alarms: this.state.alarms.map(a => (adrift(a) ? Object.assign({}, a, { ringAt: nextRing(a.h, a.m, Date.now()) }) : a)) });
     const s = this.state, now = Date.now(), done = [], rang = [];
     let changed = false;
-    const timers = s.timers.map(t => { if (!t.endAt) return t; changed = true; if (now >= t.endAt) { done.push(t); return Object.assign({}, t, { left: 0, endAt: 0 }); } return t; });
+    const timers = s.timers.map(t => { if (!t.endAt) return t; changed = true; if (now >= t.endAt) { done.push(t); return Object.assign({}, t, { left: 0, endAt: 0, doneAt: t.endAt }); } return t; });
     const alarms = s.alarms.map(a => { if (a.on && a.ringAt && now >= a.ringAt) { rang.push(a); return Object.assign({}, a, { on: false, ringAt: 0, done: true, snoozed: false }); } return a; });
     if (done.length || rang.length) {
       hap([400, 120, 400]);
@@ -427,7 +432,7 @@ class Component extends DCLogic {
       return;
     }
     // redraw only when something on screen is moving
-    if (changed || (s.wStart && s.tab === 1) || (s.tab === 2 && s.alarms.some(a => a.on) && now - s.now > 15000)) this.setState({ now });
+    if (changed || (s.wStart && s.tab === 1) || (now - s.now > 15000 && (s.tab === 2 ? s.alarms.some(a => a.on) : s.tab === 0 && s.timers.some(t => !t.endAt && !t.left && t.doneAt)))) this.setState({ now });
   }
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
@@ -475,11 +480,11 @@ class Component extends DCLogic {
       return { name: t.name, bg: ringing ? '#F3E3A6' : c[1], liquid: done ? '#C8323C' : c[2], clip: 'tc' + t.id, y: yy.toFixed(1), h: (88 - yy).toFixed(1),
         tubeAria: t.name + ', ' + Math.round(frac * 100) + '% of the time left',
         time: fmt(left), ink: done ? '#C8323C' : '#16201C',
-        sub: done ? 'Finished · set ' + fmt(t.total) : run ? 'Running · set ' + fmt(t.total) : left < t.total ? 'Paused · set ' + fmt(t.total) : 'Ready · ' + fmt(t.total),
+        sub: done ? 'Finished' + (t.doneAt ? ' ' + agoOf(now - t.doneAt) : '') + ' · set ' + fmt(t.total) : run ? 'Running · set ' + fmt(t.total) : left !== t.total ? 'Paused · set ' + fmt(t.total) : 'Ready · ' + fmt(t.total),
         anim: t.id === s.fresh ? 'rise 320ms cubic-bezier(.2,1,.3,1) backwards' : 'none',
-        btn: done ? 'Restart' : run ? 'Pause' : left < t.total ? 'Resume' : 'Start', icon: run ? PAUSE : PLAY,
+        btn: done ? 'Restart' : run ? 'Pause' : left !== t.total ? 'Resume' : 'Start', icon: run ? PAUSE : PLAY,
         btnBg: run ? '#FFFFFF' : '#1F7A6B', btnInk: run ? '#16201C' : '#FFFFFF', mainAria: (done ? 'Restart ' : run ? 'Pause ' : 'Start ') + t.name,
-        showReset: run || left < t.total, resetAria: 'Reset ' + t.name, moreAria: 'Options for ' + t.name,
+        showReset: run || left !== t.total, resetAria: 'Reset ' + t.name, moreAria: 'Options for ' + t.name,
         main: () => { hap(run ? 8 : 12); this.audio();
           if (done) this.upd(t.id, () => ({ left: t.total, endAt: Date.now() + t.total }));
           else if (run) this.upd(t.id, () => ({ left: Math.max(0, t.endAt - Date.now()), endAt: 0 }));
@@ -496,14 +501,14 @@ class Component extends DCLogic {
     const mi = (label, icon, go, color) => ({ label, icon, color: color || '#16201C', go });
     if (s.menuFor) { const t = s.timers.find(x => x.id === s.menuFor);
       if (t) { menu = [
-        mi('Edit', IC.pen, () => { const sec = Math.round(t.total / 1000); this.setState({ menuFor: null, sheet: 'edit', editId: t.id, eName: t.name, eCol: t.col, eH: Math.floor(sec / 3600), eM: Math.floor(sec % 3600 / 60), eS: sec % 60 }); }),
+        mi('Edit', IC.pen, () => { const sec = Math.round(t.total / 1000); this.setState({ menuFor: null, sheet: 'edit', editId: t.id, eName: t.name, eCol: t.col, eWas: sec, eH: Math.floor(sec / 3600), eM: Math.floor(sec % 3600 / 60), eS: sec % 60 }); }),
         mi('Duplicate', IC.dup, () => { const d = mkTimer(t.name + ' (copy)', Math.round(t.total / 1000), t.col), i = s.timers.indexOf(t), a = s.timers.slice(); a.splice(i + 1, 0, d); hap(14); this.setState({ timers: a, menuFor: null, fresh: d.id }); this.say('Duplicated'); }),
         mi('Delete', IC.del, () => this.ask('Delete this timer?', '“' + t.name + '” is removed' + (t.endAt ? ' and stops running.' : '.'), 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(x => x.id !== t.id) }); this.say('Timer deleted'); }), '#C8323C')];
         menuTop = Math.max(90, Math.min(s.menuY, 844 - 100 - menu.length * 50)); } }
     else if (s.kebab) {
-      const nDone = s.timers.filter(t => !t.endAt && t.left === 0).length, nMoved = s.timers.filter(t => t.endAt || t.left < t.total).length;
+      const nDone = s.timers.filter(t => !t.endAt && t.left === 0).length, nMoved = s.timers.filter(t => t.endAt || t.left !== t.total).length;
       menu = [mi('Tool guide', IC.guide, () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })), mi('Alarm sound: ' + (SOUNDS().find(x => x[0] === (AL() ? AL().prefs().sound : 'beeps')) || ['', 'from your phone'])[1], 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', () => this.setState({ kebab: false, sheet: 'sound' }))];
-      if (tab === 0 && nMoved) menu.push(mi('Reset all timers', IC.reset, () => { hap(14); this.setState({ kebab: false, timers: s.timers.map(t => Object.assign({}, t, { left: t.total, endAt: 0 })) }); this.say('All timers reset'); }));
+      if (tab === 0 && nMoved) menu.push(mi('Reset all timers', IC.reset, () => { const go = () => { hap(14); this.setState({ kebab: false, timers: this.state.timers.map(t => Object.assign({}, t, { left: t.total, endAt: 0 })) }); this.say('All timers reset'); }, nRun = s.timers.filter(t => t.endAt).length; if (nRun) this.ask('Reset all timers?', nRun + (nRun === 1 ? ' timer is running and stops.' : ' timers are running and stop.') + ' Every timer goes back to its full time.', 'Reset all', go); else go(); }));
       if (tab === 0 && nDone) menu.push(mi(nDone === 1 ? 'Delete the finished timer' : 'Delete ' + nDone + ' finished timers', IC.del, () => this.ask('Delete finished timers?', nDone + (nDone === 1 ? ' timer that has' : ' timers that have') + ' run out will be removed.', 'Delete', () => { hap(20); this.setState({ timers: this.state.timers.filter(t => t.endAt || t.left > 0) }); this.say('Finished timers deleted'); }), '#C8323C'));
       if (tab === 1 && (s.wAcc || s.wStart)) menu.push(mi('Reset stopwatch', IC.reset, () => { hap(14); this.setState({ kebab: false, wStart: 0, wAcc: 0, laps: [] }); }));
       if (tab === 2 && s.alarms.length) menu.push(mi('Delete all alarms', IC.del, () => this.ask('Delete all alarms?', 'All ' + s.alarms.length + (s.alarms.length === 1 ? ' alarm is' : ' alarms are') + ' removed.', 'Delete all', () => { hap(20); this.setState({ alarms: [] }); this.say('Alarms deleted'); }), '#C8323C'));
@@ -522,7 +527,7 @@ class Component extends DCLogic {
       v.eName = s.eName; v.setEName = e => this.setState({ eName: e.target.value });
       v.eCols = TCOL.map((c, i) => ({ aria: c[0] + (s.eCol === i ? ', chosen' : ''), on: s.eCol === i, bw: s.eCol === i ? 3 : 2, bg: c[1], op: s.eCol === i ? 1 : 0, pick: () => { hap(8); this.setState({ eCol: i }); } }));
       v.eWheels = [mkWheel(this, 'tim-eh', 'Hours', rng(0, 23), s.eH, x => this.setState({ eH: x })), mkWheel(this, 'tim-em', 'Minutes', rng(0, 59), s.eM, x => this.setState({ eM: x })), mkWheel(this, 'tim-es', 'Seconds', rng(0, 59), s.eS, x => this.setState({ eS: x }))]; v.eWheelsN = 3;
-      const timeChanged = t && eSec * 1000 !== t.total;
+      const timeChanged = t && eSec !== s.eWas; // against what the wheels showed when the sheet opened: a set time may hold part of a second
       v.eNote = !eSec ? 'Set a time above 0.' : timeChanged ? 'A new time resets this timer to ' + fmt(eSec * 1000) + '.' : 'Name and colour change without stopping the timer.';
       v.eOp = eSec ? 1 : .45;
       v.saveEdit = () => { if (!t) return; if (!eSec) { hap(20); this.say('Set a time first'); return; }
@@ -549,9 +554,10 @@ class Component extends DCLogic {
     v.watch = fmtW(wMs); v.watchAria = 'Stopwatch ' + fmtW(wMs);
     v.watchSub = s.wStart ? 'Running' : wMs ? 'Stopped' : 'Ready';
     v.watchMainLabel = s.wStart ? 'Stop' : wMs ? 'Resume' : 'Start'; v.watchBg = s.wStart ? '#C8323C' : '#1F7A6B';
-    v.watchMain = () => { hap(12); if (s.wStart) this.setState({ wStart: 0, wAcc: wMs }); else this.setState({ wStart: Date.now() }); };
+    const atTap = () => s.wAcc + (s.wStart ? Date.now() - s.wStart : 0); // the time at the tap, not at the last drawing
+    v.watchMain = () => { const ms = atTap(); hap(12); if (s.wStart) this.setState({ wStart: 0, wAcc: ms }); else this.setState({ wStart: Date.now() }); };
     v.watchSideLabel = s.wStart ? 'Lap' : 'Reset'; v.watchSideOp = s.wStart || wMs ? 1 : .45;
-    v.watchSide = () => { if (s.wStart) { hap(10); const prev = s.laps.length ? s.laps[0].ms : 0; this.setState({ laps: [{ ms: wMs, split: wMs - prev }].concat(s.laps) }); }
+    v.watchSide = () => { const ms = atTap(); if (s.wStart) { hap(10); const prev = s.laps.length ? s.laps[0].ms : 0; this.setState({ laps: [{ ms, split: ms - prev }].concat(s.laps) }); }
       else if (wMs) { hap(12); this.setState({ wAcc: 0, laps: [] }); } else { hap(20); this.say('Nothing to reset yet'); } };
     v.hasLaps = s.laps.length > 0;
     v.laps = s.laps.map((l, i) => ({ n: s.laps.length - i, split: '+' + fmtW(l.split), total: fmtW(l.ms), line: i < s.laps.length - 1 ? '1.5px solid #E1E6E3' : '0' }));

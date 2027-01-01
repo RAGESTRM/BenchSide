@@ -47,7 +47,7 @@
     }
     return l;
   }
-  function biff(bytes) {
+  function biff(bytes, pick = 0) {
     const R = records(bytes), { v, b, out } = R; if (!out.length || (out[0].id & 0xFF) !== 9) throw bad();
     const v8 = v.getUint16(out[0].p, true) >= 0x600; let cp = 1252, b04 = false, sst = []; const fmts = new Map(), xf = [], sheets = [];
     const str = (p, wide) => { // wide: the length takes two bytes
@@ -60,11 +60,12 @@
       if (id === 0x2F) throw bad("That .xls file has a password. Open it in Excel and save it without one.");
       if (id === 0x42) cp = v.getUint16(p, true); else if (id === 0x22) b04 = v.getUint16(p, true) === 1;
       else if (id === 0x41E && n > 3) fmts.set(v.getUint16(p, true), str(p + 2, v8)); else if (id === 0xE0) xf.push(v.getUint16(p + 2, true));
-      else if (id === 0x85) sheets.push({ at: v.getUint32(p, true), hidden: b[p + 4] & 3, type: b[p + 5] }); else if (id === 0xFC) sst = strings(R, i);
+      else if (id === 0x85) sheets.push({ at: v.getUint32(p, true), hidden: b[p + 4] & 3, type: b[p + 5], name: str(p + 6) }); else if (id === 0xFC) sst = strings(R, i);
     }
-    const first = sheets.find(s => !s.type && !s.hidden) || sheets.find(s => !s.type), rows = []; if (!first) throw bad("That workbook has no sheets.");
-    const isDate = xf.map(f => (fmts.has(f) ? window.BSXlsx.isDateFmt(fmts.get(f)) : f >= 14 && f <= 22 || f >= 45 && f <= 47));
-    const put = (r, c, t) => { if (c < 1024) (rows[r] = rows[r] || [])[c] = String(t).trim(); }, num = (r, c, x, n) => put(r, c, isDate[x] && n >= 0 && n < 2958466 ? window.BSXlsx.dateText(n, b04) : String(+n.toPrecision(15)));
+    const cells = new Set([0x203, 0x27E, 0xBD, 0xFD, 0x204, 0xD6, 0x205, 0x06]), full = s => { for (let j = out.findIndex(r => r.at === s.at) + 1, d = 1; j > 0 && j < out.length && d > 0; j++) { const q = out[j].id; if ((q & 0xFF) === 9 && q !== 9) d++; else if (q === 0x0A) d--; else if (d === 1 && cells.has(q)) return true; } return false; };
+    const open = sheets.filter(s => !s.type && !s.hidden), some = open.filter(full), list = some.length ? some : open.length ? open.slice(0, 1) : sheets.filter(s => !s.type).slice(0, 1), at = Math.min(Math.max(0, pick), list.length - 1), first = list[at], rows = []; if (!first) throw bad("That workbook has no sheets.");
+    const isDate = xf.map(f => (fmts.has(f) ? window.BSXlsx.isDateFmt(fmts.get(f)) : f >= 14 && f <= 22 || f >= 45 && f <= 47)), pctF = xf.map(f => (fmts.has(f) ? window.BSXlsx.isPct(fmts.get(f)) : f === 9 || f === 10)), pct = new Set(), said = [], long = xf.map(f => f === 46 || window.BSXlsx.isElapsed(fmts.get(f) || "")), pad = xf.map(f => window.BSXlsx.zeros(fmts.get(f) || ""));
+    const put = (r, c, t) => { if (c < 1024) (rows[r] = rows[r] || [])[c] = String(t).trim(); }, num = (r, c, x, n) => { if (pctF[x]) pct.add(r + "," + c); put(r, c, isDate[x] && n >= 0 && n < 2958466 ? window.BSXlsx.dateText(n, b04, long[x]) : pad[x] && Number.isInteger(n) && n >= 0 ? String(n).padStart(pad[x], "0") : String(+n.toPrecision(15))); };
     const rk = p => { const x = v.getInt32(p, true); let n; if (x & 2) n = x >> 2; else { const d = new DataView(new ArrayBuffer(8)); d.setInt32(4, x & ~3, true); n = d.getFloat64(0, true); } return x & 1 ? n / 100 : n; };
     const ERR = { 0: "#NULL!", 7: "#DIV/0!", 15: "#VALUE!", 23: "#REF!", 29: "#NAME?", 36: "#NUM!", 42: "#N/A" }; let deep = 0, wait = null;
     for (i = out.findIndex(r => r.at === first.at); i >= 0 && i < out.length; i++) {
@@ -77,7 +78,7 @@
       else if (id === 0x06) { if (v.getUint16(p + 12, true) !== 0xFFFF) num(r, c, x, v.getFloat64(p + 6, true)); else { const k = b[p + 6]; if (k === 0) wait = [r, c]; else if (k === 1) put(r, c, b[p + 8] ? "TRUE" : "FALSE"); else if (k === 2) put(r, c, ERR[b[p + 8]] || "#N/A"); } }
       else if (id === 0x207 && wait) { put(wait[0], wait[1], str(p, true)); wait = null; }
     }
-    return Array.from(rows, r => r || []);
+    const got = Array.from(rows, r => r || []); window.BSXlsx.percent(got, pct, said); if (said.length) got.said = said; got.sheets = list.map((s, k) => s.name || "Sheet " + (k + 1)); got.sheet = at; return got;
   }
   function markup(t) { // a web page or Excel's 2003 XML
     const el = (n, tag) => Array.from(n.getElementsByTagNameNS("*", tag));
@@ -89,17 +90,17 @@
     const tb = Array.from(new DOMParser().parseFromString(t, "text/html").querySelectorAll("table")).sort((a, b) => b.rows.length - a.rows.length)[0]; if (!tb) throw bad();
     return Array.from(tb.rows, r => Array.from(r.cells).flatMap(c => [c.textContent.replace(/\s+/g, " ").trim()].concat(Array(Math.min(50, Math.max(0, c.colSpan - 1))).fill(""))));
   }
-  async function read(buf) {
+  async function read(buf, pick) {
     const u = new Uint8Array(buf); let rows;
-    if (u[0] === 0x50 && u[1] === 0x4B) return window.BSXlsx.read(buf);
-    if (u[0] === 0xD0 && u[1] === 0xCF && u[2] === 0x11 && u[3] === 0xE0) { try { rows = biff(workbook(buf)); } catch (e) { throw e instanceof RangeError || e instanceof TypeError ? bad() : e; } }
-    else if (u[0] === 9 && (u[1] === 8 || u[1] === 4 || u[1] === 2 || u[1] === 0)) { try { rows = biff(u); } catch (e) { throw bad(); } }
+    if (u[0] === 0x50 && u[1] === 0x4B) return window.BSXlsx.read(buf, pick);
+    if (u[0] === 0xD0 && u[1] === 0xCF && u[2] === 0x11 && u[3] === 0xE0) { try { rows = biff(workbook(buf), pick); } catch (e) { throw e instanceof RangeError || e instanceof TypeError ? bad() : e; } }
+    else if (u[0] === 9 && (u[1] === 8 || u[1] === 4 || u[1] === 2 || u[1] === 0)) { try { rows = biff(u, pick); } catch (e) { throw bad(); } }
     else {
-      const t = new TextDecoder(u[0] === 0xFF && u[1] === 0xFE ? "utf-16le" : u[0] === 0xFE && u[1] === 0xFF ? "utf-16be" : "utf-8").decode(u);
+      const t = window.BenchCore.decodeText(buf);
       if (/^\s*(<|﻿<)/.test(t)) rows = markup(t); else if (/\0/.test(t.slice(0, 500))) throw bad(); else rows = window.BenchCore.parseDelimited(t);
     }
-    const w = Math.max(0, ...rows.map(r => r.length)); rows = rows.map(r => Array.from({ length: w }, (_, i) => String(r[i] === undefined ? "" : r[i])));
-    return rows.filter(r => r.some(Boolean));
+    const w = Math.max(0, ...rows.map(r => r.length)); const { said, sheets, sheet } = rows; rows = rows.map(r => Array.from({ length: w }, (_, i) => String(r[i] === undefined ? "" : r[i])));
+    const got = rows.filter(r => r.some(Boolean)); if (said) got.said = said; if (sheets) { got.sheets = sheets; got.sheet = sheet; } return got;
   }
   window.BSXls = { read };
 })();

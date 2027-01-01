@@ -1,0 +1,18 @@
+// The scientific calculator, own equations and the assistant's calculator on the same 1,500 random sums, against mpmath; distributions against SciPy (tools/checks/calc_ref.py).
+import { test } from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import { createRequire } from "node:module";
+const require = createRequire(import.meta.url), board = require("./board.cjs"); require("../../docs/js/core.js"); require("../../docs/js/calc.js");
+const B = globalThis.BenchCalc, C = globalThis.BenchCore, ref = JSON.parse(fs.readFileSync(new URL("./calc_ref.json", import.meta.url)));
+let sd = 11; const R = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648;
+const off = (a, b) => !(Math.abs(a - b) <= 1e-8 * Math.abs(b)), val = r => { const v = r.value; return typeof v === "number" ? v : v && v.n !== undefined ? Number(v.n) / Number(v.d) : v && v.toNumber ? v.toNumber() : NaN; };
+const say = bad => assert.equal(bad.length, 0, bad.length + " differ:\n" + bad.slice(0, 12).join("\n"));
+test("scientific calculator: random sums", () => { const c = B.create(); c.angle = "rad"; say(ref.sums.flatMap(([t, w]) => { const r = c.run(t), v = r.ok ? c.toNumber ? c.toNumber(r.value) : val(r) : NaN; return off(v, w) ? [`${t} = ${w}, got ${r.ok ? v + " " + r.display.primary : r.message}`] : []; })); });
+test("own equations: the same sums", () => { const { X } = board("Equation"); say(ref.sums.flatMap(([t, w]) => { const A = X.eqParse(t); let v = NaN; try { v = X.eqEval(A.ast, {}); } catch (e) { /* shown below */ } return off(v, w) ? [`${t} = ${w}, got ${A.ok ? v : A.err}`] : []; })); });
+test("the assistant's calculator: the same sums", () => say(ref.sums.flatMap(([t, w]) => { let v; try { v = C.evaluate(t); } catch (e) { v = e.message; } return off(v, w) ? [`${t} = ${w}, got ${v}`] : []; })));
+test("distributions against SciPy", () => { const c = B.create(); say(ref.dist.flatMap(([t, w]) => { const r = c.run(t), v = r.ok ? val(r) : NaN; return Math.abs(v - w) <= 1e-7 * Math.abs(w) + 1e-13 ? [] : [`${t} = ${w}, got ${r.ok ? v : r.message}`]; })); });
+test("own equations: solve for every letter of common lab formulas, from 1e-12 to 1e9, and put the answer back in", () => {
+  const { X } = board("Equation"), some = (a, b) => +(a * (b / a) ** R()).toPrecision(4), E = ["C1*V1/C2", "m/(M*V)", "A/(e*l)", "Vmax*S/(Km+S)", "pKa+log(A/HA)", "N0*2^(t/Td)", "ln(N/N0)/t", "Rm*T/(z*F)*ln(Co/Ci)", "a*x^2+b*x+c0", "1/2x", "k*exp(-Ea/(R*T))", "sqrt(D*t*4)", "1.118e-5*r*rpm^2", "(A260-A320)*50*d"]; const bad = []; let n = 0;
+  for (const src of E) for (let k = 0; k < 40; k++) { const A = X.eqParse(src), v = {}, big = /exp|ln|log|\^\(t/.test(src); A.vars.forEach(q => { v[q] = big ? some(.5, 9) : some(1e-12, 1e9); }); const y = X.eqEval(A.ast, v); if (!isFinite(y) || y === 0) continue;
+    for (const q of A.vars) { n++; const o = { ...v }; delete o[q]; const moves = Math.abs(X.eqEval(A.ast, { ...o, [q]: v[q] * 1.01 }) - y) > 1e-7 * Math.abs(y); let r; try { r = X.eqSolve(A.ast, o, q, y); } catch (e) { if (moves) bad.push(`${src} for ${q}: ${e.message} ${JSON.stringify(v)}`); continue; } const back = X.eqEval(A.ast, { ...o, [q]: r.x }); if (off(back, y) || (moves && !r.many && Math.abs(r.x / v[q] - 1) > 1e-4)) bad.push(`${src} for ${q}: ${r.x}, was ${v[q]}; gives ${back} not ${y}`); } }
+  assert.ok(n > 1500); say(bad);
+  for (const t of ["6/2(1+2)", "1/2pi", "3(4)^2", "-2^2", "2^3^2", "-2(3)"]) { const c = B.create(); assert.ok(!off(X.eqEval(X.eqParse(t).ast, {}), val(c.run(t))), t + ": both tools agree"); assert.ok(!off(C.evaluate(t), val(c.run(t))), t + ": the assistant agrees"); }
+});

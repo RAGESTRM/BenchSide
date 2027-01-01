@@ -144,7 +144,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(100)
     p.evaluate("()=>BSWelcome.show()")
     p.wait_for_timeout(100)
-    ok("login page: white", st() == "DARK")
+    ok("login page: dark on its paper", st() == "LIGHT")
     p.evaluate("()=>BSWelcome.close()")
     p.wait_for_timeout(400)
     ok("… and back", st() == "LIGHT")
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
     p.locator(".sheet [data-mact=minute]").click()
     ok("one more minute", abs(tb(p)["timers"][0]["endAt"] - a2["endAt"] - 60000) < 5)
     p.locator(R + " [data-ract=more]").click()
-    p.locator(".sheet [data-mact=remove]").click()
+    p.locator(".sheetbg:not(.bye) .sheet [data-mact=remove]").click()
     p.wait_for_timeout(200)
     ok("remove", len(tb(p)["timers"]) == 1 and p.locator(R).count() == 0)
     p.wait_for_timeout(2500)
@@ -249,7 +249,7 @@ with sync_playwright() as pw:
     p.locator('[data-rid="pro:i1#0"] [data-ract=more]').click()
     m = p.locator(".sheet .menu button").all_inner_texts()
     ok("a step timer is reset, never deleted", "Reset this timer" in m and "Remove" not in m, m)
-    p.locator(".sheet [data-mact=remove]").click()
+    p.locator(".sheetbg:not(.bye) .sheet [data-mact=remove]").click()
     p.wait_for_timeout(200)
     ok(
         "reset, and the protocol keeps it",
@@ -442,7 +442,7 @@ with sync_playwright() as pw:
     p.context.close()
     print("== toggles")
     p = page(b, False, TIM)
-    M = """()=>{const out=[];const w=r=>{r.querySelectorAll('.bs-sw,input.sw2').forEach(e=>{const q=e.getBoundingClientRect();if(!q.width)return;const k=getComputedStyle(e,'::after'),h=e.closest('[aria-checked]'),on=e.matches('input')?e.checked:h&&h.getAttribute('aria-checked')==='true';const t=(e.closest('button,label')||e).getBoundingClientRect();out.push([Math.round(q.width),Math.round(q.height),parseFloat(k.top),32-4-parseFloat(k.top)-parseFloat(k.height),on?28*0+52-parseFloat(k.left)-parseFloat(k.width):parseFloat(k.left),Math.round(t.height)])});r.querySelectorAll('*').forEach(e=>e.shadowRoot&&w(e.shadowRoot))};w(document);return out}"""
+    M = """()=>{const out=[];const w=r=>{r.querySelectorAll('.bs-sw,input.sw2').forEach(e=>{const q=e.getBoundingClientRect();if(!q.width)return;const k=getComputedStyle(e,'::after'),h=e.closest('[aria-checked]'),on=e.matches('input')?e.checked:h&&h.getAttribute('aria-checked')==='true';const t=(e.closest('button,label')||e).getBoundingClientRect();out.push([Math.round(q.width),Math.round(q.height),parseFloat(k.top),32-4-parseFloat(k.top)-parseFloat(k.height),on?52-parseFloat(k.left)-24-parseFloat(k.width):parseFloat(k.left),Math.round(t.height)])});r.querySelectorAll('*').forEach(e=>e.shadowRoot&&w(e.shadowRoot))};w(document);return out}"""
     seen = []
     for r in (
         "settings",
@@ -489,7 +489,7 @@ with sync_playwright() as pw:
             )
             seen += look()
         seen += [[r] + x for x in p.evaluate(M)]
-    off = [x for x in seen if x[1:3] != [56, 32] or abs(x[3] - x[4]) > 0.5 or abs(x[5] - 3) > 0.5]
+    off = [x for x in seen if x[1:3] != [56, 32] or abs(x[3] - x[4]) > 0.5 or abs(x[5] - 2) > 0.5]
     ok(
         f"{len(seen)} toggles on {len({x[0] for x in seen})} screens: one size, knob centred",
         len(seen) > 8 and not off,

@@ -16,8 +16,8 @@ h.shot("rot0")
 h.click("Rotor: *")
 h.shot("rot1")
 C(
-    "nine common rotors",
-    h.text().count("Like Eppendorf") + h.text().count("like Eppendorf") + h.text().count("with 15 mL adapter") == 9,
+    "ten common rotors",
+    h.text().count("Like Eppendorf") + h.text().count("like Eppendorf") + h.text().count("with 15 mL adapter") == 10,
     h.text()[:300],
 )
 h.click("24 × 1.5/2 mL tubes*")

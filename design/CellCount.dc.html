@@ -163,7 +163,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <div role="tablist" aria-label="How to count" style="position:relative;flex:0 0 52px;height:52px;display:grid;grid-template-columns:repeat({{modeN}},minmax(0,1fr));background:#E4E6E5;border-radius:16px;padding:4px;box-sizing:border-box">
         <span aria-hidden="true" style="position:absolute;top:4px;bottom:4px;left:{{modeL}};right:{{modeR}};background:{{modePill}};border:2px solid #16201C;border-radius:13px;transition:left 300ms cubic-bezier(.3,1.3,.5,1),right 300ms cubic-bezier(.3,1.3,.5,1),background-color 220ms"></span>
         <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
-          <button class="press" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="position:relative;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;color:{{m.color}};display:flex;align-items:center;justify-content:center;gap:7px"><span style="width:12px;height:12px;border-radius:50%;background:{{m.dot}};border:2px solid #3D4944;display:{{m.dotShow}}"></span>{{m.label}}</button>
+          <button class="press" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="position:relative;border:0;background:transparent;font:inherit;font-size:{{m.sz}};font-weight:600;white-space:nowrap;padding:0 2px;color:{{m.color}};display:flex;align-items:center;justify-content:center;gap:7px"><span style="width:12px;height:12px;border-radius:50%;background:{{m.dot}};border:2px solid #3D4944;display:{{m.dotShow}}"></span>{{m.label}}</button>
         </sc-for>
       </div>
       <div style="text-align:center;font-size:15px;color:#5A6862;margin-top:-4px">{{hint}}</div>
@@ -171,7 +171,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:10px;flex:0 0 auto">
         <div style="display:grid;grid-template-columns:repeat({{cols}},minmax(0,1fr));border:2px solid #3D4944;border-radius:8px;overflow:hidden">
           <sc-for list="{{squares}}" as="q" hint-placeholder-count="9">
-            <div role="button" tabindex="0" aria-label="{{q.aria}}" onClick="{{q.tap}}" style="position:relative;height:{{sqH}}px;border-right:{{q.br}};border-bottom:{{q.bb}};background:{{q.bg}};cursor:pointer;overflow:hidden;transition:background-color 200ms">
+            <div role="button" tabindex="0" aria-label="{{q.aria}}" onClick="{{q.tap}}" data-tap="{{q.fast}}" style="position:relative;height:{{sqH}}px;border-right:{{q.br}};border-bottom:{{q.bb}};background:{{q.bg}};cursor:pointer;overflow:hidden;transition:background-color 200ms">
               <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0">
                 <path d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100" stroke="{{q.grid}}" stroke-width="1" vector-effect="non-scaling-stroke"/>
                 <sc-for list="{{q.dots}}" as="d" hint-placeholder-count="0">
@@ -182,9 +182,6 @@ a{color:#965A0B}a:hover{color:#6E4208}
                 <span style="position:absolute;left:5px;top:4px;font-size:12px;font-weight:700;color:#2C7547">{{q.name}}</span>
                 <sc-if value="{{q.showNum}}" hint-placeholder-val="{{true}}">
                   <span style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><span style="min-width:{{numW}}px;height:{{numH}}px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:rgba(255,255,255,.92);border:2px solid #16201C;display:grid;place-items:center;font-size:{{numSize}}px;font-weight:700;font-variant-numeric:tabular-nums;animation:{{q.bump}} 240ms ease-out">{{q.count}}</span></span>
-                </sc-if>
-                <sc-if value="{{q.showMinus}}" hint-placeholder-val="{{true}}">
-                  <button class="press" aria-label="{{q.minusAria}}" onClick="{{q.minus}}" style="position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:9px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                 </sc-if>
                 <sc-if value="{{q.showInput}}" hint-placeholder-val="{{false}}">
                   <input class="fld" inputmode="numeric" aria-label="{{q.inputAria}}" value="{{q.count}}" onChange="{{q.type}}" onClick="{{noop}}" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-40%);width:70%;height:42px;text-align:center;font-size:20px">
@@ -201,6 +198,13 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </sc-if>
       </section>
 
+      <sc-if value="{{showCor}}" hint-placeholder-val="{{true}}">
+      <div role="group" aria-label="Take one off" style="display:flex;gap:10px;flex:0 0 auto;margin-top:8px">
+        <button class="press" aria-label="Correct the one before" onClick="{{corPrev}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="press" aria-label="{{corAria}}" onClick="{{corMinus}}" style="flex:1;min-width:0;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;opacity:{{corOp}}"><span aria-hidden="true" style="flex:0 0 16px;width:16px;height:16px;border-radius:5px;border:1.5px solid #16201C;box-sizing:border-box;background:{{corBg}}"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{corName}}</span><span style="flex:0 0 auto;font-variant-numeric:tabular-nums">−1</span></button>
+        <button class="press" aria-label="Correct the next one" onClick="{{corNext}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      </sc-if>
       <button class="press" onClick="{{openFocus}}" style="flex:0 0 56px;height:56px;border-radius:18px;border:2px solid #16201C;background:#965A0B;color:#FFFFFF;font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Focus mode</button>
 
       <section style="background:#FFFFFF;border:2px solid #16201C;border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;flex:0 0 auto">
@@ -258,6 +262,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
             </sc-if>
           </div>
         </div>
+        <sc-if value="{{dyeWarn}}" hint-placeholder-val="{{false}}"><div role="alert" style="border-radius:14px;border:2px solid #965A0B;background:#FFF4E0;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.35;color:#6B3F06"><span style="flex:1"><b>The dye is not counted yet.</b> If you mixed equal volumes of cells and trypan blue, the factor is 2 and the result doubles.</span><button class="press" onClick="{{dyeSet}}" style="flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Set 2</button></div></sc-if>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;border-top:1.5px solid #BFDCC8;padding-top:10px">
           <sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
             <div><div style="font-size:13px;color:#2C7547;font-weight:600">{{st.label}}</div><div style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums">{{st.val}}</div></div>
@@ -270,9 +275,13 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <button class="press" onClick="{{toggleNotes}}" aria-expanded="{{notesOpen}}" style="width:100%;height:54px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:10px;padding:0 14px;color:#16201C">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#965A0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></svg>
           <span style="flex:1;text-align:left;font-weight:700;font-size:16px">Counting notes</span>
-          <span style="min-width:24px;height:24px;border-radius:12px;background:#965A0B;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center">{{noteCount}}</span>
+          <sc-if value="{{hasWarnsC}}" hint-placeholder-val="{{false}}"><span aria-label="{{noteCount}} warnings" style="min-width:24px;height:24px;border-radius:12px;background:#965A0B;color:#FFFFFF;font-size:13px;font-weight:700;display:grid;place-items:center">{{noteCount}}</span></sc-if>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{notesRot}}deg);transition:transform 220ms"><path d="M6 9l6 6 6-6"/></svg>
         </button>
+        <sc-if value="{{hasWarnsC}}" hint-placeholder-val="{{false}}">
+          <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.4;color:#16201C;font-weight:600"><sc-for list="{{warnsC}}" as="w" hint-placeholder-count="1"><span>{{w}}</span></sc-for>
+            <sc-if value="{{canLeave}}" hint-placeholder-val="{{false}}"><button class="press" onClick="{{leaveOut}}" style="min-height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C;padding:6px 12px">{{leaveLabel}}</button></sc-if></div>
+        </sc-if>
         <sc-if value="{{notesOpen}}" hint-placeholder-val="{{false}}">
           <ul style="margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4;color:#3D4944;animation:rise 200ms ease backwards">
             <sc-for list="{{notes}}" as="n" hint-placeholder-count="1"><li>{{n}}</li></sc-for>
@@ -307,7 +316,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           </sc-for>
         </div>
       </sc-if>
-      <button aria-label="{{fAria}}" onClick="{{fTap}}" style="flex:1;margin:6px 16px;border-radius:28px;border:2px solid #16201C;background:{{fBg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color 200ms">
+      <button aria-label="{{fAria}}" onClick="{{fTap}}" data-tap="now" style="touch-action:none;flex:1;margin:6px 16px;border-radius:28px;border:2px solid #16201C;background:{{fBg}};font:inherit;color:#16201C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color 200ms">
         <span style="font-size:20px;font-weight:700;color:#2C7547">{{fName}}</span>
         <span style="font-size:120px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;animation:{{fBump}} 220ms ease-out">{{fCount}}</span>
         <span style="font-size:16px;color:#5A6862">Tap anywhere to count +1 · {{fTotal}}</span>
@@ -426,13 +435,13 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
-const sci = (x, d) => { if (!(x > 0)) return '0'; const e = Math.floor(Math.log10(x)); if (e >= -2 && e < 4) return (+x.toFixed(d)).toString(); const m = x / Math.pow(10, e); return (+m.toFixed(d)) + '×10' + String(e).split('').map(c => SUP[c] || c).join(''); };
+const sci = (x, d) => { if (!(x > 0)) return '0'; const e = Math.floor(Math.log10(x)); if (e >= -2 && e < 4) return (+x.toFixed(e < 0 ? d - e : d)).toString(); let m = +(x / Math.pow(10, e)).toFixed(d), q = e; if (m >= 10) { m /= 10; q++; } return m + '×10' + String(q).split('').map(c => SUP[c] || c).join(''); };
 const hap = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
@@ -445,20 +454,21 @@ const sqName = (type, i) => { if (type === 'large') { const c = { 0: 'C1', 2: 'C
 const spot = (q, i) => { let h = (q * 7919 + i * 104729 + 13) % 1000003; const r = () => (h = (h * 48271) % 2147483647) / 2147483647; r(); return { x: 8 + r() * 84, y: 10 + r() * 80 }; };
 let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
-const blank = (name, type) => ({ id: nid('c'), kind: 'cellcount', name, folder: null, type, chosen: TYPES[type].def.slice(), live: {}, dead: {}, viab: false, dil: '1', dilMode: 'n', area: String(TYPES[type].area), depth: '0.1', vol: '1', unit: 'mL', dec: 2, edited: Date.now() });
+const blank = (name, type = 'large') => ({ id: nid('c'), kind: 'cellcount', name, folder: null, type, chosen: TYPES[type].def.slice(), live: {}, dead: {}, viab: false, dil: '1', dilMode: 'n', area: String(TYPES[type].area), depth: '0.1', vol: '', unit: 'mL', dec: 2, edited: Date.now() });
 const example = () => { const c = blank('HEK293 · after trypsin', 'large'); c.viab = true; c.live = { 0: 46, 2: 42, 6: 48, 8: 44 }; c.dead = { 0: 3, 2: 2, 6: 4, 8: 3 }; c.dil = '2'; c.vol = '5'; return c; };
 const GUIDE = [
   ['What is this tool for?', 'Working out how many cells are in a suspension from a hemocytometer count — for seeding, passaging or checking viability with trypan blue.'],
   ['Large or small cells?', 'Large cells (most cultured cells, WBC) are counted in the four 1 mm corner squares. Small cells (RBC, platelets) are counted in five small squares of the centre square. You can change which squares count with Choose squares.'],
+  ['Which cells on the lines count?', 'Count cells that touch the top or left line of a square, and leave out the ones that touch the bottom or right line. Otherwise they are counted twice.'],
   ['How is the concentration worked out?', 'Average cells per square ÷ (square area × chamber depth) gives cells per µL; × 1000 gives cells per mL; × your dilution factor gives the concentration of the original sample. Standard chambers are 0.1 mm deep.'],
-  ['What do the counting notes mean?', 'They flag counts that are hard to trust: too few cells per square, too many to count accurately, squares that differ a lot (poor mixing), or low viability.']
+  ['What do the counting notes mean?', 'Warnings stand under the result. They flag counts that are hard to trust: fewer than 100 cells in all, squares not counted yet, too many to count accurately, squares that differ by more than chance explains (poor mixing), or low viability. The ± figure is the counting error alone; pipetting and dilution add to it.']
 ];
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     const items = APP() ? APP().list('cellcount') : [];
     this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
-      mode: 'tap', side: 'live', choosing: false, setupOpen: true, advOpen: false, notesOpen: false, unitPop: false, dilPop: false, gearPop: false, toast: null, last: null, lastGen: 0,
+      mode: 'tap', dilNew: null, side: 'live', choosing: false, setupOpen: true, advOpen: false, notesOpen: false, unitPop: false, dilPop: false, gearPop: false, toast: null, last: null, cor: null, lastGen: 0,
       newName: '', newType: 'large', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
   componentWillUnmount() { clearTimeout(this.tt); }
@@ -469,27 +479,51 @@ class Component extends DCLogic {
   bsOpen(o) { const s = this.state; if (!o) return;
     if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
     if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
-  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
+  go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, screen === 'count' ? { choosing: false, side: 'live', mode: 'tap', focus: false, fIdx: 0 } : {}, extra || {})); }
   trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' counts moved to trash'); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
   counts(it) { return it.chosen.map(i => (it.live[i] || 0)); }
-  calc(it) {
-    const n = it.chosen.length || 1, liveSum = it.chosen.reduce((a, i) => a + (it.live[i] || 0), 0), deadSum = it.viab ? it.chosen.reduce((a, i) => a + (it.dead[i] || 0), 0) : 0;
-    const avg = liveSum / n, area = num(it.area) || TYPES[it.type].area, depth = num(it.depth) || 0.1, dn = num(it.dil) || 1, dil = it.dilMode === 'pow' ? Math.pow(10, dn) : dn;
-    const perUL = avg / (area * depth) * dil, perMl = perUL * 1000, vol = num(it.vol);
+  // Everything typed is read whole: an empty box, "1:20" or "500 µL" gives a sentence instead of a number that looks right.
+  calc(it, draft) {
+    const R = BenchCore.readNumber, bad = [], chosen = it.chosen, odd = it.odd || {}, pow = (draft ? draft.mode : it.dilMode) === 'pow';
+    const n = chosen.length || 1; if (!chosen.length) bad.push('Choose at least one square to count.'); const liveSum = chosen.reduce((a, i) => a + (it.live[i] || 0), 0), deadSum = it.viab ? chosen.reduce((a, i) => a + (it.dead[i] || 0), 0) : 0;
+    chosen.forEach(i => [['live', ''], ['dead', ' (dead)']].forEach(k => { const t = odd[k[0] + i]; if (t && (k[0] === 'live' || it.viab)) bad.push('Square ' + sqName(it.type, i) + k[1] + ': “' + t + '” is not a whole number.'); }));
+    const pos = (v, what) => { const x = R(v); if (x === null) { bad.push('Type the ' + what + '.'); return NaN; } if (!(x > 0 && x <= 1000)) { bad.push('The ' + what + ' “' + v + '” is not a number above 0.'); return NaN; } return x; };
+    const area = pos(it.area, 'square area in mm²'), depth = pos(it.depth, 'chamber depth in mm');
+    const dv = draft ? draft.txt : it.dil; let dn = R(dv), dil = NaN;
+    if (dn === null) bad.push(pow ? 'Type the exponent: 2 for a 10⁻² dilution.' : 'Type the dilution factor: 1 if you did not dilute.');
+    else if (pow) { dn = Math.abs(dn); if (dn <= 12) dil = Math.pow(10, dn); else bad.push(dn === dn ? 'The exponent has to be between 0 and 12.' : 'The exponent “' + dv + '” is not a number.'); }
+    else if (dn >= 1 && dn <= 1e12) dil = dn; else bad.push(dn === dn ? 'A dilution of 1:' + dv + ' is below 1. Type how many times the sample was diluted.' : 'The dilution “' + dv + '” is not a number. For 1:20 type 20.');
+    let vol = R(it.vol); if (vol !== null && !(vol > 0)) { bad.push('The sample volume “' + it.vol + '” is not a number of mL above 0.'); vol = NaN; }
+    const avg = liveSum / n, perUL = bad.length ? NaN : avg / (area * depth) * dil, perMl = perUL * 1000;
     const viab = liveSum + deadSum ? liveSum / (liveSum + deadSum) * 100 : null;
-    return { n, liveSum, deadSum, avg, area, depth, dil, perUL, perMl, vol, viab };
+    return { n, liveSum, deadSum, avg, area, depth, dil, perUL, perMl, vol, viab, bad };
   }
+  // warnings are always in sight under the result; the rest is in the fold
+  warnings(it, c) {
+    if (c.bad.length) return c.bad.slice();
+    const out = [], L = it.chosen.map(i => it.live[i] || 0), per = it.chosen.map((i, k) => L[k] + (it.viab ? it.dead[i] || 0 : 0)), tot = c.liveSum + c.deadSum, n = per.length, avg = tot / n;
+    if (tot === 0) return [];
+    const zero = this.blanks(it), done = per.filter(x => x > 0), hi = 200; // 0.04 mm² of normal blood at 1:200 holds about 100 cells, which can still be counted
+    if (zero.length) out.push(zero.length + ' of ' + n + ' squares ' + (zero.length === 1 ? 'is' : 'are') + ' at 0 (' + zero.map(i => sqName(it.type, i)).join(', ') + '). Not counted yet? They pull the average down.');
+    if (tot < 100) out.push('Only ' + tot + (tot === 1 ? ' cell' : ' cells') + ' counted. Count at least 100, better 200: use more squares or a more concentrated sample.');
+    if (Math.max.apply(null, per) > hi) out.push('Crowded squares (up to ' + Math.max.apply(null, per) + ' per square). Dilute the sample further so cells are easy to tell apart.');
+    // Squares of one well-mixed sample differ by chance alone (Poisson). Only a spread that chance gives less than once in 100 times is flagged.
+    const P = zero.length ? done : per, m = P.reduce((a, x) => a + x, 0) / P.length, df = P.length - 1, mx = Math.max.apply(null, P), mn = Math.min.apply(null, P);
+    const spread = P.reduce((a, x) => a + (x - m) * (x - m), 0) / m, crit = df * Math.pow(1 - 2 / (9 * df) + 2.3263 * Math.sqrt(2 / (9 * df)), 3);
+    if (df > 0 && spread > crit) out.push('Squares differ a lot (' + mn + ' to ' + mx + '), more than chance explains. Mix the suspension, load the chamber again and count again.');
+    if (c.viab != null && it.viab && c.viab < 80) out.push('Viability is ' + c.viab.toFixed(1) + '%. Healthy growing cultures are usually above 90%; below 80% is a warning sign.');
+    return out;
+  }
+  // squares with nothing in them while the others hold 5 cells or more on average
+  blanks(it) { const per = it.chosen.map(i => [i, (it.live[i] || 0) + (it.viab ? it.dead[i] || 0 : 0)]), full = per.filter(p => p[1] > 0); return full.length && full.length < per.length && full.reduce((a, p) => a + p[1], 0) / full.length >= 5 ? per.filter(p => !p[1]).map(p => p[0]) : []; }
   notes(it, c) {
-    const out = [], per = it.chosen.map(i => it.live[i] || 0);
-    if (c.liveSum === 0) return ['Start counting: tap a square for every cell you see.'];
-    const lo = it.type === 'large' ? 20 : 5, hi = it.type === 'large' ? 200 : 100;
-    if (c.avg < lo) out.push('Low count (' + c.avg.toFixed(1) + ' per square) — use a more concentrated sample or count more squares for a reliable number.');
-    if (c.avg > hi) out.push('Crowded squares (' + c.avg.toFixed(0) + ' per square) — dilute the sample further so cells are easy to tell apart.');
-    const mx = Math.max.apply(null, per), mn = Math.min.apply(null, per);
-    if (per.length > 1 && mn > 0 && mx / mn > 1.5) out.push('Squares differ a lot (' + mn + ' to ' + mx + ') — mix the suspension well before loading the chamber.');
-    if (c.viab != null && it.viab && c.viab < 80) out.push('Viability is ' + c.viab.toFixed(0) + '% — below the usual 80–90% for healthy cultures.');
-    if (!out.length) out.push('Counts look good: enough cells per square and the squares agree.');
+    const W = this.warnings(it, c), out = W.slice(), tot = c.liveSum + c.deadSum; if (c.bad.length) return out;
+    if (tot === 0) return ['Start counting: ' + (this.state.mode === 'manual' ? 'type the cells of each square.' : 'tap a square for every cell you see.')];
+    if (!W.length) out.push(it.chosen.length > 1 ? 'Counts look good: enough cells, and the squares agree.' : 'Enough cells, but only one square: count a second one to see whether they agree.');
+    const R = BenchCore.countRange(c.liveSum), k = c.perMl / (c.liveSum || 1);
+    if (c.liveSum >= 30) out.push('With ' + c.liveSum + ' ' + (it.viab ? 'live ' : '') + 'cells counted, chance alone puts the result within about ±' + Math.max(1, Math.round(196 / Math.sqrt(c.liveSum))) + '% (95 times in 100). Count more squares to narrow it.');
+    else if (c.liveSum > 0) out.push('With only ' + c.liveSum + (it.viab ? ' live' : '') + (c.liveSum === 1 ? ' cell' : ' cells') + ' counted, the true value can be anywhere from ' + sci(R[0] * k, 1) + ' to ' + sci(R[1] * k, 1) + ' cells/mL (95 times in 100).');
     return out;
   }
   renderVals() {
@@ -515,9 +549,9 @@ class Component extends DCLogic {
     v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this count' : ids.length + ' counts') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
     v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
-    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: 'Count ' + (s.items.length + s.trash.length + 1), newType: 'large' }); };
+    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: BenchCore.nextName('Count', s.items.concat(s.trash)), newType: 'large' }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' count' : ' counts'), aria: 'Folder ' + f.name + ', ' + n + ' counts', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -526,13 +560,13 @@ class Component extends DCLogic {
     v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
     v.items = list.map((x, k) => {
       const T = TYPES[x.type], c = this.calc(x), on = !!s.sel[x.id];
-      return { name: x.name, sub: c.liveSum ? sci(c.perMl, 2) + ' cells/mL' : 'Not counted yet', delay: Math.min(k, 8) * 40,
+      return { name: x.name, sub: c.bad.length ? 'Something typed needs a look' : c.liveSum + c.deadSum ? sci(c.perMl, 2) + ' cells/mL' + (this.blanks(x).length ? ' · not finished' : '') : 'Not counted yet', delay: Math.min(k, 8) * 40,
         dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 84 : 64, cols: T.cols,
         bg: on ? '#E5F1E9' : '#FFFFFF', border: on ? '#3E9B5C' : '#16201C',
         mini: Array.from({ length: T.cols * T.cols }, (_, i) => { const ch = x.chosen.includes(i), has = (x.live[i] || 0) > 0; return { bg: ch ? (has ? '#3E9B5C' : '#CFE3D5') : '#EEF0EF', line: ch ? '#2C7547' : '#D5DAD7' }; }),
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#3E9B5C' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
-        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, focus: false, choosing: false, side: 'live', mode: 'tap', setupOpen: !c.liveSum }); },
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, focus: false, choosing: false, side: 'live', mode: 'tap', setupOpen: !(c.liveSum + c.deadSum) }); },
         more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
     });
     v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, setupOpen: false }); this.say('Example count added'); };
@@ -561,7 +595,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The counts inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The counts inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -583,10 +617,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#E5F1E9' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted counts will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -598,13 +632,13 @@ class Component extends DCLogic {
     // ---------- count page ----------
     v.popScrim = s.unitPop || s.dilPop || s.gearPop; v.closePops = () => this.setState({ unitPop: false, dilPop: false, gearPop: false });
     if (!isCount) { v.focus = false; return v; }
-    const T = TYPES[it.type], c = this.calc(it), side = it.viab ? s.side : 'live', manual = s.mode === 'manual';
+    const T = TYPES[it.type], dd = s.dilNew && s.dilNew.id === it.id ? s.dilNew : null, c = this.calc(it, dd), side = it.viab ? s.side : 'live', manual = s.mode === 'manual';
     v.curName = it.name;
     v.setupOpen = s.setupOpen; v.setupRot = s.setupOpen ? 180 : 0; v.toggleSetup = () => this.setState({ setupOpen: !s.setupOpen });
     v.setupSummary = s.setupOpen ? '' : T.short + ', ' + it.chosen.length + ' squares' + (it.viab ? ', live/dead' : '');
-    const hasCounts = c.liveSum + c.deadSum > 0;
+    const hasCounts = [it.live, it.dead].some(o => Object.keys(o || {}).some(k => o[k] > 0)); // also in squares that were left out of the count
     const guard = (f, what) => { if (hasCounts) this.ask('Reset counts?', 'Changing ' + what + ' clears all square counts.', 'Reset counts', f, false); else f(); };
-    v.types = ['large', 'small'].map((k, i) => ({ label: TYPES[k].label, on: it.type === k, color: it.type === k ? '#16201C' : '#5A6862', pick: () => { if (it.type === k) return; hap(10); guard(() => this.edit(n => { n.type = k; n.chosen = TYPES[k].def.slice(); n.live = {}; n.dead = {}; n.area = String(TYPES[k].area); }), 'the cell size'); } }));
+    v.types = ['large', 'small'].map((k, i) => ({ label: TYPES[k].label, on: it.type === k, color: it.type === k ? '#16201C' : '#5A6862', pick: () => { if (it.type === k) return; hap(10); const own = BenchCore.readNumber(it.area) !== TYPES[it.type].area; guard(() => { this.edit(n => { n.type = k; n.chosen = TYPES[k].def.slice(); n.live = {}; n.dead = {}; n.area = String(TYPES[k].area); }); if (own) this.say('Square area is now ' + TYPES[k].area + ' mm², not your ' + it.area); }, 'the cell size'); } }));
     v.typeL = it.type === 'large' ? '4px' : 'calc(50% + 2px)'; v.typeR = it.type === 'large' ? 'calc(50% + 2px)' : '4px';
     v.choosing = s.choosing; v.chooseLabel = s.choosing ? 'Done choosing' : 'Choose squares'; v.chooseIcon = s.choosing ? 'M5 12l5 5 9-10' : 'M4 4h7v7H4zM13 13h7v7h-7zM16 4v6M13 7h6';
     v.chooseBg = s.choosing ? '#965A0B' : '#FFFFFF'; v.chooseInk = s.choosing ? '#FFFFFF' : '#16201C';
@@ -612,13 +646,13 @@ class Component extends DCLogic {
     v.chosenN = it.chosen.length;
     v.viab = it.viab; v.swBg = it.viab ? '#3E9B5C' : '#E4E6E5'; v.swX = it.viab ? 25 : 3;
     v.toggleViab = () => { hap(10); guard(() => { this.edit(n => { n.viab = !n.viab; n.live = {}; n.dead = {}; }); this.setState({ side: 'live' }); }, 'live / dead counting'); };
-    const modes = it.viab ? [['live', 'Live', '#FFFFFF'], ['dead', 'Dead', '#2F5FA8'], ['manual', 'Manual', null]] : [['tap', 'Tap', null], ['manual', 'Manual', null]];
-    const curMode = manual ? 'manual' : (it.viab ? side : 'tap'), mi = Math.max(0, modes.findIndex(m => m[0] === curMode)), mN = modes.length;
+    const modes = it.viab ? [['live', 'Live', '#FFFFFF'], ['dead', 'Dead', '#2F5FA8'], ['manual', 'Type live', null], ['manualDead', 'Type dead', null]] : [['tap', 'Tap', null], ['manual', 'Manual', null]];
+    const curMode = manual ? (it.viab && side === 'dead' ? 'manualDead' : 'manual') : (it.viab ? side : 'tap'), mi = Math.max(0, modes.findIndex(m => m[0] === curMode)), mN = modes.length;
     v.modeN = mN; v.modeL = 'calc(' + (mi * 100 / mN) + '% + ' + (mi === 0 ? 4 : 2) + 'px)'; v.modeR = 'calc(' + ((mN - 1 - mi) * 100 / mN) + '% + ' + (mi === mN - 1 ? 4 : 2) + 'px)';
-    v.modePill = curMode === 'dead' ? '#E1E9F6' : '#FFFFFF';
-    v.modes = modes.map(m => ({ label: m[1], on: m[0] === curMode, color: m[0] === curMode ? '#16201C' : '#5A6862', dot: m[2] || 'transparent', dotShow: m[2] ? 'inline-block' : 'none',
-      pick: () => { hap(8); if (m[0] === 'manual') this.setState({ mode: 'manual', choosing: false }); else this.setState({ mode: 'tap', side: m[0] === 'dead' ? 'dead' : 'live', choosing: false }); } }));
-    v.hint = s.choosing ? 'Tap a square to add it to the count or leave it out' : manual ? 'Type how many cells you counted in each square' + (it.viab ? ' (live cells)' : '') : 'Tap a square for every ' + (side === 'dead' ? 'blue (dead)' : it.viab ? 'clear (live)' : '') + ' cell you see';
+    v.modePill = curMode === 'dead' || curMode === 'manualDead' ? '#E1E9F6' : '#FFFFFF';
+    v.modes = modes.map(m => ({ label: m[1], sz: mN > 3 ? '15px' : '16px', on: m[0] === curMode, color: m[0] === curMode ? '#16201C' : '#5A6862', dot: m[2] || 'transparent', dotShow: m[2] ? 'inline-block' : 'none',
+      pick: () => { hap(8); if (m[0] === 'manual' || m[0] === 'manualDead') this.setState({ mode: 'manual', side: m[0] === 'manualDead' ? 'dead' : 'live', choosing: false }); else this.setState({ mode: 'tap', side: m[0] === 'dead' ? 'dead' : 'live', choosing: false }); } }));
+    v.hint = s.choosing ? 'Tap a square to add it to the count or leave it out' : manual ? 'Type how many cells you counted in each square' + (it.viab ? (side === 'dead' ? ' (blue, dead cells)' : ' (clear, live cells)') : '') : 'Tap a square for every ' + (side === 'dead' ? 'blue (dead) ' : it.viab ? 'clear (live) ' : '') + 'cell you see';
     v.cols = T.cols; v.sqH = T.cols === 3 ? 100 : 62; v.numSize = T.cols === 3 ? 26 : 17; v.numW = T.cols === 3 ? 52 : 34; v.numH = T.cols === 3 ? 42 : 30; v.dotR = T.cols === 3 ? 3.2 : 4.2;
     const fresh = s.last, pfx = s.lastGen % 2 ? 'B' : 'A';
     v.squares = Array.from({ length: T.cols * T.cols }, (_, i) => {
@@ -627,19 +661,23 @@ class Component extends DCLogic {
       if (on && !manual) { for (let k = 0; k < Math.min(nl, 28); k++) { const p = spot(i, k); dots.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), fill: '#FFFFFF', anim: fresh === i && side === 'live' && k === Math.min(nl, 28) - 1 ? 'dotIn 340ms cubic-bezier(.2,1.4,.4,1)' : 'none' }); }
         if (it.viab) for (let k = 0; k < Math.min(nd, 20); k++) { const p = spot(i + 60, k); dots.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), fill: '#2F5FA8', anim: fresh === i && side === 'dead' && k === Math.min(nd, 20) - 1 ? 'dotIn 340ms cubic-bezier(.2,1.4,.4,1)' : 'none' }); } }
       const name = sqName(it.type, i);
-      return { on, name, count: cnt, dots, br: col < T.cols - 1 ? '1.5px solid #3D4944' : '0', bb: row < T.cols - 1 ? '1.5px solid #3D4944' : '0',
+      return { on, name, fast: s.choosing || manual ? 'no' : 'up', count: (it.odd || {})[(side === 'dead' && it.viab ? 'dead' : 'live') + i] || cnt, dots, br: col < T.cols - 1 ? '1.5px solid #3D4944' : '0', bb: row < T.cols - 1 ? '1.5px solid #3D4944' : '0',
         bg: on ? (s.choosing ? '#E5F1E9' : '#FFFFFF') : (s.choosing ? '#F7F8F7' : '#EEF0EF'), grid: on ? '#A9D3B5' : '#D5DAD7',
-        showNum: on && !s.choosing && !manual, showMinus: on && !s.choosing && !manual && cnt > 0, showInput: on && !s.choosing && manual, showPlus: !on && s.choosing,
-        bump: fresh === i ? 'bump' + pfx : 'none', minusAria: 'Remove one from ' + name, inputAria: 'Cells in ' + name,
+        showNum: on && !s.choosing && !manual, showInput: on && !s.choosing && manual, showPlus: !on && s.choosing,
+        bump: fresh === i ? 'bump' + pfx : 'none', inputAria: 'Cells in ' + name,
         aria: s.choosing ? (on ? name + ', included. Tap to leave out' : 'Square ' + (i + 1) + ', left out. Tap to include') : on ? name + ', ' + cnt + ' cells. Tap to add one' : 'Square not counted',
         tap: () => {
           if (s.choosing) { hap(8); this.edit(n => { n.chosen = on ? n.chosen.filter(q => q !== i) : n.chosen.concat([i]).sort((a, b) => a - b); }); return; }
           if (!on || manual) return; hap(12);
-          this.edit(n => { const key = side === 'dead' && n.viab ? 'dead' : 'live'; n[key][i] = (n[key][i] || 0) + 1; }, { last: i, lastGen: s.lastGen + 1 });
+          this.edit(n => { const key = side === 'dead' && n.viab ? 'dead' : 'live'; n[key][i] = (n[key][i] || 0) + 1; if (n.odd) delete n.odd[key + i]; }, { last: i, cor: i, lastGen: s.lastGen + 1 });
         },
-        minus: () => { hap(8); this.edit(n => { const key = side === 'dead' && n.viab ? 'dead' : 'live'; n[key][i] = Math.max(0, (n[key][i] || 0) - 1); }, { last: null }); },
-        type: e => { const val = Math.max(0, Math.round(num(e.target.value))); this.edit(n => { n.live[i] = val; }); } };
+        type: e => { const txt = e.target.value, val = BenchCore.readNumber(txt, true); this.edit(n => { const key = side === 'dead' && n.viab ? 'dead' : 'live'; n.odd = Object.assign({}, n.odd); delete n.odd[key + i]; if (val === null) n[key][i] = 0; else if (val === val) n[key][i] = val; else { n[key][i] = 0; n.odd[key + i] = txt.trim().slice(0, 12); } }); } };
     });
+    // taking one off: a fixed bar under the grid, for the square tapped last or picked with the arrows
+    v.showCor = !s.choosing && !manual && it.chosen.length > 0;
+    const co = it.chosen, ck = Math.max(0, co.indexOf(s.cor)), cq = co[ck], cKey = side === 'dead' && it.viab ? 'dead' : 'live', cN = it[cKey][cq] || 0, corTo = d => () => { hap(6); this.setState({ cor: co[(ck + d + co.length) % co.length] }); };
+    v.corName = v.showCor ? sqName(it.type, cq) + (it.viab ? ' · ' + cKey : '') : ''; v.corBg = cKey === 'dead' ? '#2F5FA8' : '#A9D3B5'; v.corOp = cN ? 1 : .45; v.corAria = 'Take one off ' + v.corName + ', now ' + cN; v.corPrev = corTo(-1); v.corNext = corTo(1);
+    v.corMinus = () => { if (!cN) return; hap(8); this.edit(n => { n[cKey][cq] = Math.max(0, (n[cKey][cq] || 0) - 1); }, { last: null, cor: cq }); };
     // focus mode
     const ch = it.chosen, fi = Math.min(s.fIdx, ch.length - 1), fq = ch[fi];
     v.openFocus = () => { if (!ch.length) { this.say('Choose at least one square first'); return; } hap(14); this.setState({ focus: true, fIdx: 0, swipe: 0, choosing: false, mode: 'tap' }); };
@@ -652,20 +690,25 @@ class Component extends DCLogic {
       v.fTap = () => { hap(12); this.edit(n => { const key = side === 'dead' && n.viab ? 'dead' : 'live'; n[key][fq] = (n[key][fq] || 0) + 1; }, { last: fq, lastGen: s.lastGen + 1 }); };
       v.fMinus = () => { hap(8); this.edit(n => { const key = side === 'dead' && n.viab ? 'dead' : 'live'; n[key][fq] = Math.max(0, (n[key][fq] || 0) - 1); }, { last: null }); };
       v.fPrev = () => { hap(8); this.setState({ fIdx: (fi - 1 + ch.length) % ch.length, last: null }); };
-      v.fNext = () => { hap(8); this.setState({ fIdx: (fi + 1) % ch.length, last: null }); };
+      v.fNext = () => { if (fi === ch.length - 1) { hap(30); this.say('That was the last square. Swipe to exit'); return; } hap(8); this.setState({ fIdx: (fi + 1) % ch.length, last: null }); };
       v.fMap = Array.from({ length: T.cols * T.cols }, (_, i) => ({ bg: i === fq ? '#965A0B' : ch.includes(i) ? '#CFE3D5' : '#E4E6E5', line: i === fq ? '#16201C' : ch.includes(i) ? '#3E9B5C' : '#D5DAD7' }));
       v.fModes = [['live', 'Live', '#FFFFFF', '#FFFFFF'], ['dead', 'Dead', '#2F5FA8', '#E1E9F6']].map(m => ({ label: m[1], dot: m[2], bg: side === m[0] ? m[3] : 'transparent', pick: () => { hap(8); this.setState({ side: m[0] }); } }));
       v.swipe = s.swipe; v.knobX = 5 + s.swipe / 100 * (W - 64); v.swipeHintOp = 1 - s.swipe / 100;
       v.swipeSet = e => { const val = +e.target.value; if (val >= 92) { hap(16); this.setState({ focus: false, swipe: 0 }); } else this.setState({ swipe: val }); };
     }
     // dilution + chamber
-    v.dilModeLabel = it.dilMode === 'pow' ? '10⁻ⁿ' : '1:n'; v.dilPrefix = it.dilMode === 'pow' ? '10^' : '1 :'; v.dilTxt = it.dil;
-    v.dilHelp = c.dil === 1 ? 'Counted the sample neat (no dilution).' : 'The sample was diluted ' + (+c.dil.toPrecision(4)) + '-fold before loading' + (it.viab && c.dil === 2 ? ' (1:1 with trypan blue).' : '.');
-    v.setDil = e => this.edit(n => { n.dil = e.target.value; });
+    v.dilModeLabel = it.dilMode === 'pow' ? '10⁻ⁿ' : '1:n'; v.dilPrefix = it.dilMode === 'pow' ? '10⁻' : '1 :'; v.dilTxt = it.dil; if (dd) { v.dilModeLabel = '10⁻ⁿ'; v.dilPrefix = '10⁻'; v.dilTxt = dd.txt; }
+    v.dyeWarn = !!it.viab && c.dil === 1 && c.liveSum + c.deadSum > 0; v.dyeSet = () => { hap(10); this.edit(n => { n.dil = '2'; n.dilMode = 'n'; }, { dilNew: null }); };
+    v.dilHelp = !(c.dil > 0) ? (dd ? '1:' + it.dil + ' is not a whole power of ten. Type the exponent, or switch back.' : 'Type how many times the sample was diluted.') : c.dil === 1 ? (it.viab ? 'No dilution counted. Count the dye in: equal volumes of cells and trypan blue make 2.' : 'Counted the sample neat (no dilution).') : 'The sample was diluted ' + (+c.dil.toPrecision(4)) + '-fold before loading' + (it.viab && c.dil === 2 ? ' (equal volumes of cells and trypan blue).' : '.');
+    v.setDil = e => { const t = e.target.value; if (!dd) { this.edit(n => { n.dil = t; }); return; } const x = BenchCore.readNumber(t); if (x !== null && Math.abs(x) <= 12) this.edit(n => { n.dilMode = 'pow'; n.dil = t; }, { dilNew: null }); else this.setState({ dilNew: Object.assign({}, dd, { txt: t }) }); };
     v.dilPop = s.dilPop; v.toggleDilPop = () => this.setState({ dilPop: !s.dilPop, unitPop: false, gearPop: false });
-    v.dilModes = [['n', '1:n'], ['pow', '10⁻ⁿ']].map(m => ({ label: m[1], on: it.dilMode === m[0], bg: it.dilMode === m[0] ? '#E5F1E9' : 'transparent', tick: it.dilMode === m[0] ? 1 : 0, pick: () => { hap(8); this.edit(n => { n.dilMode = m[0]; }, { dilPop: false }); } }));
+    const dm = dd ? 'pow' : it.dilMode, setMode = to => { hap(8); if (to === dm) { this.setState({ dilPop: false }); return; } if (dd) { this.setState({ dilNew: null, dilPop: false }); return; }
+      const x = BenchCore.readNumber(it.dil), l = to === 'pow' ? Math.log10(x) : 0; // the style changes, the dilution does not: 1:100 is 10⁻²
+      if (to === 'n') { const f = x === null || !(Math.abs(x) <= 12) ? '' : String(+Math.pow(10, Math.abs(x)).toPrecision(6)); this.edit(n => { n.dilMode = 'n'; n.dil = f; }, { dilPop: false }); return; }
+      if (x > 0 && Math.abs(l - Math.round(l)) < 1e-9 && l > -1e-9) this.edit(n => { n.dilMode = 'pow'; n.dil = String(Math.round(l)); }, { dilPop: false }); else this.setState({ dilNew: { id: it.id, mode: 'pow', txt: '' }, dilPop: false }); };
+    v.dilModes = [['n', '1:n'], ['pow', '10⁻ⁿ']].map(m => ({ label: m[1], on: dm === m[0], bg: dm === m[0] ? '#E5F1E9' : 'transparent', tick: dm === m[0] ? 1 : 0, pick: () => setMode(m[0]) }));
     v.advOpen = s.advOpen; v.advRot = s.advOpen ? 180 : 0; v.toggleAdv = () => this.setState({ advOpen: !s.advOpen });
-    v.adv = [['Square area', 'area', 'mm²'], ['Chamber depth', 'depth', 'mm'], ['Sample volume', 'vol', 'mL']].map(a => ({ label: a[0], unit: a[2], val: it[a[1]], set: e => this.edit(n => { n[a[1]] = e.target.value; }) }));
+    v.adv = [['Square area', 'area', 'mm²'], ['Chamber depth', 'depth', 'mm'], ['Volume before the dye', 'vol', 'mL']].map(a => ({ label: a[0], unit: a[2], val: it[a[1]], set: e => this.edit(n => { n[a[1]] = e.target.value; }) }));
     // results
     const U = { mL: [1, 'cells/mL'], uL: [1e-3, 'cells/µL'], L: [1e3, 'cells/L'] }, u = U[it.unit] || U.mL;
     v.unit = u[1]; v.unitPop = s.unitPop; v.toggleUnitPop = () => this.setState({ unitPop: !s.unitPop, dilPop: false, gearPop: false });
@@ -673,10 +716,11 @@ class Component extends DCLogic {
     v.dec = it.dec; v.gearPop = s.gearPop; v.toggleGear = () => this.setState({ gearPop: !s.gearPop, unitPop: false, dilPop: false });
     v.decDown = () => this.edit(n => { n.dec = Math.max(0, n.dec - 1); }); v.decUp = () => this.edit(n => { n.dec = Math.min(4, n.dec + 1); });
     v.concLabel = it.viab ? 'Live cell concentration' : 'Concentration';
-    v.conc = sci(c.perMl * u[0], it.dec);
-    v.stats = [['Total in sample', c.vol > 0 ? sci(c.perMl * c.vol, it.dec) + ' cells' : '—'], ['Avg per square', c.avg.toFixed(2)], ['Total counted', c.liveSum + (it.viab ? ' live' : ' cells')], [it.viab ? 'Viability' : 'Squares counted', it.viab ? (c.viab == null ? '—' : c.viab.toFixed(1) + '%') : String(c.n)]].map(x => ({ label: x[0], val: x[1] }));
-    v.working = c.liveSum + ' cells ÷ ' + c.n + ' squares = ' + c.avg.toFixed(2) + ' per square ÷ (' + c.area + ' mm² × ' + c.depth + ' mm) × ' + (+c.dil.toPrecision(4)) + ' dilution × 1000 = ' + sci(c.perMl, it.dec) + ' cells/mL';
-    const notes = this.notes(it, c); v.notes = notes; v.noteCount = notes.length; v.notesOpen = s.notesOpen; v.notesRot = s.notesOpen ? 180 : 0; v.toggleNotes = () => this.setState({ notesOpen: !s.notesOpen });
+    const isBad = c.bad.length > 0; v.conc = isBad ? '—' : sci(c.perMl * u[0], it.dec);
+    v.stats = [[c.vol > 0 ? (it.viab ? 'Live cells in ' : 'Cells in ') + (+c.vol.toPrecision(6)) + ' mL' : 'Cells in your sample', isBad ? '—' : c.vol > 0 ? sci(c.perMl * c.vol, it.dec) : 'Type its volume'], ['Avg per square', c.avg.toFixed(2)], [it.viab ? 'Live cells counted' : 'Cells counted', String(c.liveSum)], [it.viab ? 'Viability' : 'Squares counted', it.viab ? (c.viab == null ? '—' : c.viab.toFixed(1) + '%') : String(it.chosen.length)]].map(x => ({ label: x[0], val: x[1] }));
+    v.working = isBad ? c.bad.join(' ') : c.liveSum + ' cells ÷ ' + c.n + ' squares = ' + c.avg.toFixed(2) + ' per square ÷ (' + c.area + ' mm² × ' + c.depth + ' mm) × ' + (+c.dil.toPrecision(10)) + ' dilution' + ({ mL: ' × 1000', uL: '', L: ' × 1,000,000' }[it.unit] || ' × 1000') + ' = ' + sci(c.perMl * u[0], it.dec) + ' ' + u[1];
+    const notes = this.notes(it, c); const warnL = this.warnings(it, c), zq = this.blanks(it); v.warnsC = warnL; v.hasWarnsC = warnL.length > 0; v.notes = notes.slice(warnL.length); v.noteCount = warnL.length;
+    v.canLeave = zq.length > 0; v.leaveLabel = 'Leave out ' + zq.map(i => sqName(it.type, i)).join(', '); v.leaveOut = () => { hap(12); this.edit(n => { n.chosen = n.chosen.filter(i => !zq.includes(i)); }); this.say(zq.length === 1 ? '1 square left out' : zq.length + ' squares left out'); }; v.notesOpen = s.notesOpen; v.notesRot = s.notesOpen ? 180 : 0; v.toggleNotes = () => this.setState({ notesOpen: !s.notesOpen });
     return v;
   }
 }

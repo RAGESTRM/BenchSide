@@ -95,7 +95,7 @@ On a tablet, or with two apps side by side, your list stays next to the open ite
 
 **Reference**
 
-- 48 DNA, protein and RNA ladders, five genetic codes, amino acids, the periodic table, 409 molar masses, and a sequence tool for primer Tm, reading frames and protein mass.
+- 48 DNA, protein and RNA ladders, five genetic codes, amino acids, the periodic table, 410 molar masses, and a sequence tool for primer Tm, reading frames and protein mass.
 
 **Assistant (optional)**
 
@@ -105,8 +105,9 @@ On a tablet, or with two apps side by side, your list stays next to the open ite
 
 The maths is tested on every change against published values and standard software:
 
-- t-tests, ANOVA, post-hoc tests and line fits against **SciPy**
-- qPCR fold changes, growth rates and Michaelis-Menten fits against **SciPy**, and restriction fragments against **Biopython**, on random data
+- t-tests, ANOVA, Welch's ANOVA, post-hoc tests, line fits and calibration curves against **SciPy** and **statsmodels**
+- the three calculators against **mpmath**, on 1,500 random sums
+- qPCR fold changes and Michaelis-Menten fits against **SciPy**, growth rates against made-up cultures with a known rate and realistic noise, and restriction fragments against **Biopython**, on random data
 - primer Tm and protein mass and pI against **Biopython** and **ProtParam**
 - rotor radii against the maker's published speed and force
 

@@ -43,10 +43,6 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </header>
 
   <main class="noscroll col" style="flex:1;overflow:auto;padding:14px 16px 130px;display:flex;flex-direction:column;gap:12px">
-    <sc-if value="{{hasSaved}}" hint-placeholder-val="{{false}}">
-      <button class="press" onClick="{{openSaved}}" style="height:44px;border-radius:14px;border:2px dashed #2F7FB0;background:#FFFFFF;font:inherit;font-size:15px;font-weight:600;color:#1F5F86;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved ({{savedN}})</button>
-    </sc-if>
-
     <div role="tablist" aria-label="Dilution type" style="position:relative;height:108px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#E4E6E5;border-radius:18px;padding:4px;box-sizing:border-box">
       <span aria-hidden="true" style="position:absolute;left:{{mL}};right:{{mR}};top:{{mT}};bottom:{{mB}};background:#D9E8F3;border:2px solid #16201C;border-radius:14px;transition:left 300ms cubic-bezier(.3,1.3,.5,1),right 300ms cubic-bezier(.3,1.3,.5,1),top 300ms cubic-bezier(.3,1.3,.5,1),bottom 300ms cubic-bezier(.3,1.3,.5,1)"></span>
       <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
@@ -70,7 +66,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <span style="flex:0 0 96px;font-size:15px;font-weight:600;line-height:1.2">{{r.label}}<span style="display:block;font-size:12px;font-weight:500;color:#5A6862">{{r.sub}}</span></span>
           <div style="flex:1;min-width:0;height:52px;box-sizing:border-box;border:2px solid {{r.line}};border-radius:16px;background:{{r.bg}};display:flex;align-items:center;overflow:hidden;animation:{{r.flash}} 600ms ease">
             <sc-if value="{{r.nudge}}" hint-placeholder-val="{{true}}"><button class="press" aria-label="{{r.downAria}}" onClick="{{r.down}}" style="flex:0 0 34px;height:100%;border:0;background:transparent;color:#5A6862;display:grid;place-items:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></sc-if>
-            <button aria-label="{{r.editAria}}" onClick="{{r.edit}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;font-weight:600;color:{{r.ink}};text-align:{{r.align}};padding:0 {{r.padR}};cursor:text;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.text}}</button>
+            <button aria-label="{{r.editAria}}" onClick="{{r.edit}}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:{{r.size}}px;font-weight:600;color:{{r.ink}};text-align:{{r.align}};padding:0 {{r.padR}};cursor:text;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{r.text}}</button>
             <sc-if value="{{r.nudge}}" hint-placeholder-val="{{true}}"><button class="press" aria-label="{{r.upAria}}" onClick="{{r.up}}" style="flex:0 0 34px;height:100%;border:0;background:transparent;color:#5A6862;display:grid;place-items:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></sc-if>
             <sc-if value="{{r.fixedUnit}}" hint-placeholder-val="{{false}}"><span style="flex:0 0 auto;padding-right:12px;font-size:15px;font-weight:600;color:#5A6862">{{r.unit}}</span></sc-if>
           </div>
@@ -152,7 +148,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </div>
 
         <div style="position:relative;background:#F7F8F7;border:2px solid #C4CDC9;border-radius:18px;padding:10px 6px 8px;animation:rise 300ms ease 60ms backwards">
-          <button class="press" aria-label="Share this result" onClick="{{share}}" style="position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;color:#16201C;z-index:2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px 8px"><span style="font-size:15px;font-weight:600">{{picTitle}}</span><button class="press" aria-label="Share this result" onClick="{{share}}" style="width:44px;height:44px;border-radius:12px;border:2px solid #C4CDC9;background:#FFFFFF;display:grid;place-items:center;color:#16201C;z-index:2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button></div>
           <div class="noscroll" style="overflow-x:auto">
             <svg width="{{picW}}" height="186" viewBox="0 0 {{picW}} 186" role="img" aria-label="{{picAria}}" style="display:block">
               <sc-for list="{{arrows}}" as="ar" hint-placeholder-count="0">
@@ -177,6 +173,9 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </div>
       </sc-if>
     </section>
+    <sc-if value="{{hasSaved}}" hint-placeholder-val="{{false}}">
+      <button class="press" onClick="{{openSaved}}" style="height:44px;border-radius:14px;border:2px dashed #2F7FB0;background:#FFFFFF;font:inherit;font-size:15px;font-weight:600;color:#1F5F86;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved ({{savedN}})</button>
+    </sc-if>
   </main>
 
   <nav aria-label="Sections" style="position:absolute;left:12px;right:12px;bottom:12px;height:72px;background:#FFFFFF;border-radius:24px;box-shadow:0 8px 24px rgba(22,32,28,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:30">
@@ -200,7 +199,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
 
   <!-- number pad -->
   <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
-    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <button aria-label="Close keypad" onClick="{{padCancel}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <button class="press" role="switch" aria-checked="{{expOn}}" aria-label="Times ten to the power" onClick="{{toggleExp}}" style="height:48px;padding:0 12px;border-radius:14px;border:2px solid #16201C;background:{{expBg}};font:inherit;font-size:16px;font-weight:700;color:#16201C">×10ˣ</button>
@@ -277,7 +276,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 </div>
 </x-dc>
@@ -287,14 +286,20 @@ const APP = () => (typeof window !== 'undefined' && window.BSApp) || null;
 const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.max(2, Math.min(d, 3))), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  // never fewer than three figures, whatever number of decimals is chosen: 10.5 µL is not 11 µL
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(1, d - 1) : a >= 1 ? Math.max(2, d) : Math.min(6, Math.max(2, d) + Math.max(0, -e)); return String(BenchCore.roundTo(x, dd)); };
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
-// concentration units: [label, dimension, factor to base]  base: M | g/L | fold | per mL
-const CU = { 'M': ['mol', 1], 'mM': ['mol', 1e-3], 'µM': ['mol', 1e-6], 'nM': ['mol', 1e-9], '×': ['x', 1], '% w/v': ['mass', 10],
+// concentration units: [kind, factor to that kind's base]. Bases: M | µg/mL (= ng/µL = mg/L) | fold | per mL. 1 % w/v is 1 g in 100 mL, so 10 000 µg/mL.
+const CU = { 'M': ['mol', 1], 'mM': ['mol', 1e-3], 'µM': ['mol', 1e-6], 'nM': ['mol', 1e-9], '×': ['x', 1], '% w/v': ['mass', 1e4],
   'ng/µL': ['mass', 1], 'ng/mL': ['mass', 1e-3], 'µg/µL': ['mass', 1e3], 'µg/mL': ['mass', 1], 'µg/L': ['mass', 1e-3], 'mg/mL': ['mass', 1e3], 'mg/L': ['mass', 1], 'g/L': ['mass', 1e3],
-  'cells/mL': ['cnt', 1], 'CFU/mL': ['cnt', 1] };
-// mass base above is µg/mL... normalise: 'mass' factor = value in µg/mL? keep consistent: ng/µL = µg/mL = mg/L = 1
+  'cells/mL': ['cnt', 1], 'CFU/mL': ['cfu', 1] }; // a colony is not a cell: one cannot be diluted into the other
+// under a microlitre no pipette is to be trusted, and under a milligram few balances are
+const tiny = (mL, what, tip) => mL > 0 && mL < 1e-3 * (1 - 1e-9) ? ' ▲ ' + what + ' is under 1 µL, too little to pipette exactly. ' + tip : '';
+const tinyMass = g => g > 0 && g < 1e-3 * (1 - 1e-9) ? ' ▲ This is under 1 mg, too little to weigh exactly. Make a stronger stock with more powder and dilute it.' : '';
+const fig = x => (x >= 1e6 ? fmt(x, 2) : x < 10 ? String(+x.toPrecision(4)) : fmt(x, 2)); // 1.004-fold stays 1.004
+const KIND = { mol: 'molar', mass: 'mass per volume', x: 'fold (×)', cnt: 'cells', cfu: 'CFU' };
+const mismatch = (a, b) => 'The start is in ' + KIND[a] + ' units and the target in ' + KIND[b] + ' units. ' + (a !== b && [a, b].every(k => k === 'mol' || k === 'mass') ? 'To go from one to the other you need the molecular weight: convert one of them with the Unit converter or Molarity first.' : 'Choose the same kind for both.');
 const CGROUPS = [['Molar', ['M', 'mM', 'µM', 'nM'], 4], ['Mass per volume', ['ng/µL', 'ng/mL', 'µg/µL', 'µg/mL', 'µg/L', 'mg/mL', 'mg/L', 'g/L', '% w/v'], 3], ['Other', ['×', 'cells/mL', 'CFU/mL'], 3]];
 const VU = { 'nL': 1e-6, 'µL': 1e-3, 'mL': 1, 'L': 1000 };
 const fmtVol = (mL, d, force) => { if (!isFinite(mL)) return '—'; let u = force;
@@ -306,16 +311,18 @@ const REAG = window.BenchReagents;
 const MODES = [['c1v1', 'Dilution', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4'], ['serial', 'Serial dilution', 'M4 4v12a2 2 0 0 0 4 0V4M10 4v12a2 2 0 0 0 4 0V4M16 4v12a2 2 0 0 0 4 0V4'], ['reverse', 'Reverse dilution', 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M4 12l3-3M4 12l3 3M4 12h4'], ['make', 'Make solution', 'M4 20h16l-3-9H7zM9 11V5h6v6']];
 const GUIDE = [
   ['Which mode do I need?', 'Dilution: make a lower concentration from a stock (C₁V₁ = C₂V₂). Serial dilution: a row of tubes, each diluted from the one before. Reverse dilution: you already mixed a volume of stock with a volume of solvent and want the final concentration. Make solution: how much powder to weigh for a target concentration.'],
-  ['What does 1:10 mean here?', '1 part sample in 10 parts total (1 part sample + 9 parts diluent), a 10-fold dilution. Switch to 10⁻ⁿ to type the exponent instead (2 means 1:100).'],
-  ['Why do the units have to match?', 'Start and target concentrations must be the same kind of unit (both molar, or both mass per volume) because the ratio between them sets the dilution. Mixing kinds needs a molecular weight — use Make solution or Molarity for that.'],
-  ['What do Save and Share do?', 'The bookmark keeps this result in Saved at the top of the tool; tap a saved result to load its numbers back. Share sends the volumes as text you can paste into notes or a chat.']
+  ['What does 1:10 mean here?', '1 part sample in 10 parts total (1 part sample + 9 parts diluent), a 10-fold dilution. Switch to 10⁻ⁿ to type the exponent instead: 2 means 10⁻², which is 1:100.'],
+  ['Why do the units have to match?', 'The ratio between start and target sets the dilution, so both must be the same kind: both molar, both mass per volume (% w/v belongs here), both cells or both CFU. Between molar and mass per volume you need the molecular weight. Use Molarity or the Unit converter for that first.'],
+  ['What is not counted when I weigh?', 'The weight is for pure powder of exactly the molecular weight shown. Use the molecular weight of the form on your label (a hydrate or a salt weighs more), and for powder that is not pure divide the weight by its purity: for 95 % take the weight ÷ 0.95.'],
+  ['How much should I make?', 'The volumes are exactly what you ask for, with nothing spare. In a row of tubes each tube also gives away the transfer volume, so every tube but the last ends with the diluent volume. Ask for about 10 % more than you need.'],
+  ['What do Save and Share do?', 'The bookmark keeps this result in Saved at the bottom of the tool; tap a saved result to load its numbers and units back. Share sends the whole recipe as text, tube by tube, for your notes or a chat.']
 ];
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { mode: 'c1v1', prevMode: 'c1v1', gen: 0,
       v: { c1v1: { C1: null, C1u: 'mM', C2: null, C2u: 'mM', V2: null, V2u: 'mL' },
-           serial: { by: 'steps', C0: null, C0u: 'mM', Ct: null, Ctu: 'mM', F: 10, style: 'n', steps: 4, perStep: false, folds: [10, 10, 10, 10], T: null, Tu: 'µL' },
+           serial: { by: 'steps', C0: null, C0u: 'mM', Ct: null, Ctu: 'mM', F: 10, style: 'n', steps: 4, perStep: false, folds: [], foldsOwn: true, T: null, Tu: 'µL' },
            reverse: { C1: null, C1u: 'mM', V1: null, V1u: 'mL', Vs: null, Vsu: 'mL' },
            make: { MW: null, MWname: '', C: null, Cu: 'mM', V: null, Vu: 'mL' } },
       pad: null, padTxt: '', padFresh: false, expOn: false, expTxt: '', sheet: null, unitFor: null, libQ: '', gear: false, kebab: false, dec: 3, showCalc: false,
@@ -330,14 +337,14 @@ class Component extends DCLogic {
     if (m === 'c1v1') {
       const miss = [['start concentration', v.C1], ['target concentration', v.C2], ['final volume', v.V2]].filter(x => x[1] == null).map(x => x[0]);
       if (miss.length) { out.hint = 'Enter ' + miss.join(', ') + '.'; return out; }
-      if (dim(v.C1u) !== dim(v.C2u)) { out.hint = 'Start and target must both be ' + (dim(v.C1u) === 'mol' ? 'molar' : 'the same kind of') + ' units — change one so they match.'; out.err = true; return out; }
+      if (dim(v.C1u) !== dim(v.C2u)) { out.hint = mismatch(dim(v.C1u), dim(v.C2u)); out.err = true; return out; }
       const c1 = C(v.C1, v.C1u), c2 = C(v.C2, v.C2u), V2 = v.V2 * VU[v.V2u];
       if (!(c1 > 0 && c2 > 0 && V2 > 0)) { out.hint = 'All three values must be more than 0.'; out.err = true; return out; }
-      if (c2 >= c1) { out.hint = 'Target must be lower than the start concentration — a dilution can only go down.'; out.err = true; return out; }
+      if (c2 >= c1 * (1 - 1e-9)) { out.hint = 'Target must be lower than the start concentration — a dilution can only go down.'; out.err = true; return out; }
       const V1 = c2 * V2 / c1, Vs = V2 - V1;
       out.ok = true; out.vals = { V1, Vs };
       out.res = [['Stock vol.', 'V1', V1, 'vol', 26], ['Solvent vol.', 'Vs', Vs, 'vol', 26]];
-      out.sentence = fmtVol(V1, d, D('V1')) + ' of stock + ' + fmtVol(Vs, d, D('Vs')) + ' of solvent → ' + v.V2 + ' ' + v.V2u + ' at ' + v.C2 + ' ' + v.C2u + ' (' + fmt(c1 / c2, 2) + '-fold).';
+      out.sentence = fmtVol(V1, d, D('V1')) + ' of ' + v.C1 + ' ' + v.C1u + ' stock + ' + fmtVol(Vs, d, D('Vs')) + ' of solvent → ' + v.V2 + ' ' + v.V2u + ' at ' + v.C2 + ' ' + v.C2u + ' (' + fig(c1 / c2) + '-fold).' + (tiny(V1, 'The stock', 'Dilute the stock first, or make more.') || tiny(Vs, 'The solvent', 'The two are almost the same: use the stock as it is, or make more.'));
       out.calc = ['C₁V₁ = C₂V₂', 'V₁ = C₂ × V₂ ÷ C₁ = ' + v.C2 + ' ' + v.C2u + ' × ' + v.V2 + ' ' + v.V2u + ' ÷ ' + v.C1 + ' ' + v.C1u + ' = ' + fmtVol(V1, d, D('V1')), 'V solvent = V₂ − V₁ = ' + v.V2 + ' ' + v.V2u + ' − ' + fmtVol(V1, d, D('V1')) + ' = ' + fmtVol(Vs, d, D('Vs'))];
       out.eq = true; out.tubes = [{ l1: 'Stock', l2: v.C1 + ' ' + v.C1u, l3: 'take ' + fmtVol(V1, 2), a: 1, fill: Math.min(1, V1 / V2 + .12) }, { l1: 'Final', l2: v.C2 + ' ' + v.C2u, l3: fmtVol(V2, 2), a: Math.max(.15, c2 / c1), fill: .85 }];
       out.summary = fmtVol(V1, d, D('V1')) + ' stock + ' + fmtVol(Vs, d, D('Vs')) + ' solvent → ' + v.C2 + ' ' + v.C2u;
@@ -345,11 +352,15 @@ class Component extends DCLogic {
       const folds0 = v.perStep ? v.folds : null, F = v.style === 'pow' ? Math.pow(10, v.F || 0) : v.F;
       const miss = [['start concentration', v.C0], ['transfer volume', v.T]].concat(v.by === 'target' ? [['target concentration', v.Ct]] : []).filter(x => x[1] == null).map(x => x[0]);
       if (miss.length || !(F > 1)) { out.hint = 'Enter ' + (miss.length ? miss.join(', ') : '') + (miss.length && !(F > 1) ? ', and ' : '') + (!(F > 1) ? 'a dilution per step above 1' : '') + '.'; return out; }
+      if (!(v.C0 > 0 && v.T > 0)) { out.hint = (v.C0 > 0 ? 'The transfer volume' : 'The start concentration') + ' must be more than 0.'; out.err = true; return out; }
+      const pow = v.style === 'pow', fT = f => pow ? (Math.abs(Math.log10(f) - Math.round(Math.log10(f))) < 1e-9 ? '10' + sup(-Math.round(Math.log10(f))) : '10^−' + +Math.log10(f).toPrecision(4)) : '1:' + fig(f);
       let steps = v.steps, folds;
       if (v.by === 'target') {
-        if (dim(v.C0u) !== dim(v.Ctu)) { out.hint = 'Start and target must be the same kind of unit.'; out.err = true; return out; }
-        const r = C(v.C0, v.C0u) / C(v.Ct, v.Ctu); if (!(r > 1)) { out.hint = 'Target must be lower than the start concentration.'; out.err = true; return out; }
-        steps = Math.ceil(Math.log(r) / Math.log(F) - 1e-9); if (steps > 12) { out.hint = 'That needs ' + steps + ' steps — use a bigger dilution per step (12 at most).'; out.err = true; return out; }
+        if (dim(v.C0u) !== dim(v.Ctu)) { out.hint = mismatch(dim(v.C0u), dim(v.Ctu)); out.err = true; return out; }
+        if (!(v.Ct > 0)) { out.hint = 'The target must be more than 0: a dilution gets lower with every step and never reaches 0.'; out.err = true; return out; }
+        const r = C(v.C0, v.C0u) / C(v.Ct, v.Ctu); if (!(r > 1 + 1e-9)) { out.hint = Math.abs(r - 1) <= 1e-9 ? 'Target and start are the same concentration, so there is nothing to dilute.' : 'Target must be lower than the start concentration.'; out.err = true; return out; }
+        { const n = Math.log(r) / Math.log(F), k = Math.round(n); steps = Math.max(1, k >= 1 && Math.abs(Math.pow(F, k) / r - 1) < 1e-3 ? k : Math.ceil(n - 1e-9)); } // 1:7.071 twice is 1:50, rounding aside
+        if (steps > 12) { const up = Math.pow(r, 1 / 12), least = up < 10 ? Math.ceil(up * 10) / 10 : Math.ceil(up); out.hint = 'That needs ' + steps + ' steps, and a row here has 12 at most. Dilute more per step: ' + fT(least) + ' or beyond.'; out.err = true; return out; }
         folds = Array(steps).fill(F);
       } else folds = v.perStep ? Array.from({ length: steps }, (_, i) => { const f = folds0[i] != null ? folds0[i] : F; return v.style === 'pow' ? Math.pow(10, f) : f; }) : Array(steps).fill(F);
       if (folds.some(f => !(f > 1))) { out.hint = 'Every step needs a dilution above 1.'; out.err = true; return out; }
@@ -359,38 +370,45 @@ class Component extends DCLogic {
       out.res = [['Final concentration', 'Cf', concs[concs.length - 1].c, 'conc', 24], ['Transfer per step', 'T', T, 'vol', 18], ['Total diluent needed', 'D', totDil, 'vol', 18]];
       out.concU = v.C0u;
       const same = folds.every(f => f === folds[0]);
-      out.sentence = same ? 'Each tube: ' + fmtVol(T, d, D('T')) + ' from the tube before + ' + fmtVol(dils[0], d, D('D')) + ' diluent, × ' + steps + ' steps (' + fmt(Math.pow(folds[0], steps), 2) + '-fold overall).' : 'Move ' + fmtVol(T, d, D('T')) + ' along the row; the diluent changes per step (see the table).';
-      out.calc = ['Diluent per step = transfer × (dilution − 1)'].concat(folds.map((f, i) => 'Step ' + (i + 1) + ': 1:' + fmt(f, 2) + ' → ' + fmtVol(T, d, D('T')) + ' + ' + fmtVol(dils[i], d, D('D')) + ' diluent → ' + fmt(concs[i].c, d) + ' ' + v.C0u));
-      out.tubes = [{ l1: 'Start', l2: v.C0 + ' ' + v.C0u, l3: '', a: 1, fill: .7 }].concat(concs.map((x, i) => ({ l1: '1:' + fmt(x.total, 1), l2: fmt(x.c, 2) + ' ' + v.C0u, l3: fmtVol(dils[i], 2) + ' dil.', a: Math.max(.1, 1 - (i + 1) / (steps + 1)), fill: .7 })));
+      out.sentence = same ? 'Each tube: ' + fmtVol(T, d, D('T')) + ' from the tube before + ' + fmtVol(dils[0], d, D('D')) + ' diluent, × ' + steps + ' steps (' + fT(folds[0]) + ' each, ' + fig(Math.pow(folds[0], steps)) + '-fold overall).' : 'Move ' + fmtVol(T, d, D('T')) + ' along the row; the diluent changes per step (see the table).';
+      if (v.by === 'target') { const end = concs[concs.length - 1].c * CU[v.C0u][1] / CU[v.Ctu][1]; if (Math.abs(end / v.Ct - 1) >= 1e-3) { const r = C(v.C0, v.C0u) / C(v.Ct, v.Ctu), x = Math.pow(r, 1 / steps); let k = 3, y; const val = q => pow ? +Math.log10(q).toPrecision(k) : +q.toPrecision(k); do { k++; y = val(x); } while (k < 9 && Math.abs(Math.pow(pow ? Math.pow(10, y) : y, steps) / r - 1) > 5e-4);
+        out.sentence += ' ▲ This ends at ' + fmt(end, d) + ' ' + v.Ctu + ', below your ' + v.Ct + ' ' + v.Ctu + '. To end exactly there, set the dilution per step to ' + (pow ? '10^−' : '1:') + y + ': still ' + steps + (steps === 1 ? ' step.' : ' steps.'); } }
+      out.sentence += tiny(T, 'The transfer', 'Move a larger volume.') || tiny(Math.min(...dils), 'The diluent', 'Move a larger volume, or dilute more per step.');
+      out.calc = ['Diluent per step = transfer × (dilution − 1)'].concat(folds.map((f, i) => 'Step ' + (i + 1) + ': ' + fT(f) + ' → ' + fmtVol(T, d, D('T')) + ' + ' + fmtVol(dils[i], d, D('D')) + ' diluent → ' + fmt(concs[i].c, d) + ' ' + v.C0u));
+      out.tubes = [{ l1: 'Start', l2: v.C0 + ' ' + v.C0u, l3: '', a: 1, fill: .7 }].concat(concs.map((x, i) => ({ l1: fT(x.total), l2: fmt(x.c, 2) + ' ' + v.C0u, l3: fmtVol(dils[i], 2) + ' dil.', a: Math.max(.1, 1 - (i + 1) / (steps + 1)), fill: .7 })));
       out.arrows = concs.map((_, i) => ({ i, label: fmtVol(T, 2) }));
-      out.summary = steps + ' steps of ' + fmtVol(T, d, D('T')) + ' → ' + fmt(concs[concs.length - 1].c, d) + ' ' + v.C0u;
+      out.summary = v.C0 + ' ' + v.C0u + ', ' + steps + (steps === 1 ? ' step' : ' steps') + (same ? ' of ' + fT(folds[0]) : '') + ', moving ' + fmtVol(T, d, D('T')) + ' → ' + fmt(concs[concs.length - 1].c, d) + ' ' + v.C0u;
+      out.share = 'Start: ' + v.C0 + ' ' + v.C0u + '. ' + out.sentence + '\n' + folds.map((f, i) => 'Tube ' + (i + 1) + ' (' + fT(concs[i].total) + '): ' + fmtVol(T, d, D('T')) + ' + ' + fmtVol(dils[i], d, D('D')) + ' diluent = ' + fmt(concs[i].c, d) + ' ' + v.C0u).join('\n');
     } else if (m === 'reverse') {
       const miss = [['start concentration', v.C1], ['stock volume', v.V1], ['solvent volume', v.Vs]].filter(x => x[1] == null).map(x => x[0]);
       if (miss.length) { out.hint = 'Enter ' + miss.join(', ') + '.'; return out; }
-      const V1 = v.V1 * VU[v.V1u], Vs = v.Vs * VU[v.Vsu], Vt = V1 + Vs; if (!(V1 > 0 && Vt > 0)) { out.hint = 'Volumes must be more than 0.'; out.err = true; return out; }
+      const V1 = v.V1 * VU[v.V1u], Vs = v.Vs * VU[v.Vsu], Vt = V1 + Vs; if (!(V1 > 0 && Vt > 0 && v.C1 > 0)) { out.hint = v.C1 > 0 ? 'The stock volume must be more than 0.' : 'The start concentration must be more than 0.'; out.err = true; return out; }
       const C2 = v.C1 * V1 / Vt;
       out.ok = true; out.concU = v.C1u;
       out.res = [['Final concentration', 'C2', C2, 'conc', 26], ['Final volume', 'Vt', Vt, 'vol', 18]];
-      out.sentence = fmtVol(V1, d, D('Vt')) + ' of ' + v.C1 + ' ' + v.C1u + ' in ' + fmtVol(Vs, d, D('Vt')) + ' solvent gives ' + fmt(C2, d) + ' ' + v.C1u + ' (' + fmt(Vt / V1, 2) + '-fold).';
+      out.sentence = fmtVol(V1, d, D('Vt')) + ' of ' + v.C1 + ' ' + v.C1u + ' in ' + fmtVol(Vs, d, D('Vt')) + ' solvent gives ' + fmt(C2, d) + ' ' + v.C1u + ' (' + fig(Vt / V1) + '-fold).' + (tiny(V1, 'The stock', 'Mix larger volumes.') || tiny(Vs, 'The solvent', 'Mix larger volumes.'));
       out.calc = ['C₂ = C₁ × V₁ ÷ (V₁ + V solvent)', '= ' + v.C1 + ' ' + v.C1u + ' × ' + fmtVol(V1, d, D('Vt')) + ' ÷ ' + fmtVol(Vt, d, D('Vt')) + ' = ' + fmt(C2, d) + ' ' + v.C1u];
       out.eq = true; out.tubes = [{ l1: 'Stock', l2: v.C1 + ' ' + v.C1u, l3: fmtVol(V1, 2), a: 1, fill: Math.min(1, V1 / Vt + .12) }, { l1: 'Final', l2: fmt(C2, 2) + ' ' + v.C1u, l3: fmtVol(Vt, 2), a: Math.max(.15, V1 / Vt), fill: .85 }];
       out.summary = fmtVol(V1, d, D('Vt')) + ' stock + ' + fmtVol(Vs, d, D('Vt')) + ' → ' + fmt(C2, d) + ' ' + v.C1u;
     } else {
-      const molar = dim(v.Cu) === 'mol';
+      const molar = dim(v.Cu) === 'mol'; if (dim(v.Cu) !== 'mol' && dim(v.Cu) !== 'mass') { out.hint = 'Choose a molar or mass-per-volume unit for the target.'; out.err = true; return out; }
       const miss = [['target concentration', v.C], ['final volume', v.V]].concat(molar ? [['molecular weight', v.MW]] : []).filter(x => x[1] == null).map(x => x[0]);
       if (miss.length) { out.hint = 'Enter ' + miss.join(', ') + (molar ? '' : '') + '.' + (molar && v.MW == null ? ' Molar units need the molecular weight (the list button has common reagents).' : ''); return out; }
       const VL = v.V * VU[v.Vu] / 1000, cBase = v.C * CU[v.Cu][1];
       const g = molar ? cBase * VL * v.MW : cBase * 1e-6 * (VL * 1000);
-      if (!(g > 0)) { out.hint = 'Values must be more than 0.'; out.err = true; return out; }
+      if (!(g > 0)) { out.hint = (v.C <= 0 ? 'The target concentration' : v.V <= 0 ? 'The final volume' : 'The molecular weight') + ' must be more than 0.'; out.err = true; return out; }
       out.ok = true;
       out.res = [['Weigh out', 'mass', g, 'mass', 26], ['Final volume', 'Vf', v.V * VU[v.Vu], 'vol', 18]];
-      out.sentence = 'Dissolve ' + fmtMass(g, d, D('mass')) + (v.MWname ? ' of ' + v.MWname : '') + ' and make up to ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' with solvent.';
+      out.sentence = 'Dissolve ' + fmtMass(g, d, D('mass')) + (v.MWname ? ' of ' + v.MWname : '') + ' and make up to ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' with solvent, for ' + v.C + ' ' + v.Cu + (molar ? ' at ' + v.MW + ' g/mol.' : '.') + (molar ? ' ' + REAG.liquidText(REAG.now(v.MWname), g) : '') + tinyMass(g);
       out.calc = molar ? ['mass = C × V × MW', '= ' + v.C + ' ' + v.Cu + ' × ' + fmt(VL, 4) + ' L × ' + v.MW + ' g/mol = ' + fmtMass(g, d, D('mass'))] : ['mass = C × V', '= ' + v.C + ' ' + v.Cu + ' × ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' = ' + fmtMass(g, d, D('mass'))];
       out.tubes = [{ l1: 'Weigh', l2: fmtMass(g, 2), l3: '', a: .9, fill: .25, powder: true }, { l1: 'Make up to', l2: fmtVol(v.V * VU[v.Vu], 2), l3: v.C + ' ' + v.Cu, a: .55, fill: .85 }]; out.eq = true;
-      out.summary = fmtMass(g, d, D('mass')) + ' in ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' → ' + v.C + ' ' + v.Cu;
+      out.summary = fmtMass(g, d, D('mass')) + (v.MWname && molar ? ' ' + v.MWname : '') + ' in ' + fmtVol(v.V * VU[v.Vu], d, D('Vf')) + ' → ' + v.C + ' ' + v.Cu;
     }
     return out;
   }
+  padWrite(key, val) { const s = this.state, m = s.mode, cur = Object.assign({}, s.v[m]);
+    if (key.startsWith('step')) { const i = +key.slice(4); cur.folds = cur.folds.slice(); cur.folds[i] = val; cur.foldsOwn = true; this.setState({ v: Object.assign({}, s.v, { serial: cur }), pad: null, flash: null }); return; }
+    cur[key] = val; if (key === 'MW') cur.MWname = ''; this.setState({ v: Object.assign({}, s.v, { [m]: cur }), pad: null, flash: key, flashGen: s.flashGen + 1 }); }
   renderVals() {
     const s = this.state, m = s.mode, v = s.v[m], d = s.dec, mi = MODES.findIndex(x => x[0] === m);
     const col = mi % 2, row = Math.floor(mi / 2);
@@ -408,12 +426,13 @@ class Component extends DCLogic {
     const flashK = s.flash, fl = s.flashGen % 2 ? 'flashB' : 'flashA';
     const mk = (key, label, sub, kind, unitKey, ph) => {
       const val = v[key], has = val != null, pad = s.pad === key;
-      const step = has && val !== 0 ? Math.pow(10, Math.floor(Math.log10(Math.abs(val))) - 1) : 1;
-      const nudge = dir => () => { hap(6); const cur = v[key] == null ? 0 : v[key]; let n = +(cur + dir * step).toPrecision(10); if (n < 0) n = 0; this.set(key, n); };
-      return { label, sub, text: pad ? (s.padTxt || '0') : has ? String(val) : ph, ink: has || pad ? '#16201C' : '#8A958F',
+      // going down from 10 the step is the one of 9.9, so that the other arrow leads back to 10
+      const stepOf = dir => has && val !== 0 ? Math.pow(10, Math.floor(Math.log10(Math.abs(val)) + (dir < 0 ? -1e-9 : 1e-12)) - 1) : 1;
+      const nudge = dir => () => { hap(6); const cur = v[key] == null ? 0 : v[key]; let n = +(cur + dir * stepOf(dir)).toPrecision(10); if (n < 0) n = 0; this.set(key, n); };
+      return { label, sub, text: pad ? window.BSPad.show(s) : has ? String(val) : ph, size: has && String(val).length > 11 ? 13 : has && String(val).length > 8 ? 15 : 18, ink: has || pad ? '#16201C' : '#8A958F',
         line: pad ? '#16201C' : '#C4CDC9', bg: pad ? '#FBF6EC' : '#FFFFFF', flash: flashK === key ? fl : 'none',
         editAria: 'Edit ' + label + ', ' + (has ? val : 'empty'), downAria: 'Decrease ' + label, upAria: 'Increase ' + label,
-        edit: () => { hap(8); this.setState({ pad: key, padTxt: has ? String(val) : '', padFresh: has, expOn: false, expTxt: '', gear: false }); },
+        edit: () => { hap(8); this.setState(Object.assign({ pad: key, gear: false }, window.BSPad.open(val))); },
         down: nudge(-1), up: nudge(1),
         nudge: kind !== 'fixed', align: kind === 'fixed' ? 'left' : 'center', padR: kind === 'fixed' ? '0 0 12px' : '0', hasUnit: kind === 'conc' || kind === 'vol', fixedUnit: kind === 'fixed', unit: kind === 'fixed' ? unitKey : v[unitKey], hasLib: key === 'MW',
         unitAria: 'Unit for ' + label + ', ' + v[unitKey] + '. Change', pickUnit: () => { hap(8); this.setState({ sheet: 'unit', unitFor: { key: unitKey, kind } }); } };
@@ -425,21 +444,23 @@ class Component extends DCLogic {
     if (m === 'make') rows = [mk('MW', 'Mol. weight', v.MWname ? v.MWname : 'molar units only', 'fixed', 'g/mol', '58.44'), mk('C', 'Target conc.', '', 'conc', 'Cu', 'e.g. 50'), mk('V', 'Final vol.', '', 'vol', 'Vu', 'e.g. 500')];
     vals.rows = rows;
     // serial extras
+    const short = f => (f == null ? '' : String(+(+f).toPrecision(4))); // 10^-0.301 on the screen, all figures in the sum
     if (m === 'serial') {
       vals.byOpts = [['steps', 'Steps'], ['target', 'Target conc.']].map(b => ({ label: b[1], on: v.by === b[0], color: v.by === b[0] ? '#16201C' : '#5A6862', pick: () => { hap(8); this.set('by', b[0]); } }));
       vals.byL = v.by === 'steps' ? '3px' : 'calc(50% + 1px)'; vals.byR = v.by === 'steps' ? 'calc(50% + 1px)' : '3px';
       vals.styleLabel = v.style === 'pow' ? '10⁻ⁿ' : '1:n'; vals.stylePrefix = v.style === 'pow' ? '10^−' : '1 :'; vals.styleAria = 'Dilution style ' + vals.styleLabel + '. Switch';
-      vals.toggleStyle = () => { hap(8); const cur = Object.assign({}, v); if (cur.style === 'n') { cur.style = 'pow'; cur.F = Math.max(1, Math.round(Math.log10(cur.F || 10))); cur.folds = cur.folds.map(f => Math.max(1, Math.round(Math.log10(f)))); } else { cur.style = 'n'; cur.F = Math.pow(10, cur.F || 1); cur.folds = cur.folds.map(f => Math.pow(10, f)); } this.setState({ v: Object.assign({}, s.v, { serial: cur }) }); };
-      vals.foldText = s.pad === 'F' ? (s.padTxt || '0') : String(v.F); vals.fAria = 'Dilution per step, ' + vals.styleLabel + ' ' + v.F + '. Edit';
-      vals.fLine = s.pad === 'F' ? '#16201C' : '#C4CDC9'; vals.fBg = s.pad === 'F' ? '#FBF6EC' : '#FFFFFF'; vals.fOp = v.perStep && v.by === 'steps' ? .45 : 1;
-      vals.editFold = () => { hap(8); this.setState({ pad: 'F', padTxt: String(v.F), padFresh: true, expOn: false, expTxt: '' }); };
+      vals.toggleStyle = () => { hap(8); const cur = Object.assign({}, v); const toPow = cur.style === 'n', conv = f => (f == null || (toPow && !(f > 0)) ? null : +(toPow ? Math.log10(f).toPrecision(15) : Math.pow(10, f).toPrecision(12))); cur.style = toPow ? 'pow' : 'n'; cur.F = conv(cur.F); cur.folds = cur.folds.map(conv); this.setState({ v: Object.assign({}, s.v, { serial: cur }) }); };
+      vals.foldText = s.pad === 'F' ? window.BSPad.show(s) : short(v.F); vals.fAria = 'Dilution per step, ' + vals.styleLabel + ' ' + short(v.F) + '. Edit';
+      vals.fLine = s.pad === 'F' ? '#16201C' : '#C4CDC9'; vals.fBg = s.pad === 'F' ? '#FBF6EC' : '#FFFFFF'; const allOwn = v.perStep && v.by === 'steps' && Array.from({ length: v.steps }, (_, i) => v.folds[i]).every(f => f != null); vals.fOp = allOwn ? .45 : 1;
+      vals.editFold = () => { hap(8); if (allOwn) { this.say('Every step has its own dilution. Change it in the table below.'); return; } this.setState(Object.assign({ pad: 'F' }, window.BSPad.open(short(v.F)))); };
       vals.perStep = v.perStep && v.by === 'steps'; vals.psBg = vals.perStep ? '#2F7FB0' : '#E4E6E5'; vals.psX = vals.perStep ? 25 : 3;
-      vals.togglePerStep = () => { if (v.by === 'target') { this.say('Per-step dilutions work with “Steps”'); return; } hap(8); const cur = Object.assign({}, v); cur.perStep = !cur.perStep; cur.folds = Array.from({ length: 12 }, (_, i) => cur.folds[i] != null ? cur.folds[i] : cur.F); if (cur.perStep) cur.folds = cur.folds.map(() => cur.F); this.setState({ v: Object.assign({}, s.v, { serial: cur }) }); };
+      // a step you did not type follows the dilution above; typed ones stay when the switch goes off and on
+      vals.togglePerStep = () => { if (v.by === 'target') { this.say('Per-step dilutions work with “Steps”'); return; } hap(8); const cur = Object.assign({}, v); cur.perStep = !cur.perStep; if (!cur.foldsOwn) { cur.folds = []; cur.foldsOwn = true; } this.setState({ v: Object.assign({}, s.v, { serial: cur }) }); };
       vals.byStepsAndCount = v.by === 'steps'; vals.steps = v.steps;
       vals.lessSteps = () => { hap(6); this.set('steps', Math.max(1, v.steps - 1)); }; vals.moreSteps = () => { hap(6); this.set('steps', Math.min(12, v.steps + 1)); };
       vals.stepRows = Array.from({ length: v.steps }, (_, i) => { const k = 'step' + i, f = v.folds[i] != null ? v.folds[i] : v.F, pad = s.pad === k;
-        return { n: i + 1, text: (v.style === 'pow' ? '10^−' : '1 : ') + (pad ? (s.padTxt || '0') : f), dil: out.ok && out.dils ? fmtVol(out.dils[i], 2) : '—', line: pad ? '#16201C' : '#C4CDC9', bg: pad ? '#FBF6EC' : '#FFFFFF', aria: 'Step ' + (i + 1) + ' dilution ' + f + '. Edit',
-          edit: () => { hap(8); this.setState({ pad: k, padTxt: String(f), padFresh: true, expOn: false, expTxt: '' }); } }; });
+        return { n: i + 1, text: (v.style === 'pow' ? '10^−' : '1 : ') + (pad ? window.BSPad.show(s) : f == null ? '—' : short(f)), dil: out.ok && out.dils ? fmtVol(out.dils[i], 2) : '—', line: pad ? '#16201C' : '#C4CDC9', bg: pad ? '#FBF6EC' : '#FFFFFF', aria: 'Step ' + (i + 1) + ' dilution ' + short(f) + '. Edit',
+          edit: () => { hap(8); this.setState(Object.assign({ pad: k }, window.BSPad.open(short(f)))); } }; });
     }
     vals.openLib = () => { hap(8); this.setState({ sheet: 'lib', libQ: '' }); };
     // ----- hint / results -----
@@ -452,17 +473,18 @@ class Component extends DCLogic {
         return { label: r[0], val, size: r[4], canCycle: !!cyc, aria: r[0] + ' ' + val + (cyc ? '. Tap to change unit' : ''),
           cycle: () => { if (!cyc) return; hap(6); const nx = cyc[(cyc.indexOf(cur) + 1) % cyc.length]; this.setState({ disp: Object.assign({}, s.disp, { [dispKey(r[1])]: nx }) }); } }; });
       vals.sentence = out.sentence; vals.calc = out.calc;
-      const isSaved = s.saved.some(x => x.mode === m && x.summary === out.summary);
+      const dispOf = () => Object.fromEntries(Object.entries(s.disp).filter(e => e[0].startsWith(m + ':')));
+      const isSaved = s.saved.some(x => x.mode === m && JSON.stringify(x.v) === JSON.stringify(v) && (!x.disp || JSON.stringify(x.disp) === JSON.stringify(dispOf())));
       vals.saveFill = isSaved ? 'currentColor' : 'none'; vals.saveAria = isSaved ? 'Saved' : 'Save this result';
-      vals.saveResult = () => { if (isSaved) { this.say('Already saved'); return; } hap(12); this.setState({ saved: [{ id: Date.now(), mode: m, summary: out.summary, v: JSON.parse(JSON.stringify(v)) }].concat(s.saved) }); this.say('Saved'); };
-      vals.share = () => { hap(10); const t = MODES[mi][1] + ': ' + out.sentence; try { if (navigator.share) { navigator.share({ title: 'BenchSide dilution', text: t }).catch(() => {}); return; } navigator.clipboard.writeText(t); } catch (e) {} this.say('Copied — paste it anywhere'); };
+      vals.saveResult = () => { if (isSaved) { this.say('Already saved'); return; } hap(12); this.setState({ saved: [{ id: Date.now(), mode: m, summary: out.summary, v: JSON.parse(JSON.stringify(v)), disp: dispOf() }].concat(s.saved) }); this.say('Saved'); };
+      vals.share = () => { hap(10); const t = MODES[mi][1] + (out.share ? '\n' + out.share : ': ' + out.sentence); try { if (navigator.share) { navigator.share({ title: 'BenchSide dilution', text: t }).catch(() => {}); return; } navigator.clipboard.writeText(t); } catch (e) {} this.say('Copied — paste it anywhere'); };
       // picture
-      const tubes = out.tubes, n = tubes.length, eq = out.eq, gap = eq ? 140 : 66, x0 = eq ? 70 : 18;
+      const tubes = out.tubes, n = tubes.length, eq = out.eq, gap = eq ? 140 : 84, x0 = eq ? 70 : 26;
       vals.picW = Math.max(340, x0 + (n - 1) * gap + 70);
       vals.tubes = tubes.map((t, i) => { const lh = Math.round(96 * t.fill); return { x: x0 + i * gap, clip: 'dl' + m + i, ly: 98 - lh, lh, alpha: t.a.toFixed(2), l1: t.l1, l2: t.l2, l3: t.l3 }; });
       vals.isEq = eq; vals.eqX = x0 + gap / 2 + 17;
       vals.arrows = (out.arrows || []).map(a => { const x1 = x0 + a.i * gap + 30, x2 = x0 + (a.i + 1) * gap + 6; return { x1, x2, xm: (x1 + x2) / 2, label: a.label }; });
-      vals.picAria = out.sentence;
+      vals.picAria = out.sentence; vals.picTitle = n > 2 ? n + ' tubes' : 'In the tube';
       vals.gearOpen = s.gear; vals.toggleGear = () => this.setState({ gear: !s.gear }); vals.closeGear = () => this.setState({ gear: false });
       vals.dec = d; vals.decDown = () => this.setState({ dec: Math.max(0, d - 1) }); vals.decUp = () => this.setState({ dec: Math.min(6, d + 1) });
       vals.showCalc = s.showCalc; vals.calcBg = s.showCalc ? '#3E9B5C' : '#E4E6E5'; vals.calcX = s.showCalc ? 25 : 3; vals.toggleCalc = () => { hap(8); this.setState({ showCalc: !s.showCalc }); };
@@ -472,18 +494,7 @@ class Component extends DCLogic {
     if (s.pad) {
       const titles = { C1: 'Start conc.', C2: 'Target conc.', V2: 'Final vol.', C0: 'Start conc.', Ct: 'Target conc.', T: 'Transfer vol.', V1: 'Stock vol.', Vs: 'Solvent vol.', MW: 'Molecular weight', C: 'Target conc.', V: 'Final vol.', F: 'Dilution per step' };
       vals.padTitle = s.pad.startsWith('step') ? 'Step ' + (+s.pad.slice(4) + 1) + ' dilution' : titles[s.pad];
-      vals.expOn = s.expOn; vals.expBg = s.expOn ? '#D9E8F3' : '#FFFFFF';
-      vals.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
-      vals.padSelBg = s.padFresh ? '#D9E8F3' : 'transparent';
-      vals.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
-      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
-        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
-        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
-      vals.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
-      vals.padDone = () => { hap(8); const key = s.pad; let val = s.padTxt === '' ? null : parseFloat(s.padTxt); if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10)); if (val != null) val = +val.toPrecision(12);
-        if (key.startsWith('step')) { const i = +key.slice(4), cur = Object.assign({}, v); cur.folds = cur.folds.slice(); cur.folds[i] = val == null ? cur.F : val; this.setState({ v: Object.assign({}, s.v, { serial: cur }), pad: null, flash: null }); return; }
-        const cur = Object.assign({}, v); cur[key] = val; if (key === 'MW') cur.MWname = ''; this.setState({ v: Object.assign({}, s.v, { [m]: cur }), pad: null, flash: key, flashGen: s.flashGen + 1 }); };
+      window.BSPad.wire(vals, this, '#D9E8F3', hap);
     }
     // ----- sheets -----
     const sh = s.sheet;
@@ -495,7 +506,7 @@ class Component extends DCLogic {
       const pick = u => () => { hap(8); this.set(uk, u); this.setState({ sheet: null }); };
       const btn = u => ({ label: u, on: u === cur, bg: u === cur ? '#D9E8F3' : '#FFFFFF', line: u === cur ? '#16201C' : '#C4CDC9', pick: () => { hap(8); const c2 = Object.assign({}, v); c2[uk] = u; this.setState({ v: Object.assign({}, s.v, { [m]: c2 }), sheet: null }); } });
       if (s.unitFor.kind === 'vol') { vals.unitGroups = [{ name: 'Volume', cols: 4, units: Object.keys(VU).map(btn) }]; vals.unitNote = ''; }
-      else { const groups = m === 'make' ? CGROUPS.slice(0, 2) : CGROUPS; vals.unitGroups = groups.map(g => ({ name: g[0], cols: g[2], units: g[1].map(btn) })); vals.unitNote = m === 'make' ? 'Make solution needs a molar or mass-per-volume unit.' : 'Start and target must be the same kind of unit.'; }
+      else { const groups = m === 'make' ? CGROUPS.slice(0, 2) : CGROUPS; vals.unitGroups = groups.map(g => ({ name: g[0], cols: g[2], units: g[1].map(btn) })); vals.unitNote = m === 'make' ? 'Make solution needs a molar or mass-per-volume unit.' : 'Start and target must be the same kind of unit: both molar, both mass per volume, both cells or both CFU.'; }
     }
     vals.isLibSheet = sh === 'lib'; vals.libQ = s.libQ; vals.setLibQ = e => this.setState({ libQ: e.target.value });
     const q = s.libQ.trim().toLowerCase();
@@ -505,7 +516,10 @@ class Component extends DCLogic {
     vals.libEmpty = !libL.length;
     vals.isSavedSheet = sh === 'saved';
     vals.saved = s.saved.map(x => ({ mode: MODES.find(y => y[0] === x.mode)[1], text: x.summary, delAria: 'Delete saved result',
-      load: () => { hap(10); this.setState({ mode: x.mode, prevMode: m, gen: s.gen + 1, v: Object.assign({}, s.v, { [x.mode]: JSON.parse(JSON.stringify(x.v)) }), sheet: null }); this.say('Loaded'); },
+      load: () => { hap(10); const was = s.v[x.mode], wasDisp = s.disp, typed = JSON.stringify(was) !== JSON.stringify(new Component({}).state.v[x.mode]) && JSON.stringify(was) !== JSON.stringify(x.v) && !s.saved.some(y => y.mode === x.mode && JSON.stringify(y.v) === JSON.stringify(was)), v2 = JSON.parse(JSON.stringify(x.v));
+        const keep = Object.fromEntries(Object.entries(s.disp).filter(e => !e[0].startsWith(x.mode + ':')));
+        this.setState({ mode: x.mode, prevMode: m, gen: s.gen + 1, v: Object.assign({}, s.v, { [x.mode]: v2 }), disp: x.disp ? Object.assign(keep, x.disp) : s.disp, sheet: null });
+        if (typed && APP() && APP().undo) APP().undo('Loaded. Your numbers in ' + MODES.find(y => y[0] === x.mode)[1] + ' were replaced.', () => APP().boardState('Dilution', st => ({ v: Object.assign({}, st.v, { [x.mode]: was }), disp: wasDisp }))); else this.say('Loaded'); },
       del: () => { hap(10); const rest = s.saved.filter(y => y.id !== x.id); this.setState({ saved: rest, sheet: rest.length ? 'saved' : null }); } }));
     vals.isGuideSheet = sh === 'guide';
     vals.guide = GUIDE.map((g, i) => ({ q: g[0], a: g[1], open: s.guideOpen === i, rot: s.guideOpen === i ? 180 : 0, toggle: () => this.setState({ guideOpen: s.guideOpen === i ? -1 : i }) }));
@@ -514,7 +528,7 @@ class Component extends DCLogic {
     vals.menu = [['Tool guide', 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 })],
       ['Saved results', 'M6 3h12v18l-6-4-6 4z', () => { if (!s.saved.length) { this.setState({ kebab: false }); this.say('Nothing saved yet — use the bookmark on a result'); return; } this.setState({ kebab: false, sheet: 'saved' }); }],
       ['Clear this mode', 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', () => { const blank = this.constructor === Component ? new Component({}).state.v[m] : null; this.setState({ kebab: false, v: Object.assign({}, s.v, { [m]: blank }) }); this.say('Cleared'); }],
-      ['Pin to bottom bar', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z', () => { this.setState({ kebab: false }); if (APP() && APP().setQuick) APP().setQuick('calc-dilution'); this.say('Dilution is pinned to the bottom bar'); }]
+      ['Pin to taskbar', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z', () => { this.setState({ kebab: false }); if (APP() && APP().setQuick) APP().setQuick('calc-dilution'); this.say('Dilution is pinned to the taskbar'); }]
     ].map(x => ({ label: x[0], icon: x[1], go: x[2] }));
     return vals;
   }

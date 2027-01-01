@@ -102,7 +102,7 @@
     const d = p.crop;
     L.list.forEach((l, i) => { l.x = d.x + frac[i] * d.w; });
     if (L.list.length) { L.top = d.y + t * d.h; L.bottom = d.y + b * d.h; L.width = wf * d.w; }
-    p.ladders.forEach((l, i) => l.bands.forEach((q, j) => { q.y = d.y + bands[i][j] * d.h; q.set = false; })); // the bands now run another way
+    p.ladders.forEach((l, i) => l.bands.forEach((q, j) => { q.y = d.y + bands[i][j] * d.h; q.set = q.hand = false; })); // the bands now run another way
     p.annots.forEach(a => {
       const go = (x, y) => { const q = turn({ x: a[x], y: a[y] }, o, 90); a[x] = q.x; a[y] = q.y; };
       if (a.kind === "arrow") { go("x1", "y1"); go("x2", "y2"); }
@@ -295,12 +295,14 @@
     const b = xy / xx, a = my - b * mx, lo = Math.min.apply(null, q.map(t => t.d)), hi = Math.max.apply(null, q.map(t => t.d));
     return { a, b, n, r2: yy ? xy * xy / (xx * yy) : 1, sizeAt: d => Math.pow(10, a + b * d), distAt: s => (Math.log10(s) - a) / b, extrapolated: d => d < lo - 1e-9 || d > hi + 1e-9 };
   }
-  // Straight lines of log10(size) between neighbouring bands; the fitted line outside them.
+  // Straight lines of log10(size) between neighbouring bands, and the line of the two end bands carried on outside them.
+  // One line through all bands would be up to 30 % off on agarose, where long fragments crowd together (Southern 1979).
   function piecewise(points) {
     const f = logFit(points);
     if (!f) return null;
     const q = points.filter(t => t.s > 0 && isFinite(t.d)).slice().sort((u, v) => u.d - v.d);
-    const seg = (v, k) => { for (let i = 1; i < q.length; i++) if ((k(q[i - 1]) - v) * (k(q[i]) - v) <= 0 && k(q[i]) !== k(q[i - 1])) return [q[i - 1], q[i], (v - k(q[i - 1])) / (k(q[i]) - k(q[i - 1]))]; return null; };
+    const seg = (v, k) => { for (let i = 1; i < q.length; i++) if ((k(q[i - 1]) - v) * (k(q[i]) - v) <= 0 && k(q[i]) !== k(q[i - 1])) return [q[i - 1], q[i], (v - k(q[i - 1])) / (k(q[i]) - k(q[i - 1]))];
+      const on = (a, b) => { const t = (v - k(a)) / (k(b) - k(a)); return b.d > a.d && b.s < a.s && isFinite(t) ? [a, b, t] : null; }, n = q.length - 1, first = on(q[0], q[1]), last = on(q[n - 1], q[n]); return first && first[2] < 0 ? first : last && last[2] > 1 ? last : null; };
     return Object.assign({}, f, {
       sizeAt: d => { const s = seg(d, t => t.d); return s ? Math.pow(10, Math.log10(s[0].s) + (Math.log10(s[1].s) - Math.log10(s[0].s)) * s[2]) : f.sizeAt(d); },
       distAt: z => { const s = seg(Math.log10(z), t => Math.log10(t.s)); return s ? s[0].d + (s[1].d - s[0].d) * s[2] : f.distAt(z); }
@@ -326,8 +328,13 @@
     return lad;
   }
   // Only the two end bands stay "in place": the rest were put on the line by calculation, so they must not count towards the fit.
-  function refit(lad) { sortBands(lad); const b = lad.bands; if (b.length < 2) return lad; spaceBands(lad, b[0].y, b[b.length - 1].y); b.forEach((q, i) => { if (i && i < b.length - 1) q.set = false; }); return lad; }
-  const unplace = lad => { lad.bands.forEach(b => { b.set = false; }); return lad; };
+  function refit(lad) { sortBands(lad); const b = lad.bands; if (b.length < 2) return lad; spaceBands(lad, b[0].y, b[b.length - 1].y); b.forEach((q, i) => { if (i && i < b.length - 1) q.set = q.hand = false; }); return lad; }
+  const unplace = lad => { lad.bands.forEach(b => { b.set = b.hand = false; }); lad.unsure = false; return lad; };
+  // The photo was turned: markers that the person set or confirmed go along with the bands under them. Returns false for a turn too large for that.
+  function turnLadder(p, lad, deg) {
+    const l = p.lanes.list.find(q => q.id === lad.lane); if (!l || Math.abs(deg) > 30) return false; const o = centre(p.crop);
+    lad.bands.forEach(b => { if (b.set && (b.hand || !lad.auto)) { b.y = clamp(turn({ x: l.x, y: b.y }, o, deg).y, p.crop.y, p.crop.y + p.crop.h); b.hand = true; } }); return true;
+  }
   function newLadder(p, lane, side) { return { id: uid("m"), lane: lane || null, preset: null, name: "", cat: "protein", unit: "kDa", side: side || "left", auto: false, bands: [] }; }
   function presetBands(lad, preset) {
     Object.assign(lad, { preset: preset.id, name: preset.name, cat: preset.unit === "kDa" ? "protein" : preset.cat === "rna" ? "rna" : "dna", unit: preset.unit }); // digests and native standards sit under "Other" in the list
@@ -356,7 +363,7 @@
     const b = lad.bands, on = placed(lad).length, f = on > 1 ? (fitter || logFit)(ladderPoints(p, lad)) : null, warn = [];
     if (on > 1 && on < 4) warn.push("few");
     if (b.some((q, i) => i && q.y <= b[i - 1].y)) warn.push("order");
-    if (f && f.r2 < 0.98) warn.push("r2");
+    if (f && on > 2 && f.r2 < 0.98) warn.push("r2");
     return { n: on, r2: f ? f.r2 : null, fit: f, warn };
   }
   function fmtSize(s, unit) {
@@ -388,36 +395,43 @@
     }
     return out;
   }
-  // Match a ladder (sizes, largest first) to peaks: try every pair of anchors, keep the line that explains most bands.
-  // Returns one position per size, and which of them sit on a real peak.
-  function matchBands(peaks, sizes, length) {
-    const n = sizes.length, m = peaks.length, L = sizes.map(s => Math.log10(s)), tol = length * 0.03;
+  // Match a ladder (sizes, largest first) to peaks. Long fragments crowd together, so the largest bands often merge, and a straight line through the
+  // rest then fits just as well one band further on. So every promising line is also tried one and two bands up and down, each with the gentle curve
+  // of a real gel; a strong band that is left over and a ladder band that is missing both count against a fit, and the bright reference bands count for it.
+  // refs: which sizes are the bright ones. known: places the person set by hand, or null; no fit may disagree with them.
+  // How much long fragments crowd differs from gel to gel: distance goes with log(1/size + 1/K), and several K are tried (none, then stronger ones).
+  // Returns one position per size and which of them sit on a real peak. Where another reading fits nearly as well, that marker is not counted as
+  // found; when that holds for more than a few, unsure is set and only the person can say which band is which.
+  function matchBands(peaks, sizes, length, refs, known) {
+    const n = sizes.length, m = peaks.length, top = Math.max.apply(null, sizes), tol = length * 0.03, fix = known && known.some(v => v != null) ? known : null, same = Math.max(4, length * 0.012);
     if (n < 3 || m < 3) return null;
-    const hmax = Math.max.apply(null, peaks.map(q => q.h));
-    let best = null;
-    for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+    const hmax = Math.max.apply(null, peaks.map(q => q.h)), strong = peaks.map(q => q.h > hmax * 0.3), seen = new Map(), mixed = refs && refs.some(Boolean) && !refs.every(Boolean);
+    const grade = (pred, free) => {
+      const got = assign(peaks, pred, tol); if (fix && !free && fix.some((v, i) => v != null && Math.abs((got[i] ? peaks[got[i].k].at : pred[i]) - v) > same)) return null;
+      let s = 0; const used = new Set(); got.forEach(q => { if (q) { s += 1 - Math.pow(q.e / tol, 2) * 0.5; used.add(q.k); } else s -= 0.5; }); strong.forEach((v, k) => { if (v && !used.has(k)) s -= 0.5; });
+      if (mixed) { const a = [], b = []; got.forEach((q, i) => { if (q) (refs[i] ? a : b).push(peaks[q.k].h); }); if (a.length && b.length) { b.sort((u, v) => u - v); s += 1.5 * clamp(Math.log2(a.reduce((u, v) => u + v, 0) / a.length / b[b.length >> 1]) / 0.5, -1, 1); } else s -= 1.5; }
+      return { s, got };
+    };
+    const add = pred => { const g = grade(pred); if (!g) return null; const key = g.got.map(q => q ? q.k : "-").join(), o = seen.get(key); if (!o || g.s > o.s) seen.set(key, g); return g; };
+    const curve = (L, got, again) => { const on = got.map((q, i) => q ? { x: L[i], y: peaks[q.k].at } : null).filter(Boolean); if (on.length < 4) return; const c = quad(on), pred = L.map(v => c[0] + c[1] * v + c[2] * v * v); if (!pred.every((y, i) => !i || y > pred[i - 1])) return; const g = add(pred); if (g && again) curve(L, g.got, again - 1); };
+    for (const K of [0, 2, 1, 0.5, 0.25]) {
+    const L = sizes.map(s => -Math.log10(1 / s + (K ? 1 / (K * top) : 0))), lines = [], tried = new Set();
+    for (let i = 0; i < n - 1; i++) for (let j = i + Math.max(1, Math.floor(n / 3)); j < n; j++) {
       if (L[i] === L[j]) continue;
-      for (let k = 0; k < m - 1; k++) for (let l = k + 1; l < m; l++) {
-        const b = (peaks[l].at - peaks[k].at) / (L[j] - L[i]), a = peaks[k].at - b * L[i];
-        const y0 = a + b * L[0], y1 = a + b * L[n - 1];
+      for (let k = 0; k < m - 1; k++) for (let l = k + Math.max(1, Math.floor((j - i) * 0.4)); l < Math.min(m, k + j - i + 3); l++) { // between two bands of the ladder lie about as many peaks
+        const b = (peaks[l].at - peaks[k].at) / (L[j] - L[i]), a = peaks[k].at - b * L[i], y0 = a + b * L[0], y1 = a + b * L[n - 1];
         if (y0 < -length * 0.06 || y1 > length * 1.06 || y1 - y0 < length * 0.2) continue;
-        const got = assign(peaks, L.map(v => a + b * v), tol);
-        let score = 0; got.forEach(q => { if (q) score += 1 - Math.pow(q.e / tol, 2) * 0.5; });
-        const inside = peaks.filter(q => q.at > y0 - tol && q.at < y1 + tol && q.h > hmax * 0.3).length, used = got.filter(q => q && peaks[q.k].h > hmax * 0.3).length;
-        score -= (inside - used) * 0.5;
-        if (!best || score > best.score + 1e-9) best = { score, a, b, got };
+        const way = Math.round(y0 / tol * 5) + "," + Math.round(y1 / tol * 5); if (tried.has(way)) continue; tried.add(way); // the same line, met from another pair
+        const pred = L.map(v => a + b * v), g = grade(pred, true); lines.push({ pred, s: g.s, got: g.got });
       }
     }
-    if (!best) return null;
-    let on = best.got.map((q, i) => q ? { x: L[i], y: peaks[q.k].at } : null), hits = on.filter(Boolean).length;
-    // Real gels bend a little: refine with a gentle curve through the matched bands, then match once more.
-    if (hits >= 4) {
-      const c = quad(on.filter(Boolean)), pred = L.map(v => c[0] + c[1] * v + c[2] * v * v);
-      if (pred.every((y, i) => !i || y > pred[i - 1])) { const g = assign(peaks, pred, tol), o2 = g.map((q, i) => q ? { x: L[i], y: peaks[q.k].at } : null), h2 = o2.filter(Boolean).length; if (h2 >= hits) { on = o2; hits = h2; best.pred = pred; } }
+    lines.sort((u, v) => v.s - u.s);
+    lines.slice(0, 30).forEach(q => { add(q.pred); curve(L, q.got, 2); for (const d of [-2, -1, 1, 2]) curve(L, q.got.map(g => g && g.k + d >= 0 && g.k + d < m ? { k: g.k + d } : null), 2); });
     }
-    if (hits < Math.max(3, Math.ceil(n * 0.6))) return null;
-    const known = on.map((q, i) => q ? { d: q.y, s: sizes[i] } : null).filter(Boolean), f = piecewise(known);
-    return { at: on.map((q, i) => q ? q.y : f.distAt(sizes[i])), hit: on.map(Boolean), hits };
+    const all = Array.from(seen.values()).sort((u, v) => v.s - u.s), best = all[0]; if (!best) return null;
+    const on = best.got.map((q, i) => q ? { d: peaks[q.k].at, s: sizes[i] } : null), hits = on.filter(Boolean).length; if (hits < Math.max(3, Math.ceil(n * 0.6))) return null;
+    const doubt = on.map((q, i) => !!q && !(fix && fix[i] != null) && all.some(r => best.s - r.s < 1 && r.got[i] && r.got[i].k !== best.got[i].k)), many = doubt.filter(Boolean).length, f = piecewise(on.filter(Boolean));
+    return { at: on.map((q, i) => q ? q.d : f.distAt(sizes[i])), hit: on.map((q, i) => !!q && !doubt[i]), hits: hits - many, unsure: many > Math.max(2, hits * 0.25) };
   }
   function assign(peaks, want, tol) { // nearest peak for each expected place, in order, each peak used once
     const out = []; let last = -1;
@@ -649,7 +663,7 @@
     p.lanes = { width: N(L.width, 24, 1), top: N(L.top, p.crop.y), bottom: N(L.bottom, p.crop.y + p.crop.h), font: N(L.font, 14, 6, 40), bold: L.bold !== false, rot: O(L.rot, [0, 45, 90]), dx: N(L.dx, 0, -400, 400), dy: N(L.dy, 0, -400, 400), lock: !!L.lock,
       list: A(L.list).slice(0, 60).map(l => { const id = uid("l"); ids[l.id] = id; return { id, name: S(l.name, ""), x: N(l.x, 0), pinned: !!l.pinned, ox: N(l.ox, 0, -2000, 2000), oy: N(l.oy, 0, -2000, 2000) }; }) };
     p.ladders = A(raw.ladders).slice(0, 2).map(l => ({ id: uid("m"), lane: ids[l.lane] || null, preset: S(l.preset, null), name: S(l.name, ""), cat: O(l.cat, ["protein", "dna", "rna"]), unit: O(l.unit, ["kDa", "kb", "bp", "nt"]), side: O(l.side, ["left", "right"]), auto: !!l.auto,
-      bands: A(l.bands).filter(b => b && b.s > 0 && isFinite(b.s)).slice(0, 60).map(b => ({ id: uid("b"), s: b.s, ref: b.ref ? 1 : 0, colour: O(b.colour, [null, "orange", "green", "pink"]), y: N(b.y, 0), set: !!b.set })) }));
+      bands: A(l.bands).filter(b => b && b.s > 0 && isFinite(b.s)).slice(0, 60).map(b => ({ id: uid("b"), s: b.s, ref: b.ref ? 1 : 0, colour: O(b.colour, [null, "orange", "green", "pink"]), y: N(b.y, 0), set: !!b.set, hand: !!(b.set && b.hand) })), unsure: !!l.unsure }));
     p.ladderStyle = { ticks: O(raw.ladderStyle && raw.ladderStyle.ticks, ["out", "in", "none"]) };
     p.annots = A(raw.annots).slice(0, 500).filter(a => a && KIND[a.kind]).map(a => {
       const n = newAnnot(p, a.kind, { x: 0, y: 0 });
@@ -721,7 +735,7 @@
     t("four quarter turns return to the start", () => { const p = makeLanes(P(), 4), s = JSON.parse(strip(p)); for (let i = 0; i < 4; i++) rotate90(p); return near(p.photo.cx, s.photo.cx) && near(p.photo.cy, s.photo.cy) && near(p.photo.rot, 0) && near(p.crop.x, s.crop.x) && p.lanes.list.every((l, i) => near(l.x, s.lanes.list[i].x)); });
     t("log fit recovers a known line within 1e-6", () => { const a = 2.6, b = -0.00213, f = logFit(LAD.map(s => ({ s, d: (Math.log10(s) - a) / b }))); return near(f.a, a) && near(f.b, b, 1e-9) && near(f.r2, 1) && near(f.sizeAt(f.distAt(42)), 42) && f.extrapolated(0) && !f.extrapolated((Math.log10(40) - a) / b); });
     t("piecewise passes through every band and is log-linear between", () => { const q = LAD.map((s, i) => ({ s, d: 100 + i * 60 + (i % 3) * 9 })), f = piecewise(q); return q.every(k => near(f.sizeAt(k.d), k.s) && near(f.distAt(k.s), k.d)) && near(f.sizeAt((q[2].d + q[3].d) / 2), Math.sqrt(100 * 70)); });
-    t("outside the ladder the straight line is used and flagged", () => { const q = LAD.map((s, i) => ({ s, d: 100 + i * 60 })), f = piecewise(q), g = logFit(q); return near(f.sizeAt(20), g.sizeAt(20)) && f.extrapolated(20) && f.extrapolated(900) && !f.extrapolated(300); });
+    t("outside the ladder the line of the two end bands goes on, and is flagged", () => { const q = LAD.map((s, i) => ({ s, d: 100 + i * 60 })), f = piecewise(q), z = q.length - 1; return near(f.sizeAt(40), q[0].s * q[0].s / q[1].s) && near(f.sizeAt(q[z].d + 60), q[z].s * q[z].s / q[z - 1].s) && near(f.distAt(f.sizeAt(20)), 20) && f.extrapolated(20) && f.extrapolated(900) && !f.extrapolated(300); });
     t("moving the well line changes neither R-squared nor an estimate", () => { const p = makeLanes(P(), 3), l = presetBands(newLadder(p, p.lanes.list[0].id), { id: "x", name: "x", cat: "protein", unit: "kDa", bands: LAD.map(s => [s]) }); l.bands.forEach((b, i) => { b.y = 120 + i * 14 + (i % 2) * 3; b.set = true; }); const a = estimate(p, l, 171), r = checkLadder(p, l).r2; p.lanes.top += 9; return near(a.size, estimate(p, l, 171).size) && near(r, checkLadder(p, l).r2); });
     t("fit again spaces bands on a log scale between the end bands", () => { const l = { bands: [{ s: 10, y: 200 }, { s: 1000, y: 100 }, { s: 100, y: 190 }] }; refit(l); return l.bands[1].s === 100 && near(l.bands[1].y, 150); });
     t("ladder checks: few bands, wrong order, poor fit", () => { const p = makeLanes(P(), 3), l = newLadder(p, null); l.bands = [{ s: 100, y: 200, set: true }, { s: 50, y: 150, set: true }, { s: 20, y: 260, set: true }]; const w = checkLadder(p, l).warn; return w.includes("few") && w.includes("order") && w.includes("r2"); });
@@ -751,7 +765,7 @@
 
   global.GelEngine = { clamp, copy, uid, INK, KIND, newProject, placePhoto, clearAnnotations, toPage, toPhoto, rotatePhoto, rotate90, movePhoto, scalePhoto, normalise, resizeRect, rectHandles, lut, plainPhoto,
     laneName, makeLanes, moveLane, moveLaneBand, moveLaneEdge, setLaneWidth, addLane, removeLane, laneRect, layoutLabels, labelBoxes, holdLabels, resetLabels, layoutOf, applyLayout,
-    logFit, piecewise, estimate, ladderPoints, spaceBands, refit, placed, newLadder, presetBands, addBand, convertUnit, checkLadder, fmtSize, fmtBand, findLanes, setLanes, unplace, findPeaks, matchBands, spread,
+    logFit, piecewise, estimate, ladderPoints, spaceBands, refit, placed, newLadder, presetBands, addBand, convertUnit, checkLadder, fmtSize, fmtBand, findLanes, setLanes, unplace, turnLadder, findPeaks, matchBands, spread,
     newAnnot, bounds, hit, distance, handles, dragHandle, moveAnnot, edgeLine, smooth, scene, contentBounds, autoPage, exportSize, clean, history, exampleSpec, selfTest };
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -996,7 +1010,7 @@
       mi(c, "sort", "Sort: " + (SORT.find(s => s[0] === prefs.sort) || SORT[0])[1], () => menu(a, c2 => SORT.map(s => { const b = mi(c2, "check", s[1], () => { prefs.sort = s[0]; savePrefs(); }); if (prefs.sort !== s[0]) b.firstChild.style.visibility = "hidden"; return b; }))),
       prefs.view === "grid" ? mi(c, "list", "List view", () => { prefs.view = "list"; savePrefs(); }) : mi(c, "grid", "Grid view", () => { prefs.view = "grid"; savePrefs(); }),
       folder ? mi(c, "pencil", "Rename folder", () => folderEdit(folders.find(f => f.id === folder))) : null, folder ? mi(c, "trash", "Delete folder", () => folderDelete(folders.find(f => f.id === folder)), true) : null,
-      !folder && window.BenchHost && window.BenchHost.quickAccess ? mi(c, "star", prefs.quick ? "Remove from bottom bar" : "Put in bottom bar", async () => { const on = !prefs.quick; if (await host("quickAccess")("gel", on) === false) return; prefs.quick = on; savePrefs(); }) : null, mi(c, "file", "Open a project file", importFile)]);
+      !folder && window.BenchHost && window.BenchHost.quickAccess ? mi(c, "star", prefs.quick ? "Remove from taskbar" : "Put in taskbar", async () => { const on = !prefs.quick; if (await host("quickAccess")("gel", on) === false) return; prefs.quick = on; savePrefs(); }) : null, mi(c, "file", "Open a project file", importFile)]);
 
     /* ---------- home: projects, folders and trash ---------- */
     let folder = null, picked = null, folders = [], turn = 0, warned = false; // folder: the one that is open, or null. picked: ids while selecting.
@@ -1299,7 +1313,7 @@
     const order = () => STEPS.filter(s => s.id !== "ladder" || p.lanes.list.length);
     function go(id) {
       if (typing) blurField();
-      if (step === "image" && id !== "image" && p.photo.rot !== rot0) { const l = p.ladders.filter(q => E.placed(q).length); if (l.length) { l.forEach(q => q.lane && p.image ? place(q, true) : E.unplace(q)); hist.commit(p); save(); toast("The photo was turned. Check the ladder markers."); } }
+      if (step === "image" && id !== "image" && p.photo.rot !== rot0) { const l = p.ladders.filter(q => E.placed(q).length); if (l.length) { l.forEach(q => { const own = q.bands.some(b => b.set && (b.hand || !q.auto)); if (!q.lane || !p.image || !E.turnLadder(p, q, p.photo.rot - rot0)) E.unplace(q); else if (!own || q.auto) place(q, true); else snapHand(q); }); hist.commit(p); save(); toast("The photo was turned. The ladder markers went along: check them."); } }
       if (id === "image") rot0 = p.photo.rot;
       if (step === "image" && id !== "image" && !whole() && E.normalise(p)) { hist.commit(p); save(); }
       const same = step === id; step = p.step = id; tool = null; measuring = false; reading = null; if (id !== "highlight") sel = null; if (id !== "lanes") laneSel = null;
@@ -1501,7 +1515,7 @@
         if (measuring) return { tap: () => read(q), move: m => { loupe = { x: m.x, y: m.y }; }, end: m => { loupe = null; read(m); }, still: true };
         const n = !hidden && nearest(markers(), q, 26); if (!n) return pan();
         const b = n.h.b, y = b.y; active = b.id; buzz();
-        return { move: (m, dx, dy) => { b.y = E.clamp(y + dy, p.crop.y, p.crop.y + p.crop.h); b.set = true; loupe = { x: n.h.x, y: b.y }; }, tap: () => { b.set = true; reading = null; render(); }, end: () => { loupe = null; reading = null; render(); } };
+        return { move: (m, dx, dy) => { b.y = E.clamp(y + dy, p.crop.y, p.crop.y + p.crop.h); b.set = b.hand = true; loupe = { x: n.h.x, y: b.y }; }, tap: () => { b.set = b.hand = true; reading = null; render(); }, end: () => { loupe = null; reading = null; render(); } };
       },
       highlight(q) {
         const a = sel && annot(sel), hs = a && !hidden ? nearest(E.handles(p, a, measure), q, 24) : null, on = a && E.distance(p, a, q.x, q.y, measure) * view.k;
@@ -1683,19 +1697,19 @@
     /* ---------- ladder ---------- */
     const DOT = { orange: "#E07B1A", green: "#2E9B57", pink: "#D2508E" };
     function ladderCard(l, i) {
-      const two = p.ladders.length > 1, shut = bandsShut[l.id], st = E.checkLadder(p, l, ladders().fit && (q => ladders().fit(q))), names = { few: "Fewer than 4 markers in place, so sizes will be rough.", order: "A smaller band sits above a larger one. Check the markers.", r2: "The bands do not fit a straight line well (R² below 0.98). Check the markers." };
+      const two = p.ladders.length > 1, shut = bandsShut[l.id], st = E.checkLadder(p, l, ladders().fit && (q => ladders().fit(q))), names = { few: "Fewer than 4 markers in place, so sizes will be rough.", order: "A smaller band sits above a larger one. Check the markers.", r2: "The bands do not lie close to one straight line (R² below 0.98). Check that every marker sits on its own band. Large bands often bend away by themselves." };
       const inp = el("input", { placeholder: "Add band", inputmode: "decimal", enterkeyhint: "done", "aria-label": "Band size to add", autocomplete: "off", "data-keep": "1", "data-add": l.id });
-      const add = refocus => { const s = parseFloat(inp.value.replace(",", ".")); if (!inp.value.trim()) return false; inp.value = ""; if (!E.addBand(p, l, s)) { toast(s > 0 ? "That band is already in the list." : "Type a size above zero."); return false; } reading = null; changed(); render(); if (refocus) { const n = body.querySelector(`[data-add="${l.id}"]`); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); } return true; };
+      const add = refocus => { if (!inp.value.trim()) return false; const got = BenchCore.readSizes(inp.value, l.unit, true), s = got.bad.length || got.sizes.length !== 1 ? NaN : got.sizes[0]; if (!(s > 0)) { toast(`Type one size in ${l.unit}, such as ${l.unit === "kDa" ? "50" : l.unit === "kb" ? "1.5" : "1,500 or 1.5 kb"}.`); return false; } inp.value = ""; if (!E.addBand(p, l, s)) { toast("That band is already in the list."); return false; } reading = null; changed(); render(); if (refocus) { const n = body.querySelector(`[data-add="${l.id}"]`); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); } return true; };
       inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (!add(true)) inp.blur(); } }; inp.onblur = () => { if (inp.isConnected) setTimeout(() => inp.isConnected && add(false), 0); };
       return el("div", { class: "gl-list" }, two ? el("div", { class: "gl-row" }, el("span", { class: "lab" }, "Ladder " + (i + 1)), el("span", { class: "sp" }), i ? el("button", { class: "gl-btn text gl-red", onclick: () => { p.ladders.splice(i, 1); reading = null; changed(); render(); } }, "Remove") : null) : null,
-        el("div", { class: "gl-two" }, el("label", null, el("span", { class: "gl-cap" }, "Marker lane"), el("span", { class: "gl-sel" }, el("select", { onchange: e => { l.lane = e.target.value || null; reading = null; if (l.preset) place(l, true); changed(); render(); } }, el("option", { value: "" }, "None"), p.lanes.list.map((q, k) => { const o = el("option", { value: q.id }, q.name || "Lane " + (k + 1)); o.selected = q.id === l.lane; return o; })), ic("down", 20))),
+        el("div", { class: "gl-two" }, el("label", null, el("span", { class: "gl-cap" }, "Marker lane"), el("span", { class: "gl-sel" }, el("select", { onchange: e => { l.lane = e.target.value || null; reading = null; l.bands.forEach(b => { b.hand = false; }); if (l.preset) place(l, true); changed(); render(); } }, el("option", { value: "" }, "None"), p.lanes.list.map((q, k) => { const o = el("option", { value: q.id }, q.name || "Lane " + (k + 1)); o.selected = q.id === l.lane; return o; })), ic("down", 20))),
           el("div", null, el("span", { class: "gl-cap" }, "Ladder"), el("button", { class: "gl-btn", onclick: () => presets(l) }, l.name && l.preset ? null : ic("ladderic", 19), el("span", null, l.preset ? l.name : l.bands.length ? "My own bands" : "Choose a ladder")))),
         el("div", { class: "gl-box" + (shut ? " shut" : "") }, el("div", { class: "gl-row" }, el("b", { style: "flex:1" }, `Bands (${l.bands.length})`), el("span", { class: "gl-sel", style: "width:86px" }, el("select", { "aria-label": "Unit", onchange: e => { E.convertUnit(l, e.target.value); changed(); render(); } }, ["kDa", "kb", "bp", "nt"].map(u => { const o = el("option", null, u); o.selected = u === l.unit; return o; })), ic("down", 20)), el("button", { class: "gl-ib soft", "aria-label": shut ? "Show bands" : "Hide bands", "aria-expanded": String(!shut), onclick: () => { bandsShut[l.id] = !shut; render(); } }, ic(shut ? "down" : "up"))),
           shut ? null : [l.bands.length > 1 ? [el("p", { class: "gl-hint" }, "Drag a marker onto its band. Only that marker moves. Filled markers are in place."), el("div", { class: "gl-row", style: "gap:4px" }, p.image && l.lane ? el("button", { class: "gl-btn text", onclick: () => { place(l); changed(); render(); } }, ic("wand", 19), "Find bands") : null, el("span", { class: "sp" }), el("button", { class: "gl-btn text", onclick: () => { E.refit(l); reading = null; changed(); render(); } }, "Fit again"))] : null,
             l.bands.map(b => el("div", { class: "gl-band" }, b.colour ? el("span", { class: "dot", style: "background:" + DOT[b.colour], title: b.colour }) : null, el("b", { style: "flex:1;font-weight:" + (b.ref ? 700 : 600) }, E.fmtBand(b.s), b.ref ? el("em", null, "  reference") : null), el("em", null, l.unit), el("button", { class: "gl-ib soft red", "aria-label": "Delete band " + b.s, onclick: () => { l.bands = l.bands.filter(q => q.id !== b.id); l.preset = null; reading = null; changed(); render(); } }, ic("trash", 19)))),
             el("div", { class: "gl-band" }, inp, el("em", null, l.unit)),
             !l.preset && l.bands.length > 1 ? el("button", { class: "gl-btn text", onclick: async () => { const n = await ask({ title: "Save as my ladder", text: "It will also show in the Ladders tool.", input: "", ok: "Save" }); if (!n) return; const k = l.unit === "kb" ? 1000 : 1, id = ladders().saveCustom({ name: n, cat: l.cat, bands: l.bands.map(b => ({ s: b.s * k, ref: b.ref })) }); l.preset = (await id) || null; l.name = n; changed(); render(); toast("Saved to your ladders."); } }, ic("book", 19), "Save as my ladder") : null]),
-        st.r2 != null && l.auto ? el("div", { class: "gl-note warn" }, ic("warn", 20), el("div", null, el("b", null, "Check the ladder before you use the sizes."), el("div", null, `BenchSide found ${st.n} of ${l.bands.length} bands by looking for a pattern that fits, so R² (${(Math.floor(st.r2 * 1e4) / 1e4).toFixed(4)}) cannot tell you if this is the right ladder. Make sure the bright reference bands match your lane.`), el("button", { class: "gl-btn", style: "margin-top:10px;width:100%", onclick: () => { l.auto = false; changed(); render(); toast("Ladder marked as checked"); } }, ic("check", 18), "The markers are right"))) : st.r2 != null ? el("div", { class: "gl-note" + (st.warn.length ? " warn" : "") }, ic(st.warn.length ? "warn" : "check", 20), el("div", null, `R² ${st.r2 > 0.99995 ? "1.0000" : (Math.floor(st.r2 * 1e4) / 1e4).toFixed(4)} for ${st.n} bands`, st.warn.map(w => el("div", null, names[w])))) : l.bands.length > 1 ? el("div", { class: "gl-note" }, ic("ladderic", 20), "Drag at least two markers onto their bands, or tap a marker that is already on its band. The fit shows here.") : null);
+        l.unsure ? el("div", { class: "gl-note warn" }, ic("warn", 20), el("div", null, el("b", null, "Not sure which band is which."), el("div", null, "More than one way of laying the ladder on this lane fits. Drag the markers of the largest and the smallest band you can see onto their bands, then find the others."), el("button", { class: "gl-btn", style: "margin-top:10px;width:100%", onclick: () => { place(l); changed(); render(); } }, ic("wand", 19), "Find the others"))) : st.r2 != null && l.auto ? el("div", { class: "gl-note warn" }, ic("warn", 20), el("div", null, el("b", null, "Check the ladder before you use the sizes."), el("div", null, `BenchSide found ${st.n} of ${l.bands.length} bands by looking for a pattern that fits, so R² (${st.r2 > 0.99995 ? "above 0.9999" : (Math.floor(st.r2 * 1e4) / 1e4).toFixed(4)}) cannot tell you if this is the right ladder. Make sure the bright reference bands match your lane.`, st.warn.map(w => el("div", { style: "font-weight:700;margin-top:6px" }, names[w]))), el("button", { class: "gl-btn", style: "margin-top:10px;width:100%", onclick: () => { l.auto = false; changed(); render(); toast("Ladder marked as checked"); } }, ic("check", 18), "The markers are right"))) : st.r2 != null ? el("div", { class: "gl-note" + (st.warn.length ? " warn" : "") }, ic(st.warn.length ? "warn" : "check", 20), el("div", null, st.n < 3 ? "Two bands always fit a line, so there is no R² yet." : `R² ${st.r2 > 0.99995 ? "above 0.9999" : (Math.floor(st.r2 * 1e4) / 1e4).toFixed(4)} for ${st.n} bands`, st.warn.map(w => el("div", null, names[w])))) : l.bands.length > 1 ? el("div", { class: "gl-note" }, ic("ladderic", 20), "Drag at least two markers onto their bands, or tap a marker that is already on its band. The fit shows here.") : null);
     }
     const ladderSettings = a => menu(a, () => { const t = { out: '<path d="M10 3v18M10 7H4M10 12H4M10 17H4"/>', in: '<path d="M10 3v18M10 7h6M10 12h6M10 17h6"/>', none: '<path d="M10 3v18"/>' }; return [p.ladders.map((l, i) => [el("span", { class: "gl-cap", style: "margin:4px 0" }, p.ladders.length > 1 ? "Position of ladder " + (i + 1) : "Position"), seg("Position", [["left", mini('<rect x="10" y="4" width="13" height="16" rx="2"/><path d="M5 5v14"/>'), "Left of the gel"], ["right", mini('<rect x="5" y="4" width="13" height="16" rx="2"/><path d="M23 5v14"/>'), "Right of the gel"]], l.side, v => { l.side = v; })]), el("span", { class: "gl-cap", style: "margin:10px 0 4px" }, "Tick marks"), seg("Tick marks", [["out", mini(t.out), "Outside"], ["in", mini(t.in), "Inside"], ["none", mini(t.none), "None"]], p.ladderStyle.ticks, v => { p.ladderStyle.ticks = v; })].flat(3); }, true);
     // Reads the cropped gel from the untouched photo, small, and asks the engine where the lanes are.
@@ -1716,9 +1730,19 @@
       const d = x.getImageData(0, 0, W, N).data, out = []; for (let r = 0; r < N; r++) { let s = 0, n = 0; for (let k = 0; k < W; k++) { const i = (r * W + k) * 4; if (d[i + 3] > 250) { s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; n++; } } out.push(n ? s / n : out[r - 1]); }
       free(c); const f = out.find(v => v != null); return f == null ? null : { v: out.map(v => v == null ? f : v), y: i => y0 + (i + 0.5) / N * (y1 - y0), N };
     }
-    function place(l, quiet) { // put the markers on the bands of the photo when they can be found, else space them on a log scale
-      const q = lane(l.lane), L = p.lanes, f = q && profile(q, L.top, p.crop.y + p.crop.h), m = f && E.matchBands(E.findPeaks(f.v), l.bands.map(b => b.s), f.N);
-      if (m) { l.bands.forEach((b, i) => { b.y = E.clamp(f.y(m.at[i]), p.crop.y, p.crop.y + p.crop.h); b.set = m.hit[i]; }); l.auto = true; if (!quiet) toast(m.hits === l.bands.length ? `Found ${m.hits} bands. Check them against your ladder.` : `Found ${m.hits} of ${l.bands.length} bands. The rest are estimated, so check them.`); }
+    // Markers set by hand go onto the nearest band, when one is very near (after a small turn of the photo).
+    function snapHand(l) {
+      const q = lane(l.lane), L = p.lanes, f = q && profile(q, L.top, p.crop.y + p.crop.h); if (!f) return; const at = E.findPeaks(f.v).map(t => f.y(t.at)), near = (p.crop.y + p.crop.h - L.top) * 0.012;
+      l.bands.forEach(b => { if (!b.hand) return; const y = at.slice().sort((u, v) => Math.abs(u - b.y) - Math.abs(v - b.y))[0]; if (y != null && Math.abs(y - b.y) < near) b.y = y; }); reading = null;
+    }
+    function place(l, quiet) { // put the markers on the bands of the photo when they can be found, else space them on a log scale. Markers set by hand stay.
+      if (l.bands.some(b => b.hand)) snapHand(l);
+      const q = lane(l.lane), L = p.lanes, f = q && profile(q, L.top, p.crop.y + p.crop.h), hand = l.bands.filter(b => b.hand).length, back = y => (y - L.top) / (p.crop.y + p.crop.h - L.top) * f.N - 0.5;
+      const m = f && E.matchBands(E.findPeaks(f.v), l.bands.map(b => b.s), f.N, l.bands.map(b => !!b.ref), hand ? l.bands.map(b => b.hand ? back(b.y) : null) : null), n = l.bands.length;
+      if (m) {
+        l.bands.forEach((b, i) => { if (b.hand) return; b.y = E.clamp(f.y(m.at[i]), p.crop.y, p.crop.y + p.crop.h); b.set = m.hit[i] && !m.unsure; }); l.auto = !m.unsure; l.unsure = m.unsure; const on = l.bands.filter(b => b.set).length;
+        if (!quiet) toast(m.unsure ? "Not sure which band is which. Set the largest and the smallest one yourself." : on === n ? `Found ${on} bands. Check them against your ladder.` : `Found ${on} of ${n} bands. The rest are estimated, so check them.`);
+      } else if (hand) { l.bands.forEach(b => { if (!b.hand) b.set = false; }); l.auto = false; l.unsure = false; if (!quiet) toast("No pattern fits the markers you set. Check them, or drag the others onto their bands too."); }
       else { const h = L.bottom - L.top; l.auto = false; E.unplace(E.spaceBands(l, L.top + h * 0.08, L.bottom - h * 0.06)); if (!quiet) toast(p.image && q ? "The bands could not be matched to the photo. Drag each marker onto its band." : "Drag each marker onto its band."); }
       reading = null;
     }
@@ -1753,9 +1777,10 @@
       if (!e) return toast("Place at least two ladder bands first.");
       reading = { x: l.k.x, y, lane: l.k.name, unit: use.unit, size: e.size, extra: e.extrapolated, raw: !!use.auto }; buzz(); render(); const m = body.querySelector(".gl-meas"); if (m) m.scrollIntoView({ block: "nearest" }); redraw();
     }
+    const inFigure = r => about(r) + (r.extra ? " (extrapolated)" : "");
     const about = r => "~" + E.fmtSize(r.unit === "kDa" ? +r.size.toPrecision(3) : r.size, r.unit) + " " + r.unit;
     const readout = () => reading ? el("div", { class: "gl-list" }, el("div", { class: "gl-meas" }, el("div", null, el("b", null, about(reading)), reading.extra ? el("span", { class: "gl-tag" }, "extrapolated") : null, el("p", { class: "gl-hint" }, "Lane " + reading.lane + ". An estimate: the gel and buffer system affect it." + (reading.extra ? " This band is outside the ladder." : "") + (reading.raw ? " The ladder has not been checked yet." : ""))),
-      el("button", { class: "gl-btn", onclick: () => { const a = E.newAnnot(p, "label", { x: reading.x, y: reading.y - 8 }); Object.assign(a, { text: about(reading), font: 9, bold: true }); p.annots.push(a); changed(); toast("Added as a label. Change it in Highlight."); } }, "Add label"))) : el("p", { class: "gl-hint" }, "Tap a band in any lane to estimate its size. Drag to use the magnifier.");
+      el("button", { class: "gl-btn", onclick: () => { const a = E.newAnnot(p, "label", { x: reading.x, y: reading.y - 8 }); Object.assign(a, { text: inFigure(reading), font: 9, bold: true }); p.annots.push(a); changed(); toast(reading.raw ? "Added. Check the ladder before you use this figure." : "Added as a label. Change it in Highlight."); } }, reading.raw ? "Add label, ladder not checked" : "Add label"))) : el("p", { class: "gl-hint" }, "Tap a band in any lane to estimate its size. Drag to use the magnifier.");
 
     /* ---------- annotations ---------- */
     function remove(id) { p.annots = p.annots.filter(a => a.id !== id); if (sel === id) sel = null; changed(); render(); }
@@ -1900,7 +1925,6 @@ window.BENCH_GEL_CSS = `
 #gelRoot .gl-head h1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #gelRoot .gl-ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:2px solid var(--edge);background:var(--surface)}
 #gelRoot .gl-ib.soft{border-color:transparent;background:none}
-#gelRoot .gl-ib:active,#gelRoot .gl-btn:active{transform:translateY(1px)}
 #gelRoot .gl-ib.red,#gelRoot .gl-red{color:var(--dead)}
 
 /* buttons */
@@ -1995,6 +2019,7 @@ window.BENCH_GEL_CSS = `
 #gelRoot input[type=range]::-moz-range-track{height:8px;border-radius:9px;border:2px solid var(--edge);background:linear-gradient(90deg,var(--step) var(--p,50%),var(--surface-2) var(--p,50%))}
 #gelRoot input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:28px;margin-top:-11px;border-radius:8px;border:2px solid var(--edge);background:var(--surface)}
 #gelRoot input[type=range]::-moz-range-thumb{width:16px;height:24px;border-radius:8px;border:2px solid var(--edge);background:var(--surface)}
+#gelRoot input[type=range]::-webkit-slider-thumb{transition:transform .28s cubic-bezier(.32,1.7,.5,1)}#gelRoot input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}#gelRoot input[type=range]:active::-moz-range-thumb{transform:scale(1.18)}
 #gelRoot input[type=range]:focus-visible{outline-offset:-6px;border-radius:12px}
 #gelRoot .gl-val{width:100%;height:44px;border:0;background:none;text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0 2px;user-select:text;-webkit-user-select:text}
 #gelRoot .gl-val:focus,#gelRoot .gl-in:focus{outline:2px solid var(--step);outline-offset:-2px;border-radius:10px}
@@ -2139,9 +2164,8 @@ window.BENCH_GEL_CSS = `
 #gelRoot{--line:#C4CDC9;--edge2:#B9BDBB;--dead:#C8323C;--hue:var(--g6);--ease:cubic-bezier(.2,1,.3,1);--tint:color-mix(in srgb,var(--hue) 15%,#FFFFFF);--deep:color-mix(in srgb,var(--hue) 60%,var(--ink));--on:color-mix(in srgb,var(--step) 24%,var(--surface));--scrim:rgba(22,32,28,.28);--tb:100px}
 :root[data-theme="dark"] #gelRoot,#gelRoot[data-theme="dark"],#gelRoot.gl-dark{--line:#3A3F3D;--edge2:#4A4F4D;--dead:#EF7B7B;--edge:#DADDDB;--tint:color-mix(in srgb,var(--hue) 26%,#101010);--deep:color-mix(in srgb,var(--hue) 45%,#FFFFFF);--on:color-mix(in srgb,var(--step) 34%,#141414);--scrim:rgba(0,0,0,.55)}
 #gelRoot{font-weight:500}
-#gelRoot button{transition:transform 220ms cubic-bezier(.3,1.6,.5,1),background-color 160ms ease,color 160ms ease}
-#gelRoot button:not(:disabled):active{transform:scale(.96);transition:transform 80ms ease-out}
-#gelRoot .gl-foot button:active,#gelRoot .gl-pad .keys button:active{transform:scale(.94)}
+#gelRoot button{transition:scale 340ms cubic-bezier(.32,1.55,.5,1),transform 220ms cubic-bezier(.32,1.55,.5,1),background-color 180ms ease,color 180ms ease,border-color 180ms ease}
+#gelRoot button:not(:disabled):active{scale:var(--sq,.96);transition:scale 90ms ease-out}
 
 /* header */
 #gelRoot .gl-head{flex:none;box-sizing:border-box;min-height:calc(76px + var(--top));padding:var(--top) 10px 0;gap:6px;background:var(--tint);border-bottom:2px solid var(--hue);border-radius:0 0 24px 24px}
@@ -2268,7 +2292,7 @@ window.BENCH_GEL_CSS = `
 @keyframes gl-rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes gl-pop{from{opacity:0;transform:scale(.85)}}
 @keyframes gl-dlg{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
-@keyframes gl-sheet{0%{transform:translateY(100%)}72%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes gl-sheet{0%{transform:translateY(100%)}100%{transform:none}}
 @keyframes gl-toast{from{opacity:0;transform:translate(-50%,16px)}}
 @media (prefers-reduced-motion:reduce){
 #gelRoot *,#gelRoot *::before,#gelRoot *::after{animation:none!important;transition:none!important}

@@ -67,6 +67,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <div style="display:flex;flex-direction:column;gap:8px">
             <button class="press" aria-label="{{mwAria}}" onClick="{{padMW}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Molar mass</span><span>{{mwShow}}</span></button>
             <button class="press" onClick="{{lookupMW}}" style="min-height:48px;border-radius:14px;border:2px solid #C4CDC9;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#34445F;padding:0 14px">Look up molar mass from a formula</button>
+          <span style="font-size:14px;line-height:1.4;color:#3D4944">Use the mass of the form you weighed, with its water or salt. 1 kDa = 1000 g/mol. The look-up opens the periodic table; type its result here.</span>
           </div>
         </sc-if>
       </section>
@@ -87,15 +88,18 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <button class="press" aria-label="{{rotAria}}" aria-haspopup="dialog" onClick="{{openPick}}" style="min-height:64px;border-radius:16px;border:2px solid #16201C;background:#CDD6E4;font:inherit;color:#16201C;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="display:block;font-size:13.5px;font-weight:600;color:#34445F">Rotor</span><span style="display:block;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere">{{rotShow}}</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="press" aria-label="{{radAria}}" onClick="{{padRad}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Radius r<span style="font-size:12px">max</span> (cm)</span><span>{{radShow}}</span></button>
         <span style="font-size:13px;color:#5A6862;line-height:1.4">{{rotNote}}</span>
+        <sc-if value="{{radWarn}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:15px;font-weight:700;color:#8A1F28;line-height:1.4">{{radWarn}}</span></sc-if>
       </section>
       <section style="flex:0 0 auto;border-radius:22px;border:2px solid #5B6F8F;background:#E7EBF1;padding:14px;display:flex;flex-direction:column;gap:10px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <sc-for list="{{rboxes}}" as="b" hint-placeholder-count="2">
-            <button class="press" aria-label="{{b.aria}}" onClick="{{b.pad}}" style="min-height:88px;border-radius:16px;border:2px solid {{b.line}};background:{{b.bg}};font:inherit;color:#16201C;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:13px;font-weight:700;color:#34445F">{{b.label}}</span><span style="font-size:{{b.sz}}px;font-weight:700;font-variant-numeric:tabular-nums;color:{{b.ink}};overflow-wrap:anywhere">{{b.val}}</span><span style="font-size:12px;font-weight:600;color:#5A6862">{{b.tag}}</span></button>
+            <button class="press" aria-label="{{b.aria}}" onClick="{{b.pad}}" style="min-height:88px;border-radius:16px;border:2px solid {{b.line}};background:{{b.bg}};font:inherit;color:#16201C;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:13px;font-weight:700;color:#34445F">{{b.label}}</span><span style="font-size:{{b.sz}}px;font-weight:700;font-variant-numeric:tabular-nums;color:{{b.ink}};white-space:nowrap">{{b.val}}</span><span style="font-size:12px;font-weight:600;color:#5A6862">{{b.tag}}</span></button>
           </sc-for>
         </div>
         <sc-if value="{{rHint}}" hint-placeholder-val="{{false}}"><div style="font-size:15px;font-weight:700;color:#965A0B">{{rHintText}}</div></sc-if>
-        <div style="font-size:13.5px;color:#34445F">RCF = 1.118 × 10⁻⁵ × r × rpm²</div>
+        <div style="font-size:13.5px;color:#34445F">RCF = 1.118 × 10⁻⁵ × r × rpm² (r in cm)</div>
+        <sc-if value="{{rWarn}}" hint-placeholder-val="{{false}}"><div role="alert" style="font-size:15px;font-weight:700;color:#8A1F28;line-height:1.4">{{rWarn}}</div></sc-if>
+        <div style="font-size:13px;color:#34445F;line-height:1.4">{{rNote}}</div>
         <button class="press" onClick="{{copyRpm}}" style="height:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">Copy result</button>
       </section>
     </sc-if>
@@ -137,17 +141,17 @@ a{color:#965A0B}a:hover{color:#6E4208}
             <div role="radiogroup" aria-label="{{g.title}}" style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4"><div style="display:flex;gap:8px;align-items:stretch"><button class="press" role="radio" aria-checked="{{r.on}}" aria-label="{{r.aria}}" onClick="{{r.pick}}" style="flex:1;min-width:0;min-height:60px;border-radius:16px;border:2px solid {{r.line}};background:{{r.bg}};font:inherit;color:#16201C;padding:8px 14px;text-align:left;display:flex;align-items:center;gap:10px"><span style="flex:1;min-width:0"><span style="display:block;font-size:16.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere">{{r.name}}</span><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{true}}"><span style="display:block;font-size:13.5px;color:#5A6862;line-height:1.35">{{r.sub}}</span></sc-if></span><span style="flex:0 0 auto;font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums">{{r.r}}</span></button><sc-if value="{{r.mine}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Delete {{r.name}}" onClick="{{r.del}}" style="flex:0 0 52px;border-radius:16px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center;color:#C8323C;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></sc-if></div></sc-for></div>
           </sc-for>
           <button class="press" onClick="{{openRotors}}" style="min-height:56px;flex:0 0 auto;border-radius:16px;border:2px dashed #16201C;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#16201C">+ Save my own rotor</button>
-          <span style="font-size:13.5px;color:#5A6862;line-height:1.45">Common radii come from makers’ published figures for the rotor named. Another make with the same tubes can differ, so check yours for a spin that matters.</span>
+          <span style="font-size:13.5px;color:#5A6862;line-height:1.45">Common radii come from makers’ published figures for the rotor named. Another make, bucket, plate carrier or adapter has another radius, so check yours for a spin that matters.</span>
         </sc-if>
         <sc-if value="{{isRotorSheet}}" hint-placeholder-val="{{false}}">
           <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600;color:#5A6862">Rotor name</span><input class="fld" aria-label="Rotor name" value="{{rname}}" placeholder="For example: F-45-24-11" onChange="{{setRname}}"></label>
           <button class="press" aria-label="{{rrAria}}" onClick="{{padRR}}" style="min-height:52px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;padding:0 14px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span style="color:#5A6862;font-weight:600">Maximum radius (cm)</span><span>{{rrShow}}</span></button>
-          <span style="font-size:13px;color:#5A6862;line-height:1.4">Find it on the rotor or in its manual, as r_max or maximum radius.</span>
+          <span style="font-size:13px;color:#5A6862;line-height:1.4">Find it in the rotor’s manual, sometimes on the rotor, as r_max or maximum radius. Type it in cm: 84 mm is 8.4.</span>
           <button class="press" onClick="{{saveRotor}}" style="height:58px;border-radius:18px;border:2px solid #16201C;background:#5B6F8F;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;flex:0 0 auto">Save rotor</button>
         </sc-if>
 
         <sc-if value="{{isRoundSheet}}" hint-placeholder-val="{{false}}">
-          <button class="press" role="radio" aria-checked="{{rndAuto}}" onClick="{{pickAuto}}" style="min-height:56px;border-radius:14px;border:2px solid {{autoLine}};background:{{autoBg}};font:inherit;text-align:left;padding:0 14px;color:#16201C"><span style="display:block;font-size:16px;font-weight:700">Full precision</span><span style="font-size:13px;color:#5A6862">Up to 10 significant digits, nothing rounded</span></button>
+          <button class="press" role="radio" aria-checked="{{rndAuto}}" onClick="{{pickAuto}}" style="min-height:56px;border-radius:14px;border:2px solid {{autoLine}};background:{{autoBg}};font:inherit;text-align:left;padding:0 14px;color:#16201C"><span style="display:block;font-size:16px;font-weight:700">Auto</span><span style="font-size:13px;color:#5A6862">Up to 10 significant digits</span></button>
           <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Decimal places</span>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{dpChips}}" as="c" hint-placeholder-count="8"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
           <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Significant figures</span>
@@ -181,11 +185,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
   <!-- shared number pad -->
   <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
-    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <button aria-label="Close keypad" onClick="{{padCancel}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
@@ -213,8 +217,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -259,13 +263,14 @@ function eqParse(raw) {
         if (a.t === 'num' && b.t === 'num') throw new Error('Missing operator between ' + a.v + ' and ' + b.v + '.');
         if (a.t === ')' && b.t === 'num') throw new Error('Missing operator after ).');
         if (a.t === '%' && b.t === 'num') throw new Error('Missing operator after %.');
-        toks.push({ t: '*' });
+        toks.push({ t: 'i' }); // 2x: tied together, so 1/2x is 1/(2x), as in the calculator
       }
     }
     let k = 0;
     const peek = () => toks[k], eat = () => toks[k++];
     const add = () => { let l = mul(); while (peek() && (peek().t === '+' || peek().t === '-')) { const o = eat().t; l = { b: o, l, r: mul() }; } return l; };
-    const mul = () => { let l = un(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = eat().t; l = { b: o, l, r: un() }; } return l; };
+    const tied = () => { let l = un(); while (peek() && peek().t === 'i') { eat(); l = { b: '*', l, r: un() }; } return l; };
+    const mul = () => { let l = tied(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = eat().t; l = { b: o, l, r: tied() }; } return l; };
     const un = () => { if (peek() && peek().t === '-') { eat(); return { u: un() }; } if (peek() && peek().t === '+') { eat(); return un(); } return pw(); };
     const pw = () => { const b = post(); if (peek() && peek().t === '^') { eat(); return { b: '^', l: b, r: un() }; } return b; };
     const post = () => { let v = atom(); while (peek() && peek().t === '%') { eat(); v = { p: v }; } return v; };
@@ -303,23 +308,24 @@ function eqEval(n, vals) {
 // find x so that the formula equals target (other variables fixed): Newton first, then a sign-change scan with bisection
 function eqSolve(ast, vals, name, target) {
   const g = x => { const o = Object.assign({}, vals); o[name] = x; try { const r = eqEval(ast, o) - target; return isFinite(r) ? r : NaN; } catch (e) { return NaN; } };
-  const tol = 1e-12 * Math.max(Math.abs(target), 1e-3);
   const cur = vals[name] !== '' && vals[name] != null && isFinite(vals[name]) ? +vals[name] : null;
-  const starts = [cur, 1, 0.1, 10, 100, 0.01, 1000].filter(x => x != null && x !== 0);
+  const starts = [cur, 1, 0.1, 10, 100, 0.01, 1000, 1e-6, 1e6].filter(x => x != null && x !== 0);
+  // how close is close enough goes by the size of the numbers themselves, so that 2e-9 M is found as well as 2 M
+  const size = Math.abs(target) || Math.max(0, ...starts.map(g).filter(isFinite).map(Math.abs)) || 1, tol = 1e-12 * size;
   const roots = [];
-  const addRoot = x => { if (isFinite(x) && !roots.some(r => Math.abs(r - x) <= 1e-6 * Math.max(1e-9, Math.abs(x)))) roots.push(x); };
+  const addRoot = x => { if (isFinite(x) && !roots.some(r => Math.abs(r - x) <= 1e-6 * Math.max(Math.abs(r), Math.abs(x)))) roots.push(x); };
   for (const s of starts) {
     let x = s;
-    for (let i = 0; i < 100; i++) { const y = g(x); if (!isFinite(y)) break; if (Math.abs(y) <= tol) { addRoot(x); break; } const h = Math.max(1e-7, Math.abs(x) * 1e-7), d = (g(x + h) - g(x - h)) / (2 * h); if (!isFinite(d) || d === 0) break; let st = y / d, nx = x - st; for (let q = 0; q < 30 && !isFinite(g(nx)); q++) { st /= 2; nx = x - st; } if (!isFinite(g(nx)) || nx === x) break; x = nx; }
+    for (let i = 0; i < 100; i++) { const y = g(x); if (!isFinite(y)) break; if (Math.abs(y) <= tol) { addRoot(x); break; } const h = (Math.abs(x) || 1e-9) * 1e-6, d = (g(x + h) - g(x - h)) / (2 * h); if (!isFinite(d) || d === 0) break; let st = y / d, nx = x - st; for (let q = 0; q < 30 && !isFinite(g(nx)); q++) { st /= 2; nx = x - st; } if (!isFinite(g(nx))) break; if (Math.abs(nx - x) <= 4e-16 * Math.abs(x)) { if (Math.abs(y) <= 1e-9 * size) addRoot(x); break; } x = nx; }
     if (roots.length) break;
   }
-  const grid = [0]; for (let k = -9; k <= 12; k += 0.05) { grid.push(Math.pow(10, k)); grid.push(-Math.pow(10, k)); }
+  const grid = [0]; for (let k = -18; k <= 18; k += 0.05) { grid.push(Math.pow(10, k)); grid.push(-Math.pow(10, k)); }
   grid.sort((a, b) => a - b);
   let py = NaN, px = NaN;
   for (const x of grid) {
     const y = g(x);
-    if (isFinite(y) && isFinite(py) && ((py < 0 && y > 0) || (py > 0 && y < 0))) { let lo = px, hi = x, flo = py; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, fm = g(m); if (!isFinite(fm)) break; if ((flo < 0) === (fm < 0)) { lo = m; flo = fm; } else hi = m; } const mid = (lo + hi) / 2, gm = g(mid); if (isFinite(gm) && Math.abs(gm) <= 1e-6 * Math.max(Math.abs(target), 1e-3)) addRoot(mid); }
-    else if (isFinite(y) && Math.abs(y) <= tol) addRoot(x);
+    if (isFinite(y) && isFinite(py) && ((py < 0 && y > 0) || (py > 0 && y < 0))) { let lo = px, hi = x, flo = py; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2, fm = g(m); if (!isFinite(fm) || m === lo || m === hi) break; if ((flo < 0) === (fm < 0)) { lo = m; flo = fm; } else hi = m; } const mid = (lo + hi) / 2, gm = g(mid); if (isFinite(gm) && Math.abs(gm) <= Math.max(tol, 1e-6 * Math.max(Math.abs(py), Math.abs(y)))) addRoot(mid); } // a jump through infinity (1/x) is not a root
+    else if (isFinite(y) && y === 0) addRoot(x);
     px = x; py = y;
   }
   if (!roots.length) throw new Error('No value of ' + name + ' gives that result.');
@@ -328,17 +334,7 @@ function eqSolve(ast, vals, name, target) {
   return { x: pick, many: roots.length > 1 };
 }
 // number formatting: auto keeps up to 10 significant digits, otherwise decimals or significant figures
-function eqFmt(val, rnd) {
-  if (val === null || val === undefined || !isFinite(val)) return '—';
-  const a = Math.abs(val), m = rnd && rnd.mode, n = rnd && rnd.n;
-  let s;
-  if (m === 'dp') s = val.toFixed(Math.max(0, Math.min(10, n)));
-  else if (m === 'sf') s = String(+val.toPrecision(Math.max(1, Math.min(10, n))));
-  else s = String(+val.toPrecision(10));
-  if (m !== 'dp' && a !== 0 && (a >= 1e9 || a < 1e-5)) { const [mm, ee] = val.toExponential(m === 'sf' ? Math.max(0, n - 1) : 4).split('e'); return (m === 'sf' ? mm : String(parseFloat(mm))) + '×10' + sup(parseInt(ee, 10)); }
-  if (/e/.test(s)) { const [mm, ee] = Number(s).toExponential(4).split('e'); return String(parseFloat(mm)) + '×10' + sup(parseInt(ee, 10)); }
-  return s;
-}
+const eqFmt = (val, rnd) => BenchCore.showNumber(val, rnd);
 // ---------- unit converter ----------
 const MODES = [['vol', 'Volume'], ['mass', 'Mass'], ['conc', 'Concentration'], ['molar', 'Molar'], ['pct', '% and ppm'], ['temp', 'Temperature'], ['rpm', 'RPM and RCF']];
 const UNITS = {
@@ -356,42 +352,50 @@ const DEF = { vol: ['mL', 'µL'], mass: ['mg', 'g'], conc: ['mg/mL', 'mg/L'], mo
 const ulbl = (m, u) => m === 'temp' && u !== 'K' ? '°' + u : u;
 const GUIDE = [
   ['What is this tool for?', 'Quick conversions for volume, mass, concentration, molar concentration, percent and ppm, temperature, and centrifuge speed. It works offline.'],
-  ['How do I convert?', 'Tap the number to type it, pick the From and To units, and read the result below. The arrows change the number by 1. Swap flips the two units.'],
-  ['How does the Molar tab work?', 'Molar to molar (mM to µM) needs nothing else. To go between a molar and a mass unit (mM to mg/mL) type the molar mass in g/mol, or tap Look up molar mass to work it out from a formula.'],
-  ['What does % and ppm assume?', 'It assumes a dilute water-like solution: 1 % w/v is 10 mg/mL, which is 10 000 ppm. Other solvents and dense solutions differ.'],
-  ['How do RPM and RCF work?', 'RCF = 1.118 × 10⁻⁵ × r × rpm², with r in cm. Pick a common rotor, save your own with its maximum radius (r_max) from the manual, or type a radius. Tap RPM or RCF to type it and the other box works itself out.'],
-  ['What about rounding?', 'Auto shows up to 10 significant digits. Open Rounding to fix the decimal places or the significant figures instead.']
+  ['How do I convert?', 'Tap the number to type it, pick the From and To units, and read the result below. The arrows at its sides add or take away 1 and stop at the lowest possible value. Swap flips the two units.'],
+  ['How does the Molar tab work?', 'Molar to molar (mM to µM) needs nothing else. To go between a molar and a mass unit (mM to mg/mL) type the molar mass in g/mol. It must be the mass of the form you weighed, with its water or salt: CaCl₂ is 110.98, CaCl₂·2H₂O is 147.01. For a protein, 1 kDa is 1000 g/mol. “Look up molar mass” opens the periodic table, which works it out from a formula; type the result here afterwards.'],
+  ['What does % and ppm assume?', '% here is % w/v, grams per 100 mL: 1 % is 10 mg/mL. ppm is taken as mg/L and ppb as µg/L, which holds for dilute solutions in water (1 L weighs 1 kg). In other solvents and dense solutions ppm by mass differs. % w/w and % v/v are not converted, because that needs the density.'],
+  ['Is a temperature a reading or a difference?', 'A reading: 1 °C becomes 33.8 °F. For a difference, such as “raise by 5 °C”, 1 °C is 1 K or 1.8 °F.'],
+  ['How do RPM and RCF work?', 'RCF = 1.118 × 10⁻⁵ × r × rpm², with r in cm. Pick a common rotor, save your own with its maximum radius (r_max) from the manual, or type a radius. Tap RPM or RCF to type it and the other box works itself out. The force is the one at the bottom of the tube. When you change the rotor, the number you typed stays and the other is worked out again. Both are shown as whole numbers from 100 up.'],
+  ['What about rounding?', 'Auto shows up to 10 significant digits. Open Rounding to fix the decimal places or the significant figures instead; end zeros are then kept, so 2.5 with 3 figures is 2.50. “Copy the number only” in the menu leaves out the unit, for a spreadsheet.']
 ];
 const UP = { vol: 'volume', mass: 'mass', conc: 'concentration', molar: 'concentration', pct: 'concentration', temp: 'temperature' };
 const numS = x => { if (x === '' || x == null) return null; const n = parseFloat(BenchCore.plainNumber(x)); return isFinite(n) ? n : null; };
 const tempConv = (val, from, to) => { if (from === to) return val; const c = from === 'C' ? val : from === 'F' ? (val - 32) * 5 / 9 : val - 273.15; return to === 'C' ? c : to === 'F' ? c * 9 / 5 + 32 : c + 273.15; };
 const tempFormula = (a, b) => a === b ? '' : ({ CF: '°F = °C × 9/5 + 32', FC: '°C = (°F − 32) × 5/9', CK: 'K = °C + 273.15', KC: '°C = K − 273.15', FK: 'K = (°F − 32) × 5/9 + 273.15', KF: '°F = (K − 273.15) × 9/5 + 32' })[a + b];
-// Maximum radius in cm. Each one agrees with the maker's published top speed and top force for that rotor (tests/js/science.test.mjs checks them).
+// Maximum radius in cm, maximum speed in rpm (max) and force at it (g). Radius and speed agree with the maker's published force for that rotor (tests/js/science.test.mjs checks them).
+// Read in Eppendorf's documents on 1 Jan 2027: FA-45-6-30 instructions for use (12.3 cm, 12.0 cm with the 15 mL adapter; 12,100 rpm in the 5810 R, 11,000 in the 5804, 5804 R and 5810),
+// 5810 brochure (A-4-62: 18.0 cm with the 250 mL bucket, 15.4 cm with the plate bucket), 5804/5810 manual (A-2-DWP, S-4-104), microcentrifuge brochure (MiniSpin, 5418), selection guide.
 const ROTORS = [
-  { id: 'k12', name: '12 × 1.5/2 mL tubes', sub: 'Mini, like Eppendorf F-45-12-11', r: 6 },
-  { id: 'k18', name: '18 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-18-11', r: 7.7 },
-  { id: 'k24', name: '24 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-24-11', r: 8.4 },
-  { id: 'k30', name: '30 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-30-11', r: 9.5 },
-  { id: 'f15', name: '15 mL tubes, fixed angle', sub: 'Eppendorf FA-45-6-30 with 15 mL adapter', r: 12 },
-  { id: 'f50', name: '6 × 50 mL tubes, fixed angle', sub: 'Like Eppendorf FA-45-6-30', r: 12.3 },
-  { id: 'pl', name: 'Plates, swing-out', sub: 'Like Eppendorf A-2-DWP', r: 14.7 },
-  { id: 's62', name: 'Swing-out buckets, 4 × 250 mL', sub: 'Like Eppendorf A-4-62', r: 18 },
-  { id: 's104', name: 'Swing-out buckets, 4 × 750 mL', sub: 'Like Eppendorf S-4-104', r: 18.9 }
+  { id: 'k12', name: '12 × 1.5/2 mL tubes', sub: 'Mini, like Eppendorf F-45-12-11', r: 6, max: 13400, note: 'The MiniSpin plus goes to 14,500 rpm.', max2: 14500 },
+  { id: 'k18', name: '18 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-18-11', r: 7.7, max: 14000 },
+  { id: 'k24', name: '24 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-24-11', r: 8.4, max: 15000 },
+  { id: 'k30', name: '30 × 1.5/2 mL tubes', sub: 'Like Eppendorf FA-45-30-11', r: 9.5, max: 14000 },
+  { id: 'f15', name: '15 mL tubes, fixed angle', sub: 'Eppendorf FA-45-6-30 with 15 mL adapter', r: 12, max: 11000, note: 'Only the 5810 R goes to 12,100 rpm.', max2: 12100 },
+  { id: 'f50', name: '6 × 50 mL tubes, fixed angle', sub: 'Like Eppendorf FA-45-6-30', r: 12.3, max: 11000, note: 'Only the 5810 R goes to 12,100 rpm.', max2: 12100 },
+  { id: 'pl', name: 'Deep-well plates, swing-out', sub: 'Like Eppendorf A-2-DWP. Flat plates on a carrier sit higher', r: 14.7, max: 3700 },
+  { id: 's62p', name: 'Plates in the plate buckets, 4 places', sub: 'Like Eppendorf A-4-62 with the MTP bucket', r: 15.4, max: 4000 },
+  { id: 's62', name: 'Swing-out buckets, 4 × 250 mL', sub: 'Like Eppendorf A-4-62 with the 250 mL bucket', r: 18, max: 4000 },
+  { id: 's104', name: 'Swing-out buckets, 4 × 750 mL', sub: 'Like Eppendorf S-4-104 with the 750 mL round bucket', r: 18.9, max: 3900 }
 ];
-const rcfOf = (r, rpm) => 1.118e-5 * r * rpm * rpm, rpmOf = (r, rcf) => Math.sqrt(rcf / (1.118e-5 * r));
+const thou = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const ABS0 = { C: -273.15, F: -459.67, K: 0 };
+const rcfOf = (r, rpm) => 1.118e-5 * r * rpm * rpm;
+const rpmOf = (r, rcf) => Math.sqrt(rcf / (1.118e-5 * r));
 // returns { ok, val, err, note }
 const convert = (mode, x, from, to, mw) => {
   if (x == null) return { ok: false, err: '', note: 'Enter a value' };
-  if (mode === 'temp') { const k = tempConv(x, from, 'K'); if (k < -1e-9) return { ok: false, err: 'Below absolute zero (0 K). No temperature can be that low.', note: '' }; return { ok: true, val: tempConv(x, from, to) }; }
+  if (mode === 'temp') { if (x < ABS0[from]) return { ok: false, err: 'Below absolute zero (0 K). No temperature can be that low.', note: '' }; return { ok: true, val: from === to ? x : +tempConv(x, from, to).toFixed(10) }; } // ten decimals: 0 K is 0 and not 5.7e-14
+  if (x < 0) return { ok: false, err: 'An amount cannot be less than 0.', note: '' };
   if (mode === 'molar') { const fm = from in MOLAR, tm = to in MOLAR;
     if (fm === tm) return { ok: true, val: x * UNITS.molar[from] / UNITS.molar[to] };
-    if (!mw || mw <= 0) return { ok: false, err: '', note: 'Enter the molar mass in g/mol' };
+    if (!mw || mw <= 0) return { ok: false, err: '', note: 'Enter the molar mass of the form you weighed, in g/mol' };
     const gl = fm ? x * MOLAR[from] * mw : x * MASSV[from];
     return { ok: true, val: tm ? gl / mw / MOLAR[to] : gl / MASSV[to] }; }
   return { ok: true, val: x * UNITS[mode][from] / UNITS[mode][to] };
 };
 function TOOL_STATE() { return { mode: 'vol', data: { vol: { val: '', from: 'mL', to: 'µL' }, mass: { val: '', from: 'mg', to: 'g' }, conc: { val: '', from: 'mg/mL', to: 'mg/L' }, molar: { val: '', from: 'mM', to: 'µM' }, pct: { val: '', from: '% w/v', to: 'ppm' }, temp: { val: '', from: 'C', to: 'F' } },
-  mw: '', rnd: { mode: 'auto', n: 3 }, rotors: [], rot: 'custom', customR: '', rpm: '', rcf: '', solve: 'rcf', rname: '', rr: '', unitFor: null,
+  mw: '', rnds: {}, rotors: [], rot: 'custom', customR: '', rpm: '', rcf: '', solve: 'rcf', rname: '', rr: '', unitFor: null,
   pad: null, padTxt: '', padFresh: false, padTitle: '', expOn: false, expTxt: '' }; }
 const SHEET_TITLES = { unit: 'Choose a unit', round: 'Rounding', rotors: 'Save my own rotor', rotpick: 'Choose a rotor' }, SHEET_MAX = { rotors: 760, rotpick: 760 };
 
@@ -403,7 +407,7 @@ class Component extends DCLogic {
   }
   say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: null }), 1800); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
-  clip(t, msg) { const no = () => this.say('Could not copy. Select the text and copy it by hand.'); try { navigator.clipboard.writeText(t).then(() => this.say(msg), no); } catch (e) { no(); } }
+  clip(t, msg) { BenchCore.copyText(t, m => this.say(m), msg); }
   renderVals() {
     const s = this.state, sh = s.sheet;
     const v = { noop: () => {}, toast: s.toast, toastPos: sh ? 'top:88px' : 'bottom:100px',
@@ -420,38 +424,26 @@ class Component extends DCLogic {
     v.dlg = !!s.dlg; if (s.dlg) { v.dlgTitle = s.dlg.title; v.dlgBody = s.dlg.body; v.dlgOkLabel = s.dlg.okLabel; v.dlgOkBg = s.dlg.danger ? '#C8323C' : '#965A0B'; v.dlgCancel = () => this.setState({ dlg: null }); v.dlgOk = () => { const f = s.dlg.ok; this.setState({ dlg: null }); f(); }; }
     return v;
   }
-  openPad(key, val, title, sign) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: !!sign }); }
+  openPad(key, val, title, sign) { hap(8); this.setState(Object.assign({ pad: key, padTitle: title, padSign: !!sign }, window.BSPad.open(val))); }
   padWrite(key, val) { const s = this.state, m = s.mode;
     if (key === 'val') { const nd = Object.assign({}, s.data); nd[m] = Object.assign({}, nd[m], { val: val == null ? '' : String(val) }); this.setState({ data: nd, pad: null }); return; }
-    if (val != null && val <= 0) { this.setState({ pad: null }); this.say('Enter a number above 0'); return; }
+    if (val != null && val <= 0) { const was = numS({ mw: s.mw, cr: s.customR, rpm: s.rpm, rcf: s.rcf, rr: s.rr }[key]), unit = { mw: ' g/mol', cr: ' cm', rpm: ' rpm', rcf: ' × g', rr: ' cm' }[key] || ''; this.setState({ pad: null }); this.say('It must be more than 0.' + (was > 0 ? ' Still using ' + was + unit + '.' : '')); return; }
     const t = val == null ? '' : String(val);
+    if (key === 'cr') { if (val != null) this.setState({ customR: t, rot: 'custom', pad: null }); else this.setState(ROTORS.concat(s.rotors).some(x => x.id === s.rot) ? { pad: null } : { customR: '', pad: null }); return; } // an own radius counts from the moment a new number is accepted
     if (key === 'mw') this.setState({ mw: t, pad: null }); else if (key === 'rpm') this.setState({ rpm: t, solve: 'rcf', pad: null }); else if (key === 'rcf') this.setState({ rcf: t, solve: 'rpm', pad: null });
-    else if (key === 'cr') this.setState({ customR: t, pad: null }); else if (key === 'rr') this.setState({ rr: t, pad: null }); else this.setState({ pad: null }); }
+    else if (key === 'rr') this.setState({ rr: t, pad: null }); else this.setState({ pad: null }); }
 
   tool(v, s) {
     // ---------- shared number pad ----------
     v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
     if (s.pad) {
-      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
-      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
-      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
-      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
-      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
-      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
-        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
-        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
-      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
-      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
-        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
-        if (val != null) val = +val.toPrecision(12);
-        this.padWrite(s.pad, val); };
+      v.padTitle = s.padTitle; window.BSPad.wire(v, this, '#FBF3E3', hap);
     }
 
-    const m = s.mode, sh = s.sheet, d = s.data[m] || null, rnd = s.rnd || { mode: 'auto', n: 3 };
+    const m = s.mode, sh = s.sheet, d = s.data[m] || null, rnd = (m !== 'rpm' && (s.rnds || {})[m]) || { mode: 'auto', n: 3 }; // each tab has its own rounding; RPM and RCF are always whole numbers from 100 up
     v.isRoundSheet = sh === 'round'; v.isUnitSheet = sh === 'unit'; v.isRotorSheet = sh === 'rotors'; v.isPickSheet = sh === 'rotpick';
     // rounding
-    const setRnd = r => { hap(10); this.setState({ rnd: r, sheet: null }); };
+    const setRnd = r => { hap(10); this.setState({ rnds: Object.assign({}, s.rnds, { [m]: r }), sheet: null }); };
     v.rndAuto = rnd.mode === 'auto'; v.autoLine = v.rndAuto ? '#16201C' : '#C4CDC9'; v.autoBg = v.rndAuto ? '#CDD6E4' : '#FFFFFF'; v.pickAuto = () => setRnd({ mode: 'auto', n: 3 });
     const chip = (mode, n) => { const on = rnd.mode === mode && rnd.n === n; return { label: String(n), on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#CDD6E4' : '#FFFFFF', pick: () => setRnd({ mode, n }) }; };
     v.dpChips = [0, 1, 2, 3, 4, 5, 6, 7].map(n => chip('dp', n)); v.sfChips = [1, 2, 3, 4, 5, 6, 7, 8].map(n => chip('sf', n));
@@ -463,10 +455,10 @@ class Component extends DCLogic {
     const extra = [{ label: m === 'rpm' ? 'Clear RPM and RCF' : 'Clear the value', icon: IC.reset, go: clear }];
     if (m !== 'rpm') {
       const x = numS(d.val), mw = numS(s.mw), r = convert(m, x, d.from, d.to, mw), fl = ulbl(m, d.from), tl = ulbl(m, d.to);
-      v.valShow = d.val === '' ? 'Enter a value' : eqFmt(x, { mode: 'auto' }); v.valInk = d.val === '' ? '#7C8782' : '#16201C'; v.valSz = d.val === '' || v.valShow.length > 14 ? 22 : 30;
+      v.valShow = d.val === '' ? 'Enter a value' : eqFmt(x, { mode: 'auto', keep: 15 }); v.valInk = d.val === '' ? '#7C8782' : '#16201C'; v.valSz = v.valShow.length > 17 ? 17 : d.val === '' || v.valShow.length > 12 ? 22 : 30;
       v.valAria = 'Value: ' + (d.val === '' ? 'empty' : d.val) + '. Tap to type';
       const setVal = nv => { const nd = Object.assign({}, s.data); nd[m] = Object.assign({}, d, { val: nv }); this.setState({ data: nd }); };
-      v.dec = () => { hap(8); setVal(String(+((x == null ? 0 : x) - 1).toPrecision(12))); }; v.inc = () => { hap(8); setVal(String(+((x == null ? 0 : x) + 1).toPrecision(12))); };
+      v.dec = () => { hap(8); setVal(String(+Math.max(m === 'temp' ? ABS0[d.from] : 0, (x == null ? 0 : x) - 1).toPrecision(12))); }; v.inc = () => { hap(8); setVal(String(+((x == null ? 0 : x) + 1).toPrecision(12))); };
       v.padVal = () => this.openPad('val', d.val, 'Value (' + fl + ')', m === 'temp');
       v.fromLbl = fl; v.toLbl = tl; v.fromAria = 'From unit: ' + fl + '. Tap to change'; v.toAria = 'To unit: ' + tl + '. Tap to change';
       v.pickFrom = () => { hap(8); this.setState({ sheet: 'unit', unitFor: 'from' }); }; v.pickTo = () => { hap(8); this.setState({ sheet: 'unit', unitFor: 'to' }); };
@@ -475,37 +467,45 @@ class Component extends DCLogic {
       v.needMW = m === 'molar' && ((d.from in MOLAR) !== (d.to in MOLAR)); v.mwShow = mw ? mw + ' g/mol' : 'Tap to enter'; v.mwAria = 'Molar mass: ' + (mw ? mw + ' grams per mole' : 'empty') + '. Tap to type';
       v.padMW = () => this.openPad('mw', s.mw, 'Molar mass (g/mol)');
       v.lookupMW = () => { hap(8); if (APP()) APP().go('lib-ptable'); else this.say('Open Periodic table, then Molar mass'); };
-      v.resText = r.ok ? eqFmt(r.val, rnd) : '—'; v.resInk = r.ok ? '#16201C' : '#7C8782'; v.resSz = v.resText.length > 13 ? 28 : 44; v.resHasUnit = r.ok;
+      const cut = r.ok && rnd.mode !== 'auto' && r.val !== 0 && Math.abs(+BenchCore.plainShown(eqFmt(r.val, rnd)) / r.val - 1) > .05; // rounding that moves the answer by more than 5 %
+      v.resText = r.ok ? eqFmt(r.val, cut ? { mode: 'auto', n: 3 } : rnd) : '—'; v.resInk = r.ok ? '#16201C' : '#7C8782'; v.resSz = v.resText.length > 13 ? 28 : 44; v.resHasUnit = r.ok;
       v.hasHint = !r.ok && !!r.note; v.hint = r.note; v.hasErr = !!r.err; v.err = r.err;
-      const note = m === 'temp' ? tempFormula(d.from, d.to) : m === 'pct' ? 'Assumes a dilute water-like solution: 1 % w/v = 10 mg/mL = 10 000 ppm.' : (v.needMW && r.ok) ? 'Using a molar mass of ' + mw + ' g/mol.' : '';
-      v.hasNote = !!note && r.ok; v.note = note;
-      v.copyRes = () => { if (!r.ok) { hap(30); this.say(r.err || r.note || 'Nothing to copy yet'); return; } hap(10); this.clip(v.resText.replace(/×10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/, (a, g) => 'e' + g.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, ch => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(ch)])) + ' ' + tl, 'Result copied'); };
+      const note = m === 'temp' ? [tempFormula(d.from, d.to), d.from !== d.to ? 'For readings, not for differences.' : ''].filter(Boolean).join('. ') : m === 'pct' ? '1 % w/v = 10 mg/mL. ppm is taken as mg/L, for dilute solutions in water. % w/w and % v/v need the density.' : (v.needMW && r.ok) ? 'Using a molar mass of ' + mw + ' g/mol.' + (mw < 30 ? ' That is very light: for a protein of ' + mw + ' kDa type ' + +(mw * 1000).toPrecision(12) + '.' : '') : '';
+      const full = cut ? 'Shown in full: with ' + v.rndLabel + ' it would be more than 5 % off.' : ''; v.hasNote = !!(note || full) && r.ok; v.note = [full, note].filter(Boolean).join(' ');
+      v.copyRes = () => { if (!r.ok) { hap(30); this.say(r.err || r.note || 'Nothing to copy yet'); return; } hap(10); this.clip(BenchCore.plainShown(v.resText) + ' ' + tl, 'Result copied'); };
+      extra.unshift({ label: 'Copy the number only', icon: IC.dup, go: () => { if (!r.ok) { hap(30); this.say(r.err || r.note || 'Nothing to copy yet'); return; } hap(10); this.clip(BenchCore.plainShown(v.resText), 'Number copied, without ' + tl); } });
     } else {
       const mine = s.rotors.find(x => x.id === s.rot), known = ROTORS.find(x => x.id === s.rot), sav = mine || known, custom = !sav, r = custom ? numS(s.customR) : sav.r;
       const pick = id => () => { hap(8); this.setState({ rot: id, sheet: null }); };
       const row = (x, own) => { const on = s.rot === x.id; return { name: x.name, sub: x.sub || '', hasSub: !!x.sub, r: x.r + ' cm', aria: x.name + ', ' + x.r + ' centimetres', on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#CDD6E4' : '#FFFFFF', pick: pick(x.id), mine: !!own,
-        del: () => { hap(14); const was = { rotors: s.rotors, rot: s.rot }; this.setState({ rotors: s.rotors.filter(q => q.id !== x.id), rot: on ? 'custom' : s.rot, customR: on ? String(x.r) : s.customR }); if (APP() && APP().toast) APP().toast('Rotor deleted.', 'Undo', () => this.setState(was)); else this.say('Rotor deleted'); } }; };
+        del: () => { hap(14); const at = s.rotors.indexOf(x), back = st => (st.rotors || []).some(q => q.id === x.id) ? {} : Object.assign({ rotors: (st.rotors || []).slice(0, at).concat([x], (st.rotors || []).slice(at)) }, on && st.rot === 'custom' && st.customR === String(x.r) ? { rot: x.id } : {}); this.setState({ rotors: s.rotors.filter(q => q.id !== x.id), rot: on ? 'custom' : s.rot, customR: on ? String(x.r) : s.customR }); if (APP() && APP().toast) APP().toast('Rotor deleted.', 'Undo', () => { if (APP().boardState) APP().boardState('Unit', back); else this.setState(back(this.state)); }); else this.say('Rotor deleted'); } }; };
       v.rotGroups = (s.rotors.length ? [{ title: 'My rotors', rows: s.rotors.map(x => row(x, true)) }] : []).concat([{ title: 'Common rotors', rows: ROTORS.map(x => row(x)) },
-        { title: 'Something else', rows: [{ name: 'Type a radius', sub: '', hasSub: false, r: '', aria: 'Type a radius', on: custom, line: custom ? '#16201C' : '#C4CDC9', bg: custom ? '#CDD6E4' : '#FFFFFF', mine: false, pick: () => { this.setState({ rot: 'custom', sheet: null }); this.openPad('cr', custom ? s.customR : String(r), 'Rotor radius r_max (cm)'); } }] }]);
+        { title: 'Something else', rows: [{ name: 'Type a radius', sub: '', hasSub: false, r: '', aria: 'Type a radius', on: custom, line: custom ? '#16201C' : '#C4CDC9', bg: custom ? '#CDD6E4' : '#FFFFFF', mine: false, pick: () => { this.setState({ sheet: null }); this.openPad('cr', custom ? s.customR : '', 'Rotor radius r_max (cm)'); } }] }]);
       v.rotShow = custom ? (r ? 'My own radius' : 'Choose a rotor') : sav.name; v.rotAria = 'Rotor: ' + v.rotShow + '. Tap to choose'; v.openPick = () => { hap(8); this.setState({ sheet: 'rotpick' }); };
-      v.rotNote = known ? known.sub + '. Check the radius on your own rotor.' : 'The maximum radius (r_max) is on the rotor or in its manual.';
+      v.rotNote = known ? known.sub + '. Check the radius of your own rotor and bucket.' : 'The maximum radius (r_max) is in the rotor’s manual, sometimes on the rotor.';
+      v.radWarn = r > 40 ? r + ' cm is larger than any bench rotor. Is it ' + +(r / 10).toPrecision(6) + ' cm (' + r + ' mm)?' : r > 0 && r < 1 ? r + ' cm is very small. The radius is typed in cm, not in metres.' : '';
       v.openRotors = () => { hap(8); this.setState({ sheet: 'rotors', rname: '', rr: custom && r ? String(r) : '' }); };
       v.radShow = r ? r + ' cm' : 'Tap to enter'; v.radAria = 'Rotor radius: ' + (r ? r + ' centimetres' : 'empty') + '. Tap to type';
-      v.padRad = () => { if (!custom) this.setState({ rot: 'custom', customR: String(r) }); this.openPad('cr', r == null ? '' : String(r), 'Rotor radius r_max (cm)'); };
+      v.padRad = () => { this.openPad('cr', r == null ? '' : String(r), 'Rotor radius r_max (cm)'); };
       const typed = s.solve === 'rcf' ? numS(s.rpm) : numS(s.rcf); let rpm = null, rcf = null, hint = '';
       if (!(r > 0)) hint = 'Enter the rotor radius'; else if (typed == null) hint = s.solve === 'rcf' ? 'Enter the RPM' : 'Enter the RCF';
       else if (s.solve === 'rcf') { rpm = typed; rcf = rcfOf(r, typed); } else { rcf = typed; rpm = rpmOf(r, typed); }
-      const whole = x => rnd.mode === 'auto' && x >= 100 ? Math.round(x) : x; // nobody sets a third of an rpm
-      const show = (x, calc) => calc ? (x == null ? '—' : eqFmt(whole(x), rnd)) : (x == null ? 'Tap to type' : eqFmt(x, { mode: 'auto' }));
+      // one text for the box, the screen reader and the copy: typed as typed, worked out as whole numbers (RPM from 10, RCF from 100), three figures below
+      const show = (x, calc, whole) => x == null ? (calc ? '—' : 'Tap to type') : !isFinite(x) ? '—' : calc ? eqFmt(x >= whole ? Math.round(x) : x, x >= whole ? { mode: 'auto' } : { mode: 'auto', keep: 3 }) : eqFmt(x, { mode: 'auto', keep: 15 });
       const rpmCalc = s.solve === 'rpm', rcfCalc = s.solve === 'rcf';
-      const box = (label, key, val, calc, unit) => { const raw = key === 'rpm' ? numS(s.rpm) : numS(s.rcf), shown = calc ? val : (raw == null ? null : raw); return { label, aria: label + (calc ? ' (calculated)' : ' (typed)') + ': ' + (shown == null ? 'empty' : eqFmt(shown, { mode: 'auto' })) + '. Tap to type',
-        line: calc ? '#6C8F78' : '#16201C', bg: calc ? '#DDEFE4' : '#FFFFFF', val: show(shown, calc), sz: 28, ink: shown == null ? '#7C8782' : '#16201C', tag: calc ? 'calculated' : 'typed', pad: () => this.openPad(key, calc ? '' : (key === 'rpm' ? s.rpm : s.rcf), label) }; };
-      v.rboxes = [box('RPM', 'rpm', rpm, rpmCalc), box('RCF (× g)', 'rcf', rcf, rcfCalc)];
+      const box = (label, key, val, calc, whole) => { const raw = key === 'rpm' ? numS(s.rpm) : numS(s.rcf), shown = calc ? val : raw, t = show(shown, calc, whole); return { label, aria: label + (calc ? ' (calculated)' : ' (typed)') + ': ' + (shown == null ? 'empty' : t) + '. Tap to type',
+        line: calc ? '#6C8F78' : '#16201C', bg: calc ? '#DDEFE4' : '#FFFFFF', val: t, sz: t.length > 15 ? 14 : t.length > 11 ? 18 : t.length > 8 ? 22 : 28, ink: shown == null ? '#7C8782' : '#16201C', tag: calc ? 'calculated' : 'typed', pad: () => this.openPad(key, calc ? '' : (key === 'rpm' ? s.rpm : s.rcf), label) }; };
+      v.rboxes = [box('RPM', 'rpm', rpm, rpmCalc, 10), box('RCF (× g)', 'rcf', rcf, rcfCalc, 100)];
+      if (!hint && (!isFinite(rpm) || !isFinite(rcf))) hint = 'Too large to work out.';
       v.rHint = !!hint; v.rHintText = hint;
-      v.copyRpm = () => { if (rpm == null || rcf == null) { hap(30); this.say(hint || 'Nothing to copy yet'); return; } hap(10); this.clip('RPM ' + eqFmt(whole(rpm), rnd) + ' = RCF ' + eqFmt(whole(rcf), rnd) + ' × g (r = ' + r + ' cm)', 'Copied'); };
+      // never blocks. 0.3 % of room, because the makers round: 20,133 × g on the 6 × 50 mL rotor is 12,100.1 rpm
+      const over = m0 => rpm != null && m0 && rpm > m0 * 1.003, atG = m0 => thou(m0) + ' rpm (' + thou(Math.round(rcfOf(r, m0))) + ' × g)', warnMax = !known || hint ? '' : over(known.max2 || known.max) ? 'This is above the maximum of this rotor, ' + atG(known.max2 || known.max) + '.' : over(known.max) ? 'Most centrifuges stop this rotor at ' + atG(known.max) + '. ' + known.note : '';
+      v.rWarn = warnMax; v.rNote = known ? 'Maximum for this rotor: ' + thou(known.max) + ' rpm.' + (known.note ? ' ' + known.note : '') + ' Your tubes can have a lower limit.' : 'Stay below the maximum speed in your rotor’s manual and the force limit of your tubes.';
+      v.copyRpm = () => { if (hint || rpm == null || rcf == null) { hap(30); this.say(hint || 'Nothing to copy yet'); return; } hap(10); const t = v.rboxes.map(b => BenchCore.plainShown(b.val)); this.clip(t[0] + ' rpm = ' + t[1] + ' × g at r max ' + r + ' cm' + (custom ? '' : ' (' + sav.name + ')') + (warnMax ? '. ' + warnMax : ''), 'Copied'); };
       v.rname = s.rname; v.setRname = e => this.setState({ rname: e.target.value }); v.rrShow = numS(s.rr) ? numS(s.rr) + ' cm' : 'Tap to enter'; v.rrAria = 'Maximum radius: ' + (numS(s.rr) ? s.rr + ' centimetres' : 'empty') + '. Tap to type';
       v.padRR = () => this.openPad('rr', s.rr, 'Maximum radius r_max (cm)');
       v.saveRotor = () => { const nm = (s.rname || '').trim(), rr = numS(s.rr); if (!nm) { hap(30); this.say('Give the rotor a name'); return; } if (!(rr > 0)) { hap(30); this.say('Enter the maximum radius in cm'); return; }
+        if (rr > 40 && s.rrAsked !== s.rr) { hap(30); this.setState({ rrAsked: s.rr }); this.say(rr + ' cm? Type cm, not mm. Tap Save again if it is right.'); return; }
         hap(14); const id = nid('r'); this.setState({ rotors: s.rotors.concat([{ id, name: nm, r: rr }]), rot: id, rname: '', rr: '', sheet: null }); this.say('Rotor saved'); };
     }
     return extra;

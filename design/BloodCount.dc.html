@@ -149,21 +149,26 @@ a{color:#965A0B}a:hover{color:#6E4208}
       <sc-if value="{{hasLimit}}" hint-placeholder-val="{{true}}">
         <div aria-hidden="true" style="height:10px;border-radius:5px;background:#E4E6E5;border:1.5px solid #16201C;overflow:hidden;flex:0 0 auto;margin-top:-4px"><div style="height:100%;width:{{limitPct}}%;background:{{limitBar}};transition:width 240ms ease"></div></div>
       </sc-if>
-      <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
-        <div role="status" style="background:#E6F2E9;border:2px solid #3E9B5C;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;animation:rise 260ms ease backwards"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C7547" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{doneText}}</div>
+      <sc-if value="{{hasLimit}}" hint-placeholder-val="{{false}}">
+        <div role="status" style="flex:0 0 52px;height:52px;box-sizing:border-box;background:{{doneBg}};border:2px solid {{doneLine}};border-radius:16px;padding:0 14px;font-size:14px;line-height:1.25;font-weight:600;color:{{doneInk}};display:flex;gap:8px;align-items:center;overflow:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{doneInk}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><path d="{{doneIcon}}"/></svg><span>{{doneText}}</span></div>
       </sc-if>
 
       <div style="display:grid;grid-template-columns:repeat({{tcols}},minmax(0,1fr));gap:10px;flex:0 0 auto">
         <sc-for list="{{tiles}}" as="t" hint-placeholder-count="7">
-          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" class="tile" style="position:relative;height:{{tileH}}px;border-radius:20px;border:2px solid #16201C;background:{{t.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent">
+          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" data-tap="up" class="tile" style="position:relative;height:{{tileH}}px;border-radius:20px;border:2px solid #16201C;background:{{t.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent">
             <span aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%);opacity:0;animation:{{t.flash}} 420ms ease-out"></span>
-            <button class="press" aria-label="{{t.minusAria}}" onClick="{{t.minus}}" style="position:absolute;top:6px;left:6px;width:34px;height:34px;border-radius:11px;border:2px solid #16201C;background:rgba(255,255,255,.85);display:grid;place-items:center;color:#16201C;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             <svg width="{{cellSz}}" height="{{cellSz}}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="rgba(255,255,255,.7)" stroke="#16201C" stroke-width="2"/><path d="{{t.nuc}}" fill="{{t.ink}}" stroke="#16201C" stroke-width="1.4" stroke-linejoin="round"/><sc-for list="{{t.gran}}" as="g" hint-placeholder-count="0"><circle cx="{{g.x}}" cy="{{g.y}}" r="1.8" fill="{{t.ink}}"/></sc-for></svg>
             <span style="font-size:{{labSz}}px;font-weight:700;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis">{{t.label}}</span>
             <span style="font-size:{{numSz}}px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;animation:{{t.bump}} 240ms ease-out">{{t.n}}</span>
             <sc-if value="{{showPct}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;font-weight:600;color:#3D4944;font-variant-numeric:tabular-nums">{{t.pct}}</span></sc-if>
           </div>
         </sc-for>
+      </div>
+
+      <div role="group" aria-label="Take one off" style="display:flex;gap:10px;flex:0 0 auto;margin-top:8px">
+        <button class="press" aria-label="Correct the one before" onClick="{{corPrev}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="press" aria-label="{{corAria}}" onClick="{{corMinus}}" style="flex:1;min-width:0;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:16px;font-weight:700;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;opacity:{{corOp}}"><span aria-hidden="true" style="flex:0 0 16px;width:16px;height:16px;border-radius:5px;border:1.5px solid #16201C;box-sizing:border-box;background:{{corBg}}"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{corName}}</span><span style="flex:0 0 auto;font-variant-numeric:tabular-nums">−1</span></button>
+        <button class="press" aria-label="Correct the next one" onClick="{{corNext}}" style="flex:0 0 52px;height:52px;border-radius:16px;border:2px solid #16201C;background:#FFFFFF;display:grid;place-items:center;color:#16201C;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
 
       <div style="display:flex;gap:10px;flex:0 0 auto">
@@ -182,7 +187,8 @@ a{color:#965A0B}a:hover{color:#6E4208}
               <div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:14px;height:14px;border-radius:4px;background:{{r.bg}};border:1.5px solid #16201C"></span><span style="flex:1;font-weight:600">{{r.label}}</span><span style="font-variant-numeric:tabular-nums;color:#3D4944">{{r.n}}</span><span style="width:64px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">{{r.pct}}</span><sc-if value="{{r.hasRef}}" hint-placeholder-val="{{false}}"><span style="width:66px;text-align:right;font-size:12px;color:{{r.refInk}};font-weight:600">{{r.ref}}</span></sc-if></div>
             </sc-for>
           </div>
-          <sc-if value="{{hasRefNote}}" hint-placeholder-val="{{false}}"><div style="font-size:12px;color:#3D4944;line-height:1.4">Typical adult ranges shown for orientation only. Ranges vary by lab and population — use your lab's reference values.</div></sc-if>
+          <sc-if value="{{hasRefNote}}" hint-placeholder-val="{{false}}"><div style="font-size:12px;color:#3D4944;line-height:1.4">Typical adult ranges shown for orientation only. Seg includes bands. Ranges vary by lab and population — use your lab's reference values.</div></sc-if>
+          <sc-if value="{{hasShare}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#3D4944;line-height:1.4">Share of the cells you tallied, not a blood count.</div></sc-if>
         </section>
       </sc-if>
     </main>
@@ -203,7 +209,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <div role="dialog" aria-label="Focus mode" style="position:absolute;inset:0;z-index:90;background:#16201C;display:flex;flex-direction:column;animation:focusIn 220ms ease backwards">
       <div style="position:relative;flex:1;display:grid;grid-template-columns:repeat({{fcols}},minmax(0,1fr));grid-auto-rows:1fr;gap:3px;padding:62px 3px 3px">
         <sc-for list="{{tiles}}" as="t" hint-placeholder-count="7">
-          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" style="position:relative;border-radius:16px;background:{{t.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent">
+          <div role="button" tabindex="0" aria-label="{{t.aria}}" onClick="{{t.tap}}" data-tap="now" style="touch-action:none;position:relative;border-radius:16px;background:{{t.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent">
             <span aria-hidden="true" style="position:absolute;inset:0;background:rgba(255,255,255,.6);opacity:0;animation:{{t.flash}} 420ms ease-out"></span>
             <span style="font-size:19px;font-weight:700">{{t.label}}</span>
             <span style="font-size:{{fNum}}px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;animation:{{t.bump}} 240ms ease-out">{{t.n}}</span>
@@ -263,6 +269,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
                 <sc-if value="{{d.editing}}" hint-placeholder-val="{{false}}"><input class="fld" inputmode="numeric" aria-label="{{d.countAria}}" value="{{d.n}}" onChange="{{d.setN}}" style="flex:0 0 70px;width:70px;text-align:center"></sc-if>
                 <button class="press" aria-label="{{d.delAria}}" onClick="{{d.del}}" style="flex:0 0 48px;height:48px;border-radius:14px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center;color:#C8323C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
               </div>
+              <button class="press" role="switch" aria-checked="{{d.out}}" onClick="{{d.flip}}" style="align-self:flex-start;min-height:44px;margin:-4px 0 6px 56px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:{{d.outInk}};display:flex;align-items:center;gap:8px;text-align:left"><span aria-hidden="true" style="flex:0 0 22px;height:22px;border-radius:7px;border:2px solid #16201C;background:{{d.outBg}};color:#FFFFFF;display:grid;place-items:center;font-size:14px;line-height:1">{{d.outMark}}</span>Not a white cell: left out of the total</button>
             </sc-for>
             <button class="press" onClick="{{addDraft}}" style="height:52px;border-radius:16px;border:2px dashed #8A958F;background:#FFFFFF;font:inherit;font-size:16px;font-weight:600;color:#16201C;display:flex;align-items:center;justify-content:center;gap:8px;opacity:{{addOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add counter</button>
           </div>
@@ -342,7 +349,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 </div>
 </x-dc>
@@ -370,6 +377,14 @@ const SHAPE = {
 const GRAN = { eos: [[12,12],[28,12],[20,30],[11,28],[29,28],[20,9]], baso: [[11,14],[29,13],[12,27],[28,28],[20,31],[20,9],[16,20],[24,20]] };
 // Typical adult differential ranges (% of WBC), for orientation only.
 const REF = { seg: [40, 70], stab: [0, 5], lym: [20, 40], mono: [2, 8], eos: [1, 4], baso: [0, 1] };
+const REF_NAME = { seg: 'seg', stab: 'stab', lym: 'lym', mono: 'mono', eos: 'eos', baso: 'baso' };
+// the range belongs to the cell type of the preset: a counter renamed to Blasts has none, and gets it back when it is renamed back
+const refOf = c => REF[c.type] && String(c.name || '').trim().toLowerCase() === REF_NAME[c.type] ? REF[c.type] : null;
+// Red when a true share at the edge of the range would give a count this far out, or farther, at most 2.5 times in 100 (exact binomial).
+// No eosinophils among 100 cells, or 3 basophils, is not a finding.
+const outside = (k, n, r) => { if (!(n >= 20)) return false; const p = k / n * 100; return p > r[1] ? BenchCore.binomTail(k, n, r[1] / 100, true) <= 0.025 : p < r[0] && r[0] > 0 ? BenchCore.binomTail(k, n, r[0] / 100, false) <= 0.025 : false; };
+// a share is never shown as 0 or 100 when it is not
+const share = (k, n) => { const p = k / n * 100; return p > 0 && p < 0.05 ? '<0.1' : p < 100 && p >= 99.95 ? '>99.9' : p.toFixed(1); };
 const PRESETS = {
   diff: { label: 'Diff', help: 'White cell differential: tap each white cell you see. nRBC are counted per 100 white cells and left out of the total.', limit: 100,
     cs: [['Seg', 'seg', 0], ['Lym', 'lym', 2], ['Mono', 'mono', 3], ['Eos', 'eos', 4], ['Baso', 'baso', 7], ['Stab', 'stab', 1], ['nRBC', 'nrbc', 5]] },
@@ -379,20 +394,20 @@ const PRESETS = {
 let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
 const mkCounters = key => PRESETS[key].cs.map(c => ({ id: nid('k'), name: c[0], type: c[1], col: c[2], n: 0, excl: c[1] === 'nrbc' }));
-const blank = (name, key) => ({ id: nid('b'), kind: 'bloodcount', name, folder: null, preset: key, counters: mkCounters(key), limit: PRESETS[key].limit, edited: Date.now() });
+const blank = (name, key = 'custom') => ({ id: nid('b'), kind: 'bloodcount', name, folder: null, preset: key, counters: mkCounters(key), limit: PRESETS[key].limit, edited: Date.now() });
 const example = () => { const b = blank('Smear 1 · patient A', 'diff'); const v = { Seg: 55, Lym: 31, Mono: 7, Eos: 3, Baso: 1, Stab: 3, nRBC: 1 }; b.counters.forEach(c => { c.n = v[c.name] || 0; }); b.limit = 100; return b; };
 const GUIDE = [
   ['What is this tool for?', 'Tallying cells by type while you scan a blood smear or any sample: a white-cell differential, RBC / WBC / platelet counts, or your own categories.'],
-  ['How do I count?', 'Tap a tile each time you see that cell type. The − button on a tile takes one away, and the undo button takes back your last tap. Focus mode fills the screen with big tiles so you can count without looking down.'],
-  ['What does “Stop at a total” do?', 'For a 100-cell differential, BenchSide buzzes and stops counting when the total reaches 100. nRBC are not part of the total; they are reported per 100 white cells.'],
-  ['What are the ranges next to the results?', 'Typical adult ranges, shown only to help you spot unusual results. Use your own lab\u2019s reference values for anything that matters.']
+  ['How do I count?', 'Tap a tile each time you see that cell type. The −1 bar under the tiles takes one off the type you tapped last; the arrows beside it pick another. Undo takes back the last thing you did. Focus mode fills the screen with big tiles so you can count without looking down.'],
+  ['What does “Stop at a total” do?', 'For a 100-cell differential, BenchSide buzzes and stops counting when the total reaches 100, nRBC included. nRBC are not part of the total; they are reported per 100 white cells.'],
+  ['What are the ranges next to the results?', 'Typical adult ranges, shown only to help you spot unusual results. One turns red when your count is outside it by more than chance would explain, so a bigger count gives a sharper answer. The range for Seg includes bands. A counter you rename loses its range. Use your own lab\u2019s reference values for anything that matters.']
 ];
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     const items = APP() ? APP().list('bloodcount') : [];
     this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
-      hist: [], toast: null, last: null, lastGen: 0, draft: [], limOn: true, limTxt: '100', newPreset: 'diff',
+      hist: [], toast: null, last: null, cor: null, lastGen: 0, draft: [], limOn: true, limTxt: '100', newPreset: 'diff',
       newName: '', renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
   componentWillUnmount() { clearTimeout(this.tt); }
@@ -428,9 +443,9 @@ class Component extends DCLogic {
     v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this sample' : ids.length + ' samples') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
     v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
-    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: 'Sample ' + (s.items.length + s.trash.length + 1), newPreset: 'diff', draft: mkCounters('diff'), limOn: true, limTxt: '100' }); };
+    v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: BenchCore.nextName('Sample', s.items.concat(s.trash)), newPreset: 'diff', draft: mkCounters('diff'), limOn: true, limTxt: '100' }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' sample' : ' samples'), aria: 'Folder ' + f.name + ', ' + n + ' samples', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -439,7 +454,7 @@ class Component extends DCLogic {
     v.gridCols = grid ? 'repeat(2,minmax(0,1fr))' : '1fr';
     v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], tot = x.counters.filter(c => !c.excl).reduce((a, c) => a + c.n, 0), nc = x.counters.length, cols = nc <= 4 ? 2 : nc <= 9 ? 3 : 4;
-      return { name: x.name, sub: (PRESETS[x.preset] ? PRESETS[x.preset].label : 'Custom') + ' · ' + (tot ? tot + (x.limit ? ' / ' + x.limit : '') + ' cells' : 'not counted yet'), delay: Math.min(k, 8) * 40,
+      return { name: x.name, sub: (PRESETS[x.preset] ? PRESETS[x.preset].label : 'Custom') + ' · ' + (tot ? tot + (x.limit ? ' / ' + x.limit : '') + ' cells' : x.counters.some(c => c.n > 0) ? 'nRBC only' : 'not counted yet'), delay: Math.min(k, 8) * 40,
         dir: grid ? 'column' : 'row', align: grid ? 'center' : 'left', mapW: grid ? 96 : 64, cols,
         bg: on ? '#F6E3EC' : '#FFFFFF', border: on ? '#C24A84' : '#16201C',
         mini: x.counters.map(c => ({ bg: COLS[c.col % COLS.length][0], line: '#16201C' })),
@@ -465,7 +480,7 @@ class Component extends DCLogic {
       menuTop = 84;
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
-        { label: 'Edit counters', icon: IC.tune, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'edit', draft: it.counters.map(c => Object.assign({}, c)), limOn: it.limit > 0, limTxt: String(it.limit || 100) }) },
+        { label: 'Edit counters', icon: IC.tune, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'edit', draft: it.counters.map(c => Object.assign({}, c)), limOn: it.limit > 0, limTxt: String(it.limit || it.limWas || 100) }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
         { label: 'Reset counters', icon: IC.reset, color: '#16201C', go: () => this.ask('Reset all counters?', 'Every counter in this sample goes back to 0.', 'Reset all', () => { this.edit(m => { m.counters.forEach(c => { c.n = 0; }); }, { hist: [], last: null }); hap(20); this.say('Counters reset'); }) },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this sample?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
@@ -475,7 +490,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The samples inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The samples inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -495,10 +510,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#F6E3EC' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted samples will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -512,22 +527,28 @@ class Component extends DCLogic {
     // sheet: new / edit counters
     const dr = s.draft || [];
     v.isCreating = sh === 'new';
-    v.presets = Object.keys(PRESETS).map((k, i) => ({ label: PRESETS[k].label, on: s.newPreset === k, color: s.newPreset === k ? '#16201C' : '#5A6862', pick: () => { hap(8); this.setState({ newPreset: k, draft: mkCounters(k), limOn: PRESETS[k].limit > 0, limTxt: String(PRESETS[k].limit || 100) }); } }));
+    v.presets = Object.keys(PRESETS).map((k, i) => ({ label: PRESETS[k].label, on: s.newPreset === k, color: s.newPreset === k ? '#16201C' : '#5A6862', pick: () => { if (s.newPreset === k) return; hap(8); this.setState({ newPreset: k, draft: mkCounters(k), limOn: PRESETS[k].limit > 0, limTxt: String(PRESETS[k].limit || 100) }); } }));
     const pi = Math.max(0, Object.keys(PRESETS).indexOf(s.newPreset));
     v.psL = 'calc(' + (pi * 100 / 3) + '% + ' + (pi === 0 ? 4 : 2) + 'px)'; v.psR = 'calc(' + ((2 - pi) * 100 / 3) + '% + ' + (pi === 2 ? 4 : 2) + 'px)';
     v.presetHelp = PRESETS[s.newPreset] ? PRESETS[s.newPreset].help : '';
     const setD = (i, f) => { const d = dr.map(x => Object.assign({}, x)); f(d[i]); this.setState({ draft: d }); };
-    v.draft = dr.map((d, i) => ({ name: d.name, n: d.n, bg: COLS[d.col % COLS.length][0], editing: sh === 'edit',
+    v.draft = dr.map((d, i) => ({ name: d.name, n: d.nTxt == null ? d.n : d.nTxt, out: !!d.excl, outInk: d.excl ? '#16201C' : '#5A6862', outBg: d.excl ? '#C24A84' : '#FFFFFF', outMark: d.excl ? '✓' : '', flip: () => { hap(8); setD(i, x => { x.excl = !x.excl; x.exclSet = true; }); }, bg: COLS[d.col % COLS.length][0], editing: sh === 'edit',
       colAria: 'Colour of ' + d.name + ': ' + COLS[d.col % COLS.length][2] + '. Tap to change', nameAria: 'Name of counter ' + (i + 1), countAria: 'Count for ' + d.name, delAria: 'Remove ' + d.name,
-      cycle: () => { hap(8); setD(i, x => { x.col = (x.col + 1) % COLS.length; }); }, rename: e => setD(i, x => { x.name = e.target.value; }), setN: e => setD(i, x => { x.n = Math.max(0, Math.round(num(e.target.value))); }),
-      del: () => { hap(10); if (dr.length <= 1) { this.say('Keep at least one counter'); return; } this.setState({ draft: dr.filter((_, j) => j !== i) }); } }));
+      cycle: () => { hap(8); setD(i, x => { x.col = (x.col + 1) % COLS.length; }); }, rename: e => setD(i, x => { x.name = e.target.value; }), setN: e => setD(i, x => { x.nTxt = e.target.value; }),
+      del: () => { hap(10); if (dr.length <= 1) { this.say('Keep at least one counter'); return; } const go = () => this.setState({ draft: this.state.draft.filter(x => x.id !== d.id) }); if (sh === 'edit' && d.n > 0) this.ask('Remove “' + (d.name.trim() || 'Counter') + '”?', 'It holds ' + d.n + (d.n === 1 ? ' cell' : ' cells') + '. They leave the count, and the other percentages go up.', 'Remove', go); else go(); } }));
     v.addOp = dr.length >= 12 ? .45 : 1;
     v.addDraft = () => { if (dr.length >= 12) { this.say('Up to 12 counters'); return; } hap(8); const used = dr.map(d => d.col); let col = 0; while (used.includes(col) && col < 7) col++; this.setState({ draft: dr.concat([{ id: nid('k'), name: 'Counter ' + (dr.length + 1), type: 'custom', col, n: 0, excl: false }]) }); };
     v.limOn = !!s.limOn; v.limBg = s.limOn ? '#C24A84' : '#E4E6E5'; v.limX = s.limOn ? 25 : 3; v.limTxt = s.limTxt; v.toggleLim = () => { hap(8); this.setState({ limOn: !s.limOn }); }; v.setLim = e => this.setState({ limTxt: e.target.value });
     v.saveLabel = sh === 'edit' ? 'Save changes' : 'Create sample'; v.saveOp = dr.length ? 1 : .45;
-    v.saveDraft = () => {
-      const cs = dr.map(d => Object.assign({}, d, { name: d.name.trim() || 'Counter' })), lim = s.limOn ? Math.max(1, Math.round(num(s.limTxt))) : 0;
-      if (sh === 'edit') { this.edit(n => { n.counters = cs; n.limit = lim; }, { sheet: null, hist: [] }); hap(12); this.say('Counters saved'); return; }
+    v.saveDraft = sure => {
+      const stop = t => { hap(30); this.say(t); }, W = x => BenchCore.readNumber(x, true); let lim = 0;
+      for (const d of dr) if (d.nTxt != null) { const k = W(d.nTxt); if (k === null || k !== k) { stop((d.name.trim() || 'Counter') + ': type a whole number, 0 or more'); return; } }
+      if (s.limOn) { lim = W(s.limTxt); if (!(lim >= 1)) { stop('Stop at a total: type a whole number, 1 or more'); return; } }
+      if (dr.length && dr.every(d => d.excl)) { stop('At least one counter has to be in the total'); return; }
+      const red = dr.filter(d => !d.excl && !d.exclSet && /^n\W*rbcs?$|normoblast|erythroblast|nucleated red/i.test(d.name.trim()));
+      if (red.length && sure !== true) { this.ask('Is “' + red[0].name.trim() + '” a white cell?', 'Nucleated red cells are normally given per 100 white cells and left out of the total. Tick “Not a white cell” under it, or keep it in the total.', 'Keep it in the total', () => { v.saveDraft(true); }, false); return; }
+      const cs = dr.map(d => { const c = Object.assign({}, d, { name: d.name.trim() || 'Counter' }); if (d.nTxt != null) c.n = W(d.nTxt); delete c.nTxt; delete c.exclSet; return c; });
+      if (sh === 'edit') { this.edit(n => { const w = W(s.limTxt); n.limWas = lim || (w >= 1 ? w : n.limWas); n.counters = cs; n.limit = lim; }, { sheet: null, hist: [] }); hap(12); this.say('Counters saved'); return; }
       const b = blank(s.newName.trim() || 'Sample', s.newPreset); b.counters = cs; b.limit = lim; b.folder = s.folder; if (APP()) APP().put(b); hap(14);
       this.go('count', { items: [b].concat(s.items), cur: b.id, sheet: null, hist: [] });
     };
@@ -536,40 +557,47 @@ class Component extends DCLogic {
     const hist = s.hist || [], pfx = s.lastGen % 2 ? 'B' : 'A';
     v.curName = it.name; v.total = total; v.limit = lim; v.hasLimit = lim > 0; v.limitPct = lim ? Math.min(100, total / lim * 100).toFixed(1) : 0; v.limitBar = full ? '#3E9B5C' : '#C24A84';
     v.totalAria = 'Total ' + total + (lim ? ' of ' + lim : ''); v.totBump = s.last ? 'bump' + pfx : 'none';
-    v.done = full; v.doneText = lim + ' cells counted. Undo or edit counters to change it.';
+    v.doneText = full ? (total > lim ? total + ' cells counted, limit ' + lim + '.' : lim + ' cells counted.') + ' Undo or edit counters to change it.' : 'Stops at ' + lim + ' cells'; // the line keeps its place, so the tiles never move
+    v.doneBg = full ? '#E6F2E9' : '#FFFFFF'; v.doneLine = full ? '#3E9B5C' : '#C4CDC9'; v.doneInk = full ? '#2C7547' : '#5A6862'; v.doneIcon = full ? 'M5 12l5 5 9-10' : 'M7 7h10v10H7z';
     v.undoOp = hist.length ? 1 : .4;
-    v.undo = () => { if (!hist.length) return; hap(10); const last = hist[hist.length - 1]; this.edit(n => { const c = n.counters.find(x => x.id === last); if (c) c.n = Math.max(0, c.n - 1); }, { hist: hist.slice(0, -1), last: null }); };
+    v.undo = () => { if (!hist.length) return; hap(10); const last = hist[hist.length - 1]; const off = last && last.m; this.edit(n => { const c = n.counters.find(x => x.id === (off || last)); if (c) c.n = Math.max(0, c.n + (off ? 1 : -1)); }, { hist: hist.slice(0, -1), last: null }); };
     const n = cs.length, cols = n <= 3 ? 1 : n === 4 ? 2 : n <= 9 ? 3 : 4;
     v.tcols = cols; v.tileH = cols === 1 ? 132 : cols === 2 ? 150 : cols === 3 ? 138 : 112; v.cellSz = cols >= 4 ? 28 : 36; v.labSz = cols >= 4 ? 14 : 16; v.numSz = cols === 1 ? 40 : cols >= 4 ? 24 : 32;
     v.fcols = n <= 3 ? 1 : n <= 6 ? 2 : 3; v.fNum = n <= 3 ? 84 : n <= 6 ? 64 : 48;
-    const pctOf = c => { if (c.excl) return total ? (c.n / total * 100).toFixed(1) + '/100' : '—'; return total ? (c.n / total * 100).toFixed(1) + '%' : '0%'; };
+    const pctOf = c => !total ? '—' : c.excl ? (c.n > 0 && c.n / total < 5e-4 ? '<0.1' : (c.n / total * 100).toFixed(1)) + '/100' : share(c.n, total) + '%';
+    const most = Math.max(0, ...cs.map(c => c.n)), digits = Math.max(0, String(most).length - 4); // long counts get smaller figures
+    v.numSz = Math.max(14, v.numSz - digits * (cols >= 3 ? 4 : 3)); v.fNum = Math.max(22, v.fNum - digits * (v.fcols === 3 ? 7 : 9));
     v.showPct = total > 0;
     const tap = c => () => {
-      if (!c.excl && full) { hap(30); this.say('Total reached (' + lim + '). Undo, or raise it in Edit counters'); return; }
+      if (full) { hap(30); this.say((total > lim ? 'Total ' + total + ', limit ' + lim : 'Total reached (' + lim + ')') + '. Undo, or raise it in Edit counters'); return; }
       const willFill = !c.excl && lim > 0 && total + 1 >= lim;
       hap(willFill ? 60 : 12);
-      this.edit(m => { const x = m.counters.find(q => q.id === c.id); x.n += 1; }, { hist: hist.concat([c.id]).slice(-200), last: c.id, lastGen: s.lastGen + 1 });
+      this.edit(m => { const x = m.counters.find(q => q.id === c.id); x.n += 1; }, { hist: hist.concat([c.id]).slice(-200), last: c.id, cor: c.id, lastGen: s.lastGen + 1 });
       if (willFill) this.say(lim + ' cells counted');
     };
     v.tiles = cs.map(c => { const C = COLS[c.col % COLS.length], fresh = s.last === c.id;
       return { label: c.name, n: c.n, pct: pctOf(c), bg: C[0], ink: C[1], nuc: SHAPE[c.type] || SHAPE.custom, gran: (GRAN[c.type] || []).map(g => ({ x: g[0], y: g[1] })),
         bump: fresh ? 'bump' + pfx : 'none', flash: fresh ? 'flash' + pfx : 'none',
-        aria: c.name + ', ' + c.n + '. Tap to add one', minusAria: 'Remove one ' + c.name, tap: tap(c),
-        minus: e => { if (e && e.stopPropagation) e.stopPropagation(); if (!c.n) return; hap(8); this.edit(m => { const x = m.counters.find(q => q.id === c.id); x.n = Math.max(0, x.n - 1); }, { last: null }); } }; });
+        aria: c.name + ', ' + c.n + '. Tap to add one', tap: tap(c) }; });
+    // taking one off: a fixed bar under the tiles, for the type tapped last or picked with the arrows
+    const ci = Math.max(0, cs.findIndex(c => c.id === s.cor)), cc = cs[ci] || { id: '', name: 'No cell type yet', n: 0, col: 0 }, corTo = d => () => { if (!cs.length) return; hap(6); this.setState({ cor: cs[(ci + d + cs.length) % cs.length].id }); };
+    v.corName = cc.name; v.corBg = COLS[cc.col % COLS.length][0]; v.corOp = cc.n ? 1 : .45; v.corAria = 'Take one off ' + cc.name + ', now ' + cc.n; v.corPrev = corTo(-1); v.corNext = corTo(1);
+    v.corMinus = () => { if (!cc.n) return; hap(8); this.edit(m => { const x = m.counters.find(q => q.id === cc.id); x.n = Math.max(0, x.n - 1); }, { hist: hist.concat([{ m: cc.id }]).slice(-200), last: null, cor: cc.id }); };
     v.askReset = () => this.ask('Reset all counters?', 'Every counter in this sample goes back to 0.', 'Reset all', () => { this.edit(m => { m.counters.forEach(c => { c.n = 0; }); }, { hist: [], last: null }); hap(20); this.say('Counters reset'); });
     v.openFocus = () => { hap(14); this.setState({ focus: true, swipe: 0 }); };
     v.focus = !!s.focus; v.swipe = s.swipe; v.knobX = 5 + s.swipe / 100 * 200; v.swipeHintOp = 1 - s.swipe / 100;
     v.swipeSet = e => { const val = +e.target.value; if (val >= 92) { hap(16); this.setState({ focus: false, swipe: 0 }); } else this.setState({ swipe: val }); };
     // results
-    const isDiff = it.preset === 'diff' && cs.some(c => REF[c.type]);
+    const isDiff = it.preset === 'diff' && cs.some(refOf);
     v.showResults = total > 0 || cs.some(c => c.n > 0);
     v.resTitle = isDiff ? 'Differential' : 'Breakdown';
     v.bar = inTot.map(c => ({ label: c.name, w: total ? (c.n / total * 100).toFixed(2) : (100 / inTot.length).toFixed(2), bg: total ? COLS[c.col % COLS.length][0] : '#E4E6E5' }));
-    v.rows = cs.map(c => { const r = REF[c.type], p = total ? c.n / total * 100 : 0, out = r && total >= 20 && (p < r[0] || p > r[1]);
+    v.rows = cs.map(c => { const r = refOf(c), out = r && !c.excl && outside(c.n, total, r);
       return { label: c.name + (c.excl ? ' (per 100 WBC)' : ''), n: c.n, pct: pctOf(c), bg: COLS[c.col % COLS.length][0], hasRef: isDiff && !!r, ref: r ? r[0] + '–' + r[1] + '%' : '', refInk: out ? '#C8323C' : '#5A6862' }; });
-    v.hasRefNote = isDiff;
-    v.copyTable = () => { const t = ['Cell\tCount\t%'].concat(cs.map(c => c.name + '\t' + c.n + '\t' + pctOf(c))).concat(['Total\t' + total + '\t100%']).join('\n');
-      try { navigator.clipboard.writeText(t); } catch (e) {} hap(10); this.say('Copied. Paste into a sheet or notes'); };
+    v.hasRefNote = isDiff; v.hasShare = it.preset === 'basic';
+    v.copyTable = () => { const cell = x => { const t = String(x).replace(/[\t\r\n]+/g, ' ').trim(); return /^[=+\-@]/.test(t) ? '’' + t : t; };
+      const t = [cell(it.name) + (lim ? ', counted to ' + lim : ''), 'Cell\tCount\tShare'].concat(cs.map(c => cell(c.name) + '\t' + c.n + '\t' + (c.excl ? (total ? pctOf(c).replace('/100', '') + ' per 100 WBC' : '—') : pctOf(c)))).concat(['Total\t' + total + '\t' + (total ? '100%' : '—')]).join('\n');
+      hap(10); BenchCore.copyText(t, m => this.say(m), 'Copied. Paste into a sheet or notes'); };
     return v;
 
   }

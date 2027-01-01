@@ -173,6 +173,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
               </div>
             </div>
           </sc-for>
+          <sc-if value="{{unitSay}}" hint-placeholder-val="{{false}}"><div style="font-size:14px;line-height:1.4;color:#6B3F06"><sc-if value="{{unitOdd}}" hint-placeholder-val="{{false}}"><b role="alert" style="display:block;color:#8A1F28">{{unitOdd}}</b></sc-if>Units are labels: nothing is converted. Type each value in the unit your formula needs.</div></sc-if>
         </section>
       </sc-if>
       <section style="flex:0 0 auto;border-radius:22px;border:2px solid #16201C;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:12px">
@@ -290,7 +291,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
         </sc-if>
 
                 <sc-if value="{{isRoundSheet}}" hint-placeholder-val="{{false}}">
-          <button class="press" role="radio" aria-checked="{{rndAuto}}" onClick="{{pickAuto}}" style="min-height:56px;border-radius:14px;border:2px solid {{autoLine}};background:{{autoBg}};font:inherit;text-align:left;padding:0 14px;color:#16201C"><span style="display:block;font-size:16px;font-weight:700">Full precision</span><span style="font-size:13px;color:#5A6862">Up to 10 significant digits, nothing rounded</span></button>
+          <button class="press" role="radio" aria-checked="{{rndAuto}}" onClick="{{pickAuto}}" style="min-height:56px;border-radius:14px;border:2px solid {{autoLine}};background:{{autoBg}};font:inherit;text-align:left;padding:0 14px;color:#16201C"><span style="display:block;font-size:16px;font-weight:700">Auto</span><span style="font-size:13px;color:#5A6862">Up to 10 significant digits</span></button>
           <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Decimal places</span>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{dpChips}}" as="c" hint-placeholder-count="7"><button class="press" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="height:52px;border-radius:14px;border:2px solid {{c.line}};background:{{c.bg}};font:inherit;font-size:17px;font-weight:700;color:#16201C">{{c.label}}</button></sc-for></div>
           <span style="font-size:13px;font-weight:700;color:#5A6862;margin-top:4px">Significant figures</span>
@@ -329,11 +330,11 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
   <!-- shared number pad -->
   <sc-if value="{{padOpen}}" hint-placeholder-val="{{false}}">
-    <button aria-label="Close keypad" onClick="{{padDone}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
+    <button aria-label="Close keypad" onClick="{{padCancel}}" style="position:absolute;inset:0;z-index:64;border:0;padding:0;background:rgba(22,32,28,.18);animation:scrimIn 160ms ease backwards;cursor:default"></button>
     <div role="dialog" aria-label="{{padTitle}}" style="position:absolute;left:0;right:0;bottom:0;z-index:70;background:#F7F8F7;border-top:2px solid #16201C;border-radius:24px 24px 0 0;padding:12px 12px 18px;animation:sheetUp 260ms cubic-bezier(.2,1,.3,1) backwards;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <sc-if value="{{padSign}}" hint-placeholder-val="{{false}}"><button class="press" aria-label="Make the number negative or positive" onClick="{{toggleSign}}" style="height:48px;width:48px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:18px;font-weight:700;color:#16201C;padding:0">±</button></sc-if>
@@ -387,8 +388,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -396,8 +397,10 @@ let uid = 0;
 const nid = p => p + Date.now().toString(36) + (uid++);
 const KC = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const n = parseInt(m[1], 16); return 'rgb(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ')'; };
 // ---------- equation engine: parse once, evaluate, solve for any variable ----------
-const EQ_FUNCS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, log2: Math.log2, sqrt: Math.sqrt, exp: Math.exp, abs: Math.abs };
-const eqNorm = raw => String(raw || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/√/g, 'sqrt').replace(/·/g, '*');
+const own = o => Object.assign(Object.create(null), o); // so that a variable may be called constructor
+const EQ_FUNCS = own({ sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, log2: Math.log2, sqrt: Math.sqrt, exp: Math.exp, abs: Math.abs });
+const eqNorm = raw => String(raw || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/·/g, '*')
+  .replace(/√\s*(?=\()/g, 'sqrt').replace(/√\s*((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_π\u00B5\u03BC][A-Za-z0-9_π\u00B5\u03BC]*(?![A-Za-z0-9_π\u00B5\u03BC]*\s*\())/g, 'sqrt($1)'); // √x+1 is √(x)+1: the sign takes the next number or name
 function eqTokens(src) {
   const out = []; let i = 0;
   while (i < src.length) {
@@ -411,7 +414,7 @@ function eqTokens(src) {
     }
     if (/[A-Za-z_π\u00B5\u03BC]/.test(ch)) { let s = ''; while (i < src.length && /[A-Za-z0-9_π\u00B5\u03BC]/.test(src[i])) s += src[i++]; out.push({ t: 'id', v: s }); continue; }
     if ('+-*/^()%='.includes(ch)) { out.push({ t: ch }); i++; continue; }
-    throw new Error('Unexpected symbol “' + ch + '”.');
+    throw new Error(ch === '√' ? 'Put what goes under √ in brackets.' : 'Unexpected symbol “' + ch + '”.');
   }
   return out;
 }
@@ -433,13 +436,14 @@ function eqParse(raw) {
         if (a.t === 'num' && b.t === 'num') throw new Error('Missing operator between ' + a.v + ' and ' + b.v + '.');
         if (a.t === ')' && b.t === 'num') throw new Error('Missing operator after ).');
         if (a.t === '%' && b.t === 'num') throw new Error('Missing operator after %.');
-        toks.push({ t: '*' });
+        toks.push({ t: 'i' }); // 2x: tied together, so 1/2x is 1/(2x), as in the calculator
       }
     }
     let k = 0;
     const peek = () => toks[k], eat = () => toks[k++];
     const add = () => { let l = mul(); while (peek() && (peek().t === '+' || peek().t === '-')) { const o = eat().t; l = { b: o, l, r: mul() }; } return l; };
-    const mul = () => { let l = un(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = eat().t; l = { b: o, l, r: un() }; } return l; };
+    const tied = () => { let l = un(); while (peek() && peek().t === 'i') { eat(); l = { b: '*', l, r: un() }; } return l; };
+    const mul = () => { let l = tied(); while (peek() && (peek().t === '*' || peek().t === '/')) { const o = eat().t; l = { b: o, l, r: tied() }; } return l; };
     const un = () => { if (peek() && peek().t === '-') { eat(); return { u: un() }; } if (peek() && peek().t === '+') { eat(); return un(); } return pw(); };
     const pw = () => { const b = post(); if (peek() && peek().t === '^') { eat(); return { b: '^', l: b, r: un() }; } return b; };
     const post = () => { let v = atom(); while (peek() && peek().t === '%') { eat(); v = { p: v }; } return v; };
@@ -458,9 +462,9 @@ function eqParse(raw) {
       }
       throw new Error('The formula ends too soon.');
     };
-    const ast = add();
+    const ast = add(), eName = tk.some((t, i) => t.t === 'id' && t.v === 'e' && !(tk[i + 1] && tk[i + 1].t === '^'));
     if (k < toks.length) throw new Error(toks[k].t === ')' ? 'Brackets do not match.' : 'Something is out of place after ' + (toks[k - 1].v != null ? toks[k - 1].v : toks[k - 1].t) + '.');
-    return { ok: true, err: '', ast, vars: vars.filter(x => x !== lhs || true), lhs };
+    return { ok: true, err: '', ast, eName, vars: vars.filter(x => x !== lhs || true), lhs };
   } catch (e) { return { ok: false, err: e.message, vars: [], lhs: null }; }
 }
 function eqEval(n, vals) {
@@ -474,45 +478,83 @@ function eqEval(n, vals) {
   if (n.b === '/') { if (r === 0) throw new Error('Cannot divide by zero.'); return l / r; }
   const p = Math.pow(l, r); if (!isFinite(p)) throw new Error('That power is not a real number.'); return p;
 }
-// find x so that the formula equals target (other variables fixed): Newton first, then a sign-change scan with bisection
+// The same value with two companions: e, how far rounding can have moved it, and m, the largest number met on the way.
+// They tell a true zero from a small remainder: x^2-5x+6 at 1.667 is small, but far outside its rounding.
+const EQ_EPS = 2.3e-16, EQ_OUT = new Error('outside'); // one error for all: making a new one thousands of times is slow
+function eqBound(n, vals) {
+  if (n.n !== undefined) return { y: n.n, e: 0, m: Math.abs(n.n) };
+  if (n.v !== undefined) { const y = +vals[n.v]; return { y, e: Math.abs(y) * EQ_EPS, m: Math.abs(y) }; }
+  if (n.u) { const a = eqBound(n.u, vals); return { y: -a.y, e: a.e, m: a.m }; }
+  if (n.p) { const a = eqBound(n.p, vals); return { y: a.y / 100, e: a.e / 100, m: a.m }; }
+  if (n.f) {
+    const a = eqBound(n.a, vals), x = Math.abs(a.y), y = EQ_FUNCS[n.f](a.y); if (!isFinite(y)) throw EQ_OUT;
+    if (/^(sin|cos|tan)$/.test(n.f) && a.e > 1e-6) throw EQ_OUT; // so large that the angle itself is only rounding
+    const d = { sin: 1, cos: 1, tan: 1 + y * y, ln: 1 / x, log: .4343 / x, log2: 1.4427 / x, sqrt: x ? .5 / Math.sqrt(x) : 0, exp: Math.abs(y), abs: 1 }[n.f];
+    return { y, e: n.f === 'sqrt' && !x ? Math.sqrt(a.e) : a.e * d + Math.abs(y) * EQ_EPS * 2, m: Math.max(a.m, Math.abs(y)) };
+  }
+  const l = eqBound(n.l, vals), r = eqBound(n.r, vals), L = Math.abs(l.y), R = Math.abs(r.y); let y, e;
+  if (n.b === '+' || n.b === '-') { y = n.b === '+' ? l.y + r.y : l.y - r.y; e = l.e + r.e; }
+  else if (n.b === '*') { y = l.y * r.y; e = L * r.e + R * l.e; }
+  else if (n.b === '/') { if (!r.y) throw EQ_OUT; y = l.y / r.y; e = l.e / R + Math.abs(y) * r.e / R; }
+  else { y = Math.pow(l.y, r.y); e = L ? Math.abs(y) * (R * l.e / L + Math.abs(Math.log(L)) * r.e) + Math.abs(y) * EQ_EPS : 0; }
+  if (!isFinite(y)) throw EQ_OUT; return { y, e: e + Math.abs(y) * EQ_EPS, m: Math.max(l.m, r.m, Math.abs(y)) };
+}
+const EQ_GRID = (() => { const g = [0]; for (let k = -15000; k <= 15000; k += Math.abs(k) < 1500 ? 1 : 50) { const x = Math.pow(10, k / 50); if (x > 0 && x < 1e301) g.push(x, -x); } return g.sort((a, b) => a - b); })();
+// Every x that makes the formula equal the target, the other values fixed. The whole number line is walked (1e-300 to 1e300): a change of
+// sign is halved down to neighbouring numbers, a dip is followed to its lowest point, and the edge of what the formula allows is tried too.
+// A jump through infinity (1/x) and a far tail (Vmax, which is only approached) are not solutions.
+function eqSolveAll(ast, vals, name, target) {
+  const V = Object.assign({}, vals), ok = a => a && a.y === a.y, abs = Math.abs;
+  const g = x => { V[name] = x; try { const q = eqBound(ast, V), y = q.y - target; return isFinite(y) && isFinite(q.e) ? { x, y, e: q.e + abs(target) * EQ_EPS, m: Math.max(q.m, abs(target)) } : { x, y: NaN }; } catch (e) { return { x, y: NaN }; } };
+  const zero = q => q.y === 0 || (abs(q.y) <= 16 * q.e && abs(q.y) <= 1e-6 * q.m);
+  // halfway, in ratios where the two ends lie far apart
+  const half = (a, b) => { if (a * b < 0) return (a + b) / 2; if (!a || !b) { const c = a || b; return abs(c) < 1e-300 ? 0 : abs(c) > 1e-3 ? c / 2 : Math.sign(c) * Math.pow(abs(c), 1.2) / 10; } const r = a / b; return r > 4 || r < .25 ? Math.sign(a) * Math.sqrt(abs(a)) * Math.sqrt(abs(b)) : a + (b - a) / 2; };
+  let P = EQ_GRID.map(g); const F = P.filter(ok); if (!F.length) return { all: [] }; if (F.every(zero)) return { all: [], every: true };
+  const all = []; let tail = 0;
+  const add = x => { if (!all.some(r => abs(r - x) <= 1e-7 * Math.max(abs(r), abs(x)) || abs(r - x) < 1e-300)) all.push(x); };
+  const halve = (lo, hi) => {
+    const top = Math.max(abs(lo.y), abs(hi.y));
+    for (let k = 0; k < 2200; k++) { const m = half(lo.x, hi.x); if (!(m > Math.min(lo.x, hi.x) && m < Math.max(lo.x, hi.x))) break; const q = g(m); if (!ok(q)) return; if (q.y === 0) { lo = hi = q; break; } if ((q.y < 0) === (lo.y < 0)) lo = q; else hi = q; }
+    const b = abs(lo.y) <= abs(hi.y) ? lo : hi; if (abs(b.y) <= top * (1 + 1e-9) && (zero(b) || (abs(b.y) <= 1e-9 * top && abs(b.y) <= 1e-6 * b.m))) add(b.x);
+  };
+  const Q = []; P.forEach((b, i) => { const a = P[i - 1]; if (a && ok(a) !== ok(b)) { let yes = ok(a) ? a : b, no = ok(a) ? b : a; const from = yes; for (let k = 0; k < 1200; k++) { const m = half(yes.x, no.x); if (m === yes.x || m === no.x) break; const q = g(m); if (ok(q)) yes = q; else no = q; } if (yes !== from) { yes.edge = true; Q.push(yes); } } Q.push(b); }); P = Q;
+  for (let i = 0; i < P.length;) {
+    if (!ok(P[i])) { i++; continue; }
+    if (zero(P[i])) { // neighbours that all fit are one solution, or a tail when they run to the end
+      let j = i; while (j + 1 < P.length && zero(P[j + 1])) j++; const a = P[i - 1], b = P[j + 1], run = P.slice(i, j + 1), at0 = run.some(q => q.x === 0);
+      if (ok(a) && ok(b)) { if (a.y * b.y < 0) halve(a, b); else if (at0) add(0); else if (i === j) add(P[i].x); }
+      else if (i === j && (ok(a) || ok(b)) && (P[i].edge || P[i].x === 0)) add(P[i].x); else if (i !== j) tail = P[j].x > 0 ? 1 : -1;
+      i = j + 1; continue;
+    }
+    const a = P[i], b = P[i + 1], c = P[i + 2];
+    if (ok(b) && !zero(b) && a.y * b.y < 0) halve(a, b);
+    if (ok(b) && ok(c) && a.y * b.y > 0 && b.y * c.y > 0 && abs(b.y) <= abs(a.y) && abs(b.y) <= abs(c.y) && (abs(a.y - b.y) > 4 * (a.e + b.e) || abs(c.y - b.y) > 4 * (c.e + b.e))) { // a dip: two solutions, one, or none
+      let lo = a, hi = c, m = b, done = false;
+      for (let k = 0; k < 200 && !done; k++) { const x = m.x - lo.x > hi.x - m.x ? m.x - (m.x - lo.x) * .381966 : m.x + (hi.x - m.x) * .381966; if (x === m.x || x === lo.x || x === hi.x) break; const q = g(x); if (!ok(q)) break; if (q.y * m.y < 0) { halve(lo, q); halve(q, hi); done = true; break; } if (abs(q.y) <= abs(m.y)) { if (x < m.x) hi = m; else lo = m; m = q; } else if (x < m.x) lo = q; else hi = q; }
+      if (!done && zero(m)) add(m.x);
+    }
+    i++;
+  }
+  return { all: all.sort((x, y) => abs(x) - abs(y)), tail };
+}
+const eqSolved = new Map(); // one search takes some thousand steps: once per change, not at every redraw
 function eqSolve(ast, vals, name, target) {
-  const g = x => { const o = Object.assign({}, vals); o[name] = x; try { const r = eqEval(ast, o) - target; return isFinite(r) ? r : NaN; } catch (e) { return NaN; } };
-  const tol = 1e-12 * Math.max(Math.abs(target), 1e-3);
-  const cur = vals[name] !== '' && vals[name] != null && isFinite(vals[name]) ? +vals[name] : null;
-  const starts = [cur, 1, 0.1, 10, 100, 0.01, 1000].filter(x => x != null && x !== 0);
-  const roots = [];
-  const addRoot = x => { if (isFinite(x) && !roots.some(r => Math.abs(r - x) <= 1e-6 * Math.max(1e-9, Math.abs(x)))) roots.push(x); };
-  for (const s of starts) {
-    let x = s;
-    for (let i = 0; i < 100; i++) { const y = g(x); if (!isFinite(y)) break; if (Math.abs(y) <= tol) { addRoot(x); break; } const h = Math.max(1e-7, Math.abs(x) * 1e-7), d = (g(x + h) - g(x - h)) / (2 * h); if (!isFinite(d) || d === 0) break; let st = y / d, nx = x - st; for (let q = 0; q < 30 && !isFinite(g(nx)); q++) { st /= 2; nx = x - st; } if (!isFinite(g(nx)) || nx === x) break; x = nx; }
-    if (roots.length) break;
-  }
-  const grid = [0]; for (let k = -9; k <= 12; k += 0.05) { grid.push(Math.pow(10, k)); grid.push(-Math.pow(10, k)); }
-  grid.sort((a, b) => a - b);
-  let py = NaN, px = NaN;
-  for (const x of grid) {
-    const y = g(x);
-    if (isFinite(y) && isFinite(py) && ((py < 0 && y > 0) || (py > 0 && y < 0))) { let lo = px, hi = x, flo = py; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, fm = g(m); if (!isFinite(fm)) break; if ((flo < 0) === (fm < 0)) { lo = m; flo = fm; } else hi = m; } const mid = (lo + hi) / 2, gm = g(mid); if (isFinite(gm) && Math.abs(gm) <= 1e-6 * Math.max(Math.abs(target), 1e-3)) addRoot(mid); }
-    else if (isFinite(y) && Math.abs(y) <= tol) addRoot(x);
-    px = x; py = y;
-  }
-  if (!roots.length) throw new Error('No value of ' + name + ' gives that result.');
-  roots.sort((a, b) => (Math.abs(a) - Math.abs(b)));
-  const pos = roots.filter(r => r > 0), pick = pos.length ? pos[0] : roots[0];
-  return { x: pick, many: roots.length > 1 };
+  const key = JSON.stringify([ast, vals, name, target]); let r = eqSolved.get(key); if (!r) { r = eqSolveAll(ast, vals, name, target); if (eqSolved.size > 60) eqSolved.clear(); eqSolved.set(key, r); }
+  if (r.every) throw new Error('Every value of ' + name + ' gives that result.');
+  if (!r.all.length) throw new Error('No value of ' + name + ' found that gives that result.' + (r.tail ? ' The formula only comes close to it when ' + name + ' is very large.' : ''));
+  const pos = r.all.filter(x => x > 0), x = pos.length ? pos[0] : r.all[0]; return { x, many: r.all.length > 1, all: r.all };
+}
+// Units are labels: the formula never converts them. Said as soon as one is set, and louder when the units do not go together.
+const UNIT_KIND = { L: 'volume', mL: 'volume', 'µL': 'volume', nL: 'volume', kg: 'mass', g: 'mass', mg: 'mass', 'µg': 'mass', ng: 'mass', pg: 'mass', M: 'concentration', mM: 'concentration', 'µM': 'concentration', nM: 'concentration', pM: 'concentration', h: 'time', min: 'time', s: 'time', m: 'length', cm: 'length', mm: 'length', 'µm': 'length', nm: 'length' };
+const unitKey = u => { const t = String(u || '').trim().replace(/\u03BC/g, '\u00B5').replace(/^u(?=[LgMm]$)/, '\u00B5'); return UNIT_KIND[t] ? t : ''; };
+function eqUnits(A, it) {
+  const U = it.units || {}, all = A.vars.map(k => [k, U[k]]).concat(A.lhs ? [[A.lhs, it.unit]] : []), set = all.some(x => x[1]) || !!it.unit, odd = [];
+  all.forEach(([k, u]) => { const end = /(?:^|_)per_[A-Za-zµμ]+$/.test(k) ? '' : unitKey((/_([A-Za-zµμ]+)$/.exec(k) || [])[1]), is = unitKey(u); if (end && is && end !== is) odd.push('“' + k + '” ends in ' + end + ', but its unit is ' + is + '.'); });
+  if (!odd.length) { const by = {}; A.vars.forEach(k => { const u = unitKey(U[k]); if (u) (by[UNIT_KIND[u]] = by[UNIT_KIND[u]] || []).push([k, u]); }); Object.keys(by).forEach(d => { const l = by[d], o = l.find(x => x[1] !== l[0][1]); if (o) odd.push(l[0][0] + ' is in ' + l[0][1] + ' and ' + o[0] + ' in ' + o[1] + '.'); }); }
+  return { set, odd: odd.slice(0, 2).join(' ') };
 }
 // number formatting: auto keeps up to 10 significant digits, otherwise decimals or significant figures
-function eqFmt(val, rnd) {
-  if (val === null || val === undefined || !isFinite(val)) return '—';
-  const a = Math.abs(val), m = rnd && rnd.mode, n = rnd && rnd.n;
-  let s;
-  if (m === 'dp') s = val.toFixed(Math.max(0, Math.min(10, n)));
-  else if (m === 'sf') s = String(+val.toPrecision(Math.max(1, Math.min(10, n))));
-  else s = String(+val.toPrecision(10));
-  if (m !== 'dp' && a !== 0 && (a >= 1e9 || a < 1e-5)) { const [mm, ee] = val.toExponential(m === 'sf' ? Math.max(0, n - 1) : 4).split('e'); return (m === 'sf' ? mm : String(parseFloat(mm))) + '×10' + sup(parseInt(ee, 10)); }
-  if (/e/.test(s)) { const [mm, ee] = Number(s).toExponential(4).split('e'); return String(parseFloat(mm)) + '×10' + sup(parseInt(ee, 10)); }
-  return s;
-}
+const eqFmt = (val, rnd) => BenchCore.showNumber(val, rnd);
 // ---------- custom equations ----------
 const TEMPLATES = [
   { id: 'dil', name: 'Dilution (C₁V₁ = C₂V₂)', expr: 'V1 = C2 * V2 / C1', vals: { C1: 10, C2: 1, V2: 100 }, units: { C1: 'mM', C2: 'mM', V2: 'mL', result: 'mL' }, notes: 'Volume of stock (V1) to dilute to the final concentration (C2) and volume (V2).' },
@@ -534,7 +576,7 @@ const blank = (name, tpl) => { const t = tpl || TEMPLATES[TEMPLATES.length - 1];
 const example = () => blank('Insert mass for ligation', TEMPLATES[1]);
 const numOf = x => { if (x === '' || x == null) return null; const n = parseFloat(BenchCore.plainNumber(x)); return isFinite(n) ? n : null; };
 const decOf = x => { const m = /\.(\d+)/.exec(String(x)); return m ? m[1].length : 0; };
-const NUMV = (A, it) => { const o = {}; (A.vars || []).forEach(k => { o[k] = numOf((it.values || {})[k]); }); return o; };
+const NUMV = (A, it) => { const o = Object.create(null); (A.vars || []).forEach(k => { o[k] = numOf(own(it.values)[k]); }); return o; };
 // the working, with the typed values put in: 100 × 3 = 300
 const eqShow = (n, vals, pr) => { pr = pr || 0;
   const wrap = (s, p) => p < pr ? '(' + s + ')' : s;
@@ -548,9 +590,9 @@ const eqShow = (n, vals, pr) => { pr = pr || 0;
   return wrap(eqShow(n.l, vals, 5) + '^' + eqShow(n.r, vals, 4), 4); };
 const GUIDE = [
   ['What is this tool for?', 'Save a formula you use again and again, then fill in the numbers. Variables are the names you type, so C1 * V1 / C2 asks for C1, V1 and C2.'],
-  ['How do I write a formula?', 'Use + − × ÷ ^ and brackets, with sqrt, ln, log, exp, sin, cos, tan and abs. Put one output name before = if you want it labelled (mass_g = M * V_L * MW). The letters pi and e are the constants; any other name, including E or PI, is a variable.'],
-  ['Can I solve for a different variable?', 'Yes. Under Result, tap the variable you want to find. BenchSide asks for the result you are aiming for and works the unknown out. If two answers fit (a square, say) it tells you.'],
-  ['What does the padlock do?', 'A locked value cannot be nudged, typed over or cleared by Reset values. Lock things that should not change, like a molar mass.'],
+  ['How do I write a formula?', 'Use + − × ÷ ^ and brackets, with sqrt (or √), ln, log (base 10), log2, exp, sin, cos, tan and abs. Angles are in radians. A number written against a name or bracket stays with it: 1/2x is 1/(2x); write 1/2*x for half of x. Put one output name before = if you want it labelled (mass_g = M * V_L * MW). √ takes the next number or name: √x+1 is √(x) + 1. The letters pi and e are the constants 3.14159 and 2.71828, so call an absorption coefficient eps or E; any other name is a variable.'],
+  ['Can I solve for a different variable?', 'Yes. Under Find, tap the variable you want to find. BenchSide asks for the result you are aiming for and works the unknown out. If more than one answer fits (a square, say) it lists them. If the formula never reaches that result, it says so.'],
+  ['What does the padlock do?', 'A locked value cannot be nudged, typed over, cleared by the clear button, or solved for. Lock things that should not change, like a molar mass.'],
   ['What do the arrows do?', 'The arrows change the last digit you typed: 100 steps by 1, 2.5 by 0.1, 0.05 by 0.01.'],
   ['What goes in the copied summary?', 'Copy result gives the number alone. Share summary gives the formula, every value with its unit, and the result.']
 ];
@@ -561,25 +603,27 @@ const eqCalc = it => {
   const A = eqParse(it.expr), rnd = it.rnd || { mode: 'auto', n: 3 };
   const o = { A, solveV: null, name: A.lhs || 'Result', text: '—', unit: it.unit || '', note: '', working: '', ok: false, num: null };
   if (!A.ok) return o;
-  const sv = A.vars.includes(it.solve) ? it.solve : null; o.solveV = sv;
+  const sv = A.vars.includes(it.solve) ? it.solve : null; o.solveV = sv; 
   const vals = NUMV(A, it);
   try {
     if (!sv) { const r = eqEval(A.ast, vals); o.num = r; o.text = eqFmt(r, rnd); o.working = eqShow(A.ast, vals) + ' = ' + o.text; o.ok = true; }
     else {
-      o.name = sv; o.unit = (it.units || {})[sv] || '';
+      o.name = sv; o.unit = own(it.units)[sv] || '';
       const tg = numOf(it.target);
       if (tg == null) { o.note = 'Enter the result you want to reach.'; return o; }
       const miss = A.vars.find(k => k !== sv && vals[k] == null); if (miss) { o.note = 'Enter “' + miss + '”.'; return o; }
       const r = eqSolve(A.ast, vals, sv, tg); o.num = r.x; o.text = eqFmt(r.x, rnd); o.ok = true;
       o.working = (A.lhs || 'Result') + ' = ' + eqFmt(tg, { mode: 'auto' }) + ' when ' + sv + ' = ' + o.text;
-      if (r.many) o.note = 'More than one value fits. Showing the smallest positive one.';
+      if (r.many) { const l = r.all.slice(0, 4).sort((a, b) => a - b).map(x => eqFmt(x, { mode: 'auto', keep: 5 })); o.note = 'More than one value fits: ' + l.join(', ') + (r.all.length > 4 ? ' and more' : '') + '. Showing the ' + (r.x > 0 ? 'smallest positive one.' : 'one closest to 0; none is positive.'); }
     }
   } catch (e) { o.note = e.message; }
+  if (o.ok && !o.note && A.eName) o.note = 'e is the constant 2.718 here. For an absorption coefficient use another name, such as eps.';
+  if (o.ok && !o.note && /\b(sin|cos|tan)\s*\(/i.test(it.expr)) o.note = 'Angles are in radians.';
   return o;
 };
 const eqSummary = it => {
-  const c = eqCalc(it), A = c.A, lines = [it.name, pretty(it.expr)], U = it.units || {};
-  A.vars.forEach(k => { if (k === c.solveV) return; const x = numOf((it.values || {})[k]); lines.push(k + ' = ' + (x == null ? '—' : eqFmt(x, { mode: 'auto' })) + (U[k] ? ' ' + U[k] : '')); });
+  const c = eqCalc(it), A = c.A, lines = [it.name, pretty(it.expr)], U = own(it.units);
+  A.vars.forEach(k => { if (k === c.solveV) return; const x = numOf(own(it.values)[k]); lines.push(k + ' = ' + (x == null ? '—' : eqFmt(x, { mode: 'auto' })) + (U[k] ? ' ' + U[k] : '')); });
   if (c.solveV) { const tg = numOf(it.target); lines.push((A.lhs || 'Result') + ' = ' + (tg == null ? '—' : eqFmt(tg, { mode: 'auto' })) + (it.unit ? ' ' + it.unit : '')); }
   lines.push(c.name + ' = ' + c.text + (c.unit ? ' ' + c.unit : ''));
   if (it.notes) lines.push('', it.notes);
@@ -607,10 +651,10 @@ class Component extends DCLogic {
   go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
   trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' equations moved to trash'); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
-  openPad(key, val, title) { hap(8); this.setState({ pad: key, padTxt: val == null ? '' : String(val), padFresh: val != null && val !== '', padTitle: title, expOn: false, expTxt: '', padSign: true }); }
+  openPad(key, val, title) { hap(8); this.setState(Object.assign({ pad: key, padTitle: title, padSign: true }, window.BSPad.open(val))); }
   padWrite(key, val) {
     if (key.startsWith('val:')) { const k = key.slice(4); this.edit(n => { n.values = n.values || {}; n.values[k] = val == null ? '' : String(val); }, { pad: null }); return; }
-    if (key === 'tgt') { this.edit(n => { n.target = val == null ? '' : String(val); }, { pad: null }); return; }
+    if (key === 'tgt') { this.edit(n => { n.target = val == null ? '' : String(val); n.tgtTyped = val != null; }, { pad: null }); return; }
     this.setState({ pad: null }); }
   renderVals() {
     const s = this.state, isList = s.screen === 'list', it = this.item(), isCount = s.screen === 'count' && !!it;
@@ -637,7 +681,7 @@ class Component extends DCLogic {
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
     v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newTpl: 0 }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' equation' : ' equations'), aria: 'Folder ' + f.name + ', ' + n + ' equations', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -672,7 +716,7 @@ class Component extends DCLogic {
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
-        { label: 'Share summary', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = eqSummary(it); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { try { navigator.clipboard.writeText(t); } catch (e) {} this.say('Summary copied'); } } },
+        { label: 'Share summary', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = eqSummary(it); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { BenchCore.copyText(t, m => this.say(m), 'Summary copied'); } } },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this equation?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
       ] : [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
@@ -680,7 +724,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The equations inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The equations inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -700,10 +744,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#FBE8D6' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted equations will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -715,20 +759,7 @@ class Component extends DCLogic {
     // ---------- shared number pad ----------
     v.padOpen = !!s.pad; v.padSign = !!s.padSign; v.toggleSign = v.toggleSign || (() => {});
     if (s.pad) {
-      v.padTitle = s.padTitle; v.expOn = s.expOn; v.expBg = s.expOn ? '#FBF3E3' : '#FFFFFF';
-      v.padShow = (s.padTxt || '0') + (s.expOn || s.expTxt ? ' ×10' + sup(s.expTxt || '') : '');
-      v.padSelBg = s.padFresh ? '#FBF3E3' : 'transparent';
-      v.toggleExp = () => { hap(6); this.setState({ expOn: !s.expOn }); };
-      v.toggleSign = () => { hap(6); const t = s.padTxt || ''; this.setState({ padTxt: t.startsWith('-') ? t.slice(1) : '-' + t, padFresh: false }); };
-      const press = k => () => { hap(5); const f = s.expOn ? 'expTxt' : 'padTxt';
-        const fresh = f === 'padTxt' && s.padFresh, cur = fresh && k !== '⌫' ? '' : s[f];
-        let nv = cur; if (k === '⌫') nv = cur.slice(0, -1); else if (k === '.') nv = s.expOn ? cur : (cur.includes('.') ? cur : (cur || '0') + '.'); else if (k === '±') nv = s.expOn ? (cur.startsWith('-') ? cur.slice(1) : '-' + cur) : cur; else nv = (cur === '0' ? '' : cur) + k;
-        if (nv.length > (s.expOn ? (nv[0] === '-' ? 3 : 2) : 12)) return; this.setState({ [f]: nv, padFresh: false }); };
-      v.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', s.expOn ? '±' : '.', '0', '⌫'].map(k => ({ label: k, aria: k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k === '±' ? 'Negative exponent' : k, press: press(k) }));
-      v.padDone = () => { hap(8); let val = s.padTxt === '' ? null : parseFloat(s.padTxt);
-        if (val != null && s.expTxt && s.expTxt !== '-') val = val * Math.pow(10, parseInt(s.expTxt, 10));
-        if (val != null) val = +val.toPrecision(12);
-        this.padWrite(s.pad, val); };
+      v.padTitle = s.padTitle; window.BSPad.wire(v, this, '#FBF3E3', hap);
     }
 
     // ---------- equation page ----------
@@ -753,17 +784,18 @@ class Component extends DCLogic {
     v.isCreating = sh === 'new';
     const ti = s.newTpl == null ? 0 : s.newTpl;
     v.tpls = TEMPLATES.map((t, i) => ({ name: t.name, sub: TPL_SUB(t), on: ti === i, line: ti === i ? '#16201C' : '#C4CDC9', bg: ti === i ? '#FBE8D6' : '#FFFFFF', dot: ti === i ? 1 : 0, pick: () => { hap(8); this.setState({ newTpl: i }); } }));
-    v.createNew = () => { const t = TEMPLATES[ti], nm = (s.newName || '').trim() || (t.id === 'blank' ? 'Equation ' + (s.items.length + s.trash.length + 1) : t.name); const b = blank(nm, t); b.folder = s.folder; if (APP()) APP().put(b); hap(14); this.go('count', { items: [b].concat(s.items), cur: b.id, sheet: null, exOpen: t.id === 'blank' }); if (t.id === 'blank') this.setState({ exCur: 0 }); };
+    v.createNew = () => { const t = TEMPLATES[ti], nm = (s.newName || '').trim() || (t.id === 'blank' ? BenchCore.nextName('Equation', s.items.concat(s.trash)) : t.name); const b = blank(nm, t); b.folder = s.folder; if (APP()) APP().put(b); hap(14); this.go('count', { items: [b].concat(s.items), cur: b.id, sheet: null, exOpen: t.id === 'blank' }); if (t.id === 'blank') this.setState({ exCur: 0 }); };
     // defaults so every binding exists
     Object.assign(v, { exOpen: false, exKeys: true, exAbc: false, exVarChips: false, exVars: [], exKeyList: [], exErrShow: false, exErr: '', exBefore: '', exAfter: '', exFull: '', exToggleLabel: 'ABC', exToggleAria: 'Use the phone keyboard', exToggle: () => {}, exDone: () => {}, exType: () => {},
       vrows: [], finds: [], hasVars: false, solving: false, hasErr: false, errText: '', exprShow: '', openExpr: () => {}, resetVals: () => {}, resName: '', resUnit: '', tgtAria: '', tgtShow: '', padTarget: () => {},
       outName: '', bigText: '', bigSz: 44, bigInk: '#16201C', outUnitLabel: 'unit', outUnitAria: '', openOutUnit: () => {}, rndLabel: 'Auto', openRound: () => {}, hasWorking: false, working: '', hasNote: false, note: '', copyResult: () => {}, copySummary: () => {}, notes: '', setNotes: () => {} });
     if (!isCount) { return v; }
     v.curName = it.name;
-    const c = eqCalc(it), A = c.A, U = it.units || {}, L = it.locks || {}, vals = it.values || {};
+    const c = eqCalc(it), A = c.A, U = own(it.units), L = own(it.locks), vals = own(it.values);
     v.hasErr = !A.ok && !!(it.expr || '').trim(); v.errText = A.err;
     v.exprShow = (it.expr || '').trim() ? pretty(it.expr) : 'Tap to write a formula';
     v.openExpr = () => { hap(8); this.setState({ exOpen: true, exAbc: false, exCur: (it.expr || '').length }); };
+    const UN = A.ok ? eqUnits(A, it) : {}; v.unitOdd = UN.odd || ''; v.unitSay = !!UN.set;
     v.hasVars = A.ok && A.vars.length > 0; v.solving = !!c.solveV;
     v.resName = A.lhs || 'Result'; v.resUnit = it.unit || '';
     v.tgtShow = numOf(it.target) == null ? 'Enter ' + v.resName : eqFmt(numOf(it.target), { mode: 'auto' });
@@ -778,15 +810,17 @@ class Component extends DCLogic {
         solved, entered: !solved, val: solved ? c.text : (x == null ? '—' : eqFmt(x, { mode: 'auto' })), valInk: x == null ? '#7C8782' : '#16201C',
         valAria: k + ': ' + (x == null ? 'empty' : raw) + (locked ? ', locked' : '') + '. Tap to change', pad: () => { if (locked) { hap(30); this.say(k + ' is locked. Unlock it to change it'); return; } this.openPad('val:' + k, raw, k + (U[k] ? ' (' + U[k] + ')' : '')); },
         dec: nudge(-1), inc: nudge(1), stepOp: locked ? .4 : 1, locked, lockAria: (locked ? 'Unlock ' : 'Lock ') + k, lockLine: locked ? '#965A0B' : '#C4CDC9', lockBg: locked ? '#FBE8D6' : '#FFFFFF', lockPath: locked ? LOCK_ON : LOCK_OFF,
-        lock: () => { hap(10); this.edit(n => { n.locks = n.locks || {}; if (n.locks[k]) delete n.locks[k]; else n.locks[k] = true; }, {}); } }; }) : [];
-    const pickFind = k => () => { hap(8); this.edit(n => { n.solve = k; if (k && (n.target === '' || n.target == null) && c.num != null && !c.solveV) n.target = String(+c.num.toPrecision(10)); }, {}); };
+        lock: () => { hap(10); this.edit(n => { n.locks = n.locks || {}; if (own(n.locks)[k]) delete n.locks[k]; else n.locks[k] = true; }, {}); } }; }) : [];
+    // the result to reach starts as today's result, unless one was typed: that one stays, and is named
+    const pickFind = k => () => { if (k && L[k]) { hap(30); this.say(k + ' is locked. Unlock it to solve for it'); return; } hap(8); const tg = numOf(it.target), keep = !!it.tgtTyped && tg != null;
+      this.edit(n => { n.solve = k; if (k && c.num != null && !c.solveV && !keep) n.target = String(+c.num.toPrecision(10)); }, {}); if (k && !c.solveV && keep && c.num != null && Math.abs(tg - c.num) > 1e-9 * Math.abs(tg)) this.say('Still aiming for ' + eqFmt(tg, { mode: 'auto' }) + ', as you typed'); };
     v.finds = [{ label: v.resName, on: !c.solveV, pick: pickFind(null) }].concat(A.vars.map(k => ({ label: k, on: c.solveV === k, pick: pickFind(k) })))
       .map(f => Object.assign(f, { line: f.on ? '#16201C' : '#C4CDC9', bg: f.on ? '#FBE8D6' : '#FFFFFF' }));
     v.outName = c.name; v.bigText = c.text; v.bigSz = c.text.length > 14 ? 26 : c.text.length > 9 ? 34 : 44; v.bigInk = c.ok ? '#16201C' : '#7C8782';
     v.outUnitLabel = c.unit || 'unit'; v.outUnitAria = 'Unit of ' + c.name + (c.unit ? ': ' + c.unit : ': none') + '. Tap to change'; v.openOutUnit = () => openUnit(c.solveV || '__result');
     v.rndLabel = rd.mode === 'auto' ? 'Auto' : rd.n + (rd.mode === 'dp' ? ' dp' : ' sf'); v.openRound = () => { hap(8); this.setState({ sheet: 'round' }); };
     v.hasWorking = !!c.working; v.working = c.working; v.hasNote = !!c.note; v.note = c.note;
-    const clip = (t, msg) => { try { navigator.clipboard.writeText(t); } catch (e) {} this.say(msg); };
+    const clip = (t, msg) => { BenchCore.copyText(t, m => this.say(m), msg); };
     v.copyResult = () => { if (!c.ok) { hap(30); this.say(c.note || 'Nothing to copy yet'); return; } hap(10); clip(c.text.replace(/×10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/, (m, g) => 'e' + g.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, ch => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(ch)])), 'Result copied'); };
     v.copySummary = () => { hap(10); const t = eqSummary(it); if (APP() && APP().shareText) APP().shareText(it.name, t); else clip(t, 'Summary copied'); };
     v.notes = it.notes || ''; v.setNotes = e => this.edit(n => { n.notes = e.target.value; }, {});

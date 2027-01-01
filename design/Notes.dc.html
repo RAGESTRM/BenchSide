@@ -142,7 +142,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <sc-if value="{{b.isBullet}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex:0 0 30px;height:44px;display:grid;place-items:center;font-size:22px;font-weight:700;color:#54442C">•</span></sc-if>
           <sc-if value="{{b.isNumber}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="flex:0 0 38px;height:44px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#54442C">{{b.num}}</span></sc-if>
           <sc-if value="{{b.isText}}" hint-placeholder-val="{{true}}">
-            <textarea aria-label="{{b.aria}}" rows="{{b.rows}}" placeholder="{{b.ph}}" data-af="{{b.af}}" onClick="{{b.focus}}" onChange="{{b.set}}" style="{{b.ta}}">{{b.text}}</textarea>
+            <textarea aria-label="{{b.aria}}" rows="{{b.rows}}" placeholder="{{b.ph}}" data-af="{{b.af}}" data-bk="{{b.bk}}" onClick="{{b.focus}}" onChange="{{b.set}}" style="{{b.ta}}">{{b.text}}</textarea>
           </sc-if>
           <sc-if value="{{b.isTable}}" hint-placeholder-val="{{false}}">
             <div style="flex:1;min-width:0;padding:4px 0 8px;display:flex;flex-direction:column;gap:8px">
@@ -295,7 +295,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 </div>
 </x-dc>
@@ -306,8 +306,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -380,9 +380,9 @@ class Component extends DCLogic {
     v.deleteSelected = () => { if (!selN) return; const ids = Object.keys(s.sel).filter(k => s.sel[k]); this.ask('Delete ' + (ids.length === 1 ? 'this note' : ids.length + ' notes') + '?', 'They go to the trash. You can restore them from there until you empty it.', 'Delete', () => this.trashIds(ids)); };
     v.hasTrash = s.trash.length > 0; v.trashCount = s.trash.length; v.trashLabel = 'Trash, ' + s.trash.length + ' item' + (s.trash.length === 1 ? '' : 's');
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
-    v.openNew = () => { hap(8); const b = blank('Note ' + (s.items.length + s.trash.length + 1)); b.folder = s.folder; if (APP()) APP().put(b); this.go('count', { items: [b].concat(s.items), cur: b.id, act: b.blocks[0].id, focusId: b.blocks[0].id, focusAt: 'end', undo: [], redo: [] }); };
+    v.openNew = () => { hap(8); const b = blank(BenchCore.nextName('Note', s.items.concat(s.trash))); b.folder = s.folder; if (APP()) APP().put(b); this.go('count', { items: [b].concat(s.items), cur: b.id, act: b.blocks[0].id, focusId: b.blocks[0].id, focusAt: 'end', undo: [], redo: [] }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' note' : ' notes'), aria: 'Folder ' + f.name + ', ' + n + ' notes', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -417,7 +417,7 @@ class Component extends DCLogic {
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
-        { label: 'Share note', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = noteText(it); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { try { navigator.clipboard.writeText(t); } catch (e) {} this.say('Note copied'); } } },
+        { label: 'Share note', icon: 'M12 3v12M8 7l4-4 4 4M5 13v7h14v-7', color: '#16201C', go: () => { const t = noteText(it); this.setState({ kebab: false }); if (APP() && APP().shareText) APP().shareText(it.name, t); else { BenchCore.copyText(t, m => this.say(m), 'Note copied'); } } },
         { label: 'Delete', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this note?', '“' + it.name + '” goes to the trash. You can restore it from there.', 'Delete', () => { const id = it.id; this.go('list'); this.trashIds([id]); }) }
       ] : [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
@@ -425,7 +425,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The notes inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The notes inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false });
@@ -445,10 +445,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#EFEAE2' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted notes will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -471,7 +471,7 @@ class Component extends DCLogic {
     let numc = 0;
     v.blocks = bl.map((b, i) => {
       numc = b.type === 'number' ? numc + 1 : 0;
-      const isT = b.type === 'table', fs = FS[b.type] || 17, fw = FS[b.type] ? 700 : 400;
+      const isT = b.type === 'table', fs = FS[b.type] || 17, fw = FS[b.type] ? (b.bold ? 800 : 700) : b.bold ? 700 : 400;
       const dec = [b.under ? 'underline' : '', (b.strike || (b.type === 'todo' && b.done)) ? 'line-through' : ''].join(' ').trim() || 'none';
       const lines = (b.text || '').split('\n').reduce((a, t) => a + Math.max(1, Math.ceil(t.length / (CPL[b.type] || 30))), 0);
       const base = { rowBg: b.id === act ? '#F5F1EA' : 'transparent', isTodo: b.type === 'todo', isBullet: b.type === 'bullet', isNumber: b.type === 'number', num: numc + '.', isTable: isT, isText: !isT,
@@ -489,23 +489,30 @@ class Component extends DCLogic {
           ctls: [['− Column', 'Remove a column', reshape(R, C - 1), C <= 1], ['+ Column', 'Add a column', reshape(R, C + 1), C >= T_MAXC], ['− Row', 'Remove a row', reshape(R - 1, C), R <= 1], ['+ Row', 'Add a row', reshape(R + 1, C), R >= T_MAXR]].map(k => ({ label: k[0], aria: k[1], go: k[2], op: k[3] ? .4 : 1 })) });
       }
       return Object.assign(base, { rows: Math.max(1, lines), ph: bl.length === 1 && !b.text ? 'Write a note…' : b.type[0] === 'h' ? 'Heading' : b.type === 'todo' ? 'To-do' : LISTY.includes(b.type) ? 'List item' : '', text: b.text, aria: BT.find(t => t[0] === b.type)[2] + ' ' + (i + 1),
-        af: s.focusId === b.id && !sh ? (s.focusAt || 'end') : '',
+        af: s.focusId === b.id && !sh ? (s.focusAt || 'end') : '', bk: b.id,
         ta: 'flex:1;min-width:0;border:0;outline:0;background:transparent;resize:none;padding:10px 4px;font:inherit;font-size:' + fs + 'px;font-weight:' + fw + ';font-style:' + (b.italic ? 'italic' : 'normal') + ';text-decoration:' + dec + ';color:' + (b.type === 'todo' && b.done ? '#7C8782' : b.color) + ';line-height:1.35;overflow:hidden;box-sizing:border-box;field-sizing:content',
         set: e => { const val = e.target.value;
           if (val.indexOf('\n') < 0) { mut(x => { x[i].text = val; }, {}, 'k' + b.id); return; }
-          const parts = val.split('\n'), rest = parts.slice(1), listy = LISTY.includes(b.type);
+          const parts = val.split('\n'); e.target.value = parts[0]; // the field shows only its own line from now on: the rest moves into lines of its own
+          const rest = parts.slice(1), listy = LISTY.includes(b.type);
           if (listy && parts[0] === '' && rest.length === 1 && rest[0] === '') { hap(8); mut(x => { x[i].type = 'text'; x[i].done = false; }, { act: b.id, focusId: b.id, focusAt: 'end' }); return; }
           const nt = listy || b.type === 'text' ? b.type : 'text', news = rest.map(t => mkB(nt, t, { bold: b.bold, italic: b.italic, under: b.under, strike: b.strike, color: b.color }));
           mut(x => { x[i].text = parts[0]; x.splice.apply(x, [i + 1, 0].concat(news)); }, { act: news[news.length - 1].id, focusId: news[news.length - 1].id, focusAt: rest.length === 1 ? 'start' : 'end' }); } });
     });
+    // Backspace at the start of a line: a list line becomes a plain one, a plain one joins the line above
+    this.joinUp = id => { const i = bl.findIndex(b => b.id === id), b = bl[i], p = bl[i - 1]; if (!b) return false;
+      if (LISTY.includes(b.type)) { hap(8); mut(x => { x[i].type = 'text'; x[i].done = false; }, { act: b.id, focusId: b.id, focusAt: 'start' }); return true; }
+      if (!p || (p.type === 'table' && b.text)) return false;
+      hap(8); mut(x => { if (p.type !== 'table') x[i - 1].text = (x[i - 1].text || '') + (b.text || ''); x.splice(i, 1); }, { act: p.id, focusId: p.type === 'table' ? null : p.id, focusAt: String((p.text || '').length) }); return true; };
     v.addEnd = () => { hap(8); where(bl.length - 1, [mkB('text', '')]); };
     // ---------- bottom bar ----------
     v.barOpen = !!AB && !sh;
+    const near = L => L.some(b => b.id === act) ? act : (L[Math.min(Math.max(ai, 0), L.length - 1)] || {}).id || null; // the bar with Undo stays open at the nearest line
     const setT = t => () => { hap(8); mut(x => { const b = x[ai]; if (b.type === t) b.type = 'text'; else if (b.type !== 'table') { b.type = t; b.done = false; } }); };
     const tbtn = (aria, path, go, on, op, glyph) => ({ aria, path: path || '', glyph: glyph || '', svgShow: path ? 'block' : 'none', go, on: !!on, line: on ? '#16201C' : 'transparent', bg: on ? '#DED4C3' : 'transparent', op: op == null ? 1 : op });
     v.bar = AB ? [
-      tbtn('Undo', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', () => { if (!(s.undo || []).length) { hap(30); return; } hap(8); const prev = JSON.parse(s.undo[s.undo.length - 1]); this.edit(n => { n.blocks = prev; }, { undo: s.undo.slice(0, -1), redo: (s.redo || []).concat([JSON.stringify(bl)]).slice(-60), tkey: null, act: prev.some(b => b.id === act) ? act : null, focusId: null }); }, false, (s.undo || []).length ? 1 : .4),
-      tbtn('Redo', 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', () => { if (!(s.redo || []).length) { hap(30); return; } hap(8); const nx = JSON.parse(s.redo[s.redo.length - 1]); this.edit(n => { n.blocks = nx; }, { redo: s.redo.slice(0, -1), undo: (s.undo || []).concat([JSON.stringify(bl)]).slice(-60), tkey: null, act: nx.some(b => b.id === act) ? act : null, focusId: null }); }, false, (s.redo || []).length ? 1 : .4),
+      tbtn('Undo', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', () => { if (!(s.undo || []).length) { hap(30); return; } hap(8); const prev = JSON.parse(s.undo[s.undo.length - 1]); this.edit(n => { n.blocks = prev; }, { undo: s.undo.slice(0, -1), redo: (s.redo || []).concat([JSON.stringify(bl)]).slice(-60), tkey: null, act: near(prev), focusId: null }); }, false, (s.undo || []).length ? 1 : .4),
+      tbtn('Redo', 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', () => { if (!(s.redo || []).length) { hap(30); return; } hap(8); const nx = JSON.parse(s.redo[s.redo.length - 1]); this.edit(n => { n.blocks = nx; }, { redo: s.redo.slice(0, -1), undo: (s.undo || []).concat([JSON.stringify(bl)]).slice(-60), tkey: null, act: near(nx), focusId: null }); }, false, (s.redo || []).length ? 1 : .4),
       tbtn('Style, line type and colour', '', () => { hap(8); this.setState({ sheet: 'style', focusId: null }); }, false, 1, 'Aa'),
       tbtn('To-do list', 'M4 5h16v14H4zM8 12l3 3 5-6', setT('todo'), AB.type === 'todo'),
       tbtn('Bulleted list', 'M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01', setT('bullet'), AB.type === 'bullet'),
@@ -518,7 +525,10 @@ class Component extends DCLogic {
       const isTbl = AB.type === 'table';
       v.typeTiles = BT.map(t => { const on = AB.type === t[0]; return { glyph: t[1], label: t[2], on, line: on ? '#16201C' : '#C4CDC9', bg: on ? '#DED4C3' : '#FFFFFF', pick: () => { hap(8);
         mut(x => { const b = x[ai]; if (t[0] === 'table') { if (b.type !== 'table') { const txt = b.text; b.type = 'table'; b.rows = 3; b.cols = 3; b.cells = ['', '', '', '', '', '', '', '', '']; b.cells[0] = txt; b.text = ''; b.done = false; } }
-          else { if (b.type === 'table') { b.text = b.cells.find(c => c) || ''; delete b.rows; delete b.cols; delete b.cells; } b.type = t[0]; if (t[0] !== 'todo') b.done = false; } }); } }; });
+          else if (b.type === 'table') { // every row becomes a line, with all its cells
+              const rows = []; for (let r = 0; r < b.rows; r++) { const c = b.cells.slice(r * b.cols, (r + 1) * b.cols).map(z => String(z || '').trim()).filter(Boolean); if (c.length) rows.push(c.join(' · ')); }
+              b.text = rows[0] || ''; delete b.rows; delete b.cols; delete b.cells; b.type = t[0]; b.done = false; x.splice.apply(x, [ai + 1, 0].concat(rows.slice(1).map(z => mkB(t[0], z)))); }
+            else { b.type = t[0]; if (t[0] !== 'todo') b.done = false; } }); } }; });
       const F = [['bold', 'B', 'Bold', 'font-weight:800'], ['italic', 'I', 'Italic', 'font-style:italic;font-weight:600'], ['under', 'U', 'Underline', 'text-decoration:underline;font-weight:600'], ['strike', 'S', 'Strike-through', 'text-decoration:line-through;font-weight:600']];
       v.fmtBtns = F.map(f => { const on = !!AB[f[0]]; return { glyph: f[1], label: f[2], on, st: f[3], line: on ? '#16201C' : '#C4CDC9', bg: on ? '#DED4C3' : '#FFFFFF', go: () => { hap(8); mut(x => { x[ai][f[0]] = !x[ai][f[0]]; }); } }; });
       v.colBtns = NCOL.map(c => { const on = AB.color === c[1]; return { name: c[0], hex: c[1], on, ring: on ? '3px solid #16201C' : '2px solid #C4CDC9', go: () => { hap(8); mut(x => { x[ai].color = c[1]; }); } }; });

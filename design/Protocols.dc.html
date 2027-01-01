@@ -155,6 +155,8 @@ a{color:#965A0B}a:hover{color:#6E4208}
         <span style="font-size:13px;color:#5A6862">{{stepCount}} · {{groupCount}}</span>
       </div>
 
+      <sc-if value="{{check}}" hint-placeholder-val="{{false}}"><section role="note" aria-label="Not checked yet" style="flex:0 0 auto;border-radius:18px;border:2px solid #965A0B;background:#FFF4E0;color:#6B3F06;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.4"><span><b style="display:block;font-size:16px">{{checkHead}}</b>{{checkText}}</span><sc-if value="{{checkLeft}}" hint-placeholder-val="{{false}}"><span><b>Times without a timer:</b> {{checkLeft}}</span></sc-if><button class="press" onClick="{{checkDone}}" style="align-self:flex-start;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:15px;font-weight:700;color:#16201C">I have checked it</button></section></sc-if>
+
       <section style="background:#FFFFFF;border:2px solid #C4CDC9;border-radius:18px;overflow:hidden;flex:0 0 auto">
         <button class="press" onClick="{{toggleDesc}}" aria-expanded="{{descOpen}}" style="width:100%;min-height:46px;border:0;background:transparent;font:inherit;display:flex;align-items:center;gap:8px;padding:8px 14px;color:#5A6862">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
@@ -427,7 +429,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
     <div aria-hidden="true" class="bs-level" style="position:absolute;left:0;right:0;bottom:0;height:{{levelPx}}px;z-index:0;background:#F2BE62;transition:height 900ms cubic-bezier(.3,1.25,.5,1)"><svg width="100%" height="26" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;bottom:calc(100% - 1px);display:block"><path d="M0 12C58 -4 122 -3 188 12S310 31 390 4V26H0Z" fill="#F8D9A2"/><path d="M0 20C54 30 108 28 172 18S300 6 390 22V26H0Z" fill="#F2BE62"/></svg></div>
     <main class="noscroll col" style="position:relative;z-index:1;flex:1;overflow:auto;padding:12px 16px 180px;display:flex;flex-direction:column;gap:11px;animation:{{runAnim}} 260ms cubic-bezier(.2,1,.3,1) backwards">
       <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
-        <span style="font-size:15px;font-weight:700;color:#16201C">Running</span>
+        <span style="font-size:15px;font-weight:700;color:#16201C">Running</span><sc-if value="{{check}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;font-weight:700;color:#6B3F06;background:#FFF4E0;border:2px solid #965A0B;border-radius:10px;padding:3px 8px">Import not checked</span></sc-if>
         <span style="flex:1"></span>
         <button class="press" onClick="{{openSamples}}" style="flex:0 0 auto;min-height:30px;padding:0 11px;border-radius:10px;border:2px solid #16201C;background:#FFFFFF;font:inherit;font-size:13px;font-weight:700;color:#16201C">{{samplePill}}</button>
       </div>
@@ -659,7 +661,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
           <sc-for list="{{mats}}" as="m" hint-placeholder-count="3">
             <div style="display:flex;align-items:center;gap:8px">
               <button class="press" onClick="{{m.toggle}}" aria-pressed="{{m.done}}" aria-label="{{m.aria}}" style="flex:0 0 30px;height:30px;border-radius:9px;border:2px solid {{m.border}};background:{{m.box}};display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{m.op}}" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
-              <input class="fld" aria-label="{{m.fieldAria}}" style="flex:1;min-width:0;height:42px;border-width:2px;text-decoration:{{m.strike}}" placeholder="Add a material…" value="{{m.t}}" onChange="{{m.set}}">
+              <textarea class="fld" aria-label="{{m.fieldAria}}" rows="{{m.rows}}" style="flex:1;min-width:0;height:auto;min-height:42px;padding:9px 12px;line-height:1.35;resize:none;overflow:hidden;field-sizing:content;box-sizing:border-box;border-width:2px;text-decoration:{{m.strike}}" placeholder="Add a material…" onChange="{{m.set}}">{{m.t}}</textarea>
               <button class="press" onClick="{{m.del}}" aria-label="{{m.delAria}}" style="flex:0 0 30px;height:30px;border-radius:9px;border:2px solid #C8323C;background:#FFFFFF;display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8323C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
             </div>
           </sc-for>
@@ -799,7 +801,7 @@ a{color:#965A0B}a:hover{color:#6E4208}
   </sc-if>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
+    <div role="status" style="pointer-events:none;position:absolute;left:50%;{{toastPos}};transform:translateX(-50%);z-index:95;background:#16201C;color:#FFFFFF;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;white-space:nowrap;animation:toastIn 260ms cubic-bezier(.2,1.2,.4,1) backwards">{{toast}}</div>
   </sc-if>
 </div>
 </x-dc>
@@ -810,8 +812,8 @@ const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶'
 const sup = e => String(e).split('').map(c => SUP[c] || c).join('');
 const num = v => { const n = parseFloat(BenchCore.plainNumber(v)); return isFinite(n) ? n : 0; };
 const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; if (x === 0) return '0'; const a = Math.abs(x), e = Math.floor(Math.log10(a));
-  if (e >= 6 || e <= -4) { const m = x / Math.pow(10, e); return (+m.toFixed(Math.min(d, 3))) + '×10' + sup(e); }
-  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : d; return String(+x.toFixed(dd)); };
+  if (e >= 6 || e <= -4) { let m = +(x / Math.pow(10, e)).toFixed(Math.min(d, 3)), q = e; if (Math.abs(m) >= 10) { m /= 10; q++; } return m + '×10' + sup(q); }
+  const dd = a >= 100 ? Math.max(0, d - 2) : a >= 10 ? Math.max(0, d - 1) : a >= 1 ? d : Math.min(6, d + Math.max(0, -e)); return String(+x.toFixed(dd)); }; // below 1 the zeros after the point are not counted: 0.025 stays 0.025
 const NAV = [['Home','M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5'],['Protocols','M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],['Tools','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Molarity','M5 20l7-16 7 16M8.5 13h7'],['Settings','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1']];
 const IC = { dup: 'M8 8h12v12H8zM4 16V4h12', sel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', move: 'M3 6h6l2 2h10v11H3zM10 13h6M13 10l3 3-3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', guide: 'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5', sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3', view: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', pen: 'M4 20h4L19 9l-4-4L4 16z' };
 const FCOL = [['Lilac','#DCCDF0'],['Sky','#BFDCF0'],['Mint','#BFE3CB'],['Peach','#F6D3BE'],['Butter','#F3E3A6'],['Rose','#F2C7D8']];
@@ -930,7 +932,7 @@ class Component extends DCLogic {
     super(p);
     const items = APP() ? APP().list('protocol') : [];
     this.state = { screen: 'list', dir: 1, gen: 0, items, folders: [], trash: [], folder: null, cur: null, selecting: false, sel: {}, menuFor: null, kebab: false, sheet: null, dlg: null, focus: false, fIdx: 0, swipe: 0,
-      pmode: 'edit', descOpen: false, stepMenu: null, menuY: 220, nodeFor: null, nodeName: '', nodeDesc: '', nodeCol: 0, addFor: null, timerFor: null, tName: '', tH: 0, tM: 5, tS: 0, tblFor: null, tblR: 3, tblC: 3, linkFor: null, linkQ: '', ord: null, ordDirty: false, runIdx: 0, runStart: 0, runEnd: 0, runDir: 1, runGen: 0, clocks: {}, sampTicks: {}, sampDraft: 1, sampDraftN: [], runLog: [], runId: null, filesAt: 0, tick: 0, toast: null, last: null, lastGen: 0,
+      pmode: 'edit', descOpen: false, stepMenu: null, menuY: 220, nodeFor: null, nodeName: '', nodeDesc: '', nodeCol: 0, addFor: null, timerFor: null, tName: '', tH: 0, tM: 5, tS: 0, tblFor: null, tblR: 3, tblC: 3, linkFor: null, linkQ: '', ord: null, ordDirty: false, runIdx: 0, runStart: 0, runEnd: 0, runDir: 1, runGen: 0, clocks: {}, runCells: {}, sampTicks: {}, sampDraft: 1, sampDraftN: [], runLog: [], runId: null, filesAt: 0, tick: 0, toast: null, last: null, lastGen: 0,
       newName: '', newDesc: '', newCol: 5, renameVal: '', folderTxt: '', folderCol: 0, guideOpen: 0, sort: 'edited', view: 'grid', moveIds: [] };
   }
   componentWillUnmount() { clearTimeout(this.tt); clearInterval(this.iv); clearInterval(this.wv); }
@@ -939,8 +941,13 @@ class Component extends DCLogic {
   save(it, extra) { if (!it) return; it.edited = Date.now(); if (APP()) APP().put(it); this.setState(Object.assign({ items: this.state.items.map(x => x.id === it.id ? it : x) }, extra || {})); }
   edit(f, extra) { const it = this.item(); if (!it) return; const n = JSON.parse(JSON.stringify(it)); f(n); this.save(n, extra); }
   bsOpen(o) { const s = this.state; if (!o) return;
-    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.go('count', { cur: it.id }); return; } }
-    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id }); } }
+    if (o.open) { const it = s.items.find(i => i.id === o.open) || s.items.find(i => i.name === o.open); if (it) { this.openOther(it); return; } }
+    if (o.create) { const e = blank(o.create); if (APP()) APP().put(e); this.setState({ items: [e].concat(s.items) }); this.openOther(e); } }
+  // Another protocol while a run is open: the run belongs to its own protocol, so it is asked about first and never carried over.
+  openOther(it, extra) { const s = this.state, run = s.pmode === 'run' && s.cur && s.items.find(i => i.id === s.cur);
+    const open = () => this.go('count', Object.assign({ cur: it.id, pmode: 'edit', clocks: {}, runCells: {}, sampTicks: {}, runLog: [], runIdx: 0, runId: null }, extra || {}));
+    if (!run) { open(); return; } if (run.id === it.id) return;
+    this.ask('Leave the run of “' + run.name + '”?', 'It is still open, and its times and ticks are only kept when you finish it. “' + it.name + '” opens after you leave it.', 'Leave the run', open); }
   go(screen, extra) { this.setState(Object.assign({ screen, dir: screen === 'count' ? 1 : -1, gen: this.state.gen + 1, kebab: false, menuFor: null, stepMenu: null, unitPop: false, dilPop: false, gearPop: false }, extra || {})); }
   trashIds(ids) { const s = this.state, gone = s.items.filter(i => ids.includes(i.id)); if (APP()) gone.forEach(g => APP().remove && APP().remove(g.id)); this.setState({ items: s.items.filter(i => !ids.includes(i.id)), trash: gone.map(g => Object.assign({}, g, { deletedAt: Date.now() })).concat(s.trash), selecting: false, sel: {}, menuFor: null }); hap(20); this.say(gone.length === 1 ? 'Moved to trash' : gone.length + ' protocols moved to trash'); }
   ask(title, body, okLabel, ok, danger) { this.setState({ dlg: { title, body, okLabel, ok, danger: danger !== false }, menuFor: null, kebab: false }); }
@@ -952,10 +959,10 @@ class Component extends DCLogic {
       const now = Date.now(), cl = s.clocks, fin = []; let any = false;
       const begin = [];
       Object.keys(cl).forEach(k => { const c = cl[k]; if (!c.run) return; any = true; const e = c.acc + now - c.t0; if (c.wait && e >= 0) begin.push(k); if (c.ms && e >= c.ms) fin.push(k); });
-      if (begin.length) { const n = Object.assign({}, s.clocks), log = s.runLog.concat(begin.map(k => ({ type: 'timer', label: n[k].label, what: 'started', at: n[k].t0 - n[k].acc }))); begin.forEach(k => { n[k] = Object.assign({}, n[k], { wait: false }); });
+      if (begin.length) { const n = Object.assign({}, s.clocks), log = s.runLog.concat(begin.map(k => ({ type: 'timer', key: k, label: n[k].label, what: 'started', at: n[k].t0 - n[k].acc }))); begin.forEach(k => { n[k] = Object.assign({}, n[k], { wait: false }); });
         hap(250); this.setState({ clocks: n, runLog: log }); this.say('Now: ' + (n[begin[0]].who || n[begin[0]].label)); return; }
       if (fin.length) { const n = Object.assign({}, cl); fin.forEach(k => { n[k] = Object.assign({}, n[k], { run: false, acc: n[k].ms, t0: 0 }); });
-        hap(400); this.setState({ clocks: n, runLog: s.runLog.concat(fin.map(k => ({ type: 'timer', label: cl[k].label, what: 'finished', at: cl[k].t0 - cl[k].acc + cl[k].ms }))) }); this.say((cl[fin[0]].label || 'Timer') + ' is done'); }
+        hap(400); this.setState({ clocks: n, runLog: s.runLog.concat(fin.map(k => ({ type: 'timer', key: k, label: cl[k].label, what: 'finished', at: cl[k].t0 - cl[k].acc + cl[k].ms }))) }); this.say((cl[fin[0]].label || 'Timer') + ' is done'); }
       else if (any) this.setState({ tick: now });
     }, 250);
   }
@@ -966,7 +973,7 @@ class Component extends DCLogic {
     const s = this.state, pm = s.pmode || 'edit';
     if (pm === 'reorder') { const out = () => { this.setState({ pmode: 'edit', ord: null, ordDirty: false, gen: s.gen + 1, dir: -1 }); this.toTop(); };
       if (s.ordDirty) this.ask('Discard the new order?', 'Your steps stay in the order they were.', 'Discard', out); else out(); return true; }
-    if (pm === 'run') { this.ask('Leave this run?', 'Running timers stop. Your ticks and table entries stay.', 'Leave run', () => { this.setState({ pmode: 'edit', clocks: {}, gen: s.gen + 1, dir: -1 }); this.toTop(); }, false); return true; }
+    if (pm === 'run') { this.ask('Leave this run?', 'Running timers stop, and the run is not kept' + (Object.keys(s.runCells || {}).length ? ', nor what you typed into its tables' : '') + '. To keep a record, go to the last step and tap Finish.', 'Leave run', () => { this.setState({ pmode: 'edit', clocks: {}, gen: s.gen + 1, dir: -1 }); this.toTop(); }, false); return true; }
     if (pm === 'done') { this.setState({ pmode: 'edit', gen: s.gen + 1, dir: -1 }); this.toTop(); return true; }
     return false;
   }
@@ -1015,7 +1022,7 @@ class Component extends DCLogic {
     v.openTrash = () => { hap(8); this.setState({ sheet: 'trash' }); };
     v.openNew = () => { hap(8); this.setState({ sheet: 'new', newName: '', newDesc: '', newCol: (s.items.length + 5) % SCOL.length }); };
     v.openFolder = () => { hap(8); this.setState({ sheet: 'folder', folderTxt: '', folderCol: s.folders.length % FCOL.length }); };
-    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1 });
+    v.inFolder = inFolder; v.folderName = fold ? fold.name : ''; v.goHome = () => this.setState({ folder: null, gen: s.gen + 1, dir: -1, selecting: false, sel: {} }); // what was ticked in a folder is not ticked outside it
     const folders = inFolder ? [] : s.folders;
     v.hasFolders = folders.length > 0;
     v.folders = folders.map(f => { const n = s.items.filter(i => i.folder === f.id).length; return { name: f.name, color: f.color, sub: n + (n === 1 ? ' protocol' : ' protocols'), aria: 'Folder ' + f.name + ', ' + n + ' protocols', open: () => { hap(8); this.setState({ folder: f.id, gen: s.gen + 1, dir: 1, selecting: false, sel: {} }); } }; });
@@ -1028,13 +1035,13 @@ class Component extends DCLogic {
     v.items = list.map((x, k) => {
       const on = !!s.sel[x.id], st = (x.nodes || []).filter(n => n.kind === 'step'), ng = (x.nodes || []).length - st.length;
       const pr = APP() && APP().runProgress ? APP().runProgress(x.id) : null, ink = SCOL[(x.col || 0) % SCOL.length][2], desc = (x.desc || '').trim();
-      return { name: x.name, desc: desc, hasDesc: !!desc, sub: st.length ? st.length + (st.length === 1 ? ' step' : ' steps') + (ng ? ' · ' + ng + (ng === 1 ? ' group' : ' groups') : '') : 'No steps yet', delay: Math.min(k, 8) * 40,
+      return { name: x.name, desc: desc, hasDesc: !!desc, sub: (st.length ? st.length + (st.length === 1 ? ' step' : ' steps') + (ng ? ' · ' + ng + (ng === 1 ? ' group' : ' groups') : '') : 'No steps yet') + (!x.checked && /^(scan|split|ai)$/.test(x.source || '') ? ' · not checked' : ''), delay: Math.min(k, 8) * 40,
         ink: ink, hasProg: !!pr, progW: pr ? Math.round(pr.done / Math.max(1, pr.total) * 100) : 0, progLabel: pr ? 'Run open · ' + pr.done + '/' + pr.total + ' done' : '',
         nameInset: 38, dir: grid ? 'column' : 'row', face: on ? '#F8D9A2' : '#FFFFFF',
         bg: SCOL[(x.col || 0) % SCOL.length][1], border: on ? '#C2415A' : '#16201C',
         aria: x.name + (s.selecting ? (on ? ', selected' : ', not selected') : ', open'),
         showMore: !s.selecting, showCheck: s.selecting, checkBg: on ? '#C2415A' : '#FFFFFF', checkOp: on ? 1 : 0, moreAria: 'Options for ' + x.name,
-        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.go('count', { cur: x.id, descOpen: false, pmode: 'edit' }); },
+        open: () => { hap(8); if (s.selecting) { this.setState({ sel: Object.assign({}, s.sel, { [x.id]: !on }) }); return; } this.openOther(x, { descOpen: false }); },
         more: () => { hap(10); this.setState({ menuFor: x.id, kebab: false }); } };
     });
     v.makeExample = () => { hap(14); const e = example(); e.folder = s.folder; if (APP()) APP().put(e); this.go('count', { items: [e].concat(s.items), cur: e.id, pmode: 'edit', descOpen: false }); this.say('Example protocol added'); };
@@ -1055,7 +1062,7 @@ class Component extends DCLogic {
       menu = isCount ? [
         { label: 'Tool guide', icon: IC.guide, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'guide', guideOpen: 0 }) },
         { label: 'Rename', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'rename', renameVal: it.name }) },
-        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('p'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); hap(14); this.say('Duplicated'); } },
+        { label: 'Duplicate', icon: IC.dup, color: '#16201C', go: () => { const d = JSON.parse(JSON.stringify(it)); d.id = nid('p'); d.name = it.name + ' (copy)'; d.edited = Date.now(); if (APP()) APP().put(d); this.setState({ items: [d].concat(s.items), kebab: false }); this.openOther(d); hap(14); this.say('This is the copy. The original is unchanged.'); } },
         { label: 'Clear ticks', icon: IC.reset, color: '#16201C', go: () => { this.edit(n => { n.mats.forEach(m => { m.done = false; }); n.nodes.forEach(y => y.items.forEach(x => { (x.rows || []).forEach(r => { r.done = false; }); })); }, { kebab: false }); hap(14); this.say('Ticks cleared'); } },
       ].concat(APP() && APP().planProtocol ? [
         { label: 'Plan in the calendar', icon: 'M4 6h16v14H4zM8 3v4M16 3v4M4 10h16M12 13v4M10 15h4', color: '#16201C', go: () => { this.setState({ kebab: false }); APP().planProtocol(it.id); } }
@@ -1071,7 +1078,7 @@ class Component extends DCLogic {
         { label: grid ? 'List view' : 'Grid view', icon: IC.view, color: '#16201C', go: () => this.setState({ kebab: false, view: grid ? 'list' : 'grid' }) }
       ].concat(inFolder ? [
         { label: 'Rename folder', icon: IC.pen, color: '#16201C', go: () => this.setState({ kebab: false, sheet: 'renameFolder', renameVal: fold.name }) },
-        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The protocols inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => i.folder === fold.id ? Object.assign({}, i, { folder: null }) : i), folder: null }); this.say('Folder deleted'); }) }
+        { label: 'Delete folder', icon: IC.del, color: '#C8323C', go: () => this.ask('Delete this folder?', 'The folder goes away. The protocols inside move back to Home.', 'Delete folder', () => { this.setState({ folders: s.folders.filter(f => f.id !== fold.id), items: s.items.map(i => { if (i.folder !== fold.id) return i; const n = Object.assign({}, i, { folder: null }); if (APP()) APP().put(n); return n; }), folder: null }); this.say('Folder deleted'); }) }
       ] : []);
     }
     v.menuOpen = menu.length > 0; v.menu = menu; v.menuTop = menuTop; v.closeMenu = () => this.setState({ menuFor: null, kebab: false, stepMenu: null });
@@ -1091,10 +1098,10 @@ class Component extends DCLogic {
     v.isMoveSheet = sh === 'move';
     const curF = s.moveIds.length === 1 ? ((s.items.find(i => i.id === s.moveIds[0]) || {}).folder || null) : undefined;
     v.moveTargets = [{ id: null, name: 'Home (no folder)', color: '#FFFFFF' }].concat(s.folders).map(f => ({ name: f.name, color: f.color, tick: curF === f.id ? 1 : 0, bg: curF === f.id ? '#FBE9EC' : '#FFFFFF', line: curF === f.id ? '#16201C' : '#C4CDC9',
-      go: () => { const ids = s.moveIds; this.setState({ items: s.items.map(i => ids.includes(i.id) ? Object.assign({}, i, { folder: f.id }) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
+      go: () => { const ids = s.moveIds, put = i => { const n = Object.assign({}, i, { folder: f.id }); if (APP()) APP().put(n); return n; }; this.setState({ items: s.items.map(i => ids.includes(i.id) ? put(i) : i), sheet: null, selecting: false, sel: {} }); hap(12); this.say('Moved to ' + (f.id ? f.name : 'Home')); } }));
     v.isTrashSheet = sh === 'trash'; v.trashFull = s.trash.length > 0; v.trashEmpty = !s.trash.length;
     v.trash = s.trash.map(t => ({ name: t.name, when: 'Deleted ' + (Date.now() - t.deletedAt < 864e5 ? 'today' : new Date(t.deletedAt).toLocaleDateString()), restoreAria: 'Restore ' + t.name, killAria: 'Delete ' + t.name + ' for good',
-      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say('Restored'); },
+      restore: () => { const r = Object.assign({}, t); delete r.deletedAt; const lost = r.folder && !s.folders.some(f => f.id === r.folder); if (lost) r.folder = null; if (APP()) APP().put(r); this.setState({ trash: s.trash.filter(x => x.id !== t.id), items: [r].concat(s.items) }); hap(12); this.say(lost ? 'Restored to Home. Its folder is gone.' : 'Restored'); },
       kill: () => this.ask('Delete for good?', '“' + t.name + '” will be removed from this device. This can’t be undone.', 'Delete', () => this.setState({ trash: this.state.trash.filter(x => x.id !== t.id) })) }));
     v.askEmpty = () => this.ask('Empty trash?', 'All ' + s.trash.length + ' deleted protocols will be removed for good. This can’t be undone.', 'Delete all', () => { this.setState({ trash: [] }); this.say('Trash emptied'); });
     v.isGuideSheet = sh === 'guide';
@@ -1107,7 +1114,7 @@ class Component extends DCLogic {
     // ---------- new-protocol sheet ----------
     v.newDesc = s.newDesc; v.setNewDesc = e => this.setState({ newDesc: e.target.value });
     v.newCols = SCOL.map((c, i) => ({ aria: c[0] + (s.newCol === i ? ', chosen' : ''), on: s.newCol === i, bw: s.newCol === i ? 3 : 2, bg: c[1], op: s.newCol === i ? 1 : 0, pick: () => { hap(8); this.setState({ newCol: i }); } }));
-    v.createNew = () => { const pr = blankProto(s.newName.trim() || 'Protocol ' + (s.items.length + s.trash.length + 1)); pr.desc = s.newDesc.trim(); pr.col = s.newCol; pr.folder = s.folder;
+    v.createNew = () => { const pr = blankProto(s.newName.trim() || BenchCore.nextName('Protocol', s.items.concat(s.trash))); pr.desc = s.newDesc.trim(); pr.col = s.newCol; pr.folder = s.folder;
       if (APP()) APP().put(pr); hap(14); this.go('count', { items: [pr].concat(s.items), cur: pr.id, sheet: null, pmode: 'edit', descOpen: false }); };
     if (!isCount) return v;
 
@@ -1119,6 +1126,8 @@ class Component extends DCLogic {
     const pushItem = (sid, x, msg) => { this.edit(m => { const t = m.nodes.find(y => y.id === sid); t.items.push(x); t.open = true; }, { sheet: null }); hap(14); if (msg) this.say(msg); };
     const openLink = (L, item, id) => { hap(8); if (APP() && APP().openTool) { APP().openTool(L.id, item || null, null, id || null); return; } this.say('Opens ' + (item ? '“' + item + '” in ' : '') + L.name); };
     v.curName = p.name;
+    const FROM = { scan: ['Imported by AI', 'Check every volume, speed, temperature and time against the original before you run it.'], split: ['Split from your text', 'Check the steps and the timers before you run it.'], ai: ['Written by the assistant', 'It comes from general knowledge. Check every value against your kit manual or a protocol you trust.'] }[it && !it.checked && it.source];
+    v.check = !!FROM; if (FROM) { v.checkHead = FROM[0] + (it.source === 'scan' && it.sourceName ? ' from ' + it.sourceName : ''); v.checkText = FROM[1]; v.checkLeft = (it.noTimer || []).map(t => '“' + t + '”').join(', '); v.checkDone = () => { hap(14); this.edit(m => { m.checked = Date.now(); delete m.noTimer; }); this.say('Marked as checked'); }; }
     v.isEdit = pm === 'edit'; v.isReorder = pm === 'reorder'; v.isRun = pm === 'run'; v.isDone = pm === 'done';
     v.toastPos = s.sheet ? 'top:88px' : 'bottom:178px';
 
@@ -1128,7 +1137,7 @@ class Component extends DCLogic {
     v.toggleDesc = () => { hap(6); this.setState({ descOpen: !s.descOpen }); };
     v.setDesc = e => this.edit(n => { n.desc = e.target.value; });
     const ogs = (p.originals || []).filter(o => o && o.key), runs = APP() && APP().runsOf ? APP().runsOf(p.id) : [];
-    v.originals = ogs.map((o, i) => ({ title: ogs.length > 1 ? 'The original, ' + (i + 1) + ' of ' + ogs.length : 'The original', name: o.name || 'File', open: () => { hap(8); if (APP() && APP().viewFile) APP().viewFile({ key: o.key, name: o.name }); } }));
+    v.originals = (p.pasted && APP() && APP().viewText ? [{ title: 'The original text', name: 'As you pasted it', open: () => { hap(8); APP().viewText('The original text', p.pasted); } }] : []).concat(ogs.map((o, i) => ({ title: ogs.length > 1 ? 'The original, ' + (i + 1) + ' of ' + ogs.length : 'The original', name: o.name || 'File', open: () => { hap(8); if (APP() && APP().viewFile) APP().viewFile({ key: o.key, name: o.name }); } })));
     v.hasRuns = runs.length > 0; v.runsSub = runs.length ? runs.length + (runs.length === 1 ? ' run, ' : ' runs, last ') + runs[0].when : ''; v.openRuns = () => { hap(8); APP().openRuns(p.id); };
     const md = p.mats.filter(m => m.done).length;
     v.matsSub = p.mats.length ? md + ' of ' + p.mats.length + ' ready' : 'Nothing listed yet';
@@ -1136,10 +1145,10 @@ class Component extends DCLogic {
     v.openMats = () => { hap(8); this.setState({ sheet: 'mats' }); };
     v.isMatsSheet = sh === 'mats';
     v.mats = p.mats.map((m, i) => { const nm = m.t || 'material ' + (i + 1);
-      return { t: m.t, done: m.done, aria: (m.done ? 'Untick ' : 'Tick ') + nm, fieldAria: 'Material ' + (i + 1), delAria: 'Remove ' + nm,
+      return { t: m.t, rows: Math.max(1, Math.ceil((m.t || '').length / 28)), done: m.done, aria: (m.done ? 'Untick ' : 'Tick ') + nm, fieldAria: 'Material ' + (i + 1), delAria: 'Remove ' + nm,
         box: m.done ? '#C2415A' : '#FFFFFF', border: m.done ? '#8A2740' : '#16201C', op: m.done ? 1 : 0, strike: m.done ? 'line-through' : 'none',
         toggle: () => { hap(m.done ? 8 : 12); this.edit(n => { const x = n.mats.find(y => y.id === m.id); x.done = !x.done; }); },
-        set: e => this.edit(n => { n.mats.find(y => y.id === m.id).t = e.target.value; }),
+        set: e => { const t = e.target.value.replace(/\s*\n\s*/g, ' '); this.edit(n => { n.mats.find(y => y.id === m.id).t = t; }); },
         del: () => { hap(12); this.edit(n => { n.mats = n.mats.filter(y => y.id !== m.id); }); this.say('Removed'); } }; });
     v.addMat = () => { hap(8); this.edit(n => { n.mats.push({ id: nid('m'), t: '', done: false }); }); };
 
@@ -1300,10 +1309,12 @@ class Component extends DCLogic {
     v.openRun = () => { hap(8); this.setState({ sheet: 'samples', sampDraft: ns, sampDraftN: (p.sampleNames || []).slice() }); };
     v.openSamples = v.openRun;
     v.startRun = e => { const k = s.sampDraft, names = Array.from({ length: k }, (_, q) => String(s.sampDraftN[q] || '').trim()); if (pm !== 'run') this.toTop(e);
+      const gone = pm === 'run' ? Object.keys(s.clocks).filter(q => +q.split('#')[1] >= k && s.clocks[q].run) : [];
+      if (gone.length && !s.fewerOk) { this.ask('Stop ' + (gone.length === 1 ? 'a running timer' : gone.length + ' running timers') + '?', 'With ' + k + (k === 1 ? ' sample' : ' samples') + ' the timers of the other samples end and leave the record.', 'Stop and apply', () => { this.state.fewerOk = true; this.renderVals().startRun(e); this.state.fewerOk = false; }); return; }
       if (pm === 'run') { const cl = {}; Object.keys(s.clocks).forEach(q => { if (+q.split('#')[1] < k) cl[q] = s.clocks[q]; });
         this.edit(m => { m.samples = k; m.sampleNames = names; }, { sheet: null, clocks: cl }); hap(12); this.say(k + (k === 1 ? ' sample' : ' samples')); return; }
       hap(14); this.edit(m => { m.samples = k; m.sampleNames = names; m.nodes.forEach(y => y.items.forEach(x => { if (x.k === 'todo') x.rows.forEach(r => { r.done = false; }); })); },
-        { sheet: null, pmode: 'run', runIdx: 0, runStart: Date.now(), runEnd: 0, clocks: {}, sampTicks: {}, runLog: [], runId: null, runDir: 1, runGen: s.runGen + 1 }); };
+        { sheet: null, pmode: 'run', runIdx: 0, runStart: Date.now(), runEnd: 0, clocks: {}, runCells: {}, sampTicks: {}, runLog: [], runId: null, runDir: 1, runGen: s.runGen + 1 }); };
 
     // ---------- reorder ----------
     v.openReorder = e => { this.toTop(e); hap(8); this.setState({ pmode: 'reorder', ord: JSON.parse(JSON.stringify(nodes)), ordDirty: false, gen: s.gen + 1, dir: 1 }); };
@@ -1334,8 +1345,9 @@ class Component extends DCLogic {
       v.inGroup = !!grp; if (grp) { const gk = seqAll.filter(y => y.parent === grp.id); v.groupName = grp.name; v.groupPos = (gk.indexOf(n) + 1) + ' of ' + gk.length; }
       v.runBg = col(n)[1]; v.runName = n.name; v.runDesc = n.desc; v.hasRunDesc = !!n.desc;
       v.runAnim = (s.runDir > 0 ? 'inR' : 'inL') + (s.runGen % 2 ? 'B' : 'A');
-      v.runTables = n.items.filter(x => x.k === 'table').map(x => ({ sub: 'Table · type as you go', c: x.c, cells: x.cells.map((cv, ci) => ({ v: cv, fw: ci < x.c ? 700 : 500, bg: ci < x.c ? col(n)[1] : '#FFFFFF',
-        aria: (ci < x.c ? 'Header, column ' : 'Row ' + Math.floor(ci / x.c) + ', column ') + (ci % x.c + 1), set: e => editItem(n.id, x.id, y => { y.cells[ci] = e.target.value; }) })) }));
+      // a run types into its own copy of the tables, so the protocol stays as it was written for the next run
+      v.runTables = n.items.filter(x => x.k === 'table').map(x => { const cs = (s.runCells || {})[x.id] || x.cells; return { sub: 'Table · for this run', c: x.c, cells: cs.map((cv, ci) => ({ v: cv, fw: ci < x.c ? 700 : 500, bg: ci < x.c ? col(n)[1] : '#FFFFFF',
+        aria: (ci < x.c ? 'Header, column ' : 'Row ' + Math.floor(ci / x.c) + ', column ') + (ci % x.c + 1), set: e => { const t = e.target.value, all = this.state.runCells || {}, own = (all[x.id] || x.cells).slice(); own[ci] = t; this.setState({ runCells: Object.assign({}, all, { [x.id]: own }) }); } })) }; });
       v.runFiles = n.items.filter(x => x.k === 'img' || x.k === 'pdf').map(fileV);
       const tick = (t, done, fn) => ({ t, done, bg: done ? '#F2F2F0' : '#FFFFFF', box: done ? '#C2415A' : '#FFFFFF', border: done ? '#8A2740' : '#16201C', op: done ? 1 : 0, sc: 1, strike: done ? 'line-through' : 'none', toggle: () => { hap(done ? 8 : 12); fn(); } });
       let tot = 0, dnN = 0;
@@ -1358,7 +1370,7 @@ class Component extends DCLogic {
           ink: fin ? '#C8323C' : '#16201C', bg: fin ? '#F3E3A6' : '#FFFFFF', pct: q ? 0 : isT ? Math.min(100, e / x.ms * 100) : (e % 60000) / 600, fill: fin ? '#C8323C' : '#F2BE62',
           btn: fin ? 'Restart' : q ? 'Start now' : run ? 'Pause' : e > 0 ? 'Resume' : 'Start', btnBg: run ? '#FFFFFF' : '#C2415A', btnInk: run ? '#16201C' : '#FFFFFF', resetAria: 'Reset ' + name,
           main: () => { const t = Date.now(); hap(run ? 8 : 12);
-            if (fin || q || (!run && !e)) this.setState({ runLog: this.state.runLog.concat([{ type: 'timer', label: name, what: 'started', at: t }]) });
+            if (fin || q || (!run && !e)) this.setState({ runLog: this.state.runLog.concat([{ type: 'timer', key, label: name, what: 'started', at: t }]) });
             setClock(key, fin || q ? { acc: 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name, who } : run ? Object.assign({}, c, { acc: c.acc + t - c.t0, t0: 0, run: false }) : { acc: c ? c.acc : 0, t0: t, run: true, ms: isT ? x.ms : 0, label: name, who }); },
           reset: () => { hap(10); setClock(key, null); } }); } });
       const anyRun = keys.some(k => k.run), gap = p.gap || 0;
@@ -1373,7 +1385,7 @@ class Component extends DCLogic {
         keys.forEach(k => { const c = cl[k.key];
           if (anyRun) { if (k.run) cl[k.key] = Object.assign({}, c, { acc: c.acc + t - c.t0, t0: 0, run: false }); }
           else if (restartAll || !k.fin) { const lag = fresh ? k.k * gap * 1000 : 0; cl[k.key] = { acc: restartAll ? 0 : (c ? c.acc : 0), t0: t, run: true, ms: k.x.k === 'timer' ? k.x.ms : 0, label: k.name, who: k.who };
-            if (lag) Object.assign(cl[k.key], { acc: -lag, wait: true }); else if (c && c.wait) cl[k.key].wait = true; else if (!k.e || restartAll) log.push({ type: 'timer', label: k.name, what: 'started', at: t }); } });
+            if (lag) Object.assign(cl[k.key], { acc: -lag, wait: true }); else if (c && c.wait) cl[k.key].wait = true; else if (!k.e || restartAll) log.push({ type: 'timer', key: k.key, label: k.name, what: 'started', at: t }); } });
         this.setState({ clocks: cl, runLog: s.runLog.concat(log) }); if (APP() && APP().cueReady) APP().cueReady(); };
       v.resetClocks = () => { const cl = Object.assign({}, s.clocks); keys.forEach(k => { delete cl[k.key]; }); hap(12); this.setState({ clocks: cl }); this.say('Timers reset'); };
       v.runLinks = n.items.filter(x => x.k === 'link').map(x => { const L = LTOOLS.find(t => t.id === x.tool) || LTOOLS[0];
@@ -1383,9 +1395,12 @@ class Component extends DCLogic {
       v.prevStep = e => { if (quick()) return; if (!i) { hap(20); this.say('This is the first step'); return; } hap(8); this.toTop(e); this.setState({ runIdx: i - 1, runDir: -1, runGen: s.runGen + 1 }); };
       v.nextLabel = last ? 'Finish' : 'Next step'; v.nextIcon = last ? 'M5 12.5l4.5 4.5L19 7' : 'M9 6l6 6-6 6'; v.nextBg = last ? '#2F7A4A' : '#C2415A';
       const quick = () => { const t = Date.now(), y = t - (this.stepAt || 0) < 450; if (!y) this.stepAt = t; return y; }; // gloves bounce: a second tap right away must not skip a step
-      v.nextStep = e => { if (quick()) return; hap(14); this.toTop(e);
+      v.nextStep = e => { if (quick()) return;
+        const left = last ? Object.keys(s.clocks).filter(q => { const c = s.clocks[q]; return c.run && c.ms > 0; }) : [];
+        if (left.length && !s.endOk) { hap(20); this.ask(left.length === 1 ? 'A timer is still running' : left.length + ' timers are still running', left.slice(0, 3).map(q => '“' + (s.clocks[q].label || 'Timer') + '”').join(', ') + (left.length > 3 ? ' and more' : '') + (left.length === 1 ? ' stops' : ' stop') + ' when you finish, and you will not be reminded.', 'Finish anyway', () => { this.stepAt = 0; this.state.endOk = true; this.renderVals().nextStep(e); this.state.endOk = false; }); return; }
+        hap(14); this.toTop(e);
         const log = s.runLog.concat([{ type: 'step', step: i + 1, done: true, at: Date.now() }]);
-        if (last) { const end = Date.now(), rid = APP() && APP().saveRun ? APP().saveRun({ protocol: p, startedAt: s.runStart, endedAt: end, events: log, sampTicks: s.sampTicks, clocks: s.clocks, names: Array.from({ length: ns }, (_, k) => sName(p, k)), named: (p.sampleNames || []).some(Boolean) }) : null;
+        if (last) { const end = Date.now(), rid = APP() && APP().saveRun ? APP().saveRun({ protocol: p, cells: s.runCells || {}, startedAt: s.runStart, endedAt: end, events: log, sampTicks: s.sampTicks, clocks: s.clocks, names: Array.from({ length: ns }, (_, k) => sName(p, k)), named: (p.sampleNames || []).some(Boolean) }) : null;
           this.setState({ pmode: 'done', runEnd: end, clocks: {}, runLog: log, runId: rid, gen: s.gen + 1, dir: 1 }); return; }
         this.setState({ runIdx: i + 1, runLog: log, runDir: 1, runGen: s.runGen + 1 }); };
     }

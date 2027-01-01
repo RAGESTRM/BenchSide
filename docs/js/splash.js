@@ -1,5 +1,5 @@
 /* BenchSide opening: the flask fills, the tick is drawn, and the amber runs down, uncovers the app and comes to rest as the bar at the bottom
- * (on a tablet it runs to the side, into the bar there; on a page with no bar it runs out at the bottom). The bar's own wave is what it lands as.
+ * (on a tablet it runs to the side, into the bar there). On a first launch it comes to rest as the liquid of the login page, in the same two places. The wave there is what it lands as.
  * On every fresh launch, never when the app comes back from the background. A tap skips it; with reduced motion it is a still picture for a moment.
  * Loaded first in <body>, so nothing flashes before it. The app draws itself underneath meanwhile: this never holds it up.
  * BSSplash.flask(cls) is the same drawing for the login page. */
@@ -32,19 +32,19 @@
 #splash .dk .wave .f{fill:var(--glow,#A9660F)}#splash .dk .wave .b{fill:color-mix(in srgb,var(--glow,#A9660F) 78%,#FFFFFF)}
 #splash .con{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;box-sizing:border-box}
 #splash .bsfl{width:min(calc(var(--vw,1vw)*46),calc(var(--vh,1vh)*34),230px);height:auto}
-#splash b{font-size:clamp(34px,calc(var(--vw,1vw)*9),46px);line-height:1.1;font-weight:700;letter-spacing:-.01em}#splash span{font-size:clamp(16px,calc(var(--vw,1vw)*4.4),20px);line-height:1.35;opacity:.9;max-width:20em}
+#splash b{font-size:clamp(34px,calc(var(--vw,1vw)*9),46px);line-height:1.1;font-weight:700;letter-spacing:-.01em}#splash .con>span{font-size:clamp(16px,calc(var(--vw,1vw)*4.4),20px);line-height:1.35;opacity:.9;max-width:20em}
 #splash.go .bsfl{animation:bsPop .6s cubic-bezier(.2,1.3,.4,1) backwards}
 #splash.go .lv{animation:bsFill 1.05s .25s cubic-bezier(.3,.1,.2,1) backwards}
 #splash.go .hl{animation:bsDraw .38s 1.12s cubic-bezier(.4,0,.2,1) backwards}#splash.go .tk{animation:bsDraw .38s 1.15s cubic-bezier(.4,0,.2,1) backwards}
 #splash.go .ln rect{animation:bsLine .42s 1.3s cubic-bezier(.2,.9,.3,1) backwards}#splash.go .ln :nth-child(2){animation-delay:1.4s}
-#splash.go b{animation:bsUp .5s .95s cubic-bezier(.2,.9,.3,1) backwards}#splash.go span{animation:bsUp .5s 1.15s cubic-bezier(.2,.9,.3,1) backwards}
+#splash.go b{animation:bsUp .5s .95s cubic-bezier(.2,.9,.3,1) backwards}#splash.go .con>span{animation:bsUp .5s 1.15s cubic-bezier(.2,.9,.3,1) backwards}
 #splash.leaving{pointer-events:none}#splash.calm.leaving{opacity:0;transition:opacity .2s}
 @keyframes bsPop{from{opacity:0;transform:scale(.72)}}@keyframes bsFill{from{transform:translateY(440px)}}@keyframes bsDraw{from{stroke-dashoffset:101}}@keyframes bsLine{from{opacity:0;transform:translateX(60px)}}@keyframes bsUp{from{opacity:0;transform:translateY(18px)}}
 @media (prefers-reduced-motion:reduce){.bsfl *,#splash *{animation:none!important}}`;
   document.head.appendChild(css);
 
   /* The bar's wave, the same drawing as in index.html (tools/checks/pour_tap.py compares them). */
-  const WAVE = `<div class="wave" aria-hidden="true"><svg viewBox="0 0 2400 24" preserveAspectRatio="none"><path class="b" d="M0 10.56C60 -1.14 130 -1.14 200 9.78S330 20.7 400 10.56C460 -1.14 530 -1.14 600 9.78S730 20.7 800 10.56C860 -1.14 930 -1.14 1000 9.78S1130 20.7 1200 10.56C1260 -1.14 1330 -1.14 1400 9.78S1530 20.7 1600 10.56C1660 -1.14 1730 -1.14 1800 9.78S1930 20.7 2000 10.56C2060 -1.14 2130 -1.14 2200 9.78S2330 20.7 2400 10.56V22.6H0Z"/></svg><svg viewBox="0 0 2400 24" preserveAspectRatio="none"><path class="f" d="M0 16.02C60 21.48 130 20.7 200 14.46S330 8.22 400 16.02C460 21.48 530 20.7 600 14.46S730 8.22 800 16.02C860 21.48 930 20.7 1000 14.46S1130 8.22 1200 16.02C1260 21.48 1330 20.7 1400 14.46S1530 8.22 1600 16.02C1660 21.48 1730 20.7 1800 14.46S1930 8.22 2000 16.02C2060 21.48 2130 20.7 2200 14.46S2330 8.22 2400 16.02V24H0Z"/></svg></div><div class="wave side" aria-hidden="true"><svg viewBox="0 0 24 2400" preserveAspectRatio="none"><path class="b" d="M13.44 0C25.14 60 25.14 130 14.22 200S3.3 330 13.44 400C25.14 460 25.14 530 14.22 600S3.3 730 13.44 800C25.14 860 25.14 930 14.22 1000S3.3 1130 13.44 1200C25.14 1260 25.14 1330 14.22 1400S3.3 1530 13.44 1600C25.14 1660 25.14 1730 14.22 1800S3.3 1930 13.44 2000C25.14 2060 25.14 2130 14.22 2200S3.3 2330 13.44 2400H1.4V0Z"/></svg><svg viewBox="0 0 24 2400" preserveAspectRatio="none"><path class="f" d="M7.98 0C2.52 60 3.3 130 9.54 200S15.78 330 7.98 400C2.52 460 3.3 530 9.54 600S15.78 730 7.98 800C2.52 860 3.3 930 9.54 1000S15.78 1130 7.98 1200C2.52 1260 3.3 1330 9.54 1400S15.78 1530 7.98 1600C2.52 1660 3.3 1730 9.54 1800S15.78 1930 7.98 2000C2.52 2060 3.3 2130 9.54 2200S15.78 2330 7.98 2400H0V0Z"/></svg></div>`;
+  const WAVE = `<div class="wave" aria-hidden="true"><span class="wv"><svg viewBox="0 0 2400 24" preserveAspectRatio="none"><path class="b" d="M0 10.56C60 -1.14 130 -1.14 200 9.78S330 20.7 400 10.56C460 -1.14 530 -1.14 600 9.78S730 20.7 800 10.56C860 -1.14 930 -1.14 1000 9.78S1130 20.7 1200 10.56C1260 -1.14 1330 -1.14 1400 9.78S1530 20.7 1600 10.56C1660 -1.14 1730 -1.14 1800 9.78S1930 20.7 2000 10.56C2060 -1.14 2130 -1.14 2200 9.78S2330 20.7 2400 10.56V22.6H0Z"/></svg></span><span class="wv"><svg viewBox="0 0 2400 24" preserveAspectRatio="none"><path class="f" d="M0 16.02C60 21.48 130 20.7 200 14.46S330 8.22 400 16.02C460 21.48 530 20.7 600 14.46S730 8.22 800 16.02C860 21.48 930 20.7 1000 14.46S1130 8.22 1200 16.02C1260 21.48 1330 20.7 1400 14.46S1530 8.22 1600 16.02C1660 21.48 1730 20.7 1800 14.46S1930 8.22 2000 16.02C2060 21.48 2130 20.7 2200 14.46S2330 8.22 2400 16.02V24H0Z"/></svg></span></div><div class="wave side" aria-hidden="true"><span class="wv"><svg viewBox="0 0 24 2400" preserveAspectRatio="none"><path class="b" d="M13.44 0C25.14 60 25.14 130 14.22 200S3.3 330 13.44 400C25.14 460 25.14 530 14.22 600S3.3 730 13.44 800C25.14 860 25.14 930 14.22 1000S3.3 1130 13.44 1200C25.14 1260 25.14 1330 14.22 1400S3.3 1530 13.44 1600C25.14 1660 25.14 1730 14.22 1800S3.3 1930 13.44 2000C25.14 2060 25.14 2130 14.22 2200S3.3 2330 13.44 2400H1.4V0Z"/></svg></span><span class="wv"><svg viewBox="0 0 24 2400" preserveAspectRatio="none"><path class="f" d="M7.98 0C2.52 60 3.3 130 9.54 200S15.78 330 7.98 400C2.52 460 3.3 530 9.54 600S15.78 730 7.98 800C2.52 860 3.3 930 9.54 1000S15.78 1130 7.98 1200C2.52 1260 3.3 1330 9.54 1400S15.78 1530 7.98 1600C2.52 1660 3.3 1730 9.54 1800S15.78 1930 7.98 2000C2.52 2060 3.3 2130 9.54 2200S15.78 2330 7.98 2400H0V0Z"/></svg></span></div>`;
   const $ = s => document.querySelector(s), clamp = v => Math.max(0, Math.min(1, v)), ease = u => u * u * u * (u * (u * 6 - 15) + 10);
   const frames = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
   let el = null, timer = 0;
@@ -54,12 +54,24 @@
     if (calm || !sp.animate) { bars(); setTimeout(() => sp.remove(), calm ? 220 : 0); if (window.BSTubi) BSTubi.pop(); } else pour(sp, quick ? 720 : 1000, bars);
     window.dispatchEvent(new Event("bs-splash-end"));
   }
+  /* Into the glass pill: the liquid draws together from all sides until it has the pill's own shape and place. */
+  function gather(sp, ms, bars, nav, at, all) {
+    const e = u => 1 - Math.pow(1 - u, 3), T = at.top - all.top, R = all.right - at.right, B = all.bottom - at.bottom, L = at.left - all.left, r = Math.min(at.height, at.width) / 2, t = { duration: ms, easing: "linear", fill: "both" }, con = sp.querySelector(".con");
+    sp.animate(frames(40, u => { const v = ease(u), w = e(u); return { clipPath: `inset(${(T * v).toFixed(1)}px ${(R * w).toFixed(1)}px ${(B * w).toFixed(1)}px ${(L * w).toFixed(1)}px round ${(r * Math.min(1, u * 1.6)).toFixed(1)}px)` }; }), t);
+    con.animate(frames(20, u => ({ opacity: 1 - clamp(u / 0.45), transform: `translateY(${(60 * u * u).toFixed(1)}px) scale(${(1 - 0.25 * u).toFixed(3)})` })), t); sp.querySelector(".lt").animate(frames(20, u => ({ opacity: clamp((u - 0.1) / 0.75) })), t);
+    setTimeout(bars, ms * 0.24); if (window.BSTubi) setTimeout(BSTubi.pop, ms * 0.6);
+    setTimeout(() => {
+      sp.remove(); nav.animate(frames(40, u => { const q = Math.exp(-6 * u) * Math.sin(14 * u); return { scale: `${(1 + 0.05 * q).toFixed(4)} ${(1 - 0.09 * q).toFixed(4)}` }; }), { duration: 900, easing: "linear" });
+      nav.querySelectorAll(".in>a,.pllens>i").forEach((a, i) => a.animate([{ opacity: 0, scale: ".6" }, { opacity: 1, scale: "1.08", offset: 0.7 }, { opacity: 1, scale: "1" }], { duration: 360, delay: i * 35, easing: "cubic-bezier(.25,.8,.35,1)", fill: "backwards" }));
+    }, ms);
+  }
   /* Where the liquid is going: down to the top of the bar, left to the side of it, or out of the picture. */
   function pour(sp, ms, bars) {
-    const nav = $("nav.tabs"), at = nav && getComputedStyle(nav).display !== "none" && !$("#welcome") ? BSFit.rect(nav) : null, all = BSFit.rect(sp), side = !!at && at.height > at.width;
+    const wel = window.BSWelcome && BSWelcome.liquid(), tabs = $("nav.tabs"), nav = wel ? wel.node : tabs && getComputedStyle(tabs).display !== "none" ? tabs : null, at = nav ? BSFit.rect(nav) : null, all = BSFit.rect(sp), side = wel ? wel.side : !!at && at.height > at.width;
+    if (!wel && at && window.BSPill && BSPill.on) return gather(sp, ms, bars, nav, at, all);
     const far = side ? at.right - all.right : at ? at.top - all.top : all.height + 60, move = side ? "X" : "Y", coats = sp.querySelector(".coats"), con = sp.querySelector(".con"), waves = sp.querySelectorAll(".wave");
     // the same moment of the same wave, so that nothing jumps when the bar takes over
-    if (at) { sp.style.setProperty("--tab", nav.style.getPropertyValue("--tab") || 0); const own = nav.querySelectorAll(".wave svg"), n = own.length; sp.querySelectorAll(".wave svg").forEach((x, i) => { const a = x.getAnimations()[0], b = own[i % n].getAnimations()[0]; if (a && b && b.startTime != null) a.startTime = b.startTime; }); }
+    if (at) { sp.style.setProperty("--tab", nav.style.getPropertyValue("--tab") || 0); const own = nav.querySelectorAll(".wave .wv"), n = own.length; sp.querySelectorAll(".wave .wv").forEach((x, i) => { const a = x.getAnimations()[0], b = own[i % n].getAnimations()[0]; if (a && b && b.startTime != null) a.startTime = b.startTime; }); }
     const run = frames(40, u => ({ transform: `translate${move}(${(far * ease(Math.pow(u, 1.08))).toFixed(2)}px)` })), t = { duration: ms, easing: "linear", fill: "both" };
     coats.animate(run, t); con.animate(run.map((k, i) => Object.assign({ opacity: 1 - clamp((i / 40 - 0.12) / 0.5) }, k)), t);
     sp.querySelector(".lt").animate(frames(20, u => ({ opacity: clamp((u - 0.1) / 0.75) })), t);
@@ -70,7 +82,7 @@
       sp.remove(); if (!at) return; // the bar takes over: it bobs once, and its buttons float up
       if (!side) nav.animate(frames(40, u => ({ translate: `0 ${(9 * Math.exp(-5.4 * u) * Math.sin(12.35 * u)).toFixed(2)}px` })), { duration: 1300, easing: "linear" });
       nav.querySelectorAll(".wave").forEach(swell(u => 7.1 * u * Math.exp(-5.5 * u) * (1 - u), 1300));
-      nav.querySelectorAll(".in>a").forEach((a, i) => a.animate([{ opacity: 0, translate: "0 30px" }, { opacity: 1, translate: "0 -4px", offset: 0.68 }, { opacity: 1, translate: "0 0" }], { duration: 400, delay: i * 50, easing: "cubic-bezier(.25,.8,.35,1)", fill: "backwards" }));
+      nav.querySelectorAll(wel ? ".wh>*,.wbox>*" : ".in>a").forEach((a, i) => a.animate([{ opacity: 0, translate: "0 30px" }, { opacity: 1, translate: "0 -4px", offset: 0.68 }, { opacity: 1, translate: "0 0" }], { duration: 400, delay: i * 50, easing: "cubic-bezier(.25,.8,.35,1)", fill: "backwards" }));
     }, ms);
   }
   /* The bar keeps moving while the app is being used. After a minute without a touch it slows down and rests, and so does the battery; a touch sets it going again. */
@@ -98,5 +110,5 @@
     return true;
   };
   if ((at === "home" || at === "") && fresh()) show();
-  window.BSSplash = { show, end, flask, get open() { return !!el; } };
+  window.BSSplash = { show, end, flask, WAVE, get open() { return !!el; } };
 })();

@@ -24,7 +24,7 @@ def snap(n):
         pg.screenshot(path=f"{SH}/{n}.png")
 
 
-DEEP = """sel=>{const o=[];const w=n=>{n.querySelectorAll('*').forEach(e=>{if(e.matches(sel)&&e.getClientRects().length)o.push(e);if(e.shadowRoot)w(e.shadowRoot)})};w(document);return o.length}"""
+DEEP = """sel=>{const inSide=e=>{while(e){if(e.classList&&e.classList.contains("swl"))return true;e=e.parentNode||e.host}return false};const o=[];const w=n=>{n.querySelectorAll('*').forEach(e=>{if(e.matches(sel)&&e.getClientRects().length&&!inSide(e))o.push(e);if(e.shadowRoot)w(e.shadowRoot)})};w(document);return o.length}"""
 h.go("tools", 900)
 ok("no drawings on the Tools page", pg.evaluate(DEEP, "svg[data-art],svg.art") == 0)
 ok(

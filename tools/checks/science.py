@@ -2,7 +2,9 @@ import json, re, subprocess
 from Bio.Data import CodonTable as CT, IUPACData as I
 from Bio.SeqUtils import ProtParamData as PD
 
-B = "/home/claude/benchside/tools/parts/"
+import os
+
+B = os.path.abspath(os.path.join(os.path.dirname(__file__), "../parts")) + "/"
 js = (
     """const fs=require("fs");const W={};const src=f=>fs.readFileSync("%s"+f,"utf8");
 const c=src("codon_head.js");const A=eval("(()=>{"+c.slice(0,c.indexOf("const SELBG"))+c.match(/const codonMap = .*/)[0]+";return CODES.map(x=>({id:x.id,map:codonMap(x),starts:x.starts,alt:x.alt}))})()");

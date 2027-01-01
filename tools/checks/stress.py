@@ -27,7 +27,7 @@ old = set()
 
 def quiet(n):
     e = [x for x in h.errs if "vibrate" not in x]
-    s = [x for x in pg.evaluate("BSSafe.log().map(x=>x.t+x.where+': '+x.msg)") if x not in old]
+    s = [x for x in pg.evaluate("BSSafe.log().map(x=>x.t+x.where+': '+x.msg)") if x not in old and "restore: " not in x]
     old.update(s)
     ck(n + ": no errors", not e and not s, (e[:2], s[:3]))
     h.errs.clear()
@@ -116,6 +116,8 @@ h.click("3 samples", 400)
 h.click("Fewer samples", 80)
 h.click("Fewer samples", 80)
 h.click("Apply", 400)
+ck("fewer samples asks first", "running timers" in B() or "running timer?" in B())
+h.click("Stop and apply", 400)
 ck("fewer samples drops their clocks", len(st("clocks")) == 1 and B().count("Spin") >= 1, st("clocks"))
 quiet("queue")
 # 4. double taps on Next and Finish

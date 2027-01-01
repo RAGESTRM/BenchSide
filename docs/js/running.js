@@ -28,7 +28,7 @@
     const add = o => out.push(Object.assign({ id: o.src + ":" + o.key }, o));
     (tb.timers || []).forEach(t => {
       const done = t.endAt && t.endAt <= now;
-      if (done ? t.endAt > now - DONE_FOR : t.endAt || t.left > 0 && t.left < t.total) add({ src: "tim", key: t.id, name: t.name || "Timer", total: t.total, end: t.endAt || 0, left: t.endAt ? Math.max(0, t.endAt - now) : t.left, state: done ? "done" : t.endAt ? "run" : "pause", hue: COL[(t.col || 0) % COL.length], href: "#timer" });
+      if (done ? t.endAt > now - DONE_FOR : t.endAt || t.left > 0 && t.left !== t.total) add({ src: "tim", key: t.id, name: t.name || "Timer", total: t.total, end: t.endAt || 0, left: t.endAt ? Math.max(0, t.endAt - now) : t.left, state: done ? "done" : t.endAt ? "run" : "pause", hue: COL[(t.col || 0) % COL.length], href: "#timer" });
     });
     if (pr.pmode === "run" || pr.pmode === undefined) Object.entries(pr.clocks || {}).forEach(([k, c]) => {
       if (!c || !(c.ms > 0)) return;
@@ -64,7 +64,7 @@
     old: k => { const x = oldOne(k); if (x) { x.t.state = "idle"; startTimer(x.p, x.t); } }
   };
   const minute = {
-    tim: k => board("Timer", s => { const t = (s.timers || []).find(x => x.id === k); if (!t) return; if (t.endAt) t.endAt = Math.max(t.endAt, Date.now()) + 6e4; else t.left += 6e4; const l = t.endAt ? t.endAt - Date.now() : t.left; if (l > t.total) t.total = l; }),
+    tim: k => board("Timer", s => { const t = (s.timers || []).find(x => x.id === k); if (!t) return; if (t.endAt) t.endAt = Math.max(t.endAt, Date.now()) + 6e4; else t.left += 6e4; }), // the set time stays what it was: Reset and Restart go back to it
     old: k => { const x = oldOne(k); if (!x) return; if (x.t.state === "running") x.t.endAt += 6e4; else x.t.remaining += 6e4; Store.put(x.p, true); if (x.t.state === "running") window.scheduleTimerNotif(x.p, x.t); }
   };
   // Each returns a function that puts everything back. A timer that was running has kept running meanwhile.
